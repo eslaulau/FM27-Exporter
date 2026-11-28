@@ -1490,3 +1490,46 @@ Run #4 共得到 10,667 个 +0x1168 displacement references，但多个写入命
 - 角色/职责字段扫描新增 0x22D0 作为 16-byte IP role/duty context block；保留 +0x22D8/+0x22DC 两个 32-bit ID 字段；0x1168 已改为 unresolved。
 - 本轮目标：确认整块 0x22D0 的写入者（含 SIMD/16-byte copy）、0x48ADC70 的候选输出记录构造方式，以及 0x494AA30 的 sample/index resolve 规则。
 - 这轮不会再追 +0x1168 的“角色指针”假设；相关旧结论已在 PlayerSpatialBehavior 报告 Section 17 和本日志的 Run #4 correction 中明确作废。
+
+
+### Player Spatial Behavior Run #5：IP role/duty compact-ID 写入者与 +0x22D0 空间参数区分
+
+- Workflow：[Run #5 Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46142217816)，success。
+- Artifact：15262975293，2,489,355 bytes；SHA-256 a27a7c6804ccc6000b7ecfed29c284ef79093d5d9e50bc8c847970557eadf47e。
+- 扫描统计：144,876 runtime function entries；1,612 candidate functions；1,606 decoded；10,759 memory-operand refs / 1,062 unique functions。
+
+**A. 两个 IP compact ID 的实际写入者已找到**
+- MATCH_PLAYER+0x22D8（IP role compact ID）：
+  - writer 0x103A10, site 0x103BA5: mov [rsi+0x22d8], eax
+  - copy writer 0x2B05590, site 0x2B058E5。
+- MATCH_PLAYER+0x22DC（IP duty compact ID）：
+  - writer 0x103A10, site 0x103BCE: mov [rsi+0x22dc], eax
+  - copy writer 0x2B05590, site 0x2B058F2。
+
+当前扫描没有发现其他 +0x22D8/+0x22DC 的直接写入点。0x103A10 是主要 compact-ID assignment path，0x2B05590 是 broad MATCH_PLAYER tactic-state copy/clone path。
+
+**B. +0x22D0 是另一个空间/上下文参数，不是 role ID**
+- writer 0x3AD90，sites 0x3B056、0x3B3C9；
+- writer/smoother 0x3BAF0，site 0x3BC0D；
+- copy 0x2B05590，site 0x2B073E0；
+- 另有 RBP-relative stack hit 0x703999，不是 MATCH_PLAYER。
+0x3AD90 根据 OOP slot +0x23F1 选择 TEAM+0x1820+slot*0x10 的 slot record，读取 +0x9/+0xA/+0xB 与 TEAM+0x18D0 configuration，并写出 MATCH_PLAYER+0x22D0 及邻近的 +0x22C0/+0x22C8/+0x22CC/+0x22BC 参数。
+0x3BAF0 根据 team-side extension mode 与 player +0x11A4/+0x11A8/+0x11AC/+0x11B4 输入，对 +0x22D0/+0x22C0/+0x22C8 做平滑/插值。
+
+因此布局应写成：
+- +0x22D0：独立空间/上下文数值参数（精确语义待确定）；
+- +0x22D8：IP role ID；
+- +0x22DC：IP duty ID；
+- +0x22E0/+0x22E4：OOP role/duty IDs。
+
+**C. 下一轮精确反编译已提交**
+新增 exact seeds：0x103A10（role/duty ID writer）、0x2B05590（player tactic-state copy）、0x3AD90（spatial context builder）、0x3BAF0（parameter smoother）。
+Seed script commit：bf68f8f2264ab8a29452e2ab8df6281954732db0。
+
+**D. 候选 helper 反编译结果**
+- 0x48ADC70：495 bytes / 122 instructions；构建/复制 prepared candidate structure，有 0xF0-byte copy path、time-window/flags check；
+- 0x494AA30：12,244 bytes / 2,522 instructions；time-indexed candidate/sample resolver，读 player/match tick、16-byte vector、history/time state 和方向表 0x1858B6748；
+- 0x47BA760：1,185 bytes / 249 instructions，推进 time-indexed history samples；
+- 0x98CE50/0x98C940 没有 exact .pdata function entry，这轮未由 seed script 建函数。
+
+**证据边界：**0x48ADC70 的 0xF0 prepared candidate record 与 0x61660 的 0xD0 commit record 尚不能视为同一结构。下一轮要解 0x103A10 的参数来源/转换器调用，并明确 0x494AA30 的返回 index 和 +0x1C44 的关联。
