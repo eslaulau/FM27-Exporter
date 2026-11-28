@@ -41,6 +41,10 @@ public class DecompileMovementXrefFunctions extends GhidraScript {
         // These specific callers are the bottleneck for proving whether the
         // current-position writer belongs to the match tick/update path.
         // Rank them above generic memcpy/candidate-record callsites.
+        if (s.contains("MATCH_PLAYER_IP_ROLE_COMPACT_ID") ||
+            s.contains("MATCH_PLAYER_IP_DUTY_COMPACT_ID") ||
+            s.contains("MATCH_PLAYER_OOP_ROLE_COMPACT_ID") ||
+            s.contains("MATCH_PLAYER_OOP_DUTY_COMPACT_ID")) return -24;
         if (s.contains("MATCH_PLAYER_IP_ROLE_DUTY_CONTEXT_BLOCK")) return -22;
         if (s.contains("PLAYER_TACTICAL_SPATIAL_CONTEXT_BUILDER") ||
             s.contains("CANDIDATE_STATE_UPDATE_LOOP") ||
