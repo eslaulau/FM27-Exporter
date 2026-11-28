@@ -1533,3 +1533,40 @@ Seed script commit：bf68f8f2264ab8a29452e2ab8df6281954732db0。
 - 0x98CE50/0x98C940 没有 exact .pdata function entry，这轮未由 seed script 建函数。
 
 **证据边界：**0x48ADC70 的 0xF0 prepared candidate record 与 0x61660 的 0xD0 commit record 尚不能视为同一结构。下一轮要解 0x103A10 的参数来源/转换器调用，并明确 0x494AA30 的返回 index 和 +0x1C44 的关联。
+
+
+### 战术快照 → IP/OOP compact role/duty ID 的生成机制已确认（Parameter Sources Artifact）
+
+Run ID：46142174288，Artifact 15262341217，2,080,516 bytes；Parameter Sources 工作流 success。
+本轮反编译 0x103A10（1,094 bytes）和 0x72B20（1,049 bytes），完成了 role/duty compact-ID 的来源追踪。
+
+**A. 0x103A10：从战术快照位字段生成 IP 角色与职责**
+- 参数：param_1 = MATCH_PLAYER destination；param_2 = IP tactical snapshot；param_3 = OOP tactical snapshot。
+- 复制 IP snapshot records 到球员 +0x12C0/+0x12C8/+0x12E8 及 secondary/mirror +0x1278/+0x1280。
+- 从 param_2[8] 读取 64-bit IP tactic flag word，保存到 MATCH_PLAYER+0x1300，并镜像到 +0x12B8。
+- IP role：MATCH_PLAYER+0x22D8 = 0x104760(param_2[8] & 0x3FB7B49A90FDEFF)。
+- IP duty：如果 bit34 未置位，调用 0x104760((uint)param_2[8] & 0x06E00000)；如果 bit34 置位，默认 AttackDuty 0x5F，并结合 bit23、team/player state (MATCH_PLAYER+0x298)+0x1925 和 mask 0x06200000，选择 DefendDuty 0x5B 或 SupportDuty 0x5E。
+- 因此 role/duty 是从 phase/tactic snapshot 的 64-bit 位字段直接导出，不是另一个 +0x1168 指针对象。
+
+**B. OOP compact role/duty 同样来自 OOP snapshot**
+- param_3[8] 复制到 +0x13D8，并镜像到 +0x1390。
+- OOP role：+0x22E0 = 0x1043B0(param_3[8] & 0x3FFBF81FFFFF)。
+- OOP duty：+0x22E4 = 0x1043B0(param_3[8] & 0x0406E00000)。
+
+**C. 0x72B20：按球员槽与 OOP extended mode 选择 team phase/slot records**
+- 读取 player OOP slot +0x23F1。
+- 从 TEAM+0x1938 + slot*0x48 选择基本 IP/OOP slot records。
+- 以 TEAM+0x1FBC slot remap 选择 mapped records +0x1C58。
+- MATCH+0x1556E/+0x15575 extended-mode 时，额外选择 TEAM+0x1978/+0x1C98 的 extended OOP records。
+- 刷新球员 +0x1278/+0x1350 的 phase record，+0x12B8/+0x1300 的 IP 64-bit tactic flags，+0x1390/+0x13D8 的 OOP flags。
+- 随后 0x103A10 将这些快照转成角色/职责 compact IDs，供 0x48B68D0、0x48EFBC0、0x48BC3F0 等空间行为函数直接读取。
+
+**意义：**现在已经有完整结构链：
+TEAM slot/phase tactic records → 0x72B20 选择/刷新 → IP/OOP 64-bit tactic snapshot → 0x103A10 + 0x104760/0x1043B0 → MATCH_PLAYER compact role/duty IDs (+0x22D8/+0x22DC/+0x22E0/+0x22E4) → role-specific spatial calculation branches。
+
+详细报告：[PlayerSpatialBehavior Sections 18–19](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，当前报告 SHA 362529280e935aa9fc9240aa89572a29e7a557c9。
+
+**下一轮重点：**
+1. 扫描 0x103A10 的直接 caller，确定何时刷新角色/职责 compact IDs。
+2. 精确反编译 0x104760 与 0x1043B0，将 managed role/duty 位枚举映射到 compact IDs。
+3. 追每个具体 role flag / PI flag 如何影响 0x48B68D0、0x48EFBC0、0x48BC3F0 的几何系数、阈值和输出向量。
