@@ -4,6 +4,8 @@ on:
     paths:
       - ".github/workflows/fm27-player-spatial-behavior-analysis.yml"
       - "scripts/engine_analysis/scan_native_target_callers.py"
+      - "scripts/engine_analysis/scan_native_match_player_fields.py"
+      - "scripts/ghidra/DecompileNativeTargetSeeds.java"
       - "scripts/ghidra/DecompileMovementXrefFunctions.java"
   workflow_dispatch:
 permissions:
@@ -87,7 +89,7 @@ jobs:
             --target 0x48EFBC0:MATCH_PLAYER_ROLE_TACTIC_SPATIAL_PROCESSOR \
             --target 0x497DC20:MATCH_PLAYER_ROLE_TACTIC_SPATIAL_PROCESSOR
           cat analysis/player-spatial-behavior/native-target-call-summary.json
-      - name: Scan MATCH_PLAYER role-duty context pointer readers and writers
+      - name: Scan MATCH_PLAYER role-duty block writers at +0x22D0
         shell: bash
         run: |
           set -euo pipefail
