@@ -1,0 +1,104 @@
+name: FM27 IP OOP role duty snapshot source trace
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-role-duty-source-analysis.yml"
+      - "scripts/engine_analysis/scan_native_target_callers.py"
+      - "scripts/ghidra/DecompileNativeTargetSeeds.java"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-role-duty-source-analysis
+  cancel-in-progress: true
+jobs:
+  role-duty-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Trace direct callers of role duty snapshot functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/role-duty-source \
+            --target 0x103A10:IP_ROLE_DUTY_SNAPSHOT_WRITER \
+            --target 0x104760:IP_ROLE_DUTY_COMPACT_ID_CONVERTER \
+            --target 0x1043B0:OOP_ROLE_DUTY_COMPACT_ID_CONVERTER \
+            --target 0x42F6660:IP_SNAPSHOT_WRITER_CALLER_A \
+            --target 0x42F72A0:IP_SNAPSHOT_WRITER_CALLER_B \
+            --target 0x49812D0:IP_SNAPSHOT_WRITER_CALLER_C \
+            --target 0x72B20:PLAYER_SLOT_PHASE_TACTIC_REFRESH \
+            --target 0xF8050:MATCH_PLAYER_INSTANCE_INITIALIZER \
+            --target 0x2B05590:MATCH_PLAYER_TACTIC_STATE_CLONER
+          cat analysis/role-duty-source/native-target-call-summary.json
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+      - name: Decompile role duty writer, converters and all three direct callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/role-duty-source ghidra-project-role-duty
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-role-duty" FM27RoleDutySource \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript DecompileNativeTargetSeeds.java "$PWD/analysis/role-duty-source" \
+            > analysis/role-duty-source/ghidra-console.log 2>&1
+          test -s analysis/role-duty-source/native-target-seed-summary.txt
+          test -s analysis/role-duty-source/native-target-seed-decompilations.txt
+          cat analysis/role-duty-source/native-target-seed-summary.txt
+          cat analysis/role-duty-source/native-target-seed-xrefs.txt
+      - name: Upload IP OOP role duty source trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-IP-OOP-Role-Duty-Source-Trace
+          path: analysis/role-duty-source/
+          if-no-files-found: warn
+          retention-days: 14
