@@ -1205,3 +1205,58 @@ Detailed report: [PlayerSpatialBehavior Run #1](https://github.com/eslaulau/FM27
 其中 4/5/6 位有独立 native gate 验证；ID2 有先前相关验证；其他位目前为“按同一 bitset 表示推导”的强假设，需要 Run #2 反编译具体分支确认字段身份后才升级为最终结论。详细映射已写入 PlayerSpatialBehavior 报告 Section 9。
 
 **战术意义边界：**现在能把一部分 native movement gate 的掩码候选对到具体个人指令枚举，但尚未证明对应指令会提高某种跑位/进球表现；必须继续追该位如何影响候选生成和输出，再用模拟/赛季数据验证。
+
+
+### Player Spatial Behavior Run #2：候选状态更新层与角色/PI门控连接已闭合到上层分派器
+
+- Workflow：[Player Spatial Behavior Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46140237314)，success。
+- Artifact：15260639050，1,170,685 bytes；SHA-256 d0e7b5065e1447d340b1d5465787e70461e918a05dafdf50e1bb814cf7da8c62。
+- 60 个 caller 函数完成反编译。
+
+A. 方向候选分支的上游：
+- 0x474F370 → 0x475E750，site 0x475A86A。
+- 0x474F370（23,417 bytes）先准备 player/related-player、active phase PI record、MATCH phase/tick、player current XY、slot tactical anchor、到 reference point 的距离、time window 和 opponent/teammate context，再调用方向候选 dispatcher 0x475E750。
+- 0x475E750 进一步调用 0x4769EB0；因此这是先由 player/tactic/spatial/time 条件生成输入上下文，再执行方向/距离候选计算的真实调用链。
+
+B. Candidate-state update loop：
+- 0x148310 → 0x4865900，site 0x14845C；
+- 同 loop 的 alternate path 调用 0x485CA40 和 phase refresh helper 0x800C40。
+
+0x148310 根据 candidate state helper 0x8EA3A0 返回的 state code (2/3/4) 和 active phase record +0x1278/+0x1350 的 bit 0，选择标准 candidate builder 0x4865900 或 alternate builder 0x485CA40。state 3 还清除 MATCH_PLAYER+0x23D4 bit 4 并调用 0x800C40 刷新 phase/tactical state。
+
+C. 0x4865900 是完整候选状态 builder：
+- 调用 0x487BFE0 两处，后者又调用 0x48DAFB0 角色/PI/空间资格 gate；
+- 调用 0x4873400 OOP candidate filter、0x4874AC0 phase candidate processor、0x496F840 candidate arbitration；
+- 还调用 0x48B2CD0 movement-record filter、0x489DEA0 per-player candidate update、0x48ACFD0 candidate acceptance/output 等，以及 history/space helper；
+- 0x4856010 和 0x148310 都直接调用 0x4865900。
+
+这证明 role/PI/phase gate、OOP candidate filter、phase candidate processor、candidate arbitration、movement-record filter 被一个候选状态 builder 协同组织，而非彼此无关的孤立函数。
+
+D. 共享角色/战术空间 helper 具有多个行为分支 caller：
+- 0x487BFE0 callers：0x4865900（两处）、0x487BBD0、0x4928A90、0x0A7080；
+- 0x48B68D0 有多个直接 callers，包含 0x487BFE0、0x48B2CD0、0x483CDD0、0x4850710、0x4856010、0x4864AB0、0x48EFBC0、0x49059D0、0x4911C10、0x497DC20 等。
+
+详细报告：[PlayerSpatialBehavior Run #1, Sections 10–11](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，最新报告更新 Commit e6f93978656a291f58319f38dff4b52b8204f060。
+
+当前两条空间行为支路：
+
+text:
+
+0x474F370 tactical/player/time/spatial context builder
+  → 0x475E750 phase-aware directional dispatcher
+  → 0x4769EB0 direction/distance candidate generator
+  → 0x47797E0 time-sample interpolation / angular evaluator
+
+0x148310 candidate-state update loop (states 2/3/4)
+  → 0x4865900 central candidate-state builder
+      → 0x487BFE0 role/PI/phase movement gate
+          → 0x48DAFB0 eligibility
+          → 0x48B2CD0 movement-record filter
+          → 0x48B68D0 role/tactic spatial processor
+      → 0x4873400 OOP candidate filter
+      → 0x4874AC0 phase candidate processor
+      → 0x496F840 candidate arbitration
+      → history/action/acceptance helpers
+  → alternate branch 0x485CA40
+
+两条支路都能读到比赛时间、阶段和球员空间信息，但方向候选 0xD0 记录何时被接受并变成 MATCH_PLAYER+0x1BB0/动作输出还未完全证明。下一轮只追 0x474F370、0x148310、0x4856010 的直接 caller，及 0xD0 记录 copy/accept 的共享 player pointer，不重复全量扫描。
