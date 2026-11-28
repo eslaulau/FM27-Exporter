@@ -1570,3 +1570,42 @@ TEAM slot/phase tactic records → 0x72B20 选择/刷新 → IP/OOP 64-bit tacti
 1. 扫描 0x103A10 的直接 caller，确定何时刷新角色/职责 compact IDs。
 2. 精确反编译 0x104760 与 0x1043B0，将 managed role/duty 位枚举映射到 compact IDs。
 3. 追每个具体 role flag / PI flag 如何影响 0x48B68D0、0x48EFBC0、0x48BC3F0 的几何系数、阈值和输出向量。
+
+
+### Run #6：确认 0x103A10 的三个直接 caller，角色/职责快照刷新并非只发生在初始化
+
+- Workflow：[Player Spatial Behavior Run #6](https://github.com/eslaulau/FM27-Exporter/actions/runs/46142736667)，success。
+- Artifact：15263075801，2,502,565 bytes；SHA-256 dff69cf52cbaf16943691f6559e362b5add7a315a088d83592d9660196b595c7。
+- 精确重建/反编译 0x103A10、0x2B05590、0x3AD90、0x3BAF0；0x103A10 incoming refs 为 5（4 个 CALL + 1 个 data ref）。
+
+**0x103A10 的直接 callers：**
+- 0x42F6660 → 0x103A10，site 0x42F6898；
+- 0x42F72A0 → 0x103A10，site 0x42F76A3；
+- 0x49812D0 → 0x103A10，sites 0x4981FBB、0x49848DF；
+- data reference at RVA 0x18177E90。
+
+这证明角色/职责 compact-ID 刷新有三个真实调用场景，而不是只在 MATCH_PLAYER 构造时赋值。下一轮将直接反编译这三个 caller。
+
+**0x103A10 的精确输入/输出映射：**
+
+| 输入 | 存入球员对象 | compact ID 输出 |
+|---|---|---|
+| IP snapshot param_2[8] (64-bit flag word) | +0x1300 / +0x12B8 mirror | +0x22D8 IP role / +0x22DC IP duty |
+| OOP snapshot param_3[8] (64-bit flag word) | +0x13D8 / +0x1390 mirror | +0x22E0 OOP role / +0x22E4 OOP duty |
+
+转换关系：
+- IP role = 0x104760(param_2[8] & 0x3FB7B49A90FDEFF)；
+- IP duty 若 bit34 clear，则 0x104760((uint)param_2[8] & 0x06E00000)；若 bit34 set，先默认为 AttackDuty 0x5F，并受 bit23、mask 0x06200000 和 player/team state +0x1925 影响，可选 DefendDuty 0x5B 或 SupportDuty 0x5E；
+- OOP role = 0x1043B0(param_3[8] & 0x3FFBF81FFFFF)；
+- OOP duty = 0x1043B0(param_3[8] & 0x0406E00000)。
+
+**0x72B20 slot/phase refresh：**读取 MATCH_PLAYER+0x23F1 OOP slot，按 TEAM+0x1938/+0x1978 与 mapped/extended records +0x1C58/+0x1C98（每槽 0x48 bytes）刷新 player phase/snapshot fields；在 MATCH+0x1556E/+0x15575 extended mode 下切换扩展 OOP record。它刷新 +0x1278/+0x1350 phase records、+0x12B8/+0x1300 IP flags 及 +0x1390/+0x13D8 OOP flags。它与 0x103A10 的调用顺序仍待 caller 级验证。
+
+详细报告：[PlayerSpatialBehavior Sections 19–20](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，更新 Commit b95f68009742617d70954716014124428f6acfaf。
+
+### Run #7：角色/职责转换器与快照 writer caller 定向追踪
+
+- Workflow：[IP/OOP Role Duty Source Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46143402798)，运行中。
+- 精确 targets：0x104760、0x1043B0、0x42F6660、0x42F72A0、0x49812D0、0x72B20、0xF8050，以及已确认的 0x103A10/0x2B05590。
+- 目标：把 64-bit IP/OOP snapshot masks 映射到具体 managed role/duty compact IDs，并确认三个 refresh caller 的执行时机。
+
