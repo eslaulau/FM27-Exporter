@@ -1744,3 +1744,122 @@ These three workflows were triggered by the latest priority update commit 05bde7
 - Preserve build/version baseline FM27 27.1.1+2511875, game_plugin.dll, ImageBase 0x180000000, all reported addresses are RVAs.
 - Keep this progress log updated after each major artifact and explicitly label superseded hypotheses so future turns don't repeat or revive them.
 
+
+
+## 2026-11-28 — Recovery checkpoint: latest role branches, accepted-record consumer, and sample-ring findings
+
+This entry preserves the current state after the chat interruption. Resume from the listed workflow runs and artifacts; do not repeat the broad scans already completed.
+
+### 1. Spatial Role/PI Run #12 — compact role branches verified at the correct fields
+
+- Workflow: [Player Spatial Behavior field/run #12](https://github.com/eslaulau/FM27-Exporter/actions/runs/46144641243), success.
+- Artifact: 15263636085, 2,944,427 bytes.
+- SHA-256: 81824059652b570b1c1627c7b80aa6500b7e60fa86287946f9422f0ecafc56a6.
+- Field scan: 144,876 runtime functions; 1,612 candidate functions; 11,944 raw displacement hits; 10,759 precise Capstone field accesses; 1,062 unique functions with fields; 130 callers decompiled.
+- Ghidra output: local /mnt/data/fm27_resume/spatial_run12/native-rtti-caller-decompilations.txt.
+- Key function: 0x48BC3F0, decompilation starts around line 66518.
+
+The role compact-ID TSV is authoritative. Correct OOP IDs:
+- 0x3A OPWideCentreBack;
+- 0x3F OPHoldingFullBack;
+- 0x44 OPDroppingDefensiveMidfielder;
+- 0x4D OPTrackingAttackingMidfielder;
+- 0x4F OPSplittingOutletAttackingMidfielder;
+- 0x51 OPTrackingWideMidfielder;
+- 0x54 OPTrackingWinger;
+- 0x58 OPTrackingCentreForward;
+- 0x5A OPSplittingOutletCentreForward.
+
+An earlier informal summary incorrectly treated 0x58/0x4D as 0x5A/0x4F. The TSV mapping above supersedes that mistake.
+
+Correct IP IDs:
+- 0x12 AdvancedCentreBack;
+- 0x16 BoxToBoxMidfielder;
+- 0x18 WideCentralMidfielder;
+- 0x23 HalfBack;
+- 0x2E BoxToBoxPlaymaker;
+- 0x2F WideCentreBack;
+- 0x30 InsideFullBack;
+- 0x32 OverlappingCentreBack;
+- 0x33 PlaymakingWingBack.
+
+What 0x48BC3F0 proves:
+- It reads compact role IDs from MATCH_PLAYER+0x22D8 (IP) and +0x22E0 (OOP), and initializes a four-float output buffer at param_2[0..3].
+- It branches on IP Half-Back +0x22D8 == 0x23; eligibility uses phase records, related-player references, side/match phase and position/time constraints.
+- It branches on OOP Dropping Defensive Midfielder +0x22E0 == 0x44 and OOP tracking/splitting-outlet roles 0x4D, 0x4F, 0x51, 0x54, 0x58, 0x5A. These branches combine match phase, side orientation, active phase flags, target/peer positions and time windows.
+- For OOP 0x5A (Splitting Outlet Centre Forward) or 0x4F (Splitting Outlet Attacking Midfielder), it selects different internal candidate/action mode bit patterns using phase, side, player state, active tactic flags and position thresholds.
+- OOP 0x58 (Tracking Centre Forward) and 0x4D (Tracking Attacking Midfielder) have distinct branches; they are not the splitting-outlet roles.
+- It also checks related players with IP roles 0x16 and 0x2E, and one branch checks the current IP role 0x12 (Advanced Centre-Back).
+
+Interpretation boundary: these role branches change candidate/movement-mode bit patterns and spatial/peer eligibility gates. Decompiler variables fVar15/fVar22/fVar57 are used as integer bitfields in several branches despite being propagated as floats; this is not proof that their arithmetic terms are literal movement distances or scoring weights. Do not reuse the old Section 12 “role changes numeric radius” explanation; that was based on the withdrawn +0x22D0 pointer interpretation. The correct interpretation uses +0x22D8/+0x22E0 and remains conservative until downstream semantics are confirmed.
+
+### 2. Movement Commit Run #20 — confirmed downstream copy of the accepted +0x1BB0 record
+
+- Workflow: [Movement Commit Run #20](https://github.com/eslaulau/FM27-Exporter/actions/runs/46144641263), success.
+- Artifact: 15263520821, 1,124,030 bytes.
+- SHA-256: 608017560e23131f3d2f112111bf2a6f1d7fe0120f1ece5c62e8011d2a85aa46.
+- Local decomp: /mnt/data/fm27_resume/movement20/head_856010.txt, function 0x4856010.
+
+0x4856010 has a conditional downstream record-consumer branch:
+- checks phase/state code in range 0x38..0x49 from param_4[0x2F][4];
+- requires MATCH_PLAYER+0x1C64 == 0xC0 (signed char -0x40);
+- requires current match tick below *(param_4[0x2C]+4) + 4;
+- copies exactly 0xD0 bytes from MATCH_PLAYER+0x1BB0 to caller buffer param_7 using native copy helper 0x4C35210;
+- copies player +0x22F0 as additional metadata into param_7[9].
+
+Other branches in the same update routine pass MATCH_PLAYER+0x1BB0 (or a related player's +0x1BB0) into 0x48B2CD0 and role/tactic spatial processing. This proves a real downstream consumer of the 0x61660 accepted player movement record, beyond the 0x4915090 reader. It does not yet prove that this 0xD0 record is byte-identical to the 0x4769EB0 directional candidate record or the 0x48ADC70 prepared 0xF0 record. Keep those structures separate until field-by-field dataflow proves equivalence.
+
+### 3. MATCH history/sample-ring Run #2 — confirmed generic time-indexed sample-stream writer
+
+- Workflow: [MATCH_BALL History Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46145169610), success.
+- Artifact: 15263980255, 9,713,910 bytes.
+- SHA-256: a26041ee33fa75ed37f9250de68de8af209986dcef637420556bd971010eb3a1.
+- The first workflow run 46145145791 was canceled after malformed field arguments; it is invalid. Fixed workflow commit: afc1d476c43aabb6891a3ac2c5eb6597997e8819.
+- Scanner: scripts/engine_analysis/scan_native_ball_history_fields.py, commit 2da765ed6fca1104b1ab04b6d459c8cf5503a480.
+- Fixed workflow: .github/workflows/fm27-ball-history-analysis.yml, commit afc1d476c43aabb6891a3ac2c5eb6597997e8819.
+- Local artifact directory: /mnt/data/fm27_resume/ball_history_run2/.
+
+Field scanner stats:
+- 144,876 PE runtime-function entries;
+- 14 displacement targets;
+- 38,866 candidate functions, 38,859 scanned;
+- 59,297,638 bytes scanned;
+- 168,882 raw displacement hits;
+- 195,161 decoded field-operand accesses across 33,519 unique functions.
+
+Important caveat: offsets are common across multiple native object layouts. A raw displacement hit is not proof that the containing object is MATCH_BALL. The scanner's synthetic field labels are candidate labels only; require a common base register and actual type/caller context before declaring class identity.
+
+The strongest history/sample functions:
+- 0x3E4E0: all 14 watched fields in the same function, 25 reads + 25 writes; already known as a time-indexed trajectory/sample builder that conditionally emits UBallKickSample event payload through 0x42D5DF0.
+- 0x30890: all 14 watched fields in the same function, 39 exact decoded accesses; 30 share RDX as history-subobject base. It calls 0x30E00 (reset/init), 0x3F870 (sample conflict helper), and 0x47BA760 (history ring advance).
+- 0x30E00: all 14 fields, reset/initializer logic.
+- 0x17D6260, 0x479AEB0, 0x479CC50, 0x2A94950, 0x299E640, 0x4AB70 and other large functions appear in the ranked field list, but are not yet proven consumers of the same subobject; next run must verify common base-register/type/caller paths.
+
+0x30890 sample-stream behavior:
+- Receives a sample/history object through param_1; its inner history ring is *param_1.
+- Uses a 0x0C-byte ring metadata table from inner offset +0xA0, sequence counter +0x6B0, and bounded 0x40-byte entries beginning at +0x6C0.
+- Entry writes include:
+  - +0x6D0: input reference/time-like 64-bit value;
+  - +0x6D8: sample time value plus a base offset;
+  - +0x6DC: auxiliary input;
+  - +0x6E0..+0x6EF: 16-byte vector/sample data (in initial branches zeroed, in other branches copied from a previous/interpolated entry);
+  - +0x6F0: weight/fraction (often 1.0, may be param_4);
+  - +0x6F4: entry flags (0 or 7).
+- +0x88 marks the stream valid.
+- For nonzero param_4, it reads current match tick from param_1[0x4F]+0x154EC, advances history via 0x47BA760 until time is covered, caps history advancement/sample window to at most four samples, picks a ring segment via +0xA4/+0xA6, calls 0x3F870 conflict helper, then appends/interpolates new 0x40-byte entries.
+- This is a genuine bounded time-indexed spatial/history stream writer. Its class identity and whether this is a ball history ring versus a player/trajectory sample ring are not yet proven. Do not call it the ball physics integrator.
+
+Native xrefs from the 0x30890 seed:
+- 0x30890 → 0x30E00 at 0x308E7 (JMP);
+- 0x30890 → 0x3F870 at 0x309F1 (CALL);
+- 0x30890 → 0x47BA760 at 0x30D91 (CALL).
+No external direct caller is yet in the current Ghidra target graph because 0x30890 was not included as an explicit scanner target. The next run must target 0x30890 and find its callers.
+
+### 4. Next exact task
+
+1. Add 0x30890 as an explicit target to the history trace and scan its direct callers.
+2. Seed/decompile 0x4AB70, 0x17D6260, 0x479AEB0, 0x479CC50, 0x2A94950 and 0x299E640 only after verifying they access the same object base as 0x30890. Prioritize 0x30890, 0x30E00, 0x3E4E0 and 0x47BA760 above generic offset hits.
+3. Establish history object class identity using constructor/vtable or RTTI xrefs. If the ring belongs to player-position samples rather than MATCH_BALL, relabel it correctly.
+4. Continue role branches in 0x48BC3F0 using exact TSV mappings, following the output candidate/action bitmask into consumers. Do not infer these as numeric scoring or distance coefficients.
+5. Keep ball velocity/acceleration, collision/contact, goalkeeper save and goal-line outcome math open; no true ball physics integrator has yet been confirmed.
+
