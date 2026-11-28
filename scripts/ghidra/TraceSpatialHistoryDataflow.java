@@ -48,6 +48,15 @@ public class TraceSpatialHistoryDataflow extends GhidraScript {
         targets.put(0x472f270L,"PLAYER_DIRECTION_INDEX_GETTER");
         targets.put(0x4917c20L,"PLAYER_POSITION_SAMPLE_READER_CALLER");
         targets.put(0x47beb40L,"PLAYER_POSITION_SAMPLE_READER_CALLER");
+        targets.put(0x30f5ae0L,"PLAYER_SAMPLE_FIELD_MULTI_WRITER_CANDIDATE");
+        targets.put(0x26d1e90L,"PLAYER_DIRECTION_INDEX_RESET_WRITER_CANDIDATE");
+        targets.put(0xb886e0L,"PLAYER_SAMPLE_SCALAR_FIELD_READER_WRITER");
+        targets.put(0x489dea0L,"PER_PLAYER_MOVEMENT_CANDIDATE_UPDATE");
+        targets.put(0x48efbc0L,"PLAYER_ROLE_SPATIAL_PROCESSOR");
+        targets.put(0x4886850L,"PLAYER_ROLE_SPATIAL_PROCESSOR");
+        targets.put(0x491b350L,"PLAYER_DIRECTION_SAMPLE_PROCESSOR");
+        targets.put(0x19edd0L,"PLAYER_DIRECTIONAL_SPACE_PREDICTOR");
+        targets.put(0x2afb290L,"PLAYER_POSITION_HISTORY_AND_CACHE_UPDATER");
     }
 
     private void loadRanges() throws Exception {
