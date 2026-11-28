@@ -1400,7 +1400,7 @@ Run #2 将 0x48B68D0 的角色/职责分支与真实 MATCH_PLAYER 对象连接�
 从 Run #2 伪代码进一步确认：
 
 **0x48EFBC0**
-- 读取 MATCH_PLAYER+0x1168 role context 的 +0x8 compact role ID。
+- 读取 MATCH_PLAYER+0x22D0 role/duty block 中的 +0x8，即 MATCH_PLAYER+0x22D8 IP role compact ID。
 - 识别 0x21 FreeRole、0x23 HalfBack、0x33 PlaymakingWingBack、0x2C InsideWingBack、0x10 BallPlayingGoalkeeper、0x31 NoNonsenseGoalkeeper。
 - 在一条角色门控路径中，基础距离参数为 35.0；role 0x10（带球门将）改为 45.0；role 0x31 走独立特殊路径。
 - 随后的 pitch anchor 距离比较又单独使用 15.0（role 0x10）与 30.0（非 0x10）两档。
