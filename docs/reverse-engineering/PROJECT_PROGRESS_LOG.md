@@ -2005,3 +2005,39 @@ The 0x47C8520 and 0x47F5280 functions are proven direct callers, but the broad 1
 - Re-run [Spatial History Ring Caller Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46146905784) is running, and will decompile the exact three caller bodies.
 - Because the Ghidra priority script is shared, the same commit also triggered the spatial behavior, movement commit and native simulation workflows (runs 46146905796, 46146905794, 46146905834). Treat them as independent runs; no result should be merged until each Artifact is inspected.
 
+
+### Spatial History Ring Caller Run #2：两处剩余调用者确认样本环服务于球员空间/移动历史
+
+- Workflow：[Spatial History Ring Caller Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46146905784)，success。
+- Artifact：15264267023，42,349 bytes；SHA-256 00df5e0cada147b1cdc27ee0dfcbcb83a937622cfb784758b2b58429ec65764c。
+- Ghidra 精确反编译了全部三个直接调用者：0x4AB70、0x47C8520、0x47F5280。
+
+0x47C8520：
+- context 参数 +0x102/+0x103 是球队/球员槽位选择；context+0x278 指向 match。
+- 读取 MATCH+0x154EC 当前 tick，并用 MATCH+0x15380[side] -> team+0x138[player_slot] 得到实际 MATCH_PLAYER。
+- 通过 0x184914F00 读取该球员在当前 tick 的时间位置样本；经 0x1800C6BC0 调整后形成四浮点空间向量，再调用 0x30890 写入历史样本环。
+- 更新球员 +0x2350 的样本/tick 状态。
+
+0x47F5280：
+- 从 MATCH+0x12E98 取得球员上下文；MATCH tick 为 +0x154EC。
+- 在事件/状态字节为 5 或 6 的分支，调用 0x182B08730(player, sample_buffer, current_tick) 生成 16-byte 样本。
+- 调用 0x30890(param_3,param_3+0x170,sample_buffer,0)，以 weight/fraction=0 进入 reset/seed 路径。
+- 将 player+0x1BB0 的 0xD0-byte accepted movement record 复制到局部记录，并交给后续 movement/action helper（0x1842D7F00、0x18002CF60、0x18484D000）。
+
+结合 0x4AB70（读取 MATCH_PLAYER+0x140/+0x144、+0x1350/+0x1278、状态 +0x23DC，并在 per-player spatial/tactical branch 调用 0x30890），现在可以确定：
+
+**0x30890 是被球员空间/移动行为流程实际使用的 MATCH-clocked per-player spatial/history sample-ring writer。**
+
+因此，历史扫描器输出中的 MATCH_BALL_HISTORY_* 只是基于偏移的临时标签，不能作为对象类型证据。0x30890 的实际外层 context RTTI 名仍待追，但至少已确认它能存储球员时间位置样本；不能再把它宣称为 MATCH_BALL 专属历史/球飞行记录。
+
+0x3E4E0 仍需与 0x30890 分开：前者在特定订阅标志下会发出 UBallKickSample event，但还没有证明两者的 inner storage pointer 相同。event 名称不等于球物理公式。
+
+专项报告：[SpatialHistoryRing 0x30890 Run #3, Sections 7–8](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_SpatialHistoryRing_0x30890_Run3_20261128.md)，更新 commit f554875b1b628a1b367f40e6c16c3d747fae6e71。
+
+### 下一轮：追三个样本向量生产/读取函数
+
+- 0x182B08730：0x47F5280 使用它从 MATCH_PLAYER 与 match tick 构造 16-byte seed sample。
+- 0x184914F00：0x47C8520 使用它读取球员在指定 match tick 的时间位置样本。
+- 0x1800C6BC0：0x47C8520 在写入样本环前调用它调整样本向量。
+- 继续按同一 player pointer/tick/sample index 对照 MATCH_PLAYER+0x1BB0 与样本环，确认 accepted record 如何进入历史流，以及历史流如何参与后续 +0x140/+0x144 位置更新。
+- 不重复 59 MB displacement scan；只做三个 helper 的 direct caller/callee dataflow。
