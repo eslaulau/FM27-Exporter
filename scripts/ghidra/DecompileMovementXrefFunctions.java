@@ -60,7 +60,8 @@ public class DecompileMovementXrefFunctions extends GhidraScript {
             s.contains("PLAYER_POSITION_PHASE_BEHAVIOR_GATE") ||
             s.contains("MATCH_PLAYER_MOVEMENT_RECORD_FILTER") ||
             s.contains("MATCH_PLAYER_ROLE_TACTIC_SPATIAL_PROCESSOR")) return -18;
-        if (s.contains("MATCH_HISTORY_RING_SAMPLE_STREAM_WRITER")) return -26;
+        if (s.contains("SPATIAL_HISTORY_RING_SAMPLE_WRITER") ||
+            s.contains("MATCH_HISTORY_RING_SAMPLE_STREAM_WRITER")) return -26;
         if (s.contains("HISTORY_SAMPLE_MULTI_CALLER_FUNCTION") ||
             s.contains("HISTORY_SAMPLE_CONSUMER_CANDIDATE") ||
             s.contains("PLAYER_SPATIAL_HISTORY_SAMPLE_CALLER") ||
