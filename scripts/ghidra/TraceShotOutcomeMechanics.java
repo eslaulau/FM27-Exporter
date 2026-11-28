@@ -40,6 +40,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x3e4e0L,"GENERIC_MATCH_CLOCKED_TIME_POSITION_SAMPLE_WRITER");
         targets.put(0x42d5df0L,"ALTERNATE_BALL_SAMPLE_EVENT_HELPER_UNVERIFIED");
         targets.put(0x19edd0L,"PLAYER_DIRECTIONAL_SPACE_PREDICTOR_B");
+        targets.put(0x42dba60L,"PLAYER_SPATIAL_SAMPLE_CONTEXT_CONSUMER");
         targets.put(0x5dbd0L,"MATCH_TICK_PLAYER_SAMPLE_ORCHESTRATOR");
         targets.put(0x42ddc80L,"SET_PIECE_ATTEMPT_EVENT");
         targets.put(0x28d6e30L,"SET_PIECE_OUTCOME_EVENT");
@@ -244,7 +245,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
             summary.println("SCANNER_CALL_XREFS_MISSING="+tsv.getAbsolutePath());
             return;
         }
-        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L));
+        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L));
         int accepted=0;
         try(BufferedReader br=new BufferedReader(new FileReader(tsv))) {
             String line=br.readLine(); // header
