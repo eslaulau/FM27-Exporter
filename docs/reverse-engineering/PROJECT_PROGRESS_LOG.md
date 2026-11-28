@@ -2181,3 +2181,52 @@ Do not repeat the broad 59 MB history displacement scan. Do not call +0x6C speed
 - This strengthens the time sample -> directional adjustment path; it does not prove the direction field is degrees or radians, only a 16-bit index into the 360-bin direction table.
 
 Detailed report update: [SpatialHistoryRing 0x30890 Run #3, Section 9](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_SpatialHistoryRing_0x30890_Run3_20261128.md), commit c944812bbc7d41488e5fd4be251f8e8b27785bc0.
+
+## 2026-11-28 — Focused checkpoint: player sample vector formula and final position commit stage
+
+### A. Sample vector formula now directly decoded
+
+- Workflow: [Player Spatial History Dataflow Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147314148), success.
+- Artifact: 15264461536, 286,582 bytes; SHA-256 a376718f2e16c28be251f6758c079ff98f4bc9bf8116fa2b31abb861d0221a9b.
+- Report update: [SpatialHistoryRing Run #3, Section 9](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_SpatialHistoryRing_0x30890_Run3_20261128.md).
+
+0x182B08730 (98 bytes) is a player tick-sample vector builder:
+- calls 0x184914F00(player+0x80, match_tick) to fetch the 4-component sample for that player and tick;
+- selects a 16-byte vector/table entry from 0x185890DA0 using signed short player+0x228;
+- reads player+0x6C and multiplies by constant 0x184C609A4, inserted into a SIMD lane/vector;
+- component-wise adds the historical sample, orientation-table vector and scaled SIMD term to produce four output components.
+
+0x184914F00 (386 bytes) reads player's time-indexed sample:
+- for recent/backward ticks, uses a four-entry inline ring at context+0x100 with 0x20-byte entries and clamps older lookups near MATCH tick -4;
+- for the current/newer tick range, lazily allocates a 0x9600-byte pooled history region at context+0xF0 and selects 0x20-byte sample records by tick offset from context+0x180;
+- the returned sample pointer feeds 0x182B08730.
+
+0x1800C6BC0 (652 bytes) constructs a phase/side/tactical-anchor-dependent direction adjustment:
+- reads match phase +0x1556A, side/orientation +0x15560/+0x15428, player current XY +0x140/+0x144, tactical anchor table around MATCH+0x153F8+0x1A0 and side stride 0x60;
+- uses direction LUT 0x185890DA0, calculates player-to-anchor distance and wrapped angular separation in a 360-unit domain;
+- selects a normalization constant based on phase, side, pitch boundary, anchor distance and angle; outputs normalized direction components.
+
+0x47C8520 combines current tick sample and anchor adjustment, then 0x30890 writes the per-player spatial-history ring. Exact sample units remain unresolved. Do not label the +0x6C scalar as speed/velocity yet.
+
+### B. Final current-position commit stage is identified but body still needs proof
+
+- Earlier native target scan identifies 0x2AFB290 as MATCH_PLAYER_MOVEMENT_RECORD_AND_POSITION_WRITER (working label, not yet a confirmed semantic name).
+- The latest movement call graph proves 0x42D3910 calls 0x2AFB290 from the match-level player movement tick stage.
+- 0x42D58E0 also calls 0x2AFB290 from a phase/team-selected movement tick subroutine.
+- Run 22 Artifact 15263554791 was reviewed; these callers show exact tick/phase/team selection context, but the actual 0x2AFB290 body was not in the broad caller artifact.
+
+A dedicated exact-seed run has therefore been added:
+- Workflow: [Final Player Position Commit Trace #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46148133424), queued/running at checkpoint time.
+- Target seeds: 0x2AFB290, 0x42D3910, 0x42D58E0, 0x61660, 0x4856010, 0x489DEA0, 0x4915090, 0x4911C10, 0x4863C40 and 0x4769EB0.
+- Goal: verify literal writes to MATCH_PLAYER+0x140/+0x144 or final Transform/cache; trace their source record and state/tick/phase/role gates.
+- Seed script commit c23c0bc26f46af518de8ba10f018a677a0fd6f86; decompiler priority commit 28a21cc16b2d5a894b28814cdcf96e6ae1cc0e1b; workflow commit 207104a9e5a6ec83abafe9ed41aa0a58b866e1fa.
+
+### C. Direction guardrails
+
+Project goal remains to uncover FM27 native calculations that determine player behavior and match outcomes, then reverse-design tactics from verified calculations. No generic football theory, no platform/login work, and no broad string/displacement scans unless they directly identify an outcome calculation.
+
+Immediate sequence:
+1. Decompile 0x2AFB290; confirm current XY field writes and their input pointer/record.
+2. Connect its record input to 0x61660 -> MATCH_PLAYER+0x1BB0, candidate selection at 0x4915090/0x4911C10, and candidate generation at 0x4769EB0 / role-dependent spatial output at 0x48BC3F0.
+3. Decode the source of player+0x6C, player+0x228, and the four-lane sample record only if needed to explain final position deltas.
+4. Once position commit is closed, move to the actual match-result path (shot/contact/outcome/goalkeeper/goal-line calculations), not more history-ring infrastructure.
