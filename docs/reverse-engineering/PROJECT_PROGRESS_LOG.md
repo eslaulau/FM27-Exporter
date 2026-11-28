@@ -1148,3 +1148,39 @@ Detailed report: [PlayerSpatialBehavior Run #1](https://github.com/eslaulau/FM27
 - Script commit for caller priority: `64c38553b6e7edbb68bc7baf140bc7873b2abc42`; workflow commit `b3ede20d97ee78ed948d5108bff71a71b8116e0c`.
 - The new workflow is dedicated to connecting spatial candidate generation to role/phase/PI gates and subsequent action output; no extra full-package string sweep.
 
+
+
+### Player Spatial Behavior Run #1：已找到方向候选生成与角色/PI 门控的直接调用关系
+
+- Workflow：[Player Spatial Behavior Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46139910958)，success。
+- Artifact：`15261213098`，849,111 bytes；SHA-256 `1000bf61b02f76661f6d9f62717aabe44655252637175e8885e3664439a0979b`。
+- Ghidra 反编译 32 个优先 caller functions；原生 CALL/JMP scanner 输出 14 个目标的直接调用与静态引用。
+
+**A. 方向候选生成链：**
+- `0x475E750 → 0x4769EB0)，site `0x47610D0)；
+- `0x4769EB0 → 0x47797E0)，sites `0x476ED9D)、`0x4770B8E)。
+
+`0x475E750` 会先检查 player `+0x23DB)、active phase records `+0x1350/+0x1278)、MATCH `+0x1556A/+0x154EC) 与多个 flag/mode 值，再遍历 player/target references，进行 pitch-side/time-window/distance 约束；条件满足时调用 `0x4769EB0)，将返回的 candidate-success byte 合并到本轮结果。候选生成器不是孤立的数学函数，而是在 phase/tactic-aware player decision loop 中执行。
+
+**B. 角色/PI/空间资格门控链：**
+- `0x487BFE0 → 0x48DAFB0)，site `0x487C07B)；
+- `0x487BFE0` 同时调用 `0x48B2CD0)（movement-record filter）及 `0x48B68D0)（role/tactic spatial processor）。
+
+`0x48DAFB0` 读取 active phase record、player current XY `+0x140/+0x144)、movement state `+0x1BB4)、MATCH phase `+0x1556A)、tick `+0x154EC)，并应用 role/PI flag masks、时间窗、空间距离及边界条件；再调用 `0x48B2CD0) 过滤/构建候选 movement record，最后设置调用者的候选/资格结果位 `param_5+0x40)。
+
+**C. 角色/战术空间处理的上游扇入：**
+- `0x48B68D0 → 0x48CF7A0)，site `0x48B6B2A)；
+- `0x48B68D0 → 0x48BC3F0)，site `0x48B6AC4)；
+- `0x48CF7A0 → 0x48BC3F0)，site `0x48D74BF)；
+- `0x48B68D0) 的 direct callers 包括 `0x483CDD0)、`0x4850710)、`0x4856010)、`0x4864AB0)、`0x487BFE0)、`0x48EFBC0)、`0x497DC20)。
+
+这表明 role/tactic spatial processor 是多条球员行为分支共用的处理节点；下一轮重点追它从候选 builder、角色分派器和 match tick 取到的参数。
+
+详细报告：[PlayerSpatialBehavior Run #1](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，最新报告更新 Commit `f093fd2b8be3d8d040fe158d45335d15ccc99357`。
+
+### Player Spatial Behavior Run #2：沿直接调用者继续向上追
+
+- Workflow：[Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46140237314)，当前 Ghidra 反编译运行中。
+- 新加精确 targets：`0x475E750)、`0x487BFE0)、`0x48B68D0)、`0x4856010)、`0x4865900)、`0x483CDD0)、`0x4850710)、`0x48EFBC0)、`0x497DC20)。
+- 目标：确认方向候选生成和 role/PI spatial gate 分别由哪条 match/player/tick pipeline 进入；确认输出如何流到 `0x61660)、`0x4911C10) 或 `0x2AFB290) 的位置状态更新。未做全量扫描。
+
