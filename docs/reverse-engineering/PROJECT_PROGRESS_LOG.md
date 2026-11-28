@@ -2076,3 +2076,63 @@ The 0x47C8520 and 0x47F5280 functions are proven direct callers, but the broad 1
 - Workflow commit：74d5c07845893fa41aa47b20911a740eaf00050e。
 
 下一步：先检查 Run #1 Artifact，重点核实 0x2B08730、0x4914F00、0xC6BC0 的真实参数/读写字段；然后把 sample-history 输出与 0x2AFB290 的 +0x140/+0x144 位置应用分支对照。球物理速度/加速度/碰撞/门将扑救依然未证实，不能把 per-player history ring 当成 ball flight solver。
+
+## 2026-11-28 — Spatial History Dataflow Run #1: sample source, tick reader and spatial adjustment decoded
+
+### Workflow / Artifact
+- Workflow: [Player Spatial History Dataflow Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147314148), success.
+- Artifact: 15264461536, 286,582 bytes; SHA-256 a376718f2e16c28be251f6758c079ff98f4bc9bf8116fa2b31abb861d0221a9b.
+- Decompiled 12 exact seeds, 2 unique direct callers and 74 direct callees.
+- Local unpacked decompilation: /mnt/data/fm27_spatial_history_run1/spatial-history-decompilations.txt; xrefs: spatial-history-xrefs.txt.
+
+### 1. 0x4914F00 — tick-indexed player position sample reader
+Prototype: reader(sample_component, requested_match_tick). Its caller passes MATCH_PLAYER+0x80.
+- +0x180: sample time/index boundary;
+- +0x188: upper sample boundary/cache endpoint;
+- +0xE0: MATCH pointer; current tick at MATCH+0x154EC;
+- +0xF0: optional heap-backed sample buffer;
+- +0x100: inline four-entry sample ring, 0x20-byte stride.
+Earlier requested ticks are clamped to no earlier than current match tick minus four and read from +0x100+(tick%4)*0x20. Later ticks are clamped to +0x188 unless that boundary is negative, then read from the heap buffer at +0xF0 with 0x20-byte stride. The lazily allocated heap buffer is 0x9600 bytes and is zero-initialized.
+This is a tick-indexed player spatial/position sample reader, not a ball-slice method. Its four-entry inline ring and 0x20 stride are distinct from 0x30890's 0x40-byte history stream.
+
+### 2. 0x2B08730 — four-component sample constructor
+Prototype: builder(MATCH_PLAYER, out4, tick).
+- Calls 0x4914F00(MATCH_PLAYER+0x80, tick) to obtain the player's four-component time-indexed spatial sample.
+- Reads a direction index from signed short MATCH_PLAYER+0x228.
+- Loads a four-component direction/offset vector from 0x185890DA0 + direction_index*0x10.
+- Scales a four-lane value derived from MATCH_PLAYER+0x6C by global constant 0x184C609A4.
+- Adds the history sample vector, direction lookup vector and scaled player scalar lanes into four output floats.
+This is the exact seed sample used by 0x47F5280 before calling 0x30890 with weight/fraction zero. It is a per-player four-dimensional spatial sample constructor, not a physical ball trajectory.
+
+### 3. 0xC6BC0 — phase/side/tactical-anchor direction-vector adjustment
+Prototype: adjust(MATCH_PLAYER, out4, direction_index).
+- Reads MATCH context via player+0x280, phase +0x1556A, side/orientation +0x15560 and team relation +0x15428.
+- Reads current player XY +0x140/+0x144; obtains direction vector from 0x185890DA0 + direction_index*0x10.
+- Loads side/slot tactical anchor from MATCH+0x153F8 and an anchor around +0x1A0 with 0x60 slot stride.
+- Applies phase/side-specific Y-boundary and X-coordinate checks, compares player-to-anchor Euclidean distance with global 0x184C5ECEC, and compares wrapped angular difference against 0x59 (89 bins in the 360-bin direction domain).
+- Depending on these tests, divides direction-vector components by one of two global constants 0x184C9CD50 or 0x184C5ECE8, returns three adjusted components and zeroes the fourth.
+This is a concrete spatial correction based on current position, phase, side, tactical anchor and relative angle. Units of the global coefficients remain unresolved.
+
+### 4. 0x47C8520 — combines the time sample reader and tactical adjustment, then updates the history ring
+- Resolves a MATCH_PLAYER from MATCH+0x15380[side] -> TEAM+0x138[player_slot].
+- Reads current match tick +0x154EC.
+- Reads player's time-indexed sample via 0x4914F00(player+0x80,tick).
+- Gets a short direction index through 0x472F270(player+0x80).
+- Calls 0xC6BC0(player,&adjustment4,direction_index).
+- Adds the adjustment vector to the sampled four-float position plus a phase/interpolation vector.
+- Passes the resulting 4D vector to 0x30890 and updates player +0x2350 sample/tick metadata.
+Confirmed dataflow: MATCH_PLAYER+0x80 time samples -> tick sample read -> direction/anchor correction -> adjusted 4D vector -> per-player history ring 0x30890.
+
+### 5. 0x47F5280 — current-tick seed path joins +0x1BB0 accepted movement record
+In event/state values 5 or 6 it calls 0x2B08730(player, sample16, MATCH+0x154EC), passes the 16-byte sample to 0x30890(..., weight=0) to seed/reset the per-player ring, copies the player's +0x1BB0 accepted movement record (0xD0 bytes), and hands record/sample to downstream movement/action helpers.
+This establishes that accepted movement record and current-tick spatial sample coexist in the same event/state path. It still does not prove the sample equals the final active player location +0x140/+0x144.
+
+### 6. Native caller counts and next priorities
+- 0x4914F00: 32 direct CALL sites across 21 caller functions. Notable callers: 0x2B08730, 0x47C8520, 0x4865900, 0x4874AC0, 0x48CF7A0, 0x4911C10 (three sites), 0x4917C20 and 0x4986F50.
+- 0xC6BC0: 7 direct CALLs across 6 functions: 0x137B70, 0x1A45E0, 0x47C8520, 0x47DC370 (two sites), 0x47E44C0 and 0x4936080.
+- 0x2B08730: one direct caller, 0x47F5280 at site 0x47F5FE8.
+
+### 7. Next exact run
+Prioritize 0x4911C10 (movement action output builder; reads 0x4914F00 at three sites), 0x4865900, 0x4874AC0 and 0x48CF7A0 (candidate/phase stages reading tick-position samples), 0x47DC370/0x47E44C0/0x4936080 (other callers of 0xC6BC0), and 0x472F270 (direction index getter).
+Also scan precise MATCH_PLAYER readers/writers for +0x6C and +0x228, which feed 0x2B08730. These are unresolved source fields; do not yet label them speed or facing.
+No broad native string sweep or 59 MB history-ring displacement scan should be repeated. Focus on action-output sample reads, direction index and the two source fields.
