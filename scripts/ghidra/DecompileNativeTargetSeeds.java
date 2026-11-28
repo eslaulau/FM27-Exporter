@@ -53,6 +53,10 @@ public class DecompileNativeTargetSeeds extends GhidraScript {
     // RUNTIME_FUNCTION row in the PE Exception Directory. Decode from the exact
     // executable entry until RET/IRET, within a bounded window. This intentionally
     // does not stop on an internal JMP: switch lowering may contain computed jumps.
+    // Some native x64 helper entries are direct CALL targets but have no
+    // separate RUNTIME_FUNCTION row. Use Ghidra's follow-flow disassembly set
+    // rather than linear scanning to the first RET: switch functions have many
+    // early returns and computed branches which must remain in the same body.
     private Function ensureExecutableLeafWithoutPdata(long start,String name,PrintWriter summary) throws Exception {
         Address base=currentProgram.getImageBase();
         Address entry=base.add(start);
@@ -64,56 +68,49 @@ public class DecompileNativeTargetSeeds extends GhidraScript {
         Function containing=currentProgram.getFunctionManager().getFunctionContaining(entry);
         if(containing!=null && containing.getEntryPoint().equals(entry) &&
             containing.getBody().getNumAddresses()>1) return containing;
+
         long available=block.getEnd().subtract(entry)+1;
-        long probeBytes=Math.min(0x3000L,available);
+        long probeBytes=Math.min(0x4000L,available);
         if(probeBytes<8) {
             summary.println("NO_PDATA_RANGE_TOO_SMALL\t"+name+"\tRVA=0x"+Long.toHexString(start));
             return null;
         }
+
         Address probeEnd=entry.add(probeBytes-1);
         AddressSet probe=new AddressSet(entry,probeEnd);
         DisassembleCommand cmd=new DisassembleCommand(entry,probe,true);
         boolean ok=cmd.applyTo(currentProgram,monitor);
-        AddressSet body=new AddressSet();
-        InstructionIterator it=currentProgram.getListing().getInstructions(probe,true);
-        boolean terminated=false;
-        int instructionCount=0;
-        while(it.hasNext() && !terminated) {
-            Instruction ins=it.next();
-            if(ins.getMinAddress().compareTo(entry)<0) continue;
-            body.add(ins.getMinAddress(),ins.getMaxAddress());
-            instructionCount++;
-            String mnemonic=ins.getMnemonicString().toUpperCase(Locale.ROOT);
-            if(mnemonic.startsWith("RET") || mnemonic.equals("IRET") ||
-               mnemonic.equals("IRETD") || mnemonic.equals("IRETQ")) terminated=true;
-        }
-        if(!body.contains(entry) || body.getNumAddresses()<8 || !terminated) {
-            summary.println("NO_PDATA_LEAF_INCOMPLETE\t"+name+
+        AddressSetView decodedView=cmd.getDisassembledAddressSet();
+        if(decodedView==null || decodedView.getNumAddresses()<8 || !decodedView.contains(entry)) {
+            summary.println("NO_PDATA_FLOW_DECODE_FAILED\t"+name+
                 "\tRVA=0x"+Long.toHexString(start)+
-                "\tBYTES="+body.getNumAddresses()+
-                "\tINSNS="+instructionCount+
-                "\tRET_FOUND="+terminated+
-                "\tDECODE_OK="+ok+
-                "\t"+cmd.getStatusMsg());
+                "\tDECODE_OK="+ok+"\t"+cmd.getStatusMsg());
             return null;
         }
+
+        AddressSet body=new AddressSet(decodedView);
+        int instructionCount=0;
+        InstructionIterator it=currentProgram.getListing().getInstructions(body,true);
+        while(it.hasNext()) {
+            Instruction ins=it.next();
+            if(body.contains(ins.getMinAddress())) instructionCount++;
+        }
+
+        // Subtract any already-defined neighboring functions, preserving all
+        // non-overlapping flow blocks from this helper's own switch branches.
         Iterator<Function> overlaps=currentProgram.getFunctionManager().getFunctionsOverlapping(body);
-        Address firstOther=null;
+        List<Function> remove=new ArrayList<>();
         while(overlaps.hasNext()) {
             Function old=overlaps.next();
-            if(!old.getEntryPoint().equals(entry) &&
-               old.getEntryPoint().compareTo(entry)>0 &&
-               (firstOther==null || old.getEntryPoint().compareTo(firstOther)<0)) {
-                firstOther=old.getEntryPoint();
-            }
+            if(!old.getEntryPoint().equals(entry)) remove.add(old);
         }
-        if(firstOther!=null) {
-            body.delete(new AddressSet(firstOther,body.getMaxAddress()));
-        }
+        for(Function old:remove) body.delete(old.getBody());
+
         if(!body.contains(entry) || body.getNumAddresses()<8) {
-            summary.println("NO_PDATA_LEAF_OVERLAP\t"+name+"\tRVA=0x"+Long.toHexString(start));
+            summary.println("NO_PDATA_FLOW_OVERLAP\t"+name+"\tRVA=0x"+Long.toHexString(start));
             return null;
         }
+
         Function made=null;
         try {
             made=currentProgram.getFunctionManager().createFunction(name,entry,body,SourceType.ANALYSIS);
@@ -123,10 +120,11 @@ public class DecompileNativeTargetSeeds extends GhidraScript {
         }
         if(made==null) made=currentProgram.getFunctionManager().getFunctionAt(entry);
         if(made!=null) {
-            summary.println("NO_PDATA_LEAF_CREATED\t"+name+
+            summary.println("NO_PDATA_FLOW_FUNCTION_CREATED\t"+name+
                 "\tRVA=0x"+Long.toHexString(start)+
                 "\tBYTES="+made.getBody().getNumAddresses()+
-                "\tINSNS="+instructionCount);
+                "\tINSNS="+instructionCount+
+                "\tRANGES="+made.getBody().getNumAddressRanges());
         }
         return made;
     }
