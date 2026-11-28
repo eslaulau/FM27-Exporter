@@ -2456,3 +2456,24 @@ Run [46151106952](https://github.com/eslaulau/FM27-Exporter/actions/runs/4615110
 1. Close movement: follow `0x4911C10` output-buffer receiver to the root-player cache producer `+0x150..+0x15F`; keep nested `player+0x80` sample offsets distinct.
 2. Close results: recover `0x498D400` code and trace shot/ball trajectory, keeper interaction, and final goal/no-goal result.
 3. Only after these paths are closed, map quantitative outputs to role/PI/TI and validate against actual match/season outcomes before constructing tactics.
+
+
+## 2026-11-28 — 角色敏感方向搜索与 per-player 空间候选门控（Run #46151996390）
+
+专项细节见 Position Cache / Candidate Handoff 报告第 16 节。
+
+### 本轮确认
+
+- Workflow 46151996390 success，Artifact 15265954020，SHA-256 8b3f269c7ec2cdd9b252c5f8381945a59d9f679f5da109b52e9755cb1c164765。
+- 0x489DEA0 是 per-player movement-candidate 更新/协调函数，直接调用 0x48A8440 和 0x497C730；其已知上游链包含 0x4865900 → 0x489DEA0。
+- 0x48A8440 和 0x497C730 是读取 accepted movement record、当前坐标、phase PI、邻近球员状态和 pitch/tactical anchor 的时空 gate，不是坐标写入器。
+- 0x492A2B0 是角色敏感方向/目标点搜索函数：以球员当前 XY 和方向索引为基准，在 360-domain 角度环上按 +0x1E4C 决定的步长扫描候选方向，按场地边界、战术锚点、方向连续性、球员密度、时间/状态和 phase PI 组合项评分，再输出四浮点目标向量。
+- 0x492A2B0 直接读取 IP role ID +0x22D8：0x21=FreeRole 进入独立系数分支；0x2D=WideForward 与 0x0A=InsideForward 在指定 build/侧向/几何条件下进入附加缩放分支。角色映射来自 FM27_27.1.1_RoleDutyCompactIds_20261128.tsv。
+- 0x492A2B0 caller 尚未识别；当前不将其与 0x489DEA0 或 0x4911C10 画成已闭合因果链。内部系数数值、+0x1E4C 语义、输出 receiver 仍未破解。
+
+### 新一轮精确追踪
+
+- 将 0x492A2B0、0x49263E0、0x497C730、0x48A8440、0x4936080 和样本 ring reader/writer/helper 纳入原生 CALL/JMP scanner。
+- 将这些 target 的 incoming callers 设为优先 Ghidra 反编译对象。
+- 新增 0x92CC70、0x92CEB0、0x800C40、0x8B2CD0 helper decompilation seeds，追踪输出指针、角色评分输入和候选向量来源。
+- 保留 0x4C80 的嵌入式 player+0x80 component 身份，不再将该函数无条件标注为 root-player direct writer；同时追它的非零调用路径 0x42DDE90 和两个直接 caller 候选 0x33320/0x96270。

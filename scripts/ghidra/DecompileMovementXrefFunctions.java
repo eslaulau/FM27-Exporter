@@ -38,6 +38,20 @@ public class DecompileMovementXrefFunctions extends GhidraScript {
 
     private int priority(String name) {
         String s=name.toUpperCase();
+        // Prioritize dynamic owners of the role-sensitive angular search and
+        // the conditional time-position sample writer; these are current blockers.
+        if (s.contains("PLAYER_CURRENT_POSITION_ROLE_CONTEXT_READER") ||
+            s.contains("PLAYER_POSITION_TIME_PHASE_CONTEXT_READER") ||
+            s.contains("POST_ARBITRATION_PLAYER_SPATIAL_CONTEXT_READER") ||
+            s.contains("ACCEPTED_MOVEMENT_RECORD_SPATIAL_CONSUMER") ||
+            s.contains("TIME_SPACE_CANDIDATE_BUILDER_RANKER") ||
+            s.contains("DIRECTION_SEARCH_HELPER") ||
+            s.contains("DIRECTION_SEARCH_PHASE_HELPER") ||
+            s.contains("DIRECTION_SEARCH_CONTEXT_BUILDER")) return -34;
+        if (s.contains("PLAYER_POSITION_SAMPLE_OUTPUT_BRANCH") ||
+            s.contains("PLAYER_TIME_POSITION_SAMPLE_COMPONENT_WRITER") ||
+            s.contains("PLAYER_SAMPLE_RING_STORAGE_ALLOCATOR") ||
+            s.contains("PLAYER_SAMPLE_WRITER_CALLER")) return -33;
         // These specific callers are the bottleneck for proving whether the
         // current-position writer belongs to the match tick/update path.
         // Rank them above generic memcpy/candidate-record callsites.
