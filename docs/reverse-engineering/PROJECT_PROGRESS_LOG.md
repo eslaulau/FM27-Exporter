@@ -1653,3 +1653,94 @@ TEAM slot/phase tactic records → 0x72B20 选择/刷新 → IP/OOP 64-bit tacti
 
 详细角色/职责来源与行为链更新见 [PlayerSpatialBehavior Sections 21–22](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，报告 Commit 7fded6b1cfc7280fef745268a6c8bd1a3d0a689b。
 
+
+
+## 2026-11-28 — Recovery checkpoint: exact role/duty conversion restored; spatial field correction; active runs preserved
+
+This entry is the durable resume point if the chat disconnects. The authoritative long-form record remains PROJECT_PROGRESS_LOG.md and the linked technical reports.
+
+### A. Role Duty Source Run #3 is now complete — the no-.pdata converters were independently reconstructed
+
+- Workflow: [IP/OOP Role Duty Source Run #3](https://github.com/eslaulau/FM27-Exporter/actions/runs/46144284102), success.
+- Artifact: 15263375456, 65,843 bytes.
+- SHA-256: dcb7e697386bd71bee019f48e968274b9200170835912d0cb4d55e830f562b4f.
+- Ghidra successfully created complete control-flow functions despite the lack of separate PE .pdata entries:
+  - 0x104760 IP compact-ID converter: 1,374 bytes, 283 instructions, 7 reachable ranges;
+  - 0x1043B0 OOP compact-ID converter: 890 bytes, 193 instructions, 8 reachable ranges.
+- Same run also decompiled 0x103A10, 0x2B05590, 0x3AD90, 0x3BAF0, 0x42F6660, 0x42F72A0, 0x49812D0 and 0x72B20.
+- The earlier linear fallback that stopped on the first RET and returned only 37/50 bytes remains invalid. The flow-based disassembler now follows all reachable switch/multi-return paths and reproduces the full converter bodies.
+- The full mapping remains versioned in [FM27_27.1.1_RoleDutyCompactIds_20261128.tsv](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_RoleDutyCompactIds_20261128.tsv).
+
+### B. Mandatory field correction: +0x22D0 spatial block is not a role/duty pointer
+
+Earlier analysis of an expression resembling param_1[0x22D] mistakenly treated it as a pointer to a role/duty structure. That interpretation is withdrawn.
+
+Confirmed MATCH_PLAYER layout:
+- +0x22D0: 16-byte spatial/context parameter block, produced by 0x3AD90 and smoothed by 0x3BAF0;
+- +0x22D8: IP role compact ID;
+- +0x22DC: IP duty compact ID;
+- +0x22E0: OOP role compact ID;
+- +0x22E4: OOP duty compact ID.
+
+0x103A10 derives and writes the four compact IDs from the IP/OOP 64-bit tactical snapshots. 0x72B20 refreshes the phase/slot tactical records. 0x3AD90 and 0x3BAF0 manage the distinct spatial context block. Do not conflate the two data paths.
+
+The previous PlayerSpatialBehavior report Section 12's pointer-based explanation is superseded by new Section 23, including an explicit correction notice. Updated report commit: 4f25e4be7033d6fa920080dcb2365c3404e03075.
+
+### C. Snapshot source and refresh chain — confirmed
+
+IP:
+- input 64-bit IP snapshot word at param_2[8];
+- copied to MATCH_PLAYER +0x1300 and mirrored at +0x12B8;
+- role: 0x104760(mask 0x3FB7B49A90FDEFF) → +0x22D8;
+- duty: 0x104760(mask 0x06E00000) in the standard branch, or state-dependent 0x5B/0x5E/0x5F logic when bit 34 is set → +0x22DC.
+
+OOP:
+- input 64-bit OOP snapshot word at param_3[8];
+- copied to +0x13D8 and mirrored at +0x1390;
+- role: 0x1043B0(mask 0x3FFBF81FFFFF) → +0x22E0;
+- duty: 0x1043B0(mask 0x0406E00000) → +0x22E4.
+
+Snapshot refresh callers:
+- 0x42F6660 → 0x103A10 at 0x42F6898; then 0x72B20 at 0x42F68BC;
+- 0x42F72A0 → 0x103A10 at 0x42F76A3; then 0x72B20 at 0x42F76AB;
+- 0x49812D0 → 0x103A10 at 0x4981FBB and 0x49848DF; 0x72B20 at 0x4982011, 0x4982243, 0x4984963.
+These are live update/population/refresh paths, not only object construction.
+
+### D. Spatial role/duty computation path to retain
+
+- 0x474F370 builds player/target/phase/tick/distance context → 0x475E750 → 0x4769EB0 directional/distance candidate generator → 0x47797E0 sample interpolation/angle evaluator.
+- 0x148310 candidate-state loop chooses standard 0x4865900 or alternate 0x485CA40 from state 2/3/4 and active phase-record bit 0.
+- 0x4865900 coordinates 0x487BFE0 role/PI/phase gate, 0x4873400 OOP filter, 0x4874AC0 phase processor, 0x496F840 arbitration, 0x48B2CD0 movement-record filter and acceptance/history helpers.
+- 0x487BFE0 → 0x48DAFB0 role/PI/space eligibility; it also invokes 0x48B2CD0 and 0x48B68D0 role/tactic spatial processor.
+- 0x48B68D0 → 0x48CF7A0 / 0x48BC3F0; multiple candidate/role paths share this processor.
+- The previous numeric geometry interpretation from Section 12 must be re-read against the corrected fields +0x22D8/+0x22DC, and against the distinct spatial parameter block +0x22D0. Do not claim the old “role/duty numeric coefficient” example is proven until this is reverified using the correct field loads.
+
+### E. Active workflow state at this checkpoint
+
+All three runs have completed their scan stages and are in Ghidra/call-graph decompilation with no failed steps:
+- Player Spatial Behavior / role-duty readers: [Run 46144641243](https://github.com/eslaulau/FM27-Exporter/actions/runs/46144641243), active Ghidra decompile step: prioritized spatial behavior callers; exact new scan step included MATCH_PLAYER role-duty block writers at +0x22D0.
+- Movement candidate-to-commit trace: [Run 46144641263](https://github.com/eslaulau/FM27-Exporter/actions/runs/46144641263), active Ghidra decompile step: movement candidate callers and one-hop call graph.
+- Native simulation / ball trace: [Run 46144641264](https://github.com/eslaulau/FM27-Exporter/actions/runs/46144641264), active Ghidra decompile step: native simulation entry and ball/string reference functions.
+
+These three workflows were triggered by the latest priority update commit 05bde7d24c1f. Their groups are independent; current jobs were all in progress and no artifact had uploaded at checkpoint time. Re-query the same run IDs before launching replacements; don't cancel or duplicate them.
+
+### F. Next work — strict priority order
+
+1. Finish the three active Ghidra runs and inspect artifacts:
+   - +0x22D0 field writers/readers are spatial-context only; role/duty IDs are +0x22D8/+0x22DC/+0x22E0/+0x22E4.
+   - prioritize role compact-ID reads inside 0x48B68D0, 0x48EFBC0, 0x48BC3F0; extract exact branches and coefficients using correct MATCH_PLAYER offsets;
+   - inspect the movement trace to identify where candidate 0xD0/0xF0 records become +0x1BB0 and which output reaches +0x140/+0x144;
+   - inspect native sim trace for any new ball state/physics fields or simulation-entry caller.
+2. Trace each IP compact role and duty into concrete spatial coefficient/threshold branches, beginning with four-defender roles: FullBack 0x02, WingBack 0x04, Advanced Wing-Back 0x26, Inside Wing-Back 0x2C, Wide Centre-Back 0x2F, Inside Full-Back 0x30, Overlapping Centre-Back 0x32, Playmaking Wing-Back 0x33; then two midfielders and front three.
+3. Separately trace the +0x22D0 spatial-context block producer 0x3AD90, its source TEAM slot/config fields +0x1820/+0x18D0, and smoother 0x3BAF0. The block likely modifies per-player spatial geometry, but do not infer its UI meaning without a full reader/writer map.
+4. Prove the candidate record join: 0x4769EB0 candidate record → 0x48ADC70 prepared output (0xF0) → 0x61660 accepted commit record (0xD0) or other final consumer. Keep the two record sizes separate until byte-level copy/dataflow proves equivalence.
+5. Continue shot outcome work only once the player/tactic/position chain is closed; the XG label has already been disambiguated as phase/time metadata, not probability.
+
+### G. Project guardrails
+
+- Goal stays exactly: reverse-engineer FM27's native calculations that determine player behavior and match outcomes, then reverse-design tactics from those mechanisms.
+- Work from native disassembly/decompilation, exact xrefs, field dataflow and tactic snapshots; distinguish confirmed evidence from hypotheses.
+- No real-football theory substitution, no speculative meta tactic, and no claims of xG/ball physics unless the formulas and their callers are proven.
+- Preserve build/version baseline FM27 27.1.1+2511875, game_plugin.dll, ImageBase 0x180000000, all reported addresses are RVAs.
+- Keep this progress log updated after each major artifact and explicitly label superseded hypotheses so future turns don't repeat or revive them.
+
