@@ -1349,3 +1349,29 @@ Run #2 将 0x48B68D0 的角色/职责分支与真实 MATCH_PLAYER 对象连接�
 - 下一轮定位 MATCH_PLAYER+0x1168 的 writer/initializer，并对四后卫 IP 中卫、边后卫/翼卫、防守中场、中前场的 role/duty 数值分支作表格化覆盖。
 - 同时直接反编译 0x48ACFD0，明确 -1 拒绝条件、返回 index 语义、候选结构字段读写，以及其是否接受/复制 0x4769EB0 产生的候选。
 
+
+
+### Run #4：直接解码候选接受器，并追 MATCH_PLAYER+0x1168 写入者（进行中）
+
+本轮只解决两个仍未闭合的输入/输出点：
+
+1. **共享候选接受器本体**
+   - 新增 Ghidra exact-target seed script：scripts/ghidra/DecompileNativeTargetSeeds.java；
+   - 直接从 PE Exception Directory 定位并反编译 0x48ACFD0，输出接受条件、-1 拒绝路径、返回 index 的语义及读取/写入的 0xD0 record 字段；
+   - Script commit：fcc43a51e921b71f919d0110b0b445b349691ba8。
+
+2. **角色/职责 context pointer**
+   - 在 scripts/engine_analysis/scan_native_match_player_fields.py 中加入 MATCH_PLAYER+0x1168，标签 MATCH_PLAYER_ROLE_DUTY_CONTEXT_POINTER；
+   - 扫描它的所有读/写指令，并按 .pdata 函数边界反编译 writer/initializer；
+   - Scanner commit：46a74808e1e016ff91280c1be089c0949e40b8ac；
+   - 将该字段访问函数提升到 Ghidra decomp 优先级最前，commit：f9ee949ab495af39ebbe3d06214ca031a6188dab。
+
+对应 Player Spatial Behavior Run #4：
+- Workflow：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46141386961)，已运行到 MATCH_PLAYER+0x1168 字段扫描步骤；
+- Workflow wiring commit：1ddf7b40a89ff5eec420544a3f71d95feacca8d0；
+- 后续以该轮 Artifact 为准。其他由共享脚本变化触发的外围 workflow 不代替本轮结论。
+
+本轮预期输出：
+- 0x48ACFD0 的完整伪代码与 incoming callers；
+- MATCH_PLAYER+0x1168 的读/写引用表、写入函数列表及初始化路径；
+- 对已确认的角色/职责数值几何分支，补齐结构身份和写入来源。
