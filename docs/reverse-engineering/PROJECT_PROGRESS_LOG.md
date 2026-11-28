@@ -2041,3 +2041,38 @@ The 0x47C8520 and 0x47F5280 functions are proven direct callers, but the broad 1
 - 0x1800C6BC0：0x47C8520 在写入样本环前调用它调整样本向量。
 - 继续按同一 player pointer/tick/sample index 对照 MATCH_PLAYER+0x1BB0 与样本环，确认 accepted record 如何进入历史流，以及历史流如何参与后续 +0x140/+0x144 位置更新。
 - 不重复 59 MB displacement scan；只做三个 helper 的 direct caller/callee dataflow。
+
+### Spatial History Caller Run #2 — 已确认同一环形流接收球员位置与移动记录
+
+- Workflow：[Spatial History Ring Caller Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46146905784)，success。
+- Artifact：15264267023，42,349 bytes；SHA-256 00df5e0cada147b1cdc27ee0dfcbcb83a937622cfb784758b2b58429ec65764c。
+- 精确反编译 0x4AB70、0x47C8520、0x47F5280 三个直接调用者。
+
+0x47C8520 证明：
+- 参数 context 的 +0x102/+0x103 选择 side/team 与 player slot；context+0x278 是 match pointer。
+- 从 MATCH+0x15380[side] -> team+0x138[player_slot] 解析实际 MATCH_PLAYER。
+- 调用 0x184914F00 从 player+0x80 的时间索引数据中读取当前 tick 样本；调用 0x1800C6BC0 调整采样向量；随后调用 0x30890 写入 per-player history ring。
+- 回写 player+0x2350 样本/tick 状态。
+
+0x47F5280 证明：
+- 在 match 事件/状态字节 5 或 6 时，使用 MATCH+0x12E98 指向的 MATCH_PLAYER-like 对象。
+- 调用 0x182B08730(player,current_tick) 生成 16-byte 样本；用 0x30890(context,context+0x170,sample,0) 初始化/播种历史环。
+- 同分支把 player+0x1BB0 的 0xD0-byte accepted movement record 复制到局部缓冲区，并交给 0x1842D7F00、0x18002CF60、0x18484D000 等后续 movement/action helper。
+
+0x4AB70 是另一个 per-player spatial/tactical updater：读取当前 XY、phase tactic records、player+0x23DC 状态、match tick、tactical anchors 和 peer players，在特定 player-state 分支调用 0x30890。
+
+因此 0x30890 的语义现在明确为：**per-player、MATCH-clocked spatial/movement history sample-ring writer**。前面字段扫描的 MATCH_BALL_HISTORY_* 是偏移临时标签，不是 RTTI 类身份；不再将它称为 MATCH_BALL 专属球轨迹。
+
+0x3E4E0 仍需单独处理：它有自己的 time-indexed sample 逻辑，也会在订阅条件满足时发 UBallKickSample event；尚无证据证明 0x3E4E0 的 inner ring pointer 与 0x30890 完全相同。
+
+详情见 [SpatialHistoryRing 0x30890 Run #3, Sections 7–8](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_SpatialHistoryRing_0x30890_Run3_20261128.md)，报告 commit f554875b1b628a1b367f40e6c16c3d747fae6e71。
+
+### 新的 sample dataflow 专线：从历史环追到样本生产者/读取者
+
+- 新脚本：scripts/ghidra/TraceSpatialHistoryDataflow.java，commit 2a009c1af52f78bde6a569bac50278d159abf0c7。
+- 新 Workflow：[Player Spatial History Dataflow Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147100000)，用于精确反编译 seed functions、它们的 caller 和 direct callees。
+- 目标函数：0x2B08730（当前 tick 16-byte sample builder）、0x4914F00（player time-position reader）、0xC6BC0（spatial sample adjuster）、0x30890（history ring writer）、0x30E00（ring reset）、0x3F870（sample conflict resolver）、0x47BA760（history advance）、0x47C8520、0x47F5280、0x4AB70、0x61660 和 0x4856010。
+- 目标是沿同一 player pointer、current match tick、+0x1BB0 accepted record 和 sample vector，验证 candidate/handoff → sample history → sample reader 的字段级流向；不重复 59 MB displacement scan。
+- Workflow commit：74d5c07845893fa41aa47b20911a740eaf00050e。
+
+下一步：先检查 Run #1 Artifact，重点核实 0x2B08730、0x4914F00、0xC6BC0 的真实参数/读写字段；然后把 sample-history 输出与 0x2AFB290 的 +0x140/+0x144 位置应用分支对照。球物理速度/加速度/碰撞/门将扑救依然未证实，不能把 per-player history ring 当成 ball flight solver。
