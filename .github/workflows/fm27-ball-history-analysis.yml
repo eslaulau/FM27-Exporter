@@ -1,0 +1,132 @@
+name: FM27 MATCH_BALL history and sample-state trace
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-ball-history-analysis.yml"
+      - "scripts/engine_analysis/scan_native_ball_history_fields.py"
+      - "scripts/engine_analysis/scan_native_target_callers.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-ball-history-analysis
+  cancel-in-progress: true
+jobs:
+  ball-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan direct callers of MATCH_BALL sample helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/ball-history \
+            --target 0x30E00:MATCH_BALL_HISTORY_STATE_INITIALIZER \
+            --target 0x3E4E0:MATCH_BALL_TIME_INDEXED_SAMPLE_BUILDER \
+            --target 0xA7630:MATCH_BALL_SAMPLE_INDEX_AVAILABILITY_CHECK \
+            --target 0xC6A70:MATCH_BALL_SAMPLE_VALIDITY_GATE \
+            --target 0xF3F90:MATCH_BALL_INTERPOLATED_SAMPLE_READER \
+            --target 0x47BA760:MATCH_BALL_HISTORY_RING_ADVANCE \
+            --target 0x3F870:MATCH_BALL_SAMPLE_CONFLICT_HELPER \
+            --target 0x42D5DF0:BALL_KICK_SAMPLE_EVENT_EMITTER \
+            --target 0x5DBD0:MATCH_TICK_SAMPLE_ORCHESTRATOR \
+            --target 0x61660:CANDIDATE_TO_PLAYER_STATE_HANDOFF
+          cat analysis/ball-history/native-target-call-summary.json
+      - name: Scan MATCH_BALL history-ring field readers and writers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/scan_native_ball_history_fields.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/ball-history-fields \
+            --field 0x58:MATCH_BALL_HISTORY_TIME_BASE \
+            --field 0x88:MATCH_BALL_HISTORY_VALID_FLAG \
+            --field 0xA0:MATCH_BALL_HISTORY_RING_HEAD             --field 0xA4:MATCH_BALL_HISTORY_RING_SAMPLE_INDEX \
+            --field 0xA6:MATCH_BALL_HISTORY_RING_COUNT \
+            --field 0xA8:MATCH_BALL_HISTORY_RING_STATUS \
+            --field 0x6B0:MATCH_BALL_HISTORY_SAMPLE_SEQUENCE             --field 0x6C0:MATCH_BALL_SAMPLE_ENTRY_BASE \
+            --field 0x6D0:MATCH_BALL_SAMPLE_ENTRY_TIME_OR_REFERENCE \
+            --field 0x6D8:MATCH_BALL_SAMPLE_ENTRY_TIME_VALUE \
+            --field 0x6DC:MATCH_BALL_SAMPLE_ENTRY_AUXILIARY             --field 0x6E0:MATCH_BALL_SAMPLE_ENTRY_POSITION_VECTOR \
+            --field 0x6F0:MATCH_BALL_SAMPLE_ENTRY_WEIGHT_OR_FRACTION \
+            --field 0x6F4:MATCH_BALL_SAMPLE_ENTRY_FLAGS
+          cat analysis/ball-history-fields/ball-history-field-summary.json
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+      - name: Decompile ball sample callers and history field consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/ball-history ghidra-project-ball-history
+          {
+            head -n 1 analysis/ball-history/native-target-call-xrefs.tsv
+            tail -n +2 analysis/ball-history/native-target-call-xrefs.tsv
+            tail -n +2 analysis/ball-history-fields/ball-history-field-xrefs-ghidra.tsv
+          } > analysis/ball-history/combined-ball-history-xrefs.tsv
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-ball-history" FM27BallHistory \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript DecompileMovementXrefFunctions.java \
+              "$PWD/analysis/ball-history/combined-ball-history-xrefs.tsv" \
+              "$PWD/analysis/ball-history" \
+            > analysis/ball-history/ghidra-console.log 2>&1
+          test -s analysis/ball-history/native-rtti-caller-summary.txt
+          test -s analysis/ball-history/native-rtti-caller-decompilations.txt
+          cat analysis/ball-history/native-rtti-caller-summary.txt
+      - name: Upload MATCH_BALL history trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Match-Ball-History-Trace
+          path: |
+            analysis/ball-history/
+            analysis/ball-history-fields/
+          if-no-files-found: warn
+          retention-days: 14
