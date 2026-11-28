@@ -1260,3 +1260,30 @@ text:
   → alternate branch 0x485CA40
 
 两条支路都能读到比赛时间、阶段和球员空间信息，但方向候选 0xD0 记录何时被接受并变成 MATCH_PLAYER+0x1BB0/动作输出还未完全证明。下一轮只追 0x474F370、0x148310、0x4856010 的直接 caller，及 0xD0 记录 copy/accept 的共享 player pointer，不重复全量扫描。
+
+
+### 重要新增：0x48B68D0 的角色/职责 compact ID 直接改变空间计算数值
+
+Run #2 的 0x48B68D0 伪代码中，读取 param_1[0x22D] 指向结构的两个整数：
+- +0x8：值 0x10 或 0x31；
+- +0xC：值 0x5F 或 0x5E。
+
+这四个值与此前由 native mapper 0x104760 明确解码的 IP role/duty compact-ID map 精确吻合：
+- role 0x10 = BallPlayingGoalkeeper（带球门将）；
+- role 0x31 = NoNonsenseGoalkeeper（清道夫门将）；
+- duty 0x5F = AttackDuty（进攻职责）；
+- duty 0x5E = SupportDuty（支援职责）。
+
+**数值计算效果：**
+- 默认一个基准空间距离参数为 10.973；
+- role 0x10（带球门将）分支把该基准改为 5.4864；
+- role 0x10 或 duty 0x5F（进攻职责）会进入专门的候选距离/半径分支；
+- role 0x10 与 role 0x31 还分别选择不同的常数系数；
+- duty 0x5E（支援职责）选择另一支基准空间系数；
+- 之后系数与候选/参考点的空间距离相乘，再结合 0x185890D98 方向/距离查表生成向量，叠加到候选四分量输出；
+- 同一分支还受 MATCH phase +0x1556A、side/orientation +0x15560/+0x15550/+0x15428、tick +0x154EC 和候选坐标影响。
+
+这证明该共享空间计算并非仅用 role/duty 做准入判断；role/duty compact ID 会改变候选空间偏移的数值系数。当前例子明确覆盖门将角色和部分职责，不能推广为所有前场/后卫角色均采用同一规则。下一轮应追 param_1[0x22D] 的结构来源，并扩大到四后卫 IP 的角色/职责 compact ID 组合。
+
+详见 PlayerSpatialBehavior 报告 Section 12，最新更新 Commit c01828a8e66c75a7aafa35c674fb3d44b43de672。
+
