@@ -48,6 +48,89 @@ public class DecompileNativeTargetSeeds extends GhidraScript {
         }
     }
 
+
+    // Some native x64 leaf routines have direct CALL targets but no separate
+    // RUNTIME_FUNCTION row in the PE Exception Directory. Decode from the exact
+    // executable entry until RET/IRET, within a bounded window. This intentionally
+    // does not stop on an internal JMP: switch lowering may contain computed jumps.
+    private Function ensureExecutableLeafWithoutPdata(long start,String name,PrintWriter summary) throws Exception {
+        Address base=currentProgram.getImageBase();
+        Address entry=base.add(start);
+        MemoryBlock block=currentProgram.getMemory().getBlock(entry);
+        if(block==null || !block.isExecute()) {
+            summary.println("NO_PDATA_NOT_EXECUTABLE\t"+name+"\tRVA=0x"+Long.toHexString(start));
+            return null;
+        }
+        Function containing=currentProgram.getFunctionManager().getFunctionContaining(entry);
+        if(containing!=null && containing.getEntryPoint().equals(entry) &&
+            containing.getBody().getNumAddresses()>1) return containing;
+        long available=block.getEnd().subtract(entry)+1;
+        long probeBytes=Math.min(0x3000L,available);
+        if(probeBytes<8) {
+            summary.println("NO_PDATA_RANGE_TOO_SMALL\t"+name+"\tRVA=0x"+Long.toHexString(start));
+            return null;
+        }
+        Address probeEnd=entry.add(probeBytes-1);
+        AddressSet probe=new AddressSet(entry,probeEnd);
+        DisassembleCommand cmd=new DisassembleCommand(entry,probe,true);
+        boolean ok=cmd.applyTo(currentProgram,monitor);
+        AddressSet body=new AddressSet();
+        InstructionIterator it=currentProgram.getListing().getInstructions(probe,true);
+        boolean terminated=false;
+        int instructionCount=0;
+        while(it.hasNext() && !terminated) {
+            Instruction ins=it.next();
+            if(ins.getMinAddress().compareTo(entry)<0) continue;
+            body.add(ins.getMinAddress(),ins.getMaxAddress());
+            instructionCount++;
+            String mnemonic=ins.getMnemonicString().toUpperCase(Locale.ROOT);
+            if(mnemonic.startsWith("RET") || mnemonic.equals("IRET") ||
+               mnemonic.equals("IRETD") || mnemonic.equals("IRETQ")) terminated=true;
+        }
+        if(!body.contains(entry) || body.getNumAddresses()<8 || !terminated) {
+            summary.println("NO_PDATA_LEAF_INCOMPLETE\t"+name+
+                "\tRVA=0x"+Long.toHexString(start)+
+                "\tBYTES="+body.getNumAddresses()+
+                "\tINSNS="+instructionCount+
+                "\tRET_FOUND="+terminated+
+                "\tDECODE_OK="+ok+
+                "\t"+cmd.getStatusMsg());
+            return null;
+        }
+        Iterator<Function> overlaps=currentProgram.getFunctionManager().getFunctionsOverlapping(body);
+        Address firstOther=null;
+        while(overlaps.hasNext()) {
+            Function old=overlaps.next();
+            if(!old.getEntryPoint().equals(entry) &&
+               old.getEntryPoint().compareTo(entry)>0 &&
+               (firstOther==null || old.getEntryPoint().compareTo(firstOther)<0)) {
+                firstOther=old.getEntryPoint();
+            }
+        }
+        if(firstOther!=null) {
+            body.delete(new AddressSet(firstOther,body.getMaxAddress()));
+        }
+        if(!body.contains(entry) || body.getNumAddresses()<8) {
+            summary.println("NO_PDATA_LEAF_OVERLAP\t"+name+"\tRVA=0x"+Long.toHexString(start));
+            return null;
+        }
+        Function made=null;
+        try {
+            made=currentProgram.getFunctionManager().createFunction(name,entry,body,SourceType.ANALYSIS);
+        } catch(Exception ex) {
+            summary.println("NO_PDATA_CREATE_FAILED\t"+name+"\tRVA=0x"+
+                Long.toHexString(start)+"\t"+ex.getMessage());
+        }
+        if(made==null) made=currentProgram.getFunctionManager().getFunctionAt(entry);
+        if(made!=null) {
+            summary.println("NO_PDATA_LEAF_CREATED\t"+name+
+                "\tRVA=0x"+Long.toHexString(start)+
+                "\tBYTES="+made.getBody().getNumAddresses()+
+                "\tINSNS="+instructionCount);
+        }
+        return made;
+    }
+
     private Function ensureFunction(long start,String name,PrintWriter summary) throws Exception {
         Address base=currentProgram.getImageBase();
         Address entry=base.add(start);
@@ -55,8 +138,7 @@ public class DecompileNativeTargetSeeds extends GhidraScript {
         if(existing!=null && existing.getBody().getNumAddresses()>1) return existing;
         long[] range=ranges.get(start);
         if(range==null) {
-            summary.println("NO_EXACT_PDATA_RANGE\t"+name+"\tRVA=0x"+Long.toHexString(start));
-            return null;
+            return ensureExecutableLeafWithoutPdata(start,name,summary);
         }
         MemoryBlock block=currentProgram.getMemory().getBlock(entry);
         if(block==null || !block.isExecute()) {
