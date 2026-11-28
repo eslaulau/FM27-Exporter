@@ -1990,3 +1990,18 @@ The 0x47C8520 and 0x47F5280 functions are proven direct callers, but the broad 1
 - No xG formula, ball velocity/acceleration solver, collision/contact, goalkeeper save or goal-line outcome formula has yet been proven.
 - Preserve the exact build baseline and record every new artifact/run in this log.
 
+
+
+### Spatial History Ring Caller Run #1 — 原生扫描成功，Ghidra 标签过滤问题已修复
+
+- Run #1: [Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46146729841), scan success, but Ghidra decompile did not select any caller; Artifact 15263667529 was only 4,709 bytes.
+- Failure reason: the new target label SPATIAL_HISTORY_RING_SAMPLE_WRITER had default decompiler priority 9 and was excluded by the script's existing priority <= 7 filter. This was a caller-selection configuration issue, not an RVA/xref/decompilation failure.
+- The artifact still confirmed the three direct CALL xrefs to 0x30890:
+  - 0x4C113 from 0x4AB70;
+  - 0x47C8779 from 0x47C8520;
+  - 0x47F5FFD from 0x47F5280.
+- Fixed by prioritizing SPATIAL_HISTORY_RING_SAMPLE_WRITER at priority -26 in DecompileMovementXrefFunctions.java.
+- Fix commit: ebf28555c49f43044752d4d578bcd3e3ad54f7fc.
+- Re-run [Spatial History Ring Caller Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46146905784) is running, and will decompile the exact three caller bodies.
+- Because the Ghidra priority script is shared, the same commit also triggered the spatial behavior, movement commit and native simulation workflows (runs 46146905796, 46146905794, 46146905834). Treat them as independent runs; no result should be merged until each Artifact is inspected.
+
