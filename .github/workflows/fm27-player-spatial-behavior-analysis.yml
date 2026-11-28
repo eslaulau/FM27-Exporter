@@ -64,7 +64,16 @@ jobs:
             --target 0x47E44C0:DIRECTION_OPPONENT_TRAJECTORY_CONFLICT_CHECK \
             --target 0x48A6E20:OPPONENT_PREDICTED_POSITION_HELPER \
             --target 0x4863C40:MOVEMENT_ACTION_OUTPUT_DISPATCHER \
-            --target 0x4911C10:MOVEMENT_ACTION_OUTPUT_BUILDER
+            --target 0x4911C10:MOVEMENT_ACTION_OUTPUT_BUILDER \
+            --target 0x475E750:PLAYER_SPATIAL_DIRECTION_CANDIDATE_ENGINE \
+            --target 0x487BFE0:PLAYER_MOVEMENT_RECORD_ROLE_PI_GATE \
+            --target 0x48B68D0:MATCH_PLAYER_ROLE_TACTIC_SPATIAL_PROCESSOR \
+            --target 0x4856010:CANDIDATE_POSITION_STATE_BUILDER \
+            --target 0x4865900:CANDIDATE_POSITION_STATE_BUILDER \
+            --target 0x483CDD0:MATCH_PLAYER_ROLE_TACTIC_SPATIAL_PROCESSOR \
+            --target 0x4850710:MATCH_PLAYER_ROLE_TACTIC_SPATIAL_PROCESSOR \
+            --target 0x48EFBC0:MATCH_PLAYER_ROLE_TACTIC_SPATIAL_PROCESSOR \
+            --target 0x497DC20:MATCH_PLAYER_ROLE_TACTIC_SPATIAL_PROCESSOR
           cat analysis/player-spatial-behavior/native-target-call-summary.json
       - name: Set up Java 21
         uses: actions/setup-java@v4
