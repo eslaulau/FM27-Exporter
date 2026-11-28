@@ -1875,3 +1875,19 @@ No external direct caller is yet in the current Ghidra target graph because 0x30
 - 目标：通过 0x30890 的直接调用者和 0x4AB70 等候选函数的相同基址/同一历史 ring 结构访问，确定该 history object 的真实类身份及数据来源；若最终是球员轨迹样本而非 MATCH_BALL，则修正命名，不把它误当成球物理。
 - 共享 DecompileMovementXrefFunctions.java 的优先级变更也触发了相邻 spatial/movement/native-ball 工作流重跑：Runs 46145962049、46145962041、46145962034 均已 queued；以各自最新成功 Artifact 为准，不与当前 history run 混用。
 
+
+
+### Run #12 deeper decomp pass: 0x48BC3F0 role gates feed a two-dimensional spatial output
+
+The end of 0x48BC3F0 was re-read from the full Ghidra body, beyond the initial role comparisons.
+
+- Its fVar22 value is used as a packed bitfield even though Ghidra propagates it as float.
+- IP/OOP compact role IDs, active phase PI masks, side/orientation, time and peer-player checks contribute to fVar22.
+- The end of the function consumes fVar22 bit groups 0x1, 0x1C, 0xE0, 0x700 and 0x3800 to choose a coefficient/interpolation path.
+- With none of those groups set, an integer baseline 0x32 or 0x3C is selected and passed through subsequent normalization.
+- It produces two spatial output components: the first is a bounded directional/reference adjustment; the second blends two candidate/reference Y values using the mode-dependent coefficient and PI/peer context.
+
+This is a much stronger dataflow result than “role is tested”: compact roles and PI state choose a candidate mode bitfield which changes the subsequent two-dimensional spatial output construction. Still unresolved are the user-facing meaning of each bit group, units of global constants and the final consuming position/Transform writer. 0x32/0x3C must not be labelled as meters/degrees/percentages yet.
+
+Detailed report update: PlayerSpatialBehavior Section 26, commit f411d29d7e58f093922876c76b43d641b57c5350.
+
