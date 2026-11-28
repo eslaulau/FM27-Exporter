@@ -2171,3 +2171,13 @@ Because shared Ghidra/field scripts trigger multiple path-filtered workflows, th
 4. Compare 0x47C8520's output and 0x47F5280's seeded sample with 0x2AFB290's cache-to-active-position copy (+0x150..+0x15F -> +0x140..+0x14F). No direct Transform commit is proven yet.
 
 Do not repeat the broad 59 MB history displacement scan. Do not call +0x6C speed or +0x228 facing until their writer/dataflow proves it. Ball-flight physics, collision, keeper save and xG formulas remain unresolved.
+### Run #1 additional finding: time sample entry carries a 16-bit direction field at +0x14
+
+- Ghidra decompiled 0x472F270 (body 390 bytes), directly called by 0x47C8520.
+- 0x472F270 repeats the sample selection logic of 0x4914F00: inline four-sample ring at component +0x100 with 0x20-byte stride for near-history ticks, or heap-backed array +0xF0 with the same stride for later ticks; clamps by current MATCH tick +0x154EC and component bounds +0x180/+0x188.
+- Unlike 0x4914F00 (which returns the selected entry pointer), 0x472F270 returns the unsigned 16-bit value at selected entry +0x14.
+- Since 0x4914F00 returns the entry pointer and 0x2B08730 consumes its first 16 bytes as four floats, confirmed minimum layout is: +0x00..+0x0F four float spatial/sample vector; +0x14..+0x15 a 16-bit direction/heading-like index. +0x10..+0x13 and +0x16..+0x1F remain unresolved.
+- 0x47C8520 calls 0x4914F00 for the four-float sample, then calls 0x472F270 and feeds its 16-bit result into 0xC6BC0 as direction index. Its Ghidra decompilation shows only one argument to 0x472F270 though the callee takes a tick integer second parameter; verify EDX at call site 0x47C872C before asserting both reads use exactly the same tick argument.
+- This strengthens the time sample -> directional adjustment path; it does not prove the direction field is degrees or radians, only a 16-bit index into the 360-bin direction table.
+
+Detailed report update: [SpatialHistoryRing 0x30890 Run #3, Section 9](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_SpatialHistoryRing_0x30890_Run3_20261128.md), commit c944812bbc7d41488e5fd4be251f8e8b27785bc0.
