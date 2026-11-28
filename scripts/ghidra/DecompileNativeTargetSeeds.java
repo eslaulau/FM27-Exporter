@@ -23,6 +23,10 @@ public class DecompileNativeTargetSeeds extends GhidraScript {
         seeds.put(0x98CE50L,"HISTORY_SAMPLE_VALIDITY_GATE");
         seeds.put(0x98C940L,"HISTORY_SAMPLE_INDEX_RESOLVER");
         seeds.put(0x47BA760L,"PLAYER_HISTORY_SAMPLE_ADVANCE");
+        seeds.put(0x103A10L,"IP_ROLE_DUTY_COMPACT_ID_WRITER");
+        seeds.put(0x2B05590L,"MATCH_PLAYER_TACTIC_STATE_COPY");
+        seeds.put(0x3AD90L,"PLAYER_SPATIAL_CONTEXT_PARAMETER_BUILDER");
+        seeds.put(0x3BAF0L,"PLAYER_SPATIAL_CONTEXT_PARAMETER_SMOOTHER");
     }
 
     private void loadRanges() throws Exception {
