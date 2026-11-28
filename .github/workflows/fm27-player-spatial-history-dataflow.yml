@@ -1,0 +1,106 @@
+name: FM27 player spatial history sample dataflow trace
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-player-spatial-history-dataflow.yml"
+      - "scripts/ghidra/TraceSpatialHistoryDataflow.java"
+      - "scripts/engine_analysis/scan_native_target_callers.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-player-spatial-history-dataflow
+  cancel-in-progress: true
+jobs:
+  player-spatial-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan direct callers of player spatial history dataflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/spatial-history \
+            --target 0x2B08730:PLAYER_TICK_SAMPLE_VECTOR_BUILDER \
+            --target 0x4914F00:PLAYER_TIME_POSITION_SAMPLE_READER \
+            --target 0xC6BC0:PLAYER_SPATIAL_SAMPLE_VECTOR_ADJUSTER \
+            --target 0x30890:PLAYER_SPATIAL_HISTORY_RING_WRITER \
+            --target 0x30E00:PLAYER_SPATIAL_HISTORY_RING_RESET \
+            --target 0x3F870:PLAYER_SAMPLE_CONFLICT_RESOLVER \
+            --target 0x47BA760:PLAYER_HISTORY_RING_ADVANCE \
+            --target 0x47C8520:PLAYER_TIME_SAMPLE_HISTORY_CONSUMER \
+            --target 0x47F5280:MATCH_EVENT_PLAYER_SAMPLE_SEEDER \
+            --target 0x4AB70:PLAYER_SPATIAL_TACTIC_BEHAVIOR_UPDATER \
+            --target 0x61660:CANDIDATE_TO_PLAYER_MOVEMENT_HANDOFF \
+            --target 0x4856010:PLAYER_ACCEPTED_MOVEMENT_RECORD_CONSUMER
+          cat analysis/spatial-history/native-target-call-summary.json
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+      - name: Decompile spatial sample seeds, callers and callees
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/spatial-history ghidra-project-spatial-history
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-spatial-history" FM27PlayerSpatialHistory \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript TraceSpatialHistoryDataflow.java "$PWD/analysis/spatial-history" \
+            > analysis/spatial-history/ghidra-console.log 2>&1
+          test -s analysis/spatial-history/spatial-history-summary.txt
+          test -s analysis/spatial-history/spatial-history-decompilations.txt
+          cat analysis/spatial-history/spatial-history-summary.txt
+      - name: Upload player spatial history dataflow trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Player-Spatial-History-Dataflow
+          path: analysis/spatial-history/
+          if-no-files-found: warn
+          retention-days: 14
