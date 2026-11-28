@@ -44,6 +44,9 @@ public class TracePlayerPositionCommit extends GhidraScript {
         targets.put(0x92ceb0L,"DIRECTION_SEARCH_HELPER_B");
         targets.put(0x800c40L,"DIRECTION_SEARCH_PHASE_HELPER");
         targets.put(0x8b2cd0L,"DIRECTION_SEARCH_CONTEXT_BUILDER");
+        targets.put(0xbc560L,"PLAYER_ROLE_DIRECTION_SEARCH_CALLER_ORCHESTRATOR");
+        targets.put(0x485ca40L,"CANDIDATE_ACTION_PIPELINE_UPSTREAM");
+        targets.put(0x4862cb0L,"CANDIDATE_TO_ACTION_OUTPUT_PIPELINE");
         targets.put(0x497c730L,"POST_ARBITRATION_PLAYER_SPATIAL_CONTEXT_READER");
         targets.put(0x492a2b0L,"PLAYER_CURRENT_POSITION_ROLE_CONTEXT_READER");
         targets.put(0x49263e0L,"PLAYER_POSITION_TIME_PHASE_CONTEXT_READER");

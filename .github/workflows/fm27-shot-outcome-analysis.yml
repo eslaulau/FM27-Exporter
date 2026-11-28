@@ -51,10 +51,10 @@ jobs:
           python scripts/engine_analysis/scan_native_target_callers.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/shot-outcome \
-            --target 0x4C01760:XG_SHOT_DATA_EVENT_RECORD_WRITER \
-            --target 0x498D400:XG_SHOT_EVENT_VALUE_PROVIDER_UNRESOLVED \
-            --target 0x4D1F0:XG_SHOT_EVENT_CONTEXT_BUILDER \
-            --target 0x1691C0:XG_SHOT_EVENT_PAYLOAD_FINALIZER \
+            --target 0x4C01760:SHOT_EVENT_RECORD_WRITER \
+            --target 0x498D400:SHOT_EVENT_CLOCK_PHASE_VALUE_NORMALIZER \
+            --target 0x4D1F0:SHOT_EVENT_CONTEXT_BUILDER \
+            --target 0x1691C0:SHOT_EVENT_PAYLOAD_FINALIZER \
             --target 0x164680:SHOT_TARGET_REGION_CLASSIFIER \
             --target 0x164870:SHOT_TARGET_REGION_SUBCLASSIFIER \
             --target 0x4D480:SHOT_EVENT_CONTEXT_INDEX_LOOKUP \
@@ -62,20 +62,23 @@ jobs:
             --target 0x42DAE40:SHOT_EVENT_CONTEXT_UPSTREAM_CALLER \
             --target 0x166400:TEAM_STAT_QUEUE_WRITER \
             --target 0x42D2440:UBALL_KICK_SAMPLE_EVENT_POOL_RELEASE_CALLBACK \
-            --target 0x42D5DF0:UBALL_KICK_SAMPLE_EVENT_PUBLISHER_CANDIDATE \
+            --target 0x42D5DF0:ALTERNATE_BALL_SAMPLE_EVENT_HELPER_UNVERIFIED \
             --target 0x3E4E0:GENERIC_MATCH_CLOCKED_TIME_POSITION_SAMPLE_WRITER \
             --target 0x19EDD0:PLAYER_DIRECTIONAL_SPACE_PREDICTOR_B \
             --target 0x5DBD0:MATCH_TICK_PLAYER_SAMPLE_ORCHESTRATOR \
             --target 0x42DDC80:SET_PIECE_ATTEMPT_EVENT \
             --target 0x28D6E30:SET_PIECE_OUTCOME_EVENT \
-            --target 0x1B6490:XG_SHOT_DATA_SLOT_A \
-            --target 0x28D6F60:XG_SHOT_DATA_SLOT_B \
-            --target 0x28D6FB0:XG_SHOT_DATA_SLOT_C \
+            --target 0x1B6490:SHOT_EVENT_DATA_SLOT_A \
+            --target 0x28D6F60:SHOT_EVENT_DATA_SLOT_B \
+            --target 0x28D6FB0:SHOT_EVENT_DATA_SLOT_C \
             --target 0x481A6A0:ADVANCED_SHOT_ZONE_SPATIAL_PROCESSOR \
             --target 0x47E44C0:DIRECTION_SPATIAL_CALCULATOR \
             --target 0x48A6E20:OPPONENT_PREDICTED_POSITION_HELPER \
             --target 0x47F1E70:PLAYER_TIME_POSITION_SAMPLE_HELPER \
-            --target 0x47C5350:MATCH_STATE_MACHINE_DISPATCHER
+            --target 0x47C5350:MATCH_STATE_MACHINE_DISPATCHER \
+            --target 0xBA0690:MATCH_BALL_PATH_STRING_REFERENCE_CORE \
+            --target 0x2D5DF0:MATCH_CLOCKED_SAMPLE_EVENT_DISPATCH_HELPER \
+            --target 0x4D930:SHOT_EVENT_TICK_PHASE_METADATA_WRITER
           cat analysis/shot-outcome/native-target-call-summary.json
       - uses: actions/setup-java@v4
         with:

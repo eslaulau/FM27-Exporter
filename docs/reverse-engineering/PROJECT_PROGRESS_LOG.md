@@ -2528,3 +2528,18 @@ The native string/RTTI scan is not sufficient to identify the ball integrator. P
 2. Does `0x42D5DF0` construct/dispatch a ball-kick sample, merely publish a generic movement sample, or do both depending on context?
 3. Is there a caller path where the same base object is demonstrably a native match-ball instance (constructor/vtable/RTTI/common-base proof)?
 4. Only if a ball-specific object path is proven, trace its state update, contact/collision, goalkeeper response and goal-line/shot-result decisions. Do not infer these from profiler strings or event type names.
+
+
+## 2026-11-28 — 收敛角色搜索 caller、动作输出父链与球路径核心候选（Run #461528）
+
+六条 workflow 已完成并下载核对：history ring 15266606123；spatial behavior 15266179645；sample fields 15266302868；position commit 15266581274；movement commit 15266600632；native sim/ball trace 15266930230。
+
+新增机器调用证据：0x492A2B0 的两个直接 caller site（0xBEDCB、0xBF14E）都位于 0xBC560–0xC09A5；0x485CA40 在 0x485CAB6 调用 0x4862CB0；0x4862CB0 再调用候选验收器 0x4915090 和 action-output dispatcher 0x4863C40；dispatcher 调用 0x4911C10 构造四浮点动作输出。尚无直接证据证明该输出已提交根 player 当前坐标或 +0x150..+0x15F cache。
+
+球路径字符串 match_ball_path 的 RIP-relative xref 位于 0xBA78FC，所属函数 0xBA0690–0xBAA5D9。该函数是 ball-path 核心候选，现阶段只有字符串引用证据，尚未证明具体物理积分或最终进球判定。
+
+0x3E4E0 的反编译确认在 match subscriber 条件满足时直接调用 FUN_1842D5DF0(plVar15,7)，即 DLL RVA 0x2D5DF0；这不是此前 workflow 中的 0x42D5DF0。事件类型 7 与订阅者仍待解码。
+
+本轮已提交下一轮分析改动：位置线新增 0xBC560、0x485CA40、0x4862CB0 seeds 并修复 caller label priority；射门/球线新增 0xBA0690、0x2D5DF0、0x4D930 seeds，修正 XG_SHOT_DATA 误导性标签，并对 0x42D5DF0 明确标为未验证候选。
+
+下一轮唯一优先问题：解出 0xBC560 两个方向搜索调用的参数和门控；解出 0x4862CB0 动作输出 buffer 的接收者；解出 0xBA0690 的实际数值计算与输出消费者，并追踪 0x2D5DF0 的事件订阅者。

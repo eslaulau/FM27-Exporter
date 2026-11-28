@@ -26,10 +26,10 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
     private final LinkedHashSet<Long> callees=new LinkedHashSet<>();
 
     {
-        targets.put(0x4c01760L,"XG_SHOT_DATA_EVENT_RECORD_WRITER");
-        targets.put(0x498d400L,"XG_SHOT_EVENT_VALUE_PROVIDER_UNRESOLVED");
-        targets.put(0x4d1f0L,"XG_SHOT_EVENT_CONTEXT_BUILDER");
-        targets.put(0x1691c0L,"XG_SHOT_EVENT_PAYLOAD_FINALIZER");
+        targets.put(0x4c01760L,"SHOT_EVENT_RECORD_WRITER");
+        targets.put(0x498d400L,"SHOT_EVENT_CLOCK_PHASE_VALUE_NORMALIZER");
+        targets.put(0x4d1f0L,"SHOT_EVENT_CONTEXT_BUILDER");
+        targets.put(0x1691c0L,"SHOT_EVENT_PAYLOAD_FINALIZER");
         targets.put(0x164680L,"SHOT_TARGET_REGION_CLASSIFIER");
         targets.put(0x164870L,"SHOT_TARGET_REGION_SUBCLASSIFIER");
         targets.put(0x4d480L,"SHOT_EVENT_CONTEXT_INDEX_LOOKUP");
@@ -38,20 +38,23 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x166400L,"TEAM_STAT_QUEUE_WRITER");
         targets.put(0x42d2440L,"BALL_KICK_SAMPLE_EVENT_OBJECT_RELEASE_CALLBACK");
         targets.put(0x3e4e0L,"GENERIC_MATCH_CLOCKED_TIME_POSITION_SAMPLE_WRITER");
-        targets.put(0x42d5df0L,"UBALL_KICK_SAMPLE_EVENT_PUBLISHER_CANDIDATE");
+        targets.put(0x42d5df0L,"ALTERNATE_BALL_SAMPLE_EVENT_HELPER_UNVERIFIED");
         targets.put(0x19edd0L,"PLAYER_DIRECTIONAL_SPACE_PREDICTOR_B");
         targets.put(0x5dbd0L,"MATCH_TICK_PLAYER_SAMPLE_ORCHESTRATOR");
         targets.put(0x42ddc80L,"SET_PIECE_ATTEMPT_EVENT");
         targets.put(0x28d6e30L,"SET_PIECE_OUTCOME_EVENT");
-        targets.put(0x1b6490L,"XG_SHOT_DATA_SLOT_A");
-        targets.put(0x28d6f60L,"XG_SHOT_DATA_SLOT_B");
-        targets.put(0x28d6fb0L,"XG_SHOT_DATA_SLOT_C");
+        targets.put(0x1b6490L,"SHOT_EVENT_DATA_SLOT_A");
+        targets.put(0x28d6f60L,"SHOT_EVENT_DATA_SLOT_B");
+        targets.put(0x28d6fb0L,"SHOT_EVENT_DATA_SLOT_C");
         targets.put(0x481a6a0L,"ADVANCED_SHOT_ZONE_SPATIAL_PROCESSOR");
         targets.put(0x47e44c0L,"DIRECTION_SPATIAL_CALCULATOR");
         targets.put(0x48a6e20L,"OPPONENT_PREDICTED_POSITION_HELPER");
         targets.put(0x47f1e70L,"PLAYER_TIME_POSITION_SAMPLE_HELPER");
         targets.put(0x47c5350L,"MATCH_STATE_MACHINE_DISPATCHER");
         targets.put(0x42d3910L,"MATCH_PLAYER_MOVEMENT_TICK_DRIVER");
+        targets.put(0xba0690L,"MATCH_BALL_PATH_STRING_REFERENCE_CORE");
+        targets.put(0x2d5df0L,"MATCH_CLOCKED_SAMPLE_EVENT_DISPATCH_HELPER");
+        targets.put(0x4d930L,"SHOT_EVENT_TICK_PHASE_METADATA_WRITER");
     }
 
     private void loadRanges() throws Exception {

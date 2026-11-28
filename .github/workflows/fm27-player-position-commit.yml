@@ -77,7 +77,10 @@ jobs:
             --target 0x92CC70:DIRECTION_SEARCH_HELPER_A \
             --target 0x92CEB0:DIRECTION_SEARCH_HELPER_B \
             --target 0x800C40:DIRECTION_SEARCH_PHASE_HELPER \
-            --target 0x8B2CD0:DIRECTION_SEARCH_CONTEXT_BUILDER
+            --target 0x8B2CD0:DIRECTION_SEARCH_CONTEXT_BUILDER \
+            --target 0xBC560:PLAYER_ROLE_DIRECTION_SEARCH_CALLER_ORCHESTRATOR \
+            --target 0x485CA40:CANDIDATE_ACTION_PIPELINE_UPSTREAM \
+            --target 0x4862CB0:CANDIDATE_TO_ACTION_OUTPUT_PIPELINE
           cat analysis/position-commit/native-target-call-summary.json
       - name: Set up Java 21
         uses: actions/setup-java@v4
