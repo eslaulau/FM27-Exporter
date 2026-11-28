@@ -1863,3 +1863,15 @@ No external direct caller is yet in the current Ghidra target graph because 0x30
 4. Continue role branches in 0x48BC3F0 using exact TSV mappings, following the output candidate/action bitmask into consumers. Do not infer these as numeric scoring or distance coefficients.
 5. Keep ball velocity/acceleration, collision/contact, goalkeeper save and goal-line outcome math open; no true ball physics integrator has yet been confirmed.
 
+
+
+### Sample-ring Run #3 — 新增 0x30890 精确调用者追踪（已启动）
+
+- Workflow：[MATCH_BALL History Run #3](https://github.com/eslaulau/FM27-Exporter/actions/runs/46145957244)，当前运行中。
+- 目标新增：0x30890（time-indexed sample/history stream writer）、0x17D6260、0x479AEB0、0x479CC50、0x2A94950、0x299E640、0x4AB70。
+- 目标优先级：将 history sample ring writer 与同一类 sample field consumers 提到 Ghidra caller 列表前部，避免大量泛化 displacement hit 抢占 160 函数反编译名额。
+- Workflow commit：ea97ca4d1c53fcb9315f22dc882ca00c9ea1de8c。
+- Ghidra caller-priority commit：3393cfb20382241e5711acf68923a7e13de0f16e。
+- 目标：通过 0x30890 的直接调用者和 0x4AB70 等候选函数的相同基址/同一历史 ring 结构访问，确定该 history object 的真实类身份及数据来源；若最终是球员轨迹样本而非 MATCH_BALL，则修正命名，不把它误当成球物理。
+- 共享 DecompileMovementXrefFunctions.java 的优先级变更也触发了相邻 spatial/movement/native-ball 工作流重跑：Runs 46145962049、46145962041、46145962034 均已 queued；以各自最新成功 Artifact 为准，不与当前 history run 混用。
+
