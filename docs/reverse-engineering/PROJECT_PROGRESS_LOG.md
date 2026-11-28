@@ -1609,3 +1609,47 @@ TEAM slot/phase tactic records → 0x72B20 选择/刷新 → IP/OOP 64-bit tacti
 - 精确 targets：0x104760、0x1043B0、0x42F6660、0x42F72A0、0x49812D0、0x72B20、0xF8050，以及已确认的 0x103A10/0x2B05590。
 - 目标：把 64-bit IP/OOP snapshot masks 映射到具体 managed role/duty compact IDs，并确认三个 refresh caller 的执行时机。
 
+
+
+### Player Spatial Behavior Run #7：三个角色快照刷新调用者已反编译
+
+- Workflow：[Player Spatial Behavior Run #7](https://github.com/eslaulau/FM27-Exporter/actions/runs/46143364637)，success。
+- Artifact：15262364438，2,530,496 bytes；SHA-256 4e16c5fbc93ac28760c6bbdd3f4df0853e0378e8575f039d6a4fff9b1394a139。
+- 同一轮又核对了 Run #7 Role Duty Source Trace Artifact：15262966180，63,985 bytes；SHA-256 53e76e28b6a8645b126549bbbe0af22b0fe3ab4d7a91bddccb411027d14f594a。
+
+**A. 三个刷新 caller 的执行顺序：**
+- 0x42F6660 选中 side/slot 和 player 后，按 TEAM+0x1938+slot*0x48 取 IP slot record，按 TEAM+0x1FBC remap 后从 TEAM+0x1C58+mapped_slot*0x48 取 OOP record；在 site 0x42F6898 调 0x103A10(player, IP, OOP)，紧接 site 0x42F68BC 调 0x72B20，再进入 PLAYER_SPATIAL_CONTEXT_PARAMETER_BUILDER 和 0x48B68D0 等空间/行为路径。
+- 0x42F72A0 在另一类 player refresh/copy 分支上，于 site 0x42F76A3 调 0x103A10(player, saved player phase records +0x1278/+0x1350)，紧接 site 0x42F76AB 调 0x72B20，之后继续进入 0x48B68D0、0x707690、0x7F2120 等运动/空间处理。
+- 0x49812D0 在团队/球员 slot population loop 内两次调用 0x103A10（sites 0x4981FBB、0x49848DF），并在不同 slot refresh 分支调用 0x72B20（sites 0x4982011、0x4982243、0x4984963）；其中激活 player slot 后写 +0x23C6=1、+0x23F1=slot，再刷新空间上下文。
+
+这证明 compact role/duty ID 的赋值/刷新紧邻后续空间行为计算，不是只在球员创建时执行一次。
+
+### IP/OOP compact role/duty 转换表已版本化
+
+此前 Unified Native Engine Analysis 的完整 native-score Ghidra 输出已含 converter bodies：
+- 0x104760：1,374 bytes，IP role/duty primary decoder；
+- 0x1043B0：890 bytes，OOP role/duty secondary decoder。
+
+这两个函数没有单独 PE .pdata 条目，但其完整函数体已在 unified native-score trace 中解出，并由 derive_role_duty_compact_ids.py 生成 104-row exact mapping table。专门 workflow 的首次 fallback 不应被当作完整函数体：其 37/50-byte truncated output 见下文已明确作废。
+
+新增版本化映射文件：
+- [FM27_27.1.1_RoleDutyCompactIds_20261128.tsv](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_RoleDutyCompactIds_20261128.tsv)
+- Commit：aa1d6bc3cf2bb41a06e9a6921a9a577e1bbea3fa。
+
+**关键转换规则：**
+- IP role：0x104760 对 mask 中的单一角色位做精确匹配；返回 IP compact ID 0x01..0x33（no-role 0），未识别组合返回 0。
+- IP duty：Defend 0x200000→0x5B；Stopper 0x2000000→0x5C；Covering 0x4000000→0x5D；Support 0x400000→0x5E；Attack 0x800000→0x5F；Float 0x400000000→0x60。
+- OOP role：0x1043B0 使用独立 ID 段 0x34..0x5A，分别覆盖门将、清道夫门将、门线门将、中卫及职责变体、边后卫/翼卫、后腰、中场、前腰、边前卫、边锋和中锋。
+- OOP duty：Defend 0x200000→0x5B；Support 0x400000→0x5E；Attack 0x800000→0x5F；Stopper/Covering/Float 对应 mask 在该转换函数中都 fall through to 0。这个结论只限定 0x1043B0 映射表，不扩大为游戏 UI 的通用限制。
+
+### Run #8 / #9：无 .pdata 多分支 converter 的函数体恢复修正
+
+- Run #8 Workflow：[Role Duty Source Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46144035317)，success，Artifact 15262704472。
+- 首版 bounded linear fallback 只在第一个 RET 停止，分别创建 IP/OOP converters 37/50 bytes，不完整，明确作废。
+- 修正 commit daec403c3dbdc7261d999403749f9f1008dd2fd5。
+- 新版不在线性代码流中遇到第一个 RET 即截断，而是使用 Ghidra DisassembleCommand 的 follow-flow 地址集合收集所有可达 switch 分支，再剔除与相邻已定义函数重叠的区间。
+- 修正 commit 5fa66a276e18c6660f429143fbcb6380cc8628ea。
+- Run #9 Workflow：[Role Duty Source Run #3](https://github.com/eslaulau/FM27-Exporter/actions/runs/46144284102)，当前执行中；以该轮验证 0x104760/0x1043B0 能否独立重建为完整 1,374/890-byte 函数体。
+
+详细角色/职责来源与行为链更新见 [PlayerSpatialBehavior Sections 21–22](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，报告 Commit 7fded6b1cfc7280fef745268a6c8bd1a3d0a689b。
+
