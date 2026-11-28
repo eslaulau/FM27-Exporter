@@ -27,6 +27,13 @@ public class DecompileNativeTargetSeeds extends GhidraScript {
         seeds.put(0x2B05590L,"MATCH_PLAYER_TACTIC_STATE_COPY");
         seeds.put(0x3AD90L,"PLAYER_SPATIAL_CONTEXT_PARAMETER_BUILDER");
         seeds.put(0x3BAF0L,"PLAYER_SPATIAL_CONTEXT_PARAMETER_SMOOTHER");
+        seeds.put(0x104760L,"IP_ROLE_DUTY_COMPACT_ID_CONVERTER");
+        seeds.put(0x1043B0L,"OOP_ROLE_DUTY_COMPACT_ID_CONVERTER");
+        seeds.put(0x42F6660L,"PLAYER_TACTIC_SNAPSHOT_REFRESH_CALLER_A");
+        seeds.put(0x42F72A0L,"PLAYER_TACTIC_SNAPSHOT_REFRESH_CALLER_B");
+        seeds.put(0x49812D0L,"PLAYER_TACTIC_SNAPSHOT_REFRESH_CALLER_C");
+        seeds.put(0x72B20L,"PLAYER_SLOT_PHASE_TACTIC_REFRESH");
+        seeds.put(0xF8050L,"MATCH_PLAYER_INSTANCE_INITIALIZATION");
     }
 
     private void loadRanges() throws Exception {
