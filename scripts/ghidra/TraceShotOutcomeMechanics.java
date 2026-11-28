@@ -31,6 +31,10 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x4d1f0L,"XG_SHOT_EVENT_CONTEXT_BUILDER");
         targets.put(0x1691c0L,"XG_SHOT_EVENT_PAYLOAD_FINALIZER");
         targets.put(0x164680L,"SHOT_TARGET_REGION_CLASSIFIER");
+        targets.put(0x164870L,"SHOT_TARGET_REGION_SUBCLASSIFIER");
+        targets.put(0x4d480L,"SHOT_EVENT_CONTEXT_INDEX_LOOKUP");
+        targets.put(0x4c01a80L,"SHOT_EVENT_PLAYER_LINK_UPDATE");
+        targets.put(0x42dae40L,"SHOT_EVENT_CONTEXT_UPSTREAM_CALLER");
         targets.put(0x166400L,"TEAM_STAT_QUEUE_WRITER");
         targets.put(0x42d2440L,"BALL_KICK_SAMPLE_EVENT_OBJECT_RELEASE_CALLBACK");
         targets.put(0x3e4e0L,"PLAYER_TRAJECTORY_SAMPLE_BUILDER_A");
