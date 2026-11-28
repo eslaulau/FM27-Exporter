@@ -2279,3 +2279,48 @@ Prioritize seeds for field source provenance:
 - 0x472F270 and 0x47C8520: confirm direction sample index and the second call parameter via disassembly.
 
 Do not repeat field scan if the artifact is still available. Use its xref TSV as Ghidra input and explicitly seed the functions above. Then trace writer(s) of +0x6C/+0x228 and whether these are fields on the same MATCH_PLAYER base.
+
+## 2026-11-28 — Sample field Run #2: rejected stack-frame false positives; targeted true-object candidates
+
+### Run #2 Artifact
+- Workflow: [Player Spatial History Dataflow Run #2](https://github.com/eslaulau/FM27-Exporter/actions/runs/46148612717), success.
+- Artifact: 15264708746, 764,945 bytes; SHA-256 b35a048b25475ddce604fc7f1d45129f010bdbff723ae4f618549c77e90ee0e7.
+- Local unpack: /mnt/data/fm27_spatial_history_run2/spatial-history-decompilations.txt, spatial-history-xrefs.txt.
+- Ghidra decompiled the exact prior sample reader/action consumers plus candidate field-source functions, including 0x30F5AE0, 0x26D1E90 and 0xB886E0.
+
+### 1. Critical false-positive rejection
+Raw displacement-based scans reported many writes to +0x228 and +0x6C. Instruction-level operand inspection shows:
+- 0x30F5AE0: writes such as `mov dword ptr [rbp+0x228], 0x50746370`, and subsequent local status/number writes; all 0x228 hits use RBP as stack-frame base. These are local variables / stack-allocated data, not proven MATCH_PLAYER writes.
+- 0x26D1E90: 120 writes to [rbp+0x228], setting values including -1, loop indices and small flags; all use RBP and are stack-frame/local-object writes. Ghidra decompilation timed out on this 106 KB function. Do not classify it as a player direction-index writer.
+- 0xB886E0: the +0x6C writes/reads all use RBP and form a local integer/control field; not a MATCH_PLAYER+0x6C writer.
+These three high-count candidates are explicitly downgraded to stack/local-structure false positives for the target player fields. Never use count of an offset displacement alone as evidence.
+
+### 2. New object-base candidates for direction and sample scalar fields
+The partial sample-field artifact shows functions where the same non-stack base register is used for current XY and +0x228, or +0x6C and player position. These are the next candidates to verify with Ghidra caller/class context:
+- 0x70A070: RSI accesses +0x140 and +0x228 (writes to +0x228 and accesses another object at +0x228); likely context/field-writer candidate, not yet named.
+- 0x80B2E0: RSI writes +0x228; base identity not yet known.
+- 0x821BD0: RCX writes +0x140/+0x144/+0x228; object initializer candidate.
+- 0x3FC0940: RSI reads/writes +0x228 and reads/writes +0x140; candidate.
+- 0x3FC42A0: RDI reads/writes +0x228 and +0x140; candidate.
+- 0x26844B0: RDI reads player-position-like +0x140/+0x144 and writes +0x6C; scalar writer candidate.
+- 0x8479A0: RBX writes +0x6C while reading +0x140; candidate.
+- 0x42D2DD0: RSI writes +0x140 and +0x6C; candidate.
+- 0x268B330: R12 writes +0x140/+0x144/+0x228/+0x6C; candidate.
+- 0xD1E740: RSI writes +0x228 while reading +0x140; candidate.
+All remain candidates until their base pointer is proven to be MATCH_PLAYER (e.g. access to +0x280 match pointer, +0x22D8 role, +0x1BB0 record, or a known caller passing an actual MATCH_PLAYER pointer).
+
+### 3. Run #3 targeted re-decompile in progress
+To avoid repeating the broad 57 MB field scan, exact seed targets were added to TraceSpatialHistoryDataflow.java and the caller-priority matcher:
+- 0x70A070, 0x3FC0940, 0x3FC42A0, 0x26844B0, 0x821BD0, 0x80B2E0, 0x8479A0, 0x42D2DD0, 0x268B330, 0xD1E740, plus previous sample/action targets.
+- Seed script commit: 55dbfa71b0a315905f10366aa1dfb7d89452976e.
+- Caller priority commit: 4b616cd79354daa6ce337a2c440b4d7f560aef21.
+- Workflow: [Player Spatial History Dataflow Run #3](https://github.com/eslaulau/FM27-Exporter/actions/runs/46149407147), currently running.
+- The shared Ghidra script commit also triggered independent reruns: spatial behavior 46149420588; sample field scan 46149420578; native sim/ball trace 46149420576; final position commit 46149420573; history-ring caller trace 46149420595; movement commit 46149420608. Re-query and use their own artifacts; no cross-run result mixing.
+
+### 4. Next tasks after Run #3
+1. Verify whether 0x70A070 / 0x3FC0940 / 0x3FC42A0 / 0x26844B0 etc. dereference an actual MATCH_PLAYER pointer or a caller-supplied player. Treat all as unresolved otherwise.
+2. For +0x228, trace writer source and correlate with the confirmed consumer chain: 0x472F270 reads selected 0x20-byte sample entry +0x14 as a 16-bit direction index; 0x2B08730 reads MATCH_PLAYER+0x228 as a short direction input to 0x185890DA0.
+3. For +0x6C, only claim a numeric scalar input: 0x2B08730 adds +0x6C-derived scalar lanes, and 0x4911C10/0x4865900 compare it (times global scale 0x184C594D0) against movement-record +0x1BB8. Do not rename +0x6C as speed or stamina until writer/attribute mapping proves it.
+4. Verify output path of 0x4911C10 and cache writer 0x2AFB290. No direct current-position commit from the sample ring to +0x140/+0x144 is proven yet.
+
+Do not repeat the broad field scan. The correct next move is object-base and caller proof for these exact candidates.
