@@ -2070,7 +2070,7 @@ The 0x47C8520 and 0x47F5280 functions are proven direct callers, but the broad 1
 ### 新的 sample dataflow 专线：从历史环追到样本生产者/读取者
 
 - 新脚本：scripts/ghidra/TraceSpatialHistoryDataflow.java，commit 2a009c1af52f78bde6a569bac50278d159abf0c7。
-- 新 Workflow：[Player Spatial History Dataflow Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147100000)，用于精确反编译 seed functions、它们的 caller 和 direct callees。
+- 新 Workflow：[Player Spatial History Dataflow Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147314148)，用于精确反编译 seed functions、它们的 caller 和 direct callees。
 - 目标函数：0x2B08730（当前 tick 16-byte sample builder）、0x4914F00（player time-position reader）、0xC6BC0（spatial sample adjuster）、0x30890（history ring writer）、0x30E00（ring reset）、0x3F870（sample conflict resolver）、0x47BA760（history advance）、0x47C8520、0x47F5280、0x4AB70、0x61660 和 0x4856010。
 - 目标是沿同一 player pointer、current match tick、+0x1BB0 accepted record 和 sample vector，验证 candidate/handoff → sample history → sample reader 的字段级流向；不重复 59 MB displacement scan。
 - Workflow commit：74d5c07845893fa41aa47b20911a740eaf00050e。
