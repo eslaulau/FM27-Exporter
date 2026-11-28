@@ -1085,3 +1085,66 @@ vtable 的引用出现在 `0x3E4E0)、`0x19EDD0)、`0x5DBD0)；这三处才是�
 3. 以 MATCH_BALL / ball velocity / ball position 真实读写者为锚，定位每 slice 的球状态积分、接触/碰撞、门将拦截和越线结果；
 4. 同步对照 0x5DBD0 与 0x61660/0x19EDD0/0x3E4E0 的同一 player pointer、tick 和 sample index，确认候选运动记录如何被状态机消费。
 
+
+
+## 2026-11-28：Native Ball Trace Run #1 — false-positive cleanup and high-value player spatial calculator
+
+### Ball/match string trace result
+
+- Native simulation / ball trace Run #1：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46139378029)，success。
+- Artifact `15261181409`，940,341 bytes；SHA-256 `477bb0ad2df628bbced01cbb062a7af1caa53ba49c7837c0d6c3a56bf02e67b1`。
+- String scan：13 target terms, 37 string hits, 89 RIP-relative code xrefs, zero static data-section string pointers.
+- `MATCH_BALL::iterate_one_slice` at RVA `0x5205224) and `iterate_one_slice` at `0x5205230) have no direct code xrefs in this build; no method body has been identified from that string.
+- `simatch::MATCH::play` at `0x4F93A46) has one reference at `0x47C57FA) inside the `0x47C5350) state machine's assertion/debug branch; this is not the MATCH::play implementation.
+- `match_ball_path` at `0x4DEFB48) is referenced from `0xBA0690), a 40,777-byte settings registry initializer; it's a configuration key, not physics.
+- `ball_position` and `ball_velocity` strings have no code xrefs.
+- Therefore **no true ball-slice integrator, ball velocity solver, collision, goalkeeper save, or goal-line result function has yet been confirmed**.
+
+### Main value from this run: 0x4769EB0 spatial candidate generator
+
+RVA `0x4769EB0), body 41,653 bytes, currently has a high-confidence player spatial/directional candidate generation role:
+- reads player current XY `+0x140/+0x144);
+- creates a relative vector to a slot-dependent tactical reference in associated team/match data around `+0x153F8 + 0x1A0 + slot*0x60);
+- quantizes normalized geometry with `0x1858B6748) (360-unit angle domain);
+- reads match tick `+0x154EC) and invokes time-indexed history helper `0x47BA760);
+- uses deterministic pseudo-random state update `state * 0x5851F42D4C957F2D + increment);
+- combines direction/radius lookup `0x185890D98) to build many candidate offsets;
+- evaluates candidate points through `0x47797E0`, `0x47643B0), `0x4746E70), `0x4748AD0), `0x4774360) and other helpers;
+- constructs 0xD0-byte candidate records, scores with local score around `+0x1FC), stores a best candidate around context `+0x470), and appends records into a buffer around `+0x540) with count `+0x548).
+
+The exact semantics of that 0xD0 record and the shared object at `+0x6D60/+0x6D64) are still unresolved. The MATCH_BALL type-name reference does not on its own prove this is a ball physics function.
+
+### 0x47797E0 trajectory interpolation / candidate evaluation helper
+
+- Reads player movement-history samples using ring metadata around `+0x160/+0x170/+0x180), current index `+0x200), sample time `+0x208), interpolation fraction `+0x204).
+- Samples are 0x20-byte stride, with current/next tick interpolation.
+- Uses match tick `+0x154EC), computes Euclidean distance and angle with `0x1858B6748), and writes an angular-difference field around its output structure `+0x70).
+- Reads associated coordinates from `+0x6D60/+0x6D64), but pointer identity is not proven.
+
+Classification: time-indexed position interpolation / trajectory evaluator, called by `0x4769EB0); not a confirmed ball-state integrator.
+
+### 0x48DAFB0 tactic/phase movement candidate gate
+
+- Reads player current XY `+0x140/+0x144), movement state `+0x1BB4), movement candidate record `+0x1BB0) via `0x48B2CD0), role/phase records `+0x1350/+0x1278), match phase `+0x1556A), tick `+0x154EC), side/orientation.
+- Uses tactic/PI flag words from `param_1+0x4D4) or `+0x49E), with many masks including `0x4000`, `0x3323`, `0x3FE0`, `0x60`, `0x7C`; these are not yet all mapped to specific PI/role UI labels.
+- Applies match-state, time-window, spatial-distance, opponent/player relationship and boundary conditions.
+- Writes eligibility/reason flags into caller output `param_5+0x40), including `0x1000`, `0x20080`, `0x20180).
+
+Classification: player movement/action candidate role/phase/tactic eligibility gate. This is the clearest current path connecting tactical flags to spatial action candidate acceptance, but exact enum meanings remain to be mapped.
+
+### Other high-priority behavior candidates
+
+- `0x48CF7A0` (42,965 bytes): position/phase behavior gate, many position/tick fields.
+- `0x48B2CD0` (15,359 bytes): candidate movement-record filter, reads `+0x23E0), phase and OOP fields.
+- `0x48BC3F0` (21,028 bytes): role/tactic/slot spatial processing, reads compact role IDs and slot remap.
+- `0x4785150` (22,052 bytes): phase/movement state helper.
+
+Detailed report: [PlayerSpatialBehavior Run #1](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，Commit `b506a902a3d53dffc3bc0f51ccca236ca970804d`。
+
+### New focused behavior workflow
+
+- Workflow：[Player Spatial Behavior Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46139910958)，currently running.
+- It scans CALL/JMP/static pointer references to `0x4769EB0)、`0x47797E0)、`0x4785150)、`0x48DAFB0)、`0x48CF7A0)、`0x48B2CD0)、`0x48BC3F0)、`0x47BA760)、`0x19EDD0)、`0x3E4E0)、`0x47E44C0)、`0x48A6E20)、`0x4863C40)、`0x4911C10) and decompiles their prioritized callers.
+- Script commit for caller priority: `64c38553b6e7edbb68bc7baf140bc7873b2abc42`; workflow commit `b3ede20d97ee78ed948d5108bff71a71b8116e0c`.
+- The new workflow is dedicated to connecting spatial candidate generation to role/phase/PI gates and subsequent action output; no extra full-package string sweep.
+
