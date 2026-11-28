@@ -2543,3 +2543,24 @@ The native string/RTTI scan is not sufficient to identify the ball integrator. P
 本轮已提交下一轮分析改动：位置线新增 0xBC560、0x485CA40、0x4862CB0 seeds 并修复 caller label priority；射门/球线新增 0xBA0690、0x2D5DF0、0x4D930 seeds，修正 XG_SHOT_DATA 误导性标签，并对 0x42D5DF0 明确标为未验证候选。
 
 下一轮唯一优先问题：解出 0xBC560 两个方向搜索调用的参数和门控；解出 0x4862CB0 动作输出 buffer 的接收者；解出 0xBA0690 的实际数值计算与输出消费者，并追踪 0x2D5DF0 的事件订阅者。
+
+## 2026-11-28 — Run 46153576348: 26 generic sample callers recovered; UBallKickSample is an event channel
+
+Run [46153576348](https://github.com/eslaulau/FM27-Exporter/actions/runs/46153576348) completed success; Artifact `15267395387`. Focused Ghidra imported native Capstone direct CALL xrefs for `0x3E4E0` and `0x42D5DF0`.
+
+- Native scan: 172 candidate functions decoded, 342 confirmed CALL/JMP sites.
+- `0x3E4E0`: 26 direct call sites imported across 23 unique caller functions.
+- `0x42D5DF0`: 13 direct call sites.
+- `SCANNER_CALLERS_IMPORTED=39`; `CALLERS_DECOMPILED=28`.
+
+`0x3E4E0` receives a sample-context object whose `+0x4F) points to match, reads match tick `+0x154EC), takes a four-float spatial vector and a scalar, scales/normalizes X/Y deltas, quantizes direction through LUT `0x1858B6748`, and maintains a match-clocked `0x40)-byte sample ring. It is a generic spatial/time sample writer, not a proven ball integrator.
+
+On a conditional branch it publishes `UBALL_KICK_SAMPLE_DATA::EVENT_T`: checks match subscriber list `+0x15588), subscriber flag `entry+0x44 & 0x80), creates payload with RTTI `0x185205250), magic `0x426c4b7300000000) and scalar `param_5), then calls `0x42D5DF0(list,7,event)`. `0x42D5DF0` is the generic dispatcher: checks `1 << event_id` bit and invokes listener vtable `+0x10`. Event subscriber/callback implementations remain unmapped; the event name alone does not prove the ring context is MATCH_BALL.
+
+New object-identity correction: clone/relocation routine `0x28D3D80` remaps `match+0x153C8` by indexing cloned team player arrays using target object's `+0x2CF` and `+0x23C7`, confirming this is a player/player-derived actor pointer, not ball. Thus `0x19EDD0` is player/actor spatial prediction context, not proof of ball physics.
+
+`0x42DBA60` reads a MATCH_PLAYER-shaped first parameter (`+0x140/+0x144) XY, `+0x280) match, `+0x23C7) side, `+0x2CF) phase, `+0x21C4) stats) and supplies a separate sample-context parameter `param_4` to `0x3E4E0`; ownership of param_4 is unresolved. Targeted upstream trace [46154099511](https://github.com/eslaulau/FM27-Exporter/actions/runs/46154099511) is running.
+
+Movement output edge: [Run 46153936976](https://github.com/eslaulau/FM27-Exporter/actions/runs/46153936976), Artifact `15267101180`, contains `0x4863C40` action-output builder candidate, calling `0x4911C10)/`0x4915090`; one static pointer at `.xcode:0x1825D158` labels it `MOVEMENT_DECISION_ACTION_OUTPUT_DISPATCHER`. Its caller and position-cache receiver remain unresolved.
+
+Detailed address-level record: [Position cache / candidate handoff report, sections 17+](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md#17-run-46153576348-26-caller-recovery-and-uballkicksample-event).
