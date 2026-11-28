@@ -1304,3 +1304,48 @@ Run #2 将 0x48B68D0 的角色/职责分支与真实 MATCH_PLAYER 对象连接�
 这使角色/职责数值几何路径有了强对象身份：role/duty 与 phase record、movement record、candidate gate、current XY 都来自同一个 MATCH_PLAYER 上下文，而不是无关对象的偏移碰撞。报告新增 Section 13，Commit abdc619db57f7133f9ccb608ae9e6c40cc420f95。
 
 下一轮优先找 MATCH_PLAYER+0x1168 的写入/复制函数，统计四后卫 IP、防守中场、边后卫/翼卫、中前场角色在 0x48B68D0 中触发的不同常数/几何分支。
+
+
+### Player Spatial Behavior Run #3：确认候选接受后实际写入 MATCH_PLAYER+0x1BB0
+
+- Workflow：[Player Spatial Behavior Run #3](https://github.com/eslaulau/FM27-Exporter/actions/runs/46140745259)，success。
+- Artifact：15260849168，1,331,577 bytes；SHA-256 2b3a8cff222d17fddc12a14980c08a0d34e3ec851be2f95234c0b75c4c6c6027。
+- Native scan：33 targets、144,876 runtime functions、320 decoded candidates、909 confirmed CALL/JMP sites、33 static pointer hits；Ghidra decompiled 68 selected callers。
+
+**A. 同一 match tick 内的调用边**
+- 0x5DBD0 → 0x61660：sites 0x5E050、0x5FC1C；
+- 0x61660 → 0x48ACFD0：site 0x6180D；
+- 0x48ACFD0 另有来自 0x4865900、0xB1370、0xB8700、0x48ABB00、0x4917C20、0x498E580 的多处直接调用，是共享 candidate acceptance/output helper。
+
+**B. 0x61660 的实际写入已从伪代码确认**
+1. 根据双方 team 的有效时间窗与当前 match tick +0x154EC 选择 player 对象 lVar10；
+2. 初始化一个栈上 0xD0-byte candidate/result record；
+3. 调用 0x48ACFD0(player, candidate/phase context, history/time context)；
+4. 返回值为 -1 时，本分支不提交；
+5. 返回值不为 -1 时：
+   - 计算 360-unit wrapped direction；
+   - 取方向/偏移表 0x185890DA0 调整候选 XY 与辅助向量；
+   - 调用 0x47F2120 和 0x4707AA0 进行空间/历史后处理；
+   - 将完整 0xD0 bytes 复制到 MATCH_PLAYER+0x1BB0；
+   - 写 MATCH_PLAYER+0x1C64 = 0x72；
+   - 写 MATCH_PLAYER+0x1C44 = accepted candidate index；
+   - 更新 MATCH+0x15450 + (index % 0x1E0) 环形计数。
+
+因此现在已经直接证明：match tick candidate → acceptance helper → postprocess → persistent MATCH_PLAYER movement record。不再只是字段共现或函数名推断。
+
+**C. 候选生成和记录提交的两条分支**
+- 方向/几何支路：0x474DE70 → 0x474F370 → 0x475E750 → 0x4769EB0 → 0x47797E0；
+- tick 接受/提交支路：0x5DBD0 → 0x61660 → 0x48ACFD0 → (+0x47F2120 / 0x4707AA0) → MATCH_PLAYER+0x1BB0；
+- 中央状态 builder 也会调用共享 acceptance helper：0x4865900 → 0x48ACFD0；
+- 0x4856010 会调用 0x148310 和 0x4865900。
+
+**证据边界：**0x61660 的 0xD0 record 与 0x4769EB0 的候选 record 大小相同、语义域相符，但还没有直接证明两者是同一条数据指针/同一份记录；要继续看 0x48ACFD0 本体、输入输出和共享 buffer 来源，不能提前合并为一条链。
+
+详细报告：[PlayerSpatialBehavior Run #1 Sections 14–15](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，报告更新 Commit 3148d3a42efaf9abdf8bc6c530499fe42ed3f5e4。
+
+### 角色/职责对象与 acceptance helper 的下一轮目标
+- 已确认 MATCH_PLAYER+0x1168 指向 role/duty context；+0x8 为 role compact ID，+0xC 为 duty compact ID。
+- 已证明 role/duty 值能改变 0x48B68D0 的几何参数。
+- 下一轮定位 MATCH_PLAYER+0x1168 的 writer/initializer，并对四后卫 IP 中卫、边后卫/翼卫、防守中场、中前场的 role/duty 数值分支作表格化覆盖。
+- 同时直接反编译 0x48ACFD0，明确 -1 拒绝条件、返回 index 语义、候选结构字段读写，以及其是否接受/复制 0x4769EB0 产生的候选。
+
