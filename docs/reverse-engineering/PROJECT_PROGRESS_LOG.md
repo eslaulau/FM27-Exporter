@@ -2324,3 +2324,44 @@ To avoid repeating the broad 57 MB field scan, exact seed targets were added to 
 4. Verify output path of 0x4911C10 and cache writer 0x2AFB290. No direct current-position commit from the sample ring to +0x140/+0x144 is proven yet.
 
 Do not repeat the broad field scan. The correct next move is object-base and caller proof for these exact candidates.
+
+## 2026-11-28 — Position cache and candidate-handoff dataflow follow-up
+
+Reference report: [FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md)
+
+The following workflows, previously listed as running at the end of the prior log entry, are now confirmed successful:
+- Spatial history dataflow Run #3: [46149407147](https://github.com/eslaulau/FM27-Exporter/actions/runs/46149407147), Artifact `15265500981`.
+- Position commit trace: [46149420573](https://github.com/eslaulau/FM27-Exporter/actions/runs/46149420573), Artifact `15265211161`.
+- Player spatial behavior trace: [46149420588](https://github.com/eslaulau/FM27-Exporter/actions/runs/46149420588), Artifact `15265745391`.
+- Movement commit trace: [46149420608](https://github.com/eslaulau/FM27-Exporter/actions/runs/46149420608), Artifact `15265255605`.
+- Native simulation / ball trace: [46149420576](https://github.com/eslaulau/FM27-Exporter/actions/runs/46149420576), Artifact `15264744567`.
+
+### Confirmed position cache application path
+Machine CALL xrefs confirm:
+- `0x42D3910` CALLs `0x2AFB290` at `0x42D4C4C`.
+- `0x42D58E0` CALLs `0x2AFB290` at `0x42D5BEB`.
+
+In `0x2AFB290`, the function traverses the match player-pointer array at `match+0x138`, count `match+0x72E`. A state/time-gated path checks player `+0x208` against match tick `+0x154EC`. When `-1 < player+0x208 < match tick`, two qword copies update the active block:
+- `player+0x140..+0x147 <- player+0x150..+0x157`
+- `player+0x148..+0x14F <- player+0x158..+0x15F`
+
+Correction to any shorthand that called this `+0x150/+0x154`: the two source qword starts are `+0x150` and `+0x158`; overall source region is `+0x150..+0x15F`. The producer is not yet found. Do not equate this routine with the full movement trajectory generator or a Unity Transform update.
+
+### Confirmed but separate candidate handoff
+`0x5DBD0` calls `0x61660`; accepted-path logic in `0x61660` calls `0x48ACFD0`, constructs a four-float spatial output using `0x185890DA0`, calls `0x47F2120` and `0x4707AA0`, copies a `0xD0` record to player `+0x1BB0`, and writes candidate/state fields `+0x1C44` and `+0x1C64=0x72`. This does not prove that the `+0x1BB0` record generates the `+0x150..+0x15F` cache block; keep both chains separate until the producer/consumer link is traced.
+
+`0x48ACFD0` calls `0x48ADC70` and `0x494AA30`; the latter is a 12,244-byte time-indexed candidate-index resolver that reads match tick, player coordinates and phase/time context. Exact candidate formula/weights remain open.
+
+### Tactic input state writer
+`0x103A10` copies phase role/duty context and invokes `0x104760` / `0x1043B0` to write compact IP/OOP role-duty IDs at player offsets `+0x22D8/+0x22DC` and `+0x22E0/+0x22E4`. Behavior consumers already read these compact IDs. Its incoming receiver/player identity remains to be proven; IP and OOP compact-ID namespaces remain distinct.
+
+### Targeted follow-up committed
+- Added `+0x150` and `+0x158` cache-block head/tail labels to `scripts/engine_analysis/scan_native_match_player_fields.py` (commit `131512a622dcb543bc90d1f8dc716cfd02e12529`).
+- Added focused decompilation targets `0x4C80`, `0x48ACFD0`, `0x48ADC70`, `0x494AA30`, `0x47F2120`, and `0x4707AA0` to `TracePlayerPositionCommit.java` (commit `f2c7a5aa678cc1338bc5e866629faf61122f179b`).
+- Active targeted runs: [Position Commit 46151111444](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151111444) and [Sample Field Trace 46151106928](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151106928). Other workflows were triggered because they share the field-scan script; their results must be checked independently and not mixed.
+
+### Next
+1. Identify real MATCH_PLAYER writers of `+0x150` and `+0x158` using same-base-register and caller/object-identity proof.
+2. Verify whether `0x4C80` is an actual current-player XY writer.
+3. Decompose `0x494AA30` into candidate index, temporal window, spatial threshold and conflict gates.
+4. Connect candidate/action output to the cache writer only after direct dataflow evidence. No tactic effectiveness conclusions yet.
