@@ -1184,3 +1184,24 @@ Detailed report: [PlayerSpatialBehavior Run #1](https://github.com/eslaulau/FM27
 - 新加精确 targets：`0x475E750)、`0x487BFE0)、`0x48B68D0)、`0x4856010)、`0x4865900)、`0x483CDD0)、`0x4850710)、`0x48EFBC0)、`0x497DC20)。
 - 目标：确认方向候选生成和 role/PI spatial gate 分别由哪条 match/player/tick pipeline 进入；确认输出如何流到 `0x61660)、`0x4911C10) 或 `0x2AFB290) 的位置状态更新。未做全量扫描。
 
+
+
+### 战术指令位掩码初步映射：native gate ↔ managed PlayerInstruction enum
+
+在同一包的 `il2cpp/dump.cs`（TypeDefIndex 248）中，`PlayerInstruction` 枚举为 0–42。native movement gate 从 active phase records `MATCH_PLAYER+0x1350/+0x1278` 读取大块 bit mask。
+
+此前独立 native 函数已验证：
+- `PI_TAKE_FEWER_RISKS=4) ↔ `0xA79A0` 检查 bit `0x10`；
+- `PI_CROSS_OFTEN=5)、`PI_CROSS_LESS_OFTEN=6) ↔ `0xA7D20` 检查 mask `0x60)；
+- 另有 ID 2 的直接关联证据。
+
+因此当前 spatial gate 的 mask 可以按位拆解为候选 instruction IDs：
+- `0x4000` → bit14 → `PI_DRIBBLE_LESS)；
+- `0x3FE0` → bits5–13 → Cross Often/Less Often、Cross From Deep/Byline、Near/Far/Centre/Target Man、Dribble More；
+- `0x3323` → bits0,1,5,8,9,12,13 → PI_NONE、Pass Shorter、Cross Often、Cross From Byline、Near Post、Target Man、Dribble More；
+- `0x7C` → bits2–6 → Pass More Direct、Take More/Fewer Risks、Cross Often/Less Often；
+- `0x60` → bits5–6 → Cross Often/Less Often。
+
+其中 4/5/6 位有独立 native gate 验证；ID2 有先前相关验证；其他位目前为“按同一 bitset 表示推导”的强假设，需要 Run #2 反编译具体分支确认字段身份后才升级为最终结论。详细映射已写入 PlayerSpatialBehavior 报告 Section 9。
+
+**战术意义边界：**现在能把一部分 native movement gate 的掩码候选对到具体个人指令枚举，但尚未证明对应指令会提高某种跑位/进球表现；必须继续追该位如何影响候选生成和输出，再用模拟/赛季数据验证。
