@@ -2376,3 +2376,45 @@ Correction to any shorthand that called this `+0x150/+0x154`: the two source qwo
 - 它与 `0x4914F00(player+0x80, tick)` 的时间位置样本 reader 形成 writer→reader 方向的连接；`0x2B08730` 消费该历史样本并与方向 LUT、球员 scalar 组合成四 float sample vector。样本单位及所有 slot 规则仍待解码。
 - 专项报告补充： [Position Cache / Candidate Handoff](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md)。
 - 核心规则：offset 相同不代表对象成员相同；所有字段解释必须先还原 base pointer。后续 `+0x150/+0x158` 缓存字段扫描必须证明基址为 MATCH_PLAYER 根对象，而非 `player+0x80` 内嵌子对象。
+
+
+## 2026-11-28 — Movement record decision gates, role ID map and next spatial consumers
+
+Reference: [Position Cache / Candidate Handoff report](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md), sections 8–11.
+
+### 0x4915090 candidate record decision gate
+
+Movement Record Consumer Run [46151106991](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151106991), Artifact `15265522744`, confirms `0x4915090` reads player accepted movement record `+0x1BB0`, current XY `+0x140/+0x144`, state `+0x1C64`, candidate index/time `+0x1C44/+0x1C3C`, sample/time context and match tick `+0x154EC`. It is a decision/validation reader that returns pass/fail and fills a caller output record; it does not write final XY.
+
+Directly observed gates:
+- one-shot/re-entry flag `param_5+0x10 & 0x100` and eligible player-state codes;
+- candidate index/time relative to player time `+0x200`, counters `+0x1E40/+0x1E48` and match tick;
+- Euclidean distance between accepted record XY `+0x1BB0/+0x1BB4` and side-selected tactical anchor `match+0x153F8+0x1A0+side*0x60`, compared with global threshold `0x184F84A78`;
+- two related-player candidate conflicts using `param_6[0x26]`, `param_6[0x2C]`, their state/index/time and thresholds `0x184C609A4` / `0x184C594D0`;
+- phase/side-dependent pitch-boundary checks via match `+0x1556A/+0x15560`, and in some branches future samples at tick +4/+8/+12;
+- additional veto helpers including `0xB8700` and `0x782B90`.
+
+The precise units of global thresholds are unknown; do not label them metres/yards. `0x4911C10` consumes this decision output for action-output construction and `0x4863C40` dispatches output, but their buffer still has no proven direct connection to root player active XY/cache writer.
+
+### 0x4936080 multi-sample ranker
+
+`0x4936080` is a 53,578-byte function that initializes multiple 16-byte candidate slots, builds several direction indices from spatial points and reference coordinates using `0x1858B6748`, normalizes scaled deltas when they exceed internal X/Y limits (~150/~200 scan units), and branches on candidate phase/tick/state/side/team relations. It constructs candidate-space/time output slots with score/constraint metadata. Total scoring formula and priority comparison remain open; internal constants are not yet mapped to UI instructions.
+
+### Role/duty compact-ID map completed
+
+Unified native engine Run [46151106940](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151106940) completed success, Artifact `15265973374`. Verified map summary:
+- 103 enum entries; 100 mapped; 3 zero fallbacks.
+- IP helper `0x104760`: 56 explicit mappings.
+- OOP helper `0x1043B0`: 42 explicit mappings.
+- IP duties include Defend `0x5B`, Stopper `0x5C`, Covering `0x5D`, Support `0x5E`, Attack `0x5F`, Float `0x60`.
+- IP/OOP role-duty compact IDs are distinct namespaces; never copy IDs between phases.
+
+### Next targeted trace
+
+Added four seeds to `TracePlayerPositionCommit.java`, commit `690023e58e2dbc19741f4d7690198297580e73a8`:
+- `0x497C730`: post-arbitration spatial/candidate reader (reads current position and candidate-related fields);
+- `0x492A2B0`: reads current XY and IP role ID `+0x22D8` through same RDI base register;
+- `0x49263E0`: position/time/phase context reader candidate;
+- `0x48A8440`: accepted movement record spatial consumer.
+
+Workflow [46151996390](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151996390) is running. The hotspot workflow [46151106952](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151106952) is also still in Ghidra decompilation and has not uploaded its artifact; do not report its results as complete.
