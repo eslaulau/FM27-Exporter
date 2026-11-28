@@ -2136,3 +2136,38 @@ This establishes that accepted movement record and current-tick spatial sample c
 Prioritize 0x4911C10 (movement action output builder; reads 0x4914F00 at three sites), 0x4865900, 0x4874AC0 and 0x48CF7A0 (candidate/phase stages reading tick-position samples), 0x47DC370/0x47E44C0/0x4936080 (other callers of 0xC6BC0), and 0x472F270 (direction index getter).
 Also scan precise MATCH_PLAYER readers/writers for +0x6C and +0x228, which feed 0x2B08730. These are unresolved source fields; do not yet label them speed or facing.
 No broad native string sweep or 59 MB history-ring displacement scan should be repeated. Focus on action-output sample reads, direction index and the two source fields.
+## 2026-11-28 — Recovery checkpoint: sample vector construction and next field-source trace
+
+### New Run #1 findings consolidated
+- 0x4914F00 reads time-indexed MATCH_PLAYER spatial samples through component MATCH_PLAYER+0x80. It chooses between a 4-entry inline ring (+0x100, 0x20 stride) and a heap-backed sample array (+0xF0, 0x20 stride), using requested tick, current match tick (+0x154EC), and time boundaries +0x180/+0x188.
+- 0x2B08730 obtains that sample, reads direction index from MATCH_PLAYER+0x228, adds direction/offset vector from 0x185890DA0 + index*0x10, and adds a four-lane scalar contribution derived from MATCH_PLAYER+0x6C times constant 0x184C609A4. Result: four-float per-player spatial sample.
+- 0xC6BC0 reads MATCH_PLAYER current XY +0x140/+0x144, match phase/side, tactical anchor around MATCH+0x153F8 +0x1A0+slot*0x60, and direction LUT 0x185890DA0. It applies phase/side/position/distance/angle gates and returns a four-lane direction adjustment scaled by one of two global constants. Units remain unknown.
+- 0x47C8520 resolves the selected MATCH_PLAYER from MATCH team/slot arrays, reads the player tick sample via 0x4914F00, gets a direction index from 0x472F270, obtains the adjustment from 0xC6BC0, adds the vectors, and writes the result to the per-player history ring 0x30890.
+- 0x47F5280 in event/state values 5/6 builds a 16-byte current-tick sample with 0x2B08730, seeds the ring via 0x30890(weight=0), and copies MATCH_PLAYER+0x1BB0 (0xD0 bytes) into downstream movement/action processing.
+- 0x4914F00 has 32 direct CALL sites across 21 caller functions; notably 0x4911C10 calls it 3 times, 0x4865900, 0x4874AC0 and 0x48CF7A0 also call it. 0xC6BC0 has 7 direct callsites across six functions, including 0x47C8520, 0x47DC370 (twice), 0x47E44C0 and 0x4936080.
+- Spatial History Dataflow Run #1: [Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147314148), success; Artifact 15264461536, 286,582 bytes; SHA-256 a376718f2e16c28be251f6758c079ff98f4bc9bf8116fa2b31abb861d0221a9b.
+
+### Next exact run: source fields + action output consumer
+- Added field labels to scan_native_match_player_fields.py for player +0x6C, +0x80, +0x140, +0x144, +0x208, +0x228, +0x1BB0, +0x1BB4 and +0x2350. These are candidate labels, to be confirmed from shared base register and caller class context.
+- Scanner update commit: 9712e40ccee103850fa482d9bc48b330960ba356.
+- Added Ghidra decompilation priority for these fields and the sample/action consumers: fe24e5311210125afa967176f15f5da9988b18da.
+- Added extra exact seeds to TraceSpatialHistoryDataflow.java: 0x4911C10 (action output builder), 0x4865900, 0x4874AC0, 0x48CF7A0, 0x47DC370, 0x47E44C0, 0x4936080, 0x472F270, 0x4917C20 and 0x47BEB40. Commit 415652f49df40f4f83e3fef7051477ad7b5d103b.
+- New workflow [Player Sample Source Field Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147977708), currently queued; workflow commit 9f0e1a5ab6dfccc26a65d2f0c05dfdde0e445803.
+
+### Important current running jobs
+Because shared Ghidra/field scripts trigger multiple path-filtered workflows, these runs are in parallel. Check their exact run IDs before replacing or starting duplicates:
+- Player Sample Source Field Run #1: 46147977708 (queued).
+- Spatial History Dataflow updated caller/decompiler priority rerun: 46147950762.
+- Player Spatial Behavior run: 46147950673.
+- Native simulation/ball trace rerun: 46147950669.
+- Candidate-to-movement commit trace rerun: 46147950666.
+- Movement record consumer field rerun: 46147894349.
+- Additional package/hotspot/parameter analysis workflows were automatically triggered by the field scanner commit: 46147894262, 46147894236, 46147894231. Do not treat these as new independent project milestones unless their outputs add relevant evidence.
+
+### Next priority
+1. Retrieve run 46147977708; inspect actual base-register reads/writes for +0x6C, +0x80, +0x228, +0x2350 and +0x1BB0. Verify whether the same MATCH_PLAYER base is used; no semantic naming without this proof.
+2. Decompile 0x4911C10 and follow its three 0x4914F00 reads into the 4-float action output and decision/acceptance result. Check whether any read sample pointer is the same player+0x80 component.
+3. Decompile 0x472F270 to determine how the direction index is generated and stored at player+0x228.
+4. Compare 0x47C8520's output and 0x47F5280's seeded sample with 0x2AFB290's cache-to-active-position copy (+0x150..+0x15F -> +0x140..+0x14F). No direct Transform commit is proven yet.
+
+Do not repeat the broad 59 MB history displacement scan. Do not call +0x6C speed or +0x228 facing until their writer/dataflow proves it. Ball-flight physics, collision, keeper save and xG formulas remain unresolved.
