@@ -71,13 +71,16 @@ jobs:
             --out analysis/ball-history-fields \
             --field 0x58:MATCH_BALL_HISTORY_TIME_BASE \
             --field 0x88:MATCH_BALL_HISTORY_VALID_FLAG \
-            --field 0xA0:MATCH_BALL_HISTORY_RING_HEAD             --field 0xA4:MATCH_BALL_HISTORY_RING_SAMPLE_INDEX \
+            --field 0xA0:MATCH_BALL_HISTORY_RING_HEAD \
+            --field 0xA4:MATCH_BALL_HISTORY_RING_SAMPLE_INDEX \
             --field 0xA6:MATCH_BALL_HISTORY_RING_COUNT \
             --field 0xA8:MATCH_BALL_HISTORY_RING_STATUS \
-            --field 0x6B0:MATCH_BALL_HISTORY_SAMPLE_SEQUENCE             --field 0x6C0:MATCH_BALL_SAMPLE_ENTRY_BASE \
+            --field 0x6B0:MATCH_BALL_HISTORY_SAMPLE_SEQUENCE \
+            --field 0x6C0:MATCH_BALL_SAMPLE_ENTRY_BASE \
             --field 0x6D0:MATCH_BALL_SAMPLE_ENTRY_TIME_OR_REFERENCE \
             --field 0x6D8:MATCH_BALL_SAMPLE_ENTRY_TIME_VALUE \
-            --field 0x6DC:MATCH_BALL_SAMPLE_ENTRY_AUXILIARY             --field 0x6E0:MATCH_BALL_SAMPLE_ENTRY_POSITION_VECTOR \
+            --field 0x6DC:MATCH_BALL_SAMPLE_ENTRY_AUXILIARY \
+            --field 0x6E0:MATCH_BALL_SAMPLE_ENTRY_POSITION_VECTOR \
             --field 0x6F0:MATCH_BALL_SAMPLE_ENTRY_WEIGHT_OR_FRACTION \
             --field 0x6F4:MATCH_BALL_SAMPLE_ENTRY_FLAGS
           cat analysis/ball-history-fields/ball-history-field-summary.json
