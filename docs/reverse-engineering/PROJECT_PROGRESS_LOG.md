@@ -2477,3 +2477,31 @@ Run [46151106952](https://github.com/eslaulau/FM27-Exporter/actions/runs/4615110
 - 将这些 target 的 incoming callers 设为优先 Ghidra 反编译对象。
 - 新增 0x92CC70、0x92CEB0、0x800C40、0x8B2CD0 helper decompilation seeds，追踪输出指针、角色评分输入和候选向量来源。
 - 保留 0x4C80 的嵌入式 player+0x80 component 身份，不再将该函数无条件标注为 root-player direct writer；同时追它的非零调用路径 0x42DDE90 和两个直接 caller 候选 0x33320/0x96270。
+
+
+## 2026-11-28 — Decoded 0x498D400: shot event clock/phase normalizer, not xG
+
+Run [46152699439](https://github.com/eslaulau/FM27-Exporter/actions/runs/46152699439) completed success; Artifact `15266760591`. Old superseded run `46152691333` was cancelled by the shot-workflow concurrency group.
+
+### Key correction
+
+The no-.pdata leaf `0x498D400` is now decoded (83 bytes). Its inputs are match context and a time value. It reads match phase/mode byte `+0x1556A`, flags `+0x15500`, `+0x15546`, `+0x1556C`, `+0xA38`, and an elapsed time scalar. It returns a phase-clamped time value, with branches corresponding to 45, 90, 46–90, 91–105, and 106–120 minute windows; some match/competition states override with `match+0x15546`. The precise semantic names of each phase enum remain to be verified from writers.
+
+It is therefore **not an xG probability/scorer**. Rename concept to `SHOT_EVENT_CLOCK_PHASE_VALUE_NORMALIZER`. `0x4C01760` passes one return into the team-event queue `0x166400` and stores another byte in the shot event payload. The `XG_SHOT_DATA` naming is not evidence that this helper computes xG.
+
+### New supporting mechanisms
+
+- `0x4D930` writes selected shot context record `+0x44 = match tick (+0x154EC)`, `+0x6C = phase time boundary/current minute encoding`, `+0x6D = sub-minute slice`. This independently confirms shot context has time/phase metadata.
+- `0x164870` is a 22-byte no-.pdata leaf called by `0x164680`; it checks absolute value of one coordinate component against `_DAT_184E2168C`. It is a secondary target/keeper region geometry threshold, not by itself enough to name a specific goal-mouth region.
+- `0x4C01A80` records at most 192 0x14-byte player-link slots, storing type `0x1E`, player side `+0x23C7` and phase `+0x2CF`.
+- `0x4D480` creates/looks up sorted tick-indexed event context records via `0xA2960`, writes current player XY or historical sample-ring XY, distance to side-selected tactical anchor, optional interpolated/extrapolated second XY and side/pitch flags. `0x4D930` appends tick/time metadata.
+
+### Current separation of shot mechanisms
+
+1. `0x481A6A0`: advanced shot-zone spatial record generator.
+2. `0x164680 → 0x164870`: target/keeper-relative geometric region bit classifier.
+3. `0x498D400`, `0x4D480`, `0x4D930`, `0x4C01A80`, `0x1691C0`: shot event time/phase, position context, player links and payload processing.
+
+Actual xG/shot-quality probability, ball trajectory physics, goalkeeper save response and goal/no-goal outcome calculation remain unresolved. Continue from the actual kick action and its ball-kick sample numerical outputs rather than further treating event metadata as a shot quality formula.
+
+Detailed evidence and address-level notes: [Position Cache / Candidate Handoff report, section 16](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md#16-run-46152699439-0x498d400-+-xg-label-correction).
