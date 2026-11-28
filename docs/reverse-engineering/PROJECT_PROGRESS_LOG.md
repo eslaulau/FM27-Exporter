@@ -2230,3 +2230,52 @@ Immediate sequence:
 2. Connect its record input to 0x61660 -> MATCH_PLAYER+0x1BB0, candidate selection at 0x4915090/0x4911C10, and candidate generation at 0x4769EB0 / role-dependent spatial output at 0x48BC3F0.
 3. Decode the source of player+0x6C, player+0x228, and the four-lane sample record only if needed to explain final position deltas.
 4. Once position commit is closed, move to the actual match-result path (shot/contact/outcome/goalkeeper/goal-line calculations), not more history-ring infrastructure.
+
+## 2026-11-28 — Player sample source fields partial Artifact: exact readers confirmed, source writers still open
+
+### Field scan Run #1 result
+- Workflow: Player Sample Source Field Run #1 [Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147977708). It was cancelled after the field scan step completed; Ghidra and caller scan were skipped. The partial Artifact is valid for native displacement/Capstone field-access evidence only.
+- Artifact: 15264497545, 5,731,776 bytes; SHA-256 72def6e6b9d38ee923d9897e1fba69fcc2c20a40adcb1ec875906df4b0e8874b.
+- Scan summary: 144,876 runtime functions; 63,794 candidates; 63,787 scanned; 57,481,700 bytes; 159,939 raw hits; 140,287 decoded field references; 58,348 unique functions.
+- Local files: /mnt/data/fm27_player_sample_fields_partial/player-sample-fields/match-player-field-xrefs.tsv and match-player-field-consumer-functions.tsv.
+
+### 1. Candidate writers/readers of player +0x6C and +0x228
+Selected field access results (not all base identities proven):
+- +0x6C: 3,061 decoded field accesses. High-volume functions include 0x4936080 (37 references, 36 reads + 1 write; largely base R14), 0x4865900 (13 reads, base R13/Rsi), 0x489DEA0 (18 mixed refs), 0x48EFBC0 (26 refs), 0x4886850 (18 refs), 0x491B350 (18 refs), 0x30F5AE0 (field-count cluster 26), and 0xB886E0 (53 references, 49 reads + 4 writes; all based on RBP).
+- +0x228: 4,708 decoded references. High-volume candidates include 0x30F5AE0 (154, 112 writes + 42 reads, largely RBP), 0x26D1E90 (122, 120 writes + 2 reads, RBP), 0x48DAFB0 (66 reads), 0x489DEA0, 0x48BC3F0 and 0x48C1650.
+- +0x2350: only 28 references, concentrated in 0x5DBD0, 0x19EDD0, 0x2B05590, 0x47C8520, 0x47E44C0, 0x42D3910 and a few others. This strongly supports a specialized per-player sample/tick metadata field, but exact field semantics still need caller-level confirmation.
+- +0x1BB0: 274 decoded references; high-use readers include 0x4936080, 0x4865900, 0x4915090, 0x4856010, 0x48B2CD0 and related candidate/action functions.
+
+These counts are raw per-offset candidates; the same displacement can occur in local stack objects or different classes. The next Ghidra pass must verify same-base register and class/caller context before promoting any offset to a MATCH_PLAYER semantic field.
+
+### 2. Exact action-builder evidence from Movement Record Consumers Run #2
+- Workflow: [Movement record consumers / field rerun](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147894349), success.
+- Artifact: 15264970454, 1,098,009 bytes; SHA-256 c37a8dbeb96853ae26a59a50b9ce7453f495158b8337f299d7c40f769860d3c1.
+- Local decomp: /mnt/data/fm27_moveconsumers_run2/movement-handoff-decompilations.txt; isolated sections: 184936080.txt, 1847e44c0.txt, 184865900.txt, 184911c10.txt.
+
+Confirmed in function 0x4911C10 (MATCH_PLAYER movement action output builder):
+- Reads player current four-coordinate context +0x140..+0x14F, active phase record and match tick.
+- Uses 0x4914F00 three times: one read for a next-tick sample (MATCH+0x154EC + 1) and additional reads in separate branch paths.
+- Reads current player short direction at +0x228, calculates wrapped difference in a 360-bin domain (0x168), and compares against angular thresholds 0x25 / 0x5A depending on state gates.
+- A conditional branch compares player scalar +0x6C times global constant 0x184C594D0 against candidate/record value +0x1BB8; on passing, it modifies the four-component output vector +4..+7 and candidate metadata. This confirms +0x6C is a numeric motion/candidate threshold input, but its writer and semantic name are unresolved; do not call it speed without proof.
+- The action builder therefore directly combines the tick-indexed sample reader with current direction and candidate-record thresholds. The samples are not merely event metadata.
+
+Confirmed in function 0x4865900:
+- It reads +0x6C, +0x80, +0x140/+0x144, +0x208, +0x228, +0x1BB0/+0x1BB4 and tactical fields in one large candidate-state function; it calls 0x4914F00 on player+0x80 at least once.
+- It compares player scalar +0x6C multiplied by 0x184C594D0 against movement-record value +0x1BB8 in a candidate eligibility branch, independently reinforcing the +0x6C/+0x1BB8 threshold relationship.
+
+### 3. Direction field result from 0x472F270
+- 0x472F270 repeats the sample-selection/clamping logic of 0x4914F00 but returns a 16-bit value at selected entry +0x14.
+- Since 0x4914F00 returns the 0x20-byte entry pointer and 0x2B08730 consumes its first 16 bytes as a four-float vector, the currently proven minimum entry layout is +0x00..+0x0F four floats and +0x14..+0x15 a 16-bit direction/heading-like index. +0x10..+0x13 and +0x16..+0x1F remain open.
+- 0x47C8520 calls both the reader and 0x472F270, then sends the latter result to 0xC6BC0. Ghidra omits the second formal argument to 0x472F270 in the caller decompilation, so call-site EDX must be checked before saying both use exactly the same tick.
+
+### 4. Next exact field-writer decomp pass
+Prioritize seeds for field source provenance:
+- 0x30F5AE0: large function with repeated writes to +0x228 and many other sample/tactic fields in one body.
+- 0x26D1E90: large function with 120 writes to +0x228 (many set to -1), possible reset/initializer.
+- 0xB886E0: +0x6C reader/writer with all 53 refs sharing RBP.
+- 0x4936080, 0x4865900, 0x489DEA0, 0x48EFBC0, 0x4886850, 0x491B350: behavior/candidate readers with multiple sample fields.
+- 0x4911C10: action builder to examine three 0x4914F00 call paths and output construction.
+- 0x472F270 and 0x47C8520: confirm direction sample index and the second call parameter via disassembly.
+
+Do not repeat field scan if the artifact is still available. Use its xref TSV as Ghidra input and explicitly seed the functions above. Then trace writer(s) of +0x6C/+0x228 and whether these are fields on the same MATCH_PLAYER base.
