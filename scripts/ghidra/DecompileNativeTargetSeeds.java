@@ -17,7 +17,12 @@ public class DecompileNativeTargetSeeds extends GhidraScript {
     private final LinkedHashMap<Long,String> seeds=new LinkedHashMap<>();
 
     {
-        seeds.put(0x48ACFD0L,"SHARED_CANDIDATE_ACCEPTANCE_OUTPUT_HELPER");
+                seeds.put(0x48ACFD0L,"SHARED_CANDIDATE_SAMPLE_RESOLVER_AND_OUTPUT_HELPER");
+        seeds.put(0x48ADC70L,"CANDIDATE_OUTPUT_RECORD_BUILDER");
+        seeds.put(0x494AA30L,"TIME_INDEXED_CANDIDATE_INDEX_RESOLVER");
+        seeds.put(0x98CE50L,"HISTORY_SAMPLE_VALIDITY_GATE");
+        seeds.put(0x98C940L,"HISTORY_SAMPLE_INDEX_RESOLVER");
+        seeds.put(0x47BA760L,"PLAYER_HISTORY_SAMPLE_ADVANCE");
     }
 
     private void loadRanges() throws Exception {
