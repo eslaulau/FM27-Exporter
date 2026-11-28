@@ -1393,3 +1393,28 @@ Run #2 将 0x48B68D0 的角色/职责分支与真实 MATCH_PLAYER 对象连接�
 这表明共享空间 processor 确实针对进阶中后卫、宽中后卫、内收边后卫、半后卫等四后卫/双后腰相关角色做差异化处理。暂时不能说哪个角色最强；下一轮要抽取各分支具体修改的向量分量、距离阈值、方向/样本参数，再用本地比赛引擎验证。
 
 详细记录见 PlayerSpatialBehavior 报告 Section 15，更新 Commit cca1b44b66c10a76824a28c80b4e67e9a351a07e。
+
+
+### 角色专属距离阈值新增：0x48EFBC0 / 0x48BC3F0
+
+从 Run #2 伪代码进一步确认：
+
+**0x48EFBC0**
+- 读取 MATCH_PLAYER+0x1168 role context 的 +0x8 compact role ID。
+- 识别 0x21 FreeRole、0x23 HalfBack、0x33 PlaymakingWingBack、0x2C InsideWingBack、0x10 BallPlayingGoalkeeper、0x31 NoNonsenseGoalkeeper。
+- 在一条角色门控路径中，基础距离参数为 35.0；role 0x10（带球门将）改为 45.0；role 0x31 走独立特殊路径。
+- 随后的 pitch anchor 距离比较又单独使用 15.0（role 0x10）与 30.0（非 0x10）两档。
+- 35/45 与 15/30 是同一 role-gated path 内的不同比较阈值，不能合并叫作一个移动半径。
+
+**0x48BC3F0**
+- 从 +0x22D8 role compact ID 上下文明确检查：
+  - 0x12 AdvancedCentreBack（进阶中后卫）；
+  - 0x16 BoxToBoxMidfielder（全能中场）；
+  - 0x2E BoxToBoxPlaymaker（全能组织核心）；
+  - 0x18 WideCentralMidfielder（宽中场）。
+- 0x12 有专门 mode/slot branch；0x16 与 0x2E 进入相关的侧向/槽位条件分支；0x18 选择 fVar15 的附加常量分支。
+- 函数使用球队半场/场地宽度和槽位参考点计算，属于角色敏感的战术空间几何，不是 UI 显示逻辑。
+
+当前已在多处原生计算函数明确看到四后卫相关角色：Advanced Centre-Back、Wide Centre-Back、Inside Full-Back、Inside Wing-Back、Playmaking Wing-Back、Half-Back，以及两种门将角色；其中已量化的数值参数目前主要集中在门将分支。普通 Full Back、Wing Back、Advanced Wing Back 仍需在其他函数/caller 中单独搜索。
+
+详见 PlayerSpatialBehavior 报告 Section 16，更新 Commit e93f40b7af061d5b12be5d23eee70dad033f23e4。
