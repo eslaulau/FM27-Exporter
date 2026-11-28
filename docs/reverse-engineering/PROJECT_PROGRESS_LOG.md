@@ -1481,3 +1481,12 @@ Run #4 共得到 10,667 个 +0x1168 displacement references，但多个写入命
 - Workflow 更新 path filters 与扫描阶段：commit 00dc53e9b1aa7180ad44f45ca4ee2bc0599a5435。
 
 下一轮以 +0x22D0 整块 writer、0x48ADC70 prepared candidate builder 和 0x494AA30 sample/index resolver 为主，不重复整个引擎扫描。
+
+
+### Player Spatial Behavior Run #5：接受器内部 helper + 正确 IP role/duty block writer（进行中）
+
+- Workflow：[Run #5 Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46142217816)，原生扫描及 +0x22D0 字段扫描成功，Ghidra 反编译进行中。
+- 本轮 exact seeds：0x48ACFD0、0x48ADC70、0x494AA30、0x98CE50、0x98C940、0x47BA760。
+- 角色/职责字段扫描新增 0x22D0 作为 16-byte IP role/duty context block；保留 +0x22D8/+0x22DC 两个 32-bit ID 字段；0x1168 已改为 unresolved。
+- 本轮目标：确认整块 0x22D0 的写入者（含 SIMD/16-byte copy）、0x48ADC70 的候选输出记录构造方式，以及 0x494AA30 的 sample/index resolve 规则。
+- 这轮不会再追 +0x1168 的“角色指针”假设；相关旧结论已在 PlayerSpatialBehavior 报告 Section 17 和本日志的 Run #4 correction 中明确作废。
