@@ -60,7 +60,14 @@ jobs:
             --target 0x3F870:MATCH_BALL_SAMPLE_CONFLICT_HELPER \
             --target 0x42D5DF0:BALL_KICK_SAMPLE_EVENT_EMITTER \
             --target 0x5DBD0:MATCH_TICK_SAMPLE_ORCHESTRATOR \
-            --target 0x61660:CANDIDATE_TO_PLAYER_STATE_HANDOFF
+            --target 0x61660:CANDIDATE_TO_PLAYER_STATE_HANDOFF \
+            --target 0x30890:MATCH_HISTORY_RING_SAMPLE_STREAM_WRITER \
+            --target 0x17D6260:HISTORY_SAMPLE_MULTI_CALLER_FUNCTION \
+            --target 0x479AEB0:HISTORY_SAMPLE_CONSUMER_CANDIDATE \
+            --target 0x479CC50:HISTORY_SAMPLE_CONSUMER_CANDIDATE \
+            --target 0x2A94950:HISTORY_SAMPLE_CONSUMER_CANDIDATE \
+            --target 0x299E640:HISTORY_SAMPLE_CONSUMER_CANDIDATE \
+            --target 0x4AB70:PLAYER_SPATIAL_HISTORY_SAMPLE_CALLER
           cat analysis/ball-history/native-target-call-summary.json
       - name: Scan MATCH_BALL history-ring field readers and writers
         shell: bash
