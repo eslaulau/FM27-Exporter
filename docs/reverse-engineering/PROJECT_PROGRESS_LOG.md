@@ -2505,3 +2505,26 @@ It is therefore **not an xG probability/scorer**. Rename concept to `SHOT_EVENT_
 Actual xG/shot-quality probability, ball trajectory physics, goalkeeper save response and goal/no-goal outcome calculation remain unresolved. Continue from the actual kick action and its ball-kick sample numerical outputs rather than further treating event metadata as a shot quality formula.
 
 Detailed evidence and address-level notes: [Position Cache / Candidate Handoff report, section 16](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md#16-run-46152699439-0x498d400-+-xg-label-correction).
+
+
+## 2026-11-28 — Focused 0x3E4E0 caller provenance / UBallKickSample event trace started
+
+The native string/RTTI scan is not sufficient to identify the ball integrator. Prior evidence remains:
+- `MATCH_BALL::iterate_one_slice` and `iterate_one_slice` have no direct code xrefs.
+- `ball_position` and `ball_velocity` strings have no code xrefs.
+- `match_ball_path` is a config key referenced from a settings-registry initializer, not a physics routine.
+- `0x3E4E0` is reused by player/tactical sample paths; it is not established as a ball-only integrator.
+- It has 26 direct CALL sites in the current static call scan. On one conditional branch it calls `0x42D5DF0` to publish a `UBALL_KICK_SAMPLE_DATA` event; the event name alone does not identify the object or establish ball physics.
+
+### Targeted follow-up
+
+- `scripts/ghidra/TraceShotOutcomeMechanics.java` now imports direct caller function RVAs from the Capstone `native-target-call-xrefs.tsv` for targets `0x3E4E0` and `0x42D5DF0`, so Ghidra will decompile callers even when the -noanalysis project has not populated incoming references. Commit `11ddb9fb4947285013d3d9bc685ab1fcaaeb487a`.
+- The generic sampler is relabelled `GENERIC_MATCH_CLOCKED_TIME_POSITION_SAMPLE_WRITER`; `0x42D5DF0` is a candidate event publisher seed, not yet classified. The workflow scan now includes it. Commit `d436a2daef6ed9d8e2a46a0f4598540382a64724`.
+- Workflow: [Shot outcome and ball-kick trace / 46153576348](https://github.com/eslaulau/FM27-Exporter/actions/runs/46153576348), currently running.
+
+### Specific questions to resolve from this artifact
+
+1. For each direct caller of `0x3E4E0`, what is the true base object type and where do its input XYZ/velocity vectors originate?
+2. Does `0x42D5DF0` construct/dispatch a ball-kick sample, merely publish a generic movement sample, or do both depending on context?
+3. Is there a caller path where the same base object is demonstrably a native match-ball instance (constructor/vtable/RTTI/common-base proof)?
+4. Only if a ball-specific object path is proven, trace its state update, contact/collision, goalkeeper response and goal-line/shot-result decisions. Do not infer these from profiler strings or event type names.
