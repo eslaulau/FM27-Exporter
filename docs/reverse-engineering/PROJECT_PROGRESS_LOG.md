@@ -2365,3 +2365,14 @@ Correction to any shorthand that called this `+0x150/+0x154`: the two source qwo
 2. Verify whether `0x4C80` is an actual current-player XY writer.
 3. Decompose `0x494AA30` into candidate index, temporal window, spatial threshold and conflict gates.
 4. Connect candidate/action output to the cache writer only after direct dataflow evidence. No tactic effectiveness conclusions yet.
+
+
+### 追加纠错：0x4C80 写的是 player+0x80 时间位置样本子对象
+
+- `0x42D3910` 在 `(match+0xAD0)&8` 条件下，从 `match+0x15360` 与 `match+0x15368` 取对象并调用 `0x42DDE90`。
+- `0x42DDE90` 读取对象 `+0x280` 的 match pointer、对象当前坐标 `+0x140/+0x144`，之后调用 `0x4C80(object+0x80, sample, direction/time_index)`。
+- 因此 `0x4C80` 的基址是 `MATCH_PLAYER+0x80` 的内嵌时间位置样本子对象。函数内写入的相对 `+0x140/+0x148/+0x150/+0x158` 换算成 MATCH_PLAYER 根对象偏移是 `+0x1C0/+0x1C8/+0x1D0/+0x1D8`。
+- 纠正分类：`0x4C80` 是球员时间位置样本子对象的初始化/写入路径，不是 MATCH_PLAYER 当前 XY writer，也不是 MATCH_PLAYER 根对象 `+0x150..+0x15F` 缓存块的 producer。
+- 它与 `0x4914F00(player+0x80, tick)` 的时间位置样本 reader 形成 writer→reader 方向的连接；`0x2B08730` 消费该历史样本并与方向 LUT、球员 scalar 组合成四 float sample vector。样本单位及所有 slot 规则仍待解码。
+- 专项报告补充： [Position Cache / Candidate Handoff](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md)。
+- 核心规则：offset 相同不代表对象成员相同；所有字段解释必须先还原 base pointer。后续 `+0x150/+0x158` 缓存字段扫描必须证明基址为 MATCH_PLAYER 根对象，而非 `player+0x80` 内嵌子对象。
