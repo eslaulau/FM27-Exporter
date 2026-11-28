@@ -1375,3 +1375,21 @@ Run #2 将 0x48B68D0 的角色/职责分支与真实 MATCH_PLAYER 对象连接�
 - 0x48ACFD0 的完整伪代码与 incoming callers；
 - MATCH_PLAYER+0x1168 的读/写引用表、写入函数列表及初始化路径；
 - 对已确认的角色/职责数值几何分支，补齐结构身份和写入来源。
+
+
+### 四后卫相关 IP 角色的更多 native 分支：0x48B68D0
+
+重新扫描 Run #2 的 0x48B68D0 伪代码，并与 Run #54 包内 native converter 0x104760 产生的 IP compact-ID 表对照，发现该函数还显式检查以下角色：
+
+- 0x12 = AdvancedCentreBack（进阶中后卫）：active phase record bit 0x10 置位时，进入 0x4814870 专门 helper 分支；
+- 0x30 = InsideFullBack（内收边后卫）：在 phase-record mask 0x60 清零且其他组合条件满足时，进入专门分支；
+- 0x23 = HalfBack（半后卫/拖后中场角色）：在 active flag word 的高位/符号位条件满足时触发专门分支；
+- 0x2F = WideCentreBack（宽中后卫）：在 auxiliary context/role 条件成立时，被显式排除于一个候选分支；
+- 0x10 = BallPlayingGoalkeeper（带球门将）：已量化出 10.973 → 5.4864 基准几何距离变化，并走专用系数表；
+- 0x31 = NoNonsenseGoalkeeper（清道夫门将）：选择与 0x10 不同的几何系数表。
+
+0x12/0x30/0x23/0x2F 的 compact ID 与角色名来自已验证的 native mapper 0x104760，不是按数值猜测；但这些角色目前只确认了专门控制流分支，尚未解出它们的具体偏移系数/方向变化。量化数值仅对 0x10 门将分支有直接证据。
+
+这表明共享空间 processor 确实针对进阶中后卫、宽中后卫、内收边后卫、半后卫等四后卫/双后腰相关角色做差异化处理。暂时不能说哪个角色最强；下一轮要抽取各分支具体修改的向量分量、距离阈值、方向/样本参数，再用本地比赛引擎验证。
+
+详细记录见 PlayerSpatialBehavior 报告 Section 15，更新 Commit cca1b44b66c10a76824a28c80b4e67e9a351a07e。
