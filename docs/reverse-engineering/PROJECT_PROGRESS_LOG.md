@@ -2418,3 +2418,10 @@ Added four seeds to `TracePlayerPositionCommit.java`, commit `690023e58e2dbc1974
 - `0x48A8440`: accepted movement record spatial consumer.
 
 Workflow [46151996390](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151996390) is running. The hotspot workflow [46151106952](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151106952) is also still in Ghidra decompilation and has not uploaded its artifact; do not report its results as complete.
+
+
+### 补充：0x4911C10 将候选验收结果转成四分量动作输出
+
+0x4911C10（13,028 bytes）首先调用 0x4915090 并按返回值更新调用上下文 param_5+0x10 的 0x200 状态位。随后基于内嵌历史样本上下文 player+0x80，调用 0x4914F00 读取 match tick+1 位置样本；必要时调用 0x47BA760 推进历史 ring。它比较样本、当前位置与候选点的二维距离，将坐标差缩放后使用方向 LUT 0x1858B6748 求方向索引，并在 0x168（360 index units）循环域内计算角度差，以 0x5B（91 index units）等阈值分支。多个分支将空间偏移与当前 XY 相加，写入调用者动作输出缓冲区 param_8[4]/[5]（目标 XY）；param_8[6]/[7] 为伴随的运动/向量分量。此函数构造动作输出，不直接写 MATCH_PLAYER 当前坐标，也未证明直接提交到 Transform。
+
+详见专项报告第 12 节。后续沿 0x4863C40 查动作输出接收者，并验证是否进入根 player 的缓存/位置写入路径。
