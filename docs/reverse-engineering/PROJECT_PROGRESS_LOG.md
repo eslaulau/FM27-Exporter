@@ -1287,3 +1287,20 @@ Run #2 的 0x48B68D0 伪代码中，读取 param_1[0x22D] 指向结构的两个�
 
 详见 PlayerSpatialBehavior 报告 Section 12，最新更新 Commit c01828a8e66c75a7aafa35c674fb3d44b43de672。
 
+
+
+### 角色/职责字段对象身份进一步确认：MATCH_PLAYER+0x1168
+
+Run #2 将 0x48B68D0 的角色/职责分支与真实 MATCH_PLAYER 对象连接起来：
+
+- 0x487BFE0 的第一个参数是 MATCH_PLAYER（同函数读取 +0x1350/+0x1278 active phase records、+0x23E0 候选资格门、+0x1BB0 movement record、+0x140/+0x144 当前 XY）。
+- 该函数把相同的 param_1 直接传给 0x48B68D0。
+- 0x48B68D0 读取 param_1[0x22D]，即 MATCH_PLAYER+0x1168 指针；再读取这个对象 +0x8 与 +0xC。
+- +0x8 中的 0x10/0x31，与 mapper 0x104760 的 IP role compact IDs 完全对应 BallPlayingGoalkeeper / NoNonsenseGoalkeeper。
+- +0xC 中的 0x5F/0x5E，与 IP duty compact IDs 完全对应 AttackDuty / SupportDuty。
+
+因此当前可以把 MATCH_PLAYER+0x1168 暂命名为 role/duty context pointer，其中 +0x8 为 role compact ID，+0xC 为 duty compact ID。其精确分配/初始化 writer 尚未定位，类名仍未知。
+
+这使角色/职责数值几何路径有了强对象身份：role/duty 与 phase record、movement record、candidate gate、current XY 都来自同一个 MATCH_PLAYER 上下文，而不是无关对象的偏移碰撞。报告新增 Section 13，Commit abdc619db57f7133f9ccb608ae9e6c40cc420f95。
+
+下一轮优先找 MATCH_PLAYER+0x1168 的写入/复制函数，统计四后卫 IP、防守中场、边后卫/翼卫、中前场角色在 0x48B68D0 中触发的不同常数/几何分支。
