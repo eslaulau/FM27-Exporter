@@ -1891,3 +1891,18 @@ This is a much stronger dataflow result than “role is tested”: compact roles
 
 Detailed report update: PlayerSpatialBehavior Section 26, commit f411d29d7e58f093922876c76b43d641b57c5350.
 
+
+
+### 0x48BC3F0 caller follow-through: role-selected output flows into tactical-anchor spatial comparisons
+
+Run #12's caller decomp confirms:
+- 0x48B68D0 calls 0x48BC3F0 at 0x48B6AC4 and receives its two computed spatial components in local fStack_e8/fStack_e4.
+- Depending on the active phase-record bit-0 condition, it either forwards this output to 0x48CF7A0 or retains it in its own candidate/context flow.
+- It then loads two side/slot-dependent tactical reference points around MATCH+0x153F8 +0x1A0/side-stride.
+- For each anchor it computes relative XY, normalizes/quantizes direction using 0x1858B6748 and calls 0x47C2EF0 to compare/evaluate the candidate/reference point.
+- The selection path is further gated by active phase flags, side, match phase and time.
+
+This strengthens the confirmed chain:
+compact role IDs + phase PI flags → 0x48BC3F0 candidate/action mode and 2D spatial output → 0x48B68D0 tactical anchor comparison / 0x48CF7A0 secondary processing.
+
+Still not proven: direct write to current position +0x140/+0x144, exact units of the anchor metric, or semantics of 0x47C2EF0's return. Detailed report Section 27, commit 3c5ddcea7b1cbe803e2ea26d963062e66a983070.
