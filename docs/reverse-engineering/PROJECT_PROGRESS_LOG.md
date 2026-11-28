@@ -1906,3 +1906,87 @@ This strengthens the confirmed chain:
 compact role IDs + phase PI flags → 0x48BC3F0 candidate/action mode and 2D spatial output → 0x48B68D0 tactical anchor comparison / 0x48CF7A0 secondary processing.
 
 Still not proven: direct write to current position +0x140/+0x144, exact units of the anchor metric, or semantics of 0x47C2EF0's return. Detailed report Section 27, commit 3c5ddcea7b1cbe803e2ea26d963062e66a983070.
+
+
+## 2026-11-28 — Recovery checkpoint: 0x30890 is used by a per-player spatial path; MATCH_BALL label downgraded
+
+This is the durable resume point for the current sample-ring investigation. The main project purpose remains unchanged: reverse engineer FM27 native player-behavior and match-result calculations, then reverse-design tactics from proven mechanisms.
+
+### 1. Run #3 direct CALL result — three real callers of 0x30890
+
+- Workflow: [MATCH_BALL History Run #3](https://github.com/eslaulau/FM27-Exporter/actions/runs/46145957244), success.
+- Artifact: 15263458848, 9,716,459 bytes.
+- SHA-256: d6ec56a864d90b1e6084b5bcd33bc22a0fd445f62ca3a11d4ed48af48e2971e5.
+- Native direct CALLs:
+  - site 0x4C113, caller 0x4AB70–0x4D1E8;
+  - site 0x47C8779, caller 0x47C8520–0x47C8A7E;
+  - site 0x47F5FFD, caller 0x47F5280–0x47F6741.
+
+### 2. First caller decoded: 0x4AB70 proves a player spatial use
+
+The body of 0x4AB70 uses MATCH_PLAYER-like fields:
+- current XY +0x140/+0x144;
+- active phase/tactic records +0x1350 and +0x1278;
+- player state byte +0x23DC;
+- match/team/peer context +0x280/+0x288/+0x290;
+- match phase +0x1556A and tick +0x154EC;
+- tactical anchor table based around MATCH+0x153F8 +0x1A0 + slot*0x60.
+
+It sets pcStack_98 to (char *)(param_1 + 0x23DC) and performs a substantial set of per-player spatial, phase, time, orientation and peer-player checks.
+
+At the end of a state branch, when *pcStack_98 != 0, it calls:
+
+    0x30890(param_4, param_4 + 0x170, param_6 + 0x10, *(float *)(param_6 + 0x90))
+
+Immediately afterwards it updates match time bookkeeping and clears a per-player output pointer at param_7 + 0x140.
+
+This proves 0x30890 is used from an actual per-player spatial/tactical processing path. It is not merely an orphaned utility found because its offsets happened to match the sample-ring scan.
+
+### 3. Corrected classification of the history ring
+
+The 0x30890 outer context contains:
+- inner history-ring pointer at *context;
+- match pointer at context[0x4F], from which it reads current tick +0x154EC;
+- ring header table at inner storage +0xA0, with 0x0C-byte segment descriptors;
+- sample sequence at +0x6B0;
+- 0x40-byte samples beginning at +0x6C0 + sequence*0x40;
+- valid flag at +0x88.
+
+The writer supports a reset/seed path and a nonzero update path:
+- reset/seed path calls 0x30E00 and initializes reference/time, auxiliary field, vector data, weight 1.0 and flags 0;
+- update path advances samples using 0x47BA760, caps historical advancement to four samples, selects a ring segment using +0xA4/+0xA6, calls 0x3F870 for conflict handling, and writes/merges sample entries containing vector/time/auxiliary/weight/flags.
+
+The field scan's previous labels MATCH_BALL_HISTORY_* were conveniences only. Offsets overlap across layouts. The caller evidence now proves at least one use from player behavior; it does not prove the ring is a MATCH_BALL object or a physical ball-flight path. Until RTTI / constructor / common-base references establish its class, use the neutral name:
+
+**MATCH-clocked spatial/history sample-ring writer (0x30890).**
+
+The independent 0x3E4E0 function can emit a UBallKickSample event to registered listeners, but the event name alone does not prove 0x30890 stores ball-only history. Do not merge those structures without proving common object and inner-ring pointer identity.
+
+Detailed report: [SpatialHistoryRing 0x30890 Run #3](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_SpatialHistoryRing_0x30890_Run3_20261128.md), commit 3abf3d353323b3e633b9ad633f2573d0ae3ac37a.
+
+### 4. Two caller bodies still need exact focused decompilation
+
+The 0x47C8520 and 0x47F5280 functions are proven direct callers, but the broad 160-function Ghidra priority list did not include their decompilation. A new small workflow now targets only 0x30890 incoming CALLs so it can decompile all three direct callers without repeating the 59 MB field scan or competing with thousands of generic offset matches.
+
+- Workflow: [Spatial History Ring Caller Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46146729841), currently running.
+- It reuses the exact direct caller scanner for target 0x30890 only.
+- It passes the resulting small xref table to Ghidra, which should decompile 0x4AB70, 0x47C8520 and 0x47F5280.
+- Workflow commit: 2c8eacb8975ddd3fc810d1a0ad6dba7b5b1f0206.
+- This is intentionally a focused caller trace; it does not repeat the broad offset scan.
+
+### 5. Next steps after Run #1 finishes
+
+1. Inspect argument construction in 0x47C8520 and 0x47F5280; identify whether they pass the same outer history context and inner ring pointer as 0x4AB70.
+2. Follow their callers one level up only if object provenance is not established.
+3. Cross-check the ring's constructor/reset helper 0x30E00, the generic updater 0x30890, the 0x3E4E0 trajectory/event builder and the 0x5DBD0 tick dispatcher. Keep them separate until common-base pointer evidence proves shared storage.
+4. If every 0x30890 caller is a player spatial/movement path, relabel the ring as player trajectory/history, not MATCH_BALL. If one verified caller passes a distinct ball context, document a shared generic ring helper with separate object instances.
+5. Continue the candidate-record join: 0x61660 writes MATCH_PLAYER+0x1BB0; 0x4856010 has a conditional 0xD0-byte downstream copy. Keep this record distinct from 0x4769EB0's ranked candidate and 0x48ADC70's 0xF0 prepared record until byte-level dataflow is proven.
+6. Continue role → candidate-mode → spatial output work from 0x48BC3F0 through 0x48B68D0 and 0x47C2EF0; do not call packed mode bits scores or distances without decoding their downstream meaning.
+
+### Guardrails
+
+- Do not infer a physical ball integrator from the strings MATCH_BALL, iterate_one_slice, UBallKickSample, or displacement labels.
+- Do not revive the withdrawn +0x22D0 role-pointer/radius hypothesis. Correct fields remain IP role/duty +0x22D8/+0x22DC, OOP role/duty +0x22E0/+0x22E4, and +0x22D0 is a distinct 16-byte spatial/context block.
+- No xG formula, ball velocity/acceleration solver, collision/contact, goalkeeper save or goal-line outcome formula has yet been proven.
+- Preserve the exact build baseline and record every new artifact/run in this log.
+
