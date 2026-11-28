@@ -2425,3 +2425,34 @@ Workflow [46151996390](https://github.com/eslaulau/FM27-Exporter/actions/runs/46
 0x4911C10（13,028 bytes）首先调用 0x4915090 并按返回值更新调用上下文 param_5+0x10 的 0x200 状态位。随后基于内嵌历史样本上下文 player+0x80，调用 0x4914F00 读取 match tick+1 位置样本；必要时调用 0x47BA760 推进历史 ring。它比较样本、当前位置与候选点的二维距离，将坐标差缩放后使用方向 LUT 0x1858B6748 求方向索引，并在 0x168（360 index units）循环域内计算角度差，以 0x5B（91 index units）等阈值分支。多个分支将空间偏移与当前 XY 相加，写入调用者动作输出缓冲区 param_8[4]/[5]（目标 XY）；param_8[6]/[7] 为伴随的运动/向量分量。此函数构造动作输出，不直接写 MATCH_PLAYER 当前坐标，也未证明直接提交到 Transform。
 
 详见专项报告第 12 节。后续沿 0x4863C40 查动作输出接收者，并验证是否进入根 player 的缓存/位置写入路径。
+
+
+## 2026-11-28 — Per-player movement gates and shot-event mechanics
+
+Detailed report: [Position Cache / Candidate Handoff report](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md), sections 13–15.
+
+### Run 46151996390: per-player movement orchestration
+
+Run [46151996390](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151996390) completed success; Artifact `15265954020`.
+
+- `0x489DEA0` (36,736 B) is a per-MATCH_PLAYER update orchestrator, direct caller `0x486699E`. It coordinates tick/time/sample-ring state, predictive candidate states, neighboring players and candidate validation. It directly calls `0x48A8440` (at `0x489F6E1`) and `0x497C730` (at `0x48A234A`, `0x48A33AD`, `0x48A46CC`).
+- `0x48A8440` checks accepted movement record `+0x1BB0`, current root XY `+0x140/+0x144`, candidate index/state/counters, phase PI record, match tick, history ring, pitch boundaries and neighbor records. It is a spatial/temporal candidate gate, not a coordinate writer.
+- `0x497C730` chooses phase PI data from `+0x1350` / `+0x1278`, checks PI masks `0x10/0x60/0x7C), candidate eligibility `+0x23E0), current XY, side-selected tactical anchor, candidate point, phase tick, pitch edge and neighbors. It emits combined result bitsets (including `0x800004200`, `0x80000C200`) that affect the caller candidate state; the bit semantics are not fully mapped.
+- `0x492A2B0` reads root player current XY and IP role compact ID `+0x22D8) through same RDI base; ID `0x21` maps to IP FreeRole and triggers a dedicated branch in its spatial parameter routine. Dynamic call owner is not yet identified; no claim on how the branch changes final movement.
+- `0x49263E0` reads time-position history, match tick, phase and space/role context, with projection/distance/temporal gates; dynamic owner remains unresolved.
+
+### Run 46151106952: native shot / event hotspots
+
+Run [46151106952](https://github.com/eslaulau/FM27-Exporter/actions/runs/46151106952) completed success; Artifact `15265763286`.
+
+- `0x481A6A0` processes spatial/phase/tick contexts and generates `ADVANCED_SHOT_ZONE_AREA_INFO` 0x30-byte records (vtable `0x4F81528`), appends to the match shot-zone collection and calls `0x4D1F0`. It is an advanced shot-zone spatial record processor, not established as xG or goal probability calculation.
+- `0x4C01760` updates team/player event-count fields and writes shot event/payload context, calls `0x498D400`, `0x166400`, `0x164680`, `0x1691C0` and related link/context helpers.
+- `0x164680` classifies a target/keeper-relative 2D point into 64-bit region flags; bit semantics still require mapping.
+- `0x1691C0` de-duplicates event payloads by player/team/side/type and tick window then dispatches through an event-owner virtual function.
+- `0x498D400` has no .pdata runtime-function row. Its two direct call sites from `0x4C01760` are verified, but the provider itself was not decompiled. It remains an explicit gap; no xG formula has been claimed.
+
+### Consolidated remaining gaps
+
+1. Close movement: follow `0x4911C10` output-buffer receiver to the root-player cache producer `+0x150..+0x15F`; keep nested `player+0x80` sample offsets distinct.
+2. Close results: recover `0x498D400` code and trace shot/ball trajectory, keeper interaction, and final goal/no-goal result.
+3. Only after these paths are closed, map quantitative outputs to role/PI/TI and validate against actual match/season outcomes before constructing tactics.
