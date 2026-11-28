@@ -37,7 +37,8 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x42dae40L,"SHOT_EVENT_CONTEXT_UPSTREAM_CALLER");
         targets.put(0x166400L,"TEAM_STAT_QUEUE_WRITER");
         targets.put(0x42d2440L,"BALL_KICK_SAMPLE_EVENT_OBJECT_RELEASE_CALLBACK");
-        targets.put(0x3e4e0L,"PLAYER_TRAJECTORY_SAMPLE_BUILDER_A");
+        targets.put(0x3e4e0L,"GENERIC_MATCH_CLOCKED_TIME_POSITION_SAMPLE_WRITER");
+        targets.put(0x42d5df0L,"UBALL_KICK_SAMPLE_EVENT_PUBLISHER_CANDIDATE");
         targets.put(0x19edd0L,"PLAYER_DIRECTIONAL_SPACE_PREDICTOR_B");
         targets.put(0x5dbd0L,"MATCH_TICK_PLAYER_SAMPLE_ORCHESTRATOR");
         targets.put(0x42ddc80L,"SET_PIECE_ATTEMPT_EVENT");
@@ -231,6 +232,49 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         }
     }
 
+    // The native Capstone pass sees direct CALL xrefs even when Ghidra's
+    // reference manager has not disassembled the caller yet. Import those exact
+    // caller RVAs so the focused pass can recover argument/object provenance.
+    private void collectScannerCallers(File outDir,PrintWriter summary) throws Exception {
+        File tsv=new File(outDir,"native-target-call-xrefs.tsv");
+        if(!tsv.isFile()) {
+            summary.println("SCANNER_CALL_XREFS_MISSING="+tsv.getAbsolutePath());
+            return;
+        }
+        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L));
+        int accepted=0;
+        try(BufferedReader br=new BufferedReader(new FileReader(tsv))) {
+            String line=br.readLine(); // header
+            while((line=br.readLine())!=null) {
+                String[] c=line.split("\\t");
+                if(c.length<8) continue;
+                if(!"CALL".equalsIgnoreCase(c[2])) continue;
+                long target;
+                long caller;
+                try {
+                    target=Long.decode(c[1]);
+                    caller=Long.decode(c[5]);
+                } catch(Exception ex) { continue; }
+                if(!focusTargets.contains(target)) continue;
+                long[] rg=rangeContaining(caller);
+                if(rg==null || rg[0]!=caller) {
+                    summary.println("SCANNER_CALLER_NO_EXACT_PDATA\tTARGET=0x"+
+                        Long.toHexString(target)+"\tCALLER=0x"+Long.toHexString(caller));
+                    continue;
+                }
+                Function cf=ensureFunction(caller,"SAMPLE_WRITER_CALLER_"+Long.toHexString(caller),summary);
+                if(cf!=null) {
+                    callers.put(caller,cf);
+                    summary.println("SCANNER_CALLER_IMPORTED\tTARGET=0x"+
+                        Long.toHexString(target)+"\tCALLER=0x"+Long.toHexString(caller)+
+                        "\tCALLSITE="+c[0]);
+                    accepted++;
+                }
+            }
+        }
+        summary.println("SCANNER_CALLERS_IMPORTED="+accepted);
+    }
+
     @Override protected void run() throws Exception {
         String[] args=getScriptArgs();
         File out=new File(args.length>0?args[0]:"analysis/shot-outcome");
@@ -288,6 +332,8 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
                 decompile(e.getValue(),d,dec,"SHOT_SEED_OR_ENCLOSING_"+Long.toHexString(e.getKey()));
                 seedCount++;
             }
+
+            collectScannerCallers(out,summary);
 
             int callerCount=0;
             List<Map.Entry<Long,Function>> callerSnapshot=new ArrayList<>(callers.entrySet());
