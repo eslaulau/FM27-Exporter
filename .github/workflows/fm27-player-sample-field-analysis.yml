@@ -1,0 +1,127 @@
+name: FM27 player sample source and output field trace
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-player-sample-field-analysis.yml"
+      - "scripts/engine_analysis/scan_native_match_player_fields.py"
+      - "scripts/engine_analysis/scan_native_target_callers.py"
+      - "scripts/ghidra/DecompileMovementXrefFunctions.java"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-player-sample-field-analysis
+  cancel-in-progress: true
+jobs:
+  player-sample-fields:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan MATCH_PLAYER sample and accepted-record fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_match_player_fields.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/player-sample-fields
+          cat analysis/player-sample-fields/match-player-field-scan-summary.json
+          cat analysis/player-sample-fields/match-player-field-consumer-functions.tsv
+      - name: Scan callers of sample readers, adjusters and action consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/player-sample-callers \
+            --target 0x4911C10:PLAYER_MOVEMENT_ACTION_OUTPUT_BUILDER \
+            --target 0x4865900:PLAYER_CANDIDATE_STATE_BUILDER \
+            --target 0x4874AC0:PLAYER_PHASE_CANDIDATE_PROCESSOR \
+            --target 0x48CF7A0:PLAYER_ROLE_PHASE_SPATIAL_CONSUMER \
+            --target 0x47DC370:PLAYER_SPATIAL_SAMPLE_ADJUSTER_CALLER \
+            --target 0x47E44C0:PLAYER_DIRECTION_OPPONENT_SPATIAL_CALCULATOR \
+            --target 0x4936080:PLAYER_CANDIDATE_SAMPLE_RANKER \
+            --target 0x472F270:PLAYER_DIRECTION_INDEX_GETTER \
+            --target 0x4917C20:PLAYER_POSITION_SAMPLE_READER_CALLER \
+            --target 0x47BEB40:PLAYER_POSITION_SAMPLE_READER_CALLER \
+            --target 0x2B08730:PLAYER_TICK_SAMPLE_VECTOR_BUILDER \
+            --target 0x4914F00:PLAYER_TIME_POSITION_SAMPLE_READER \
+            --target 0xC6BC0:PLAYER_SPATIAL_SAMPLE_VECTOR_ADJUSTER \
+            --target 0x30890:PLAYER_SPATIAL_HISTORY_RING_WRITER
+          cat analysis/player-sample-callers/native-target-call-summary.json
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+      - name: Decompile sample field readers and action output callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/player-sample-fields ghidra-project-player-sample
+          {
+            head -n 1 analysis/player-sample-callers/native-target-call-xrefs.tsv
+            tail -n +2 analysis/player-sample-callers/native-target-call-xrefs.tsv
+            tail -n +2 analysis/player-sample-fields/match-player-field-xrefs-ghidra.tsv
+          } > analysis/player-sample-fields/combined-player-sample-xrefs.tsv
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-player-sample" FM27PlayerSampleFields \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript DecompileMovementXrefFunctions.java \
+              "$PWD/analysis/player-sample-fields/combined-player-sample-xrefs.tsv" \
+              "$PWD/analysis/player-sample-fields" \
+            > analysis/player-sample-fields/ghidra-console.log 2>&1
+          test -s analysis/player-sample-fields/native-rtti-caller-summary.txt
+          test -s analysis/player-sample-fields/native-rtti-caller-decompilations.txt
+          cat analysis/player-sample-fields/native-rtti-caller-summary.txt
+      - name: Upload player sample source field trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Player-Sample-Source-Field-Trace
+          path: |
+            analysis/player-sample-fields/
+            analysis/player-sample-callers/
+          if-no-files-found: warn
+          retention-days: 14
