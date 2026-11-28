@@ -1344,9 +1344,9 @@ Run #2 将 0x48B68D0 的角色/职责分支与真实 MATCH_PLAYER 对象连接�
 详细报告：[PlayerSpatialBehavior Run #1 Sections 14–15](https://github.com/eslaulau/FM27-Exporter/blob/main/docs/reverse-engineering/FM27_27.1.1_PlayerSpatialBehavior_Run1_20261128.md)，报告更新 Commit 3148d3a42efaf9abdf8bc6c530499fe42ed3f5e4。
 
 ### 角色/职责对象与 acceptance helper 的下一轮目标
-- 已确认 MATCH_PLAYER+0x1168 指向 role/duty context；+0x8 为 role compact ID，+0xC 为 duty compact ID。
-- 已证明 role/duty 值能改变 0x48B68D0 的几何参数。
-- 下一轮定位 MATCH_PLAYER+0x1168 的 writer/initializer，并对四后卫 IP 中卫、边后卫/翼卫、防守中场、中前场的 role/duty 数值分支作表格化覆盖。
+- 已确认 MATCH_PLAYER+0x22D0..+0x22DF 是 IP role/duty 16-byte block；+0x22D8=IP role compact ID，+0x22DC=IP duty compact ID。
+- 已证明这些 compact IDs 会改变 0x48B68D0/0x48EFBC0/0x48BC3F0 的空间几何分支。
+- 下一轮定位 +0x22D0 整块/其两个整数的写入者，追溯 role/duty 设置进入球员对象的来源。+0x1168 不再视为 role pointer。
 - 同时直接反编译 0x48ACFD0，明确 -1 拒绝条件、返回 index 语义、候选结构字段读写，以及其是否接受/复制 0x4769EB0 产生的候选。
 
 
@@ -1418,3 +1418,66 @@ Run #2 将 0x48B68D0 的角色/职责分支与真实 MATCH_PLAYER 对象连接�
 当前已在多处原生计算函数明确看到四后卫相关角色：Advanced Centre-Back、Wide Centre-Back、Inside Full-Back、Inside Wing-Back、Playmaking Wing-Back、Half-Back，以及两种门将角色；其中已量化的数值参数目前主要集中在门将分支。普通 Full Back、Wing Back、Advanced Wing Back 仍需在其他函数/caller 中单独搜索。
 
 详见 PlayerSpatialBehavior 报告 Section 16，更新 Commit e93f40b7af061d5b12be5d23eee70dad033f23e4。
+
+
+## 2026-11-28 Run #4 完成：接受器解码、角色/职责块布局纠正
+
+### Run #4 Artifact
+
+- Workflow：[Player Spatial Behavior Run #4](https://github.com/eslaulau/FM27-Exporter/actions/runs/46141386961)，success。
+- Artifact ID：15261584965；name FM27-Player-Spatial-Behavior-Trace；size 2,247,462 bytes。
+- 精确 Ghidra seed pass 成功定位并反编译 0x48ACFD0：body 3,219 bytes / 700 instructions；incoming references 22。
+- +0x1168 字段扫描：144,876 runtime function entries；1,607 candidate functions；扫描 1,601 个；10,667 field references / 1,060 unique functions。
+
+### A. 0x48ACFD0 的实际作用：时间/历史样本候选解析与输出构造
+
+0x48ACFD0 输入包括 player、candidate/phase context、time-indexed history context、mode flags、match candidate/time buffer、player movement-record base，以及一个 0xD0-byte output record。
+
+内部首先调用 0x782B90 更新/校验 player movement context，再调用 0x48ADC70 尝试获取已准备的 candidate record。若 helper result flag 非零，就把位置、向量、方向、时间字段复制进输出记录并返回 helper 给出的 index/value。
+
+否则根据 MATCH tick +0x154EC、param_3 的时间窗口/历史样本有效性筛选；计算和 MATCH_PLAYER+0x23C0 相关的动态时间/距离阈值，并调用 0x494AA30 解析时间索引候选；其他分支读取/插值历史样本、解出 360-bin direction，并填充 0xD0 输出记录。
+
+常见失败结果为 -1；成功值被调用者用作候选/样本索引或时间 key。当前没有证据把该返回值认定为评分分数。
+
+### B. 0x61660 对 0x48ACFD0 的精确调用参数
+
+在 machine CALL site 0x6180D：
+- RCX = selected MATCH_PLAYER；
+- RDX = candidate/phase context param_2；
+- R8 = history/time context param_3；
+- R9D = 0x290C0；
+- stack arg5 = 0；
+- stack arg6 = MATCH+0x12D40；
+- stack arg7 = MATCH_PLAYER+0x1BB0；
+- stack arg8 = local 0xD0 output record。
+
+0x290C0 置位 bits 6、7、12、15、17。此模式下 bit 0x40 已置位，0x6000 mask 未置位；高位分支启用，再由 param_2+0x50 bit2 决定是否进入有界坐标的特殊历史样本路径。
+
+返回 -1 时不提交；非 -1 时，0x61660 对输出向量做后处理、调用 0x47F2120 和 0x4707AA0，再将 0xD0 bytes 写入 MATCH_PLAYER+0x1BB0，并写 +0x1C64=0x72 和 +0x1C44=返回索引。返回值是用于提交的候选/样本 index 或 time key，不是已证实的移动评分。
+
+### C. 关键字段解释纠正：IP role/duty 在 +0x22D0 block，不是 +0x1168 指针
+
+0x48B68D0 的 Ghidra signature 将 param_1 声明为指向 16-byte record 的指针，因此 param_1[0x22D] = base + (0x22D * 16) = base + 0x22D0。
+- +0x8 读取的是 MATCH_PLAYER+0x22D8：IP role compact ID；
+- +0xC 读取的是 MATCH_PLAYER+0x22DC：IP duty compact ID。
+
+此前把 param_1[0x22D] 误读为 8-byte pointer 索引，错误地推导成 MATCH_PLAYER+0x1168 指针。该解释已作废。+0x22D0 是 16-byte role/duty data block，不是 pointer。
+
+### D. +0x1168 字段扫描的边界
+
+Run #4 共得到 10,667 个 +0x1168 displacement references，但多个写入命中是 RBP-relative stack temporary：
+- 0xF09300 将 param_1+0x3F8 写到本地栈结构 +0x1168；
+- 0x2AF29D0 将 +0x1168 用作局部索引/计数；
+- 0x2B1C9E0 和 0x4214F60 的 +0x1168 也在 RBP-relative stack frame；
+- 0x7F9180 将其第一个对象参数的 +0x1168 清零，但对象类身份尚未确定。
+
+因此 +0x1168 已重命名为 MATCH_PLAYER_FIELD_1168_UNRESOLVED，不能用这些同偏移命中当作 role/duty pointer writers。
+
+### E. 下一轮重定向
+
+- 字段扫描器将 +0x1168 标为 unresolved，并新增 +0x22D0 标签 MATCH_PLAYER_IP_ROLE_DUTY_CONTEXT_BLOCK：commit 5748a44047c753e838af9049ca8b50f4a72b3062。
+- Ghidra caller priority 增加 +0x22D0 block writer：commit f575c8925f01cc2258179a1bb26b22bc34ea9c02。
+- 精确 seed 增加 0x48ADC70、0x494AA30、0x98CE50、0x98C940、0x47BA760：commit ca9be3492eb8dfdcbbe0e07b101b4e92662cf1ca。
+- Workflow 更新 path filters 与扫描阶段：commit 00dc53e9b1aa7180ad44f45ca4ee2bc0599a5435。
+
+下一轮以 +0x22D0 整块 writer、0x48ADC70 prepared candidate builder 和 0x494AA30 sample/index resolver 为主，不重复整个引擎扫描。
