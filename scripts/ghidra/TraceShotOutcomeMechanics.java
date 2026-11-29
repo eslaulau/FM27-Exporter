@@ -36,6 +36,9 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x47a3040L,"SPATIAL_ACTION_CANDIDATE_PRODUCER_B");
         targets.put(0x473c7c0L,"SPATIAL_CANDIDATE_ELIGIBILITY_GATE");
         targets.put(0x4744090L,"SPATIAL_CANDIDATE_GEOMETRY_GATE");
+        targets.put(0x4731980L,"SPATIAL_ACTION_SEARCH_COORDINATOR");
+        targets.put(0x85b0L,"CANDIDATE_COUNT_INCREMENT_WRITER_A");
+        targets.put(0x1efb0L,"CANDIDATE_COUNT_INCREMENT_WRITER_B");
         targets.put(0x474d290L,"ACTION_CANDIDATE_SCORER_SELECTOR");
         targets.put(0x4748ad0L,"ACTION_CANDIDATE_SCORE_FACTOR_A");
         targets.put(0x4740b50L,"ACTION_CANDIDATE_SCORE_FACTOR_B");
@@ -290,7 +293,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
             summary.println("SCANNER_CALL_XREFS_MISSING="+tsv.getAbsolutePath());
             return;
         }
-        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L,0x1691c0L,0x80320L,0x610a990L,0x80b40L,0x14220L,0xcd950L,0xf340L,0x473a8e0L,0x47a3040L,0x473c7c0L,0x4744090L,0x47b8320L,0x4799140L,0x4c331d0L,0x15f3c0L,0x169150L,0x20dc0L,0x24d50L,0x4be8170L,0x4be7000L,0x4bea010L,0x4be8b30L,0x4be9c00L,0x46dfe50L,0x46e03a0L,0x248f0L,0x47b9680L,0x4986090L,0x170a0L,0x15050L,0x168020L,0x167d20L,0x165cf0L,0x4c00e20L,0x4c00e60L,0x4c01070L));
+        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L,0x1691c0L,0x80320L,0x610a990L,0x80b40L,0x14220L,0xcd950L,0xf340L,0x473a8e0L,0x47a3040L,0x473c7c0L,0x4744090L,0x4731980L,0x85b0L,0x1efb0L,0x47b8320L,0x4799140L,0x4c331d0L,0x15f3c0L,0x169150L,0x20dc0L,0x24d50L,0x4be8170L,0x4be7000L,0x4bea010L,0x4be8b30L,0x4be9c00L,0x46dfe50L,0x46e03a0L,0x248f0L,0x47b9680L,0x4986090L,0x170a0L,0x15050L,0x168020L,0x167d20L,0x165cf0L,0x4c00e20L,0x4c00e60L,0x4c01070L));
         int accepted=0;
         try(BufferedReader br=new BufferedReader(new FileReader(tsv))) {
             String line=br.readLine(); // header
@@ -340,7 +343,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
                 // Import only functions that append candidate records by writing
                 // the +0x548 candidate count. Broad +0x6D90 consumers were
                 // already traced; avoid repeating unrelated flag/event readers.
-                if(!"0x548".equalsIgnoreCase(c[0]) || !c[1].toUpperCase(Locale.ROOT).contains("WRITE")) continue;
+                if(!"0x548".equalsIgnoreCase(c[0]) || !c[5].toLowerCase(Locale.ROOT).startsWith("inc dword ptr")) continue;
                 long caller;
                 try { caller=Long.decode(c[2]); }
                 catch(Exception ex) { continue; }
@@ -359,7 +362,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
                 }
             }
         }
-        summary.println("CANDIDATE_COUNT_WRITERS_IMPORTED="+accepted);
+        summary.println("CANDIDATE_COUNT_INCREMENT_WRITERS_IMPORTED="+accepted);
     }
 
     @Override protected void run() throws Exception {
