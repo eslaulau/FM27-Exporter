@@ -332,3 +332,11 @@
 - OOP 0x1828AB8B0 是另一套 11-slot candidate/player ranking + conflict resolution 算法，使用 0x181003950，不调用 IP scorer。
 - 当前 active：[Run 46288907410](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288907410)，拆评分 helper 与 compact enum bridge。
 - 不将分数函数直接解释为战术指令；UI labels 和 match behavior consumers 仍待映射。
+
+
+## 2026-11-30：Role suitability score components
+
+- 新报告：[FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md](FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md)。
+- Run 46288907410 / Artifact 15321630500 拆出 selector mask→15 属性索引→最大属性选择，以及部分属性的关联阈值调整。
+- IP scorer 0x181C50090 综合属性值、0x181003950 suitability、上下文虚函数属性、selector groups 与 rank modifiers；OOP pipeline 仍独立。
+- 具体属性名称、enum/UI labels 和行为消费者尚未映射；下一步追属性上下文构造及 lookup table population。
