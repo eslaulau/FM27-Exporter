@@ -252,3 +252,13 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - Run 46278083279 in progress；workflow：fm27-phase-direction-vector-source.yml。
 - 窄字段范围：+0x200/+0x280/+0x1A0 与 phase context +0x1278/+0x1350/+0x718。优先找写入者并保留对象身份，连接到 0x184709800 的 direction-reference vector selection。
 - 不重复反编译 0x184709800/0x1847B9BE0；不将 phase bit0 命名成 UI 指令，直到 managed serialization mapping 有证据。
+
+
+## 2026-11-29：下一阶段改为嵌套 context vector writer（Run 46280162500）
+
+1. Run 46278793177 已完成 corrected-VA 反编译，报告：[FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md](FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md)。
+2. 已纠正对象身份：方向参考向量在 `MATCH_PLAYER+0x80 → +0xE0 context pointer → context +0x153F8 nested object → +0x1A0/+0x200`。不要再把它们称为 MATCH_PLAYER +0x200 auxiliary vector。
+3. 已确认 phase bit0 与 context/related-player 条件共同选择两个 nested context vectors 之一；向量进入 0x1847B9BE0 方向查表并写入 sample metadata +0x16。UI PI/TI 语义未知。
+4. 当前 active Run 46280162500：扫描 +0x153F8 pointer field 和 nested +0x1A0/+0x200/+0x278/+0x27C；筛选 pointer writer、同函数 nested-vector writer，并追 direct callers。
+5. 下一步优先确认 nested context object 的创建/初始化与 vector 写入源；只有对象身份和写入值来源闭合后，才判断其是否受阵型/角色/PI/TI 控制。之后再连接 live movement/physics/Transform 并设计单变量动态实验。
+6. 不重复 46278083279 的全模块字段扫描，不重复 0x184709800/0x1847B9BE0 主体反编译；不生成或修改 FMF，不作胜率结论。
