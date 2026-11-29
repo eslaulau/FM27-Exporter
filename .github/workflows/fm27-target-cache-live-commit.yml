@@ -6,6 +6,7 @@ on:
       - ".github/workflows/fm27-target-cache-live-commit.yml"
       - "scripts/ghidra/DecompileNativeFunctionSeeds.java"
       - "scripts/ghidra/TraceNativeCallGraph.java"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
   workflow_dispatch:
 
 permissions:
@@ -87,6 +88,25 @@ jobs:
             --offset 0x12E70
           cat analysis/target-cache-live-commit/field-offset/native-field-offset-summary.json
 
+      - name: Trace direct callers of movement output and tactical spatial gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/target-cache-live-commit \
+            --target 0x1848EFBC0 \
+            --target 0x1848BC3F0 \
+            --target 0x1848E7EF0 \
+            --target 0x1848B2CD0 \
+            --target 0x1800A8F70 \
+            --target 0x1848B68D0 \
+            --target 0x1848A6E20
+          echo "=== Direct call graph ==="
+          cat analysis/target-cache-live-commit/native-direct-callgraph.tsv
+          echo "=== Caller seeds for movement output ==="
+          cat analysis/target-cache-live-commit/movement-output-caller-seeds.txt
+
       - name: Decompile only the unresolved movement/position functions
         shell: bash
         run: |
@@ -103,9 +123,7 @@ jobs:
             -postScript DecompileNativeFunctionSeeds.java \
               "$PWD/analysis/target-cache-live-commit/native-function-decompilations.txt" \
               0x182AFB290 0x182AFBD40 0x1842D58E0 0x182B08DF0 0x1842D3910 0x184865900 0x1832240A0 0x1815B9410 0x1817D6260 0x1847E44C0 0x1828D1650 0x18481A6A0 0x180045AC0 0x180107910 0x1848BC3F0 0x1848E7EF0 0x1848EFBC0 \
-            -postScript TraceNativeCallGraph.java \
-              "$PWD/analysis/target-cache-live-commit/native-function-callgraph.tsv" \
-              0x1848EFBC0 0x1848BC3F0 0x1848E7EF0 0x1848B2CD0 0x1800A8F70 0x1848B68D0 0x1848A6E20 > analysis/target-cache-live-commit/ghidra-console.log 2>&1
+              $(cat analysis/target-cache-live-commit/movement-output-caller-seeds.txt | tr '\n' ' ') > analysis/target-cache-live-commit/ghidra-console.log 2>&1
           test -s analysis/target-cache-live-commit/native-function-decompilations.txt
           cat analysis/target-cache-live-commit/ghidra-console.log
 
