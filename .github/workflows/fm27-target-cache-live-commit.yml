@@ -65,6 +65,27 @@ jobs:
           mkdir ghidra
           unzip -q ghidra.zip -d ghidra
 
+      - name: Scan only live-position and target-cache field references
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/target-cache-live-commit/field-offset \
+            --offset 0x140 \
+            --offset 0x144 \
+            --offset 0x1AA0 \
+            --offset 0x1AA4 \
+            --offset 0x1AA8 \
+            --offset 0x1AAC \
+            --offset 0x1BB0 \
+            --offset 0x1C44 \
+            --offset 0x1C64 \
+            --offset 0x12E98 \
+            --offset 0x12E70
+          cat analysis/target-cache-live-commit/field-offset/native-field-offset-summary.json
+
       - name: Decompile only the unresolved movement/position functions
         shell: bash
         run: |
