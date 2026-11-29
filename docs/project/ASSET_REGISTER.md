@@ -338,3 +338,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Asset | Report / Workflow | Result |
 |---|---|---|
 | Instruction option tables and application path | [Workflow](../../.github/workflows/fm27-instruction-option-tables.yml) | Active Run 46289739916; extracts static tables at 0x185055108 and 0x1850554F8, decompiles 0x182B57BA0 and per-player helpers |
+
+
+## 2026-11-30 — Suitability profile producer trace
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Suitability profile producer/caller trace | [FM27_27.1.1_SuitabilityProfileProducerTrace_Run46289445355_20261130.md](../reverse-engineering/FM27_27.1.1_SuitabilityProfileProducerTrace_Run46289445355_20261130.md) | Run 46289445355 / Artifact 15321028466; 18 native seeds decompiled; additional profile consumers and six callers of 0x1816A6BF0 identified; concrete +0x340 implementation/profile-byte producer still unresolved |
+| PI/TI option table and applier trace | [Actions](../../actions/runs/46289739916) | Run 46289739916; 33-entry/17-entry option lookup extraction and Ghidra decompilation complete; direct-call trace in progress, Artifact pending |
