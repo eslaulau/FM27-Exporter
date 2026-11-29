@@ -104,3 +104,9 @@
 - Run 46267413018 确认 `0x180148310` 与 `0x184856010` 是 `0x184865900` 的直接上游。
 - 当前 tactic/role/phase → spatial candidate 链已上溯至外层状态解码和 match/player phase coordinator。
 - 详见报告第 12 节。
+
+## 2026-11-29 补充：phase-state conditional transition
+
+- `0x184856010` 在 `0x184865900` 返回 2 时更新 player pointer/clock state 并调用 `0x180148310`。
+- `0x180148310` 再 dispatch 到 `0x184865900` 或 `0x18485CA40`。
+- 详见报告第 13 节；返回码 2 尚未解释为移动结果。
