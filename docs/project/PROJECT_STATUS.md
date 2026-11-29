@@ -59,3 +59,9 @@
 - Run #36 的 `0x1842D3910` 在 callsite `0x1842D4C4C` 调用 `0x182AFB290`，首参来自 team 集合指针；已有 Artifact 未含 callee 本体，不能声称它消费 target cache 或写 Transform。
 - 已新增窄范围反编译脚本 `scripts/ghidra/DecompileNativeFunctionSeeds.java` 与 workflow `.github/workflows/fm27-target-cache-live-commit.yml`，目标仅为 `0x182AFB290/0x182AFBD40/0x1842D58E0/0x182B08DF0/0x1842D3910`。本轮尚未核验 Actions run / Artifact，状态为待验证，不得写成成功。
 - 本轮未做新 Ghidra 扫描、未做动态实验、未生成/修改 FMF。
+
+## 2026-11-29 补充：0x182AFB290 调用上下文与窄字段扫描
+
+- 重新检查 Run #36 Artifact 的 `0x1842D3910` 反编译：它在 `0x1842D4C4C` 调用 `0x182AFB290`；返回后 caller 在条件分支中向 `+0x12F44` 的记录数组追加类型 `0x11` 的 0x14-byte 记录。该上下文属于 match tick 的事件/记录生产路径，但不能据此定义 callee 职责或排除运动计算（E2）。
+- 新报告已补充该证据。新增 workflow 已增加 Capstone 窄字段扫描：`+0x140/+0x144`、target cache `+0x1AA0..+0x1AAC`、movement record `+0x1BB0)、候选状态 `+0x1C44/+0x1C64)、match context `+0x12E98/+0x12E70`。
+- Workflow 最新 commit `9302169190ce09cd0658c2997c31f8d722520976`；Actions run / Artifact 当前无法通过已连接 GitHub 工具查询，故待核验。没有声称反编译/字段扫描已执行成功。
