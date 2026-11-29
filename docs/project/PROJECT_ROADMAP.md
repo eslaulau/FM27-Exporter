@@ -41,7 +41,7 @@
 ## 当前下一步
 
 1. 已完成：Run #36 Artifact 交叉核对并整理 index→字段、slot modifier bit→字段及局部消费者；Run #7/#8/#12 的 evaluator、11-slot modifier 和曲线表属于历史已完成研究，不得包装成新发现。
-2. 当前执行：从 Run 46228652662 的 phase record/PI gate 链继续，先用 IL2CPP dump + fm-ta catalog 找出 managed PI/TI enum/serialization，再追 `0xA8F70` 的 attacking candidate flags 到 immediate consumer/accepted position/action record。
-3. 复用 Run #23/#26 的 action candidate context（+0x540/+0x548，stride 0xD0）、scorer `0x18474D290`、dispatcher `0x180007760`、spatial coordinator `0x184731980`；把已确认 PI/role gates 接到这些消费者，不重扫候选链。
+2. 当前执行：已确认 `0xA8F70` 在 `0x48B68D0` 中的直接调用，输出 bit `0x4000` 进入 candidate position offset。下一步追 `0x48B68D0` 返回的 16-byte position result 到 live position commit；并用 IL2CPP dump + fm-ta catalog 映射 managed PI/TI enum/serialization 到 phase record。
+3. 将 live position commit 与 Run #23/#26 的 action candidate context（+0x540/+0x548，stride 0xD0）、scorer `0x18474D290`、dispatcher `0x180007760`、spatial coordinator `0x184731980` 对齐；把 phase/role/PI gates 连接到最终动作，不重扫候选链。
 4. 选择一条最短的 PI/TI → 行为分支链，做最小控制变量验证。
 5. 修正 fixture、存档回档分支和实际 tactic version 的可追溯性，再开展胜率比较。
