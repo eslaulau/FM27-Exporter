@@ -973,3 +973,13 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - Run 46240706565（历史 shot-outcome run31）已确认 success，Artifact 15302047678；其结果已在既有报告中，不作为本轮新发现，也不重跑。
 - 本轮没有新完成的引擎反编译证据、没有动态比赛干预/胜率结果、没有生成或修改 FMF。两个当前 active run 的结论均保持“待 Artifact 核验”。
 - 下一步：先读取 Run 46289739916 Artifact，解析 33/17 项 lookup table 与 `0x182B57BA0` 的 0x48-stride instruction collection / two-byte option pairs / per-player application helpers，按实际 caller 和对象身份连接 UI PI/TI option 到 team/player records；再读取 Run 46289445355 Artifact，映射 15-slot profile producer 与 virtual `+0x40` candidate-rating source。之后只补齐二者共同缺失的 option-bit → behavior consumer，不重复已经完成的 compact role/duty 与 score consumer扫描。
+
+
+## 2026-11-30 并行任务：PI/TI option mapping 已启动
+
+- 当前 active Run 46289739916：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289739916)，workflow `.github/workflows/fm27-instruction-option-tables.yml`。
+- 既有 Run 46284925285 已反编译 0x182B57BA0：它遍历 0x48-byte instruction records 和 2-byte instruction/option pairs；检查静态表 VA 0x185055108（33 entries，stride 0x18）与 VA 0x1850554F8（17 entries，stride 0x18）；按 instruction ID/option ID 调用 0x1828BED60、0x1828BDF20、0x1828BEA20、0x1828BD9C0。
+- Run 46289739916 将导出这两张表的 record pointers/counts/list contents，并重新定向反编译 applier、per-player helpers、PI/TI manager 0x183793740/0x183795150 和 behavior candidate gates 0x184813B90/0x1800A8F70 等。
+- 并行 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 15-byte suitability profile producer/field sources。
+- **下一步 PI/TI 主线：** 把 instruction ID + option ID pair 通过静态允许列表映射到具体 per-player helper 写入字段，再连接 candidate behavior gates 和 verified UI strings/enums。不要把 table index 直接命名为 UI PI/TI。
+- 无动态实验/胜率结论，无 FMF 修改。
