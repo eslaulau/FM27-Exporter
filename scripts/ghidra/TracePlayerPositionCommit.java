@@ -285,7 +285,7 @@ public class TracePlayerPositionCommit extends GhidraScript {
         try(PrintWriter summary=new PrintWriter(new File(out,"player-position-commit-summary.txt"),"UTF-8");
             PrintWriter refs=new PrintWriter(new File(out,"player-position-commit-xrefs.txt"),"UTF-8");
             PrintWriter dec=new PrintWriter(new File(out,"player-position-commit-decompilations.txt"),"UTF-8");
-            PrintWriter asm=new PrintWriter(new File(out,"player-position-commit-address-resolution.txt"),"UTF-8"),
+            PrintWriter asm=new PrintWriter(new File(out,"player-position-commit-address-resolution.txt"),"UTF-8");
             PrintWriter constants=new PrintWriter(new File(out,"attack-role-spatial-constants.txt"),"UTF-8")) {
             dumpConstant(0x184F6CB54L,"ATTACK_DUTY_SPECIAL_SCALE",constants);
             dumpConstant(0x184E51DC0L,"SUPPORT_DUTY_COEFFICIENT_TABLE",constants);
