@@ -272,3 +272,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 4. +0x1A0/+0x200 强烈指向 0x60-stride spatial reference records 的相邻槽位；由 0x1847AD440 的 slot indexing 和 0x1847BAC10 的双槽选择支持。记录数量/字段布局等待 initializer/serializer helper。
 5. 当前 active Run 46281074280：只反编译 0x184C04DA0、0x184C04D60、0x184C039C0 和有限 consumers。
 6. helper 完成后，追记录值来源与 owner/context fields，再验证是否连接 formation/role/duty/PI/TI。不得仅凭空间位置/偏移命名战术 UI 选项；不做动态胜率声明，不生成 FMF。
+
+
+## 2026-11-29：spatial reference record source trace
+
+1. Run 46281074280 已通过初始化器确认两条固定记录：nested +0x1A0 与 +0x200，各 0x60 bytes；报告：[FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md](FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md)。
+2. 0x184C04DA0 清零两条记录所在的 0xD0-byte 区域，设置 +0x270/+0x278 bounds-like constants 和 +0x280 sentinel。
+3. 0x184C039C0 经 stream vtable +0x28 处理 +0x1A0 子对象，调用 0x180182AB0 / 0x180182B50；下一步必须查清这些 helper 的字段读写和数据来源。
+4. 当前 active Run 46281472696：反编译 stream helpers 0x180182AB0/0x180182B50 与 match setup helpers 0x184C056A0/0x184C04DE0/0x184C03950/0x184C03CE0。
+5. 先确定空间记录的非零值由序列化、match setup 还是运行时战术输入写入；再映射 formation/role/duty/PI/TI。禁止仅凭位置向量猜测 UI 指令。
