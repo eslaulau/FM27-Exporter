@@ -72,7 +72,8 @@ jobs:
             --target 0x50E0762:XG_SCHEMA_SHOT_TYPE \
             --target 0x50E076C:XG_SCHEMA_INTERCEPT \
             --target 0x50E0776:XG_SCHEMA_NORMALISED_DISTANCE_OCCLUDER \
-            --target 0x50E07A6:XG_SCHEMA_NORMALISED_PLAYERS_BETWEEN             --target 0x50E07CF:XG_SCHEMA_TRANSFORMED_SHOT_ANGLE \
+            --target 0x50E07A6:XG_SCHEMA_NORMALISED_PLAYERS_BETWEEN \\
+            --target 0x50E07CF:XG_SCHEMA_TRANSFORMED_SHOT_ANGLE \\
             --target 0x50E0806:XG_SCHEMA_TRANSFORMED_FACING_ANGLE
           cat analysis/xg-model-consumers/xg-model-data-summary.json
       - name: Upload XG model consumers and schema references
