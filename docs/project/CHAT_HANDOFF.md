@@ -74,3 +74,12 @@
 - Run #36 再核对 `0x1842D3910`：`0x1842D4C4C` 调用 `0x182AFB290`，调用返回后 caller 在条件分支追加 `+0x12F44` 类型 `0x11` 记录。只确认 caller 上下文，不据此认定 callee 是移动提交函数或事件处理器。
 - 新增 workflow field-offset scan，覆盖 `+0x140/+0x144`、`+0x1AA0..+0x1AAC`、`+0x1BB0`、`+0x1C44/+0x1C64`、`+0x12E98/+0x12E70`。Actions 状态/Artifact 待核验。
 - 下一步先从 current XY 的 WRITE sites 反向追踪；不要仅凭 `0x182AFB290` 的 caller 关系猜测位置提交。
+
+## 最新增量（2026-11-29）：Live XY / target-cache 字段追踪
+
+- Run 46260000574 成功，Artifact 15310100270（SHA-256 `5c7529f7226ca08afb1cf85e476be8fdd9472eb444f4f3a23985be4b34caa93a`），game_plugin.dll SHA-256 `4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee`。
+- 新报告：[Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md)。
+- `0x182AFB290` 是球员筛选/排序函数：读取当前坐标和 evaluator index 0x17/0x11/0x43，按 phase 和空间条件评分，写 match context `+0x3E0` 球员指针数组；不写当前坐标，不能当 Transform commit。
+- `0x184865900` 是优先新目标：同一 RSI 基址读取 `+0x140/+0x144`、写 `+0x1AA0/+0x1AA4`。还未反编译定性。
+- Run 46261766193 扩展反编译 workflow 已修正 shell seed 参数并在运行；前一次失败原因为反斜线作为额外 Ghidra 参数传入，field scan 本身成功。
+- 下一步先读取扩展 Artifact，定性 `0x184865900`、`0x1832240A0` 和 `+0x1BB0` writer；只认对象身份与直接数据流证据。
