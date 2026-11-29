@@ -333,3 +333,14 @@
 - 0x184C03540 在 +0x153F8 为空时构造 nested object，并随后调用 0x184C038C0；对象生命周期已静态闭合。+0x1A0 与 +0x200 更可能是同一组 0x60 stride spatial reference records 的相邻记录，而非两个独立向量：0x1847AD440 按 0x60 stride 索引，0x1847BAC10 选择/读取 +0x1A0 或 +0x200。
 - 当前 active Run 46281074280：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281074280)。仅反编译 0x184C04DA0、0x184C04D60、0x184C039C0 及有限交叉核验函数；不重复字段扫描。
 - 尚未映射空间记录到具体阵型/角色/职责/PI/TI；尚无战术 UI 指令因果链、Unity final commit、动态单变量实验或胜率结论；无 FMF 修改。
+
+
+## 2026-11-29：两条空间参考记录的固定布局已由初始化器确认
+
+- 新报告：[FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md)。
+- Run 46281074280 success / Artifact 15317727659 / SHA-256 `31d6b8a055ef0dc53627b01d305906345259c05e117ca996ff87536b5440f6cd`。
+- 0x184C04DA0(nested+0x1A0) 将 0xD0 bytes 区域清零，随后初始化 nested +0x270/+0x278/+0x280。零区覆盖两条相邻的 0x60-byte records：record0 +0x1A0..+0x1FF，record1 +0x200..+0x25F，另含 0x10 bytes。
+- +0x278/+0x27C 被空间消费者用作 bounds/limits；+0x280 初始化为两个 -1.0f sentinel。具体 UI 语义未知。
+- 0x184C039C0 通过 stream vtable +0x28 处理 +0x1A0 子对象，调用 0x180182AB0(stream,nested+0x260) 与 0x180182B50(nested+0x1A0,stream)。实际 stream helper 和 match setup 值来源待追。
+- 当前 active Run 46281472696：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281472696)，有限反编译 0x180182AB0、0x180182B50、0x184C056A0、0x184C04DE0、0x184C03950、0x184C03CE0 等；不重做 broad scan。
+- 仍未映射这些记录到 formation/role/duty/PI/TI，也无动态实验、胜率或 FMF 修改。
