@@ -308,3 +308,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 3. 其他 12 个 callers 提供同一上下文 stream path；0x180C5CFF0 单独作为 test/setup-oriented 路径。
 4. 当前 active Run 46282546960：反编译 stream factories/wrappers，确定 stream vtable slot +0x28 concrete implementation 和底层 buffer owner。
 5. 找到 stream data owner 后，判断 spatial record 值来自 tactic config、match setup、save/load 或其他来源；之后才映射 PI/TI/role/formation。
+
+
+## 2026-11-29：Resolve stream vtable +0x28
+
+1. Run 46282546960 已确认 wrapper vtable = 0x184C3FDC8；报告：[FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md](FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md)。
+2. 0x181497AF0 和 0x184C039C0 都经 vtable slot +0x28 传输字节，分别用于 header 与 spatial records。
+3. 当前 active Run 46282925711：从 vtable 0x184C3FDC8 读取 +0x10/+0x18/+0x20/+0x28/+0x30/+0x38/+0x40 目标地址并反编译。
+4. 先确认 +0x28 的 concrete implementation 和 underlying stream/buffer owner，再追 serialized record values 的来源；不猜 `mkp.` 文件语义。
