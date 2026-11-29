@@ -4081,3 +4081,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - TacticalInputPropagation 报告的 workflow failure 是 post-analysis 文件名 mismatch，Artifact 有效；TacticalInputToBehavior workflow 和 Artifact 成功。两者都不要重复同一 30-seed trace。
 - 报告中旧的 N1 active parent / N2 successor 建议被用户 2026-11-29 新方向覆盖。fm-ta 的 TACTIC_INSTRUCTION_DECISION_LEDGER.md 顶部已添加 supersession notice：历史版本仅作历史数据，不再作为当前父版/设计基线。
 - 本轮未启动新的 Ghidra 扫描、未改引擎代码、未生成/修改 FMF；更新了 AI_CONTEXT、PROJECT_STATUS、PROJECT_ROADMAP、CHAT_HANDOFF、ASSET_REGISTER、逆向索引和 fm-ta 历史账本说明。
+### 2026-11-29 补充：PI/role candidate gate 已连接到 candidate position
+
+- 下载并复核 TacticalInputToBehavior Artifact 15296504878（SHA-256 `110f83d3eda6d5e3677041107a050827c3497330e7afb3ab261bb95865c9f540`），未进行新扫描。
+- 在 native-score-tactic-xrefs.txt 中确认直接 CALL：`0x1848B68D0` 的 callsite `0x1848BA754` → `0x1800A8F70`。
+- `0x48B68D0` 通过 `&fStack_e8` 接收 aggregator 输出 word；成功后读取 bit `0x4000`，结合 team/player/phase state 计算有符号位置偏移并加到 candidate position 的一个坐标分量。
+- `0xA8F70` 的 OOP candidate branches 检查 phase bits `0x2000/0x4000` 与 OOP compact role IDs `0x4D/0x58`；`0x80` 分支调用 `0x36BE0`。这些 role ID 的 UI/中文角色映射仍需 fm-ta 对照。
+- 新报告：[FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md](FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md)。证据等级 E3（静态分支和位置算术）；16-byte position result 到 live position commit、managed UI PI/TI 到 phase bit 的映射仍未确认。
+- 下一步：追 `0x48B68D0` 返回的 16-byte position result 到 live position commit；再把 managed PI/TI enum/serialization 对照 phase record；随后连接 Run #23/#26 candidate scorer/dispatcher。参数向量写入源作为并行子线。
