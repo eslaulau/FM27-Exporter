@@ -4274,3 +4274,13 @@ undefined
 - E3：这是 match-level update/scheduler candidate，位于 player-list behavior loop 上游；尚未找到它自己的 caller，不能称为顶层 simulation tick。
 - 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md`。
 - workflow commit `7ee953d7ed370cab947d20fe43cf48e90bcdb41f` 已将 `0x1847D6F60` 加入 direct-call target/seed 与 Ghidra decompile；run pending at last check。
+
+
+### 2026-11-29：Run 46269675716 — match update upper node and spatial helper trace
+
+- Run success；Artifact 15313242806，ZIP SHA-256 `6958c0152b95e585be234398abf9aa59b0916144a21262531d6f87d0813c9658`。
+- 新 direct CALL `0x1847C58C0 → 0x1847D6F60` @ `0x1847C6227`；静态链进一步扩展为 `0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- `0x1847C58C0` decomp 是大型 match context processor，维护/清理 `+0x12EE0..+0x12F20) 附近多个动态数组，处理 match/team/player state 并调用 D6F60。Capstone 扫描未发现 direct caller；可能由 indirect call/vtable/callback 进入，不能据此断言无 caller或顶层 tick。
+- 新扫描 spatial helper：`0x184709800 → 0x1848B2CD0` @ `0x1848B4A13`；`0x1848BC3F0 → 0x1848B68D0` @ `0x1848B6AC4`。多个旧 caller 已在 Run 46268837005 反编译中确认，必须逐 caller追对象和输出，不能统一视为 movement commit。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md`。
+- Run 46270344994：workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`，active；对 C58C0/B2CD0/B68D0 追加 targets/seeds/decompilation。
