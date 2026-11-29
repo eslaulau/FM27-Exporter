@@ -3752,3 +3752,10 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Detailed report: [Attacking movement decision trace](FM27_27.1.1_AttackingMovementDecision_Run46229275691_20261129.md).
 - Next helper expansion code commit: `5485526c5bac80fbfe7463a921a99966f479eda5`. It adds candidate selector, target generator, spatial filters, phase/space constraints and position-history helpers for direct decompilation and incoming callers.
 - Remain focused on tactic instruction → candidate/destination → live movement/action → pass/dribble/cross/shot → XG/official goal. Do not generate tactics from unverified assumptions or detour into unrelated defensive-only code.
+
+
+### Helper expansion retry status
+
+- Run [46229873924](https://github.com/eslaulau/FM27-Exporter/actions/runs/46229873924) failed before Ghidra execution due to literal `\\n` sequences inserted in the Java caller-target array. Only a console-log artifact was uploaded; it contains no reverse-engineering results.
+- Fixed Java source newlines in commit `b8c72d7de6055e2ac732a46f7545841bbe1178e2`; expanded bounded callee capacity to 112 in commit `71cf7fce93a419bed2a2e98ec7dcb8e9b2ce4fa1`.
+- Corrected run [46230030285](https://github.com/eslaulau/FM27-Exporter/actions/runs/46230030285) is queued. Do not interpret the failed run as an engine finding.
