@@ -2588,3 +2588,28 @@ Detailed address-level record: [Position cache / candidate handoff report, secti
 这建立了一个真实的量化行为机制：ball sample position/time + candidate player position + future tick + player movement capability → candidate accepted/vetoed。它证明球的位置/时间直接参与球员行为门控，但不能单凭这一条得出最佳角色/PI。
 
 本轮新增独立 Ghidra seeds/workflow targets：`0xC6A70`、`0xC6E50`、`0x48A6E20`、`0x47C8120`、`0x47C82C0`，确保参数、caller 和 return consumers 能单独还原；下一轮追 MATCH_BALL 样本更新、接触/碰撞、门将、球门线和比分结果消费者。
+
+
+## 2026-11-29 — 角色/职责 compact ID 已连到原生行为分支
+
+Run `46206989914`（Player Spatial Behavior, Artifact `15288012099`）和其字段 xref 确认 `MATCH_PLAYER+0x22D0` 是 IP role/duty context，四个运行时 compact 字段由 `0x103A10` 写入：
+- `+0x22D8`：有球角色 ID；`0x104760` 将输入枚举 bitmask 映射为 compact ID。
+- `+0x22DC`：有球职责 ID；普通职责经 `0x104760` 转换，并包含特殊角色状态分支。
+- `+0x22E0`：无球角色 ID；`0x1043B0` 转换。
+- `+0x22E4`：无球职责 ID；`0x1043B0` 转换。
+
+经核对 `FM27_27.1.1_RoleDutyCompactIds_20261128.tsv` 的精确映射：IP `FreeRole=0x21`、`InsideForward=0x0A`、`WideForward=0x2D`；IP duties `DefendStopper=0x5C`、`Support=0x5E`、`Attack=0x5F`。OOP `TrackingAttackingMidfielder=0x4D`、`TrackingCentreForward=0x58`。
+
+字段扫描捕获到具体原生消费者的比较指令：
+- `0xBC560` 比较 IP role `+0x22D8 == 0x15`（BallWinningMidfielder）；其方向搜索调用链还会进入角色敏感 `0x492A2B0`。
+- `0xA79A0` 比较 IP duty `+0x22DC == 0x5C`（DefendStopperDuty）。
+- `0x48B68D0` 检查 IP roles `0x12`（AdvancedCentreBack）、`0x10`（BallPlayingGoalkeeper）、`0x2F`（WideCentreBack），并显式比较 duties `0x5F`（Attack）、`0x5E`（Support）；同一函数还检查 OOP roles `0x35`（SweeperKeeper）、`0x36`（LineKeeper）。
+- `0xA8F70` 对 OOP role `+0x22E0` 比较 `0x58`（TrackingCentreForward）与 `0x4D`（TrackingAttackingMidfielder）。
+
+这一步证明角色/职责 compact IDs 真实进入 movement/candidate/phase 行为代码，而不只是战术界面的标签。当前只确认了条件分支使用哪些 ID；每个分支具体生成哪种位置目标、改变哪个候选位/输出向量，必须通过本轮新增 Ghidra seeds 进一步解码，不能仅凭 enum 名称推测。
+
+### 动作输出目前的证据界限
+
+`0x4863C40` 由 `0x4862CB0` 的 pipeline 调用，且在 `.xcode` 静态表 `0x1825D158` 有 `MOVEMENT_DECISION_ACTION_OUTPUT_DISPATCHER` 函数指针。其解码签名接收 player、ball/sample context 和多个输出缓冲区；它会调用 `0x4911C10`（动作输出构造）与 `0x4915090`（候选验收），向 `param_7` 结构写四浮点位置/向量、flag、tick/状态信息，并根据 MATCH_BALL 的未来样本进行额外分支。但仍未证明这个结构最终提交到 MATCH_PLAYER 当前坐标 `+0x140/+0x144` 或缓存 `+0x150..+0x15F`。
+
+下一轮优先反编译 `0xA79A0`、`0xA8F70`、`0x48B68D0`，把每个 compact ID 比较条件映射到返回位/输出字段；同时沿函数表 `0x1825D158` 查 `0x4863C40` 间接调用者和 `param_7` 接收者，闭合动作到位置提交。
