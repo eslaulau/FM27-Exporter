@@ -4177,3 +4177,11 @@ undefined
 - `0x184865900` 已有 decomp 显示它读 current XY、写 target cache，并执行 role/phase/spatial orchestration；因此将其升级为 EFBC0 上游关键协调函数。
 - 纠正：先前 0x18487FE80 direct caller=0 的说法不成立，因为前次扫描 target list 未包含该函数。
 - 地址扫描的 raw RVA DWORD 匹配不作为 pointer-table 证据；没有 absolute QWORD function-pointer slots。
+
+### 2026-11-29：Run 46267413018 outer dispatchers
+
+- Run 46267413018 success；Artifact 15312514063，SHA-256 `ce0322f44fa7105193ffebc2d7417d3fdd0adba8afa6ab8d63b22da4f0cc0f43`。
+- `0x184865900` 的 direct callers 是 `0x180148310` 与 `0x184856010`；后者三个 callsites。
+- `0x184856010` 按比赛时钟、phase、role 和空间条件调用 per-player orchestrator，检查返回值 2 并更新 active/related player state。
+- `0x180148310` 调用 `0x1848EA3A0` 解码状态，再 dispatch 到 `0x184865900` 或 `0x18485CA40`。
+- Run 46267762126 已加入两个外层函数作为 target/caller seed，继续上溯。
