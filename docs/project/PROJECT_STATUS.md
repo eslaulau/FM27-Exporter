@@ -442,3 +442,17 @@
 - 0x182B57BA0 另发现 0x48-stride instruction collection 和双字节 option pairs，通过静态查表改 bitset 并调用 per-player helpers；PI/TI/combined semantics 未确认。
 - 当前 active Run 46285846965：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285846965)，针对 +0x1938/+0x1978/+0x1C58/+0x1C98/+0x1FBC 的候选 writers/builders 反编译和 caller graph；Run 46285304580 仍在追通用 loader code/data xrefs（次优先级）。
 - 无具体 PI/TI pair→UI mapping、无动态单变量实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-30：11-slot IP/OOP tactical table mutation contract 已拆解
+
+- 新报告：[FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md](../reverse-engineering/FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md)。
+- Run 46286369330 success；Artifact 15319923280；SHA-256 `81c0e32de198b250002f3132839d8933ee4e4b01f9d807a18262102a611e950a`。
+- IP table = team+0x1938；OOP table = team+0x1C58；每张表 11 records，stride 0x48。record +0x00 是 32-bit selector/key；record +0x40 是 64-bit option/role-duty carrier。
+- 0x184848060 (IP) / 0x1848484F0 (OOP) 是真实 slot mutators：按 slot*0x48 寻址；接受 selector+0x08 qword pair list，selector 匹配后将 qword 写入 record+0x40；无匹配时按 slot/category 规则构造 fallback bits。IP/OOP 使用不同 allowed masks。
+- 0x18484D320 消费 IP 表；0x184969440 消费 OOP 表，OOP consumer 按 MATCH_PLAYER+0x23F1 找 player slot，再读取 selector 和 qword。0x180069A30 将两张表的 reset、normalization、consumer 调用编排在 tactical refresh path。
+- 0x1800773F0 / 0x18007DBA0 分别对 IP/OOP +0x40 carrier 执行 bitfield normalization/propagation；不是 selector/value 的唯一源头。
+- 当前 active Run 46287380710：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287380710)，反编译 0x1800982C0、0x181BCA6D0、0x1828AB4C0、0x1834690B0、0x18012D9C0、0x181BCE1A0、0x1828AB8B0 等直接 manager callers，闭合 pair-list param_3 来源。
+- 次级 active Run 46285304580：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285304580)，继续追 spatial record loader 的 indirect/function-pointer refs。
+- 当前已连接 slot +0x40 carrier → MATCH_PLAYER phase-specific fields → 0x180103A10 compact role/duty IDs；UI 选项文字和 bit 语义仍未逐项确认。
+- 无动态单变量 match intervention、无胜率结论、无 FMF 修改。
