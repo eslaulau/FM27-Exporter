@@ -26,7 +26,7 @@
 ## 尚未完成的关键链路
 
 - PI 具体 UI 设置到 native 字段/分支的精确映射；Run #36 的参数向量目的字段已映射，但 index 的 UI 语义未映射。
-- TI 到 team/player context 的写入路径和真实消费者；slot modifier 控制字的上游来源仍未知。
+- TI 到 team/player context 的写入路径和真实消费者；不要把已知方向分布 slot modifier 当成 TI。
 - 角色/职责到行为候选生成与评分的完整语义链。
 - MATCH_PLAYER+0x480 参数向量与 team coefficient 的真实来源和语义；Run #5 固定偏移扫描未找到可确认的 MATCH_PLAYER 写入者，下一步必须按对象身份/指针链追踪。
 - 行为变化与独立比赛样本赛果改善之间的因果验证。
