@@ -224,3 +224,19 @@
 - 尚未找到 `0x1847D6F60` 的直接 caller，未证明它是最外层 simulation tick 或每帧固定调用；不同 player-update branches 仍须分开。
 - 新报告：`FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md`。
 - 下一步 workflow commit `7ee953d7ed370cab947d20fe43cf48e90bcdb41f` 已把 `0x1847D6F60` 加入 target/seed/decompile list；Actions run 待核验。
+
+
+### Run 46269675716：比赛更新链上溯至 0x1847C58C0
+
+- Run success；Artifact 15313242806，ZIP SHA-256 `6958c0152b95e585be234398abf9aa59b0916144a21262531d6f87d0813c9658`。
+- 新 direct CALL：`0x1847C58C0 → 0x1847D6F60` @ `0x1847C6227`。完整静态链：`0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- `0x1847C58C0` 是大型比赛上下文处理函数，清理/重建 `+0x12EE0..+0x12F20` 附近多个动态数组，并调用多种 match/team/player helpers，再进入 `0x1847D6F60`。本轮直接 CALL 扫描未发现它的直接 caller；不排除 indirect function pointer / virtual dispatch / callback 或扫描范围外 caller。因此只称当前已确认 direct-call chain 的上游节点，不认定 top-level Tick。
+- 新增目标函数扫描：`0x184709800 → 0x1848B2CD0` @ `0x1848B4A13`；`0x1848BC3F0 → 0x1848B68D0` @ `0x1848B6AC4`。结合 Run 46268837005 现有 caller 证据，两个 helper 都有多个上下文调用者，需逐调用点追踪返回/输出对象，不能称通用 movement integrator。
+- 新报告：`FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md`。
+- 本轮无动态实验、无 FMF 改动/生成、无胜率结论。
+
+### 当前执行：Run 46270344994
+
+- Workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`；[Run 46270344994](https://github.com/eslaulau/FM27-Exporter/actions/runs/46270344994) 正在执行。
+- 新增 direct-call targets/seeds：`0x1847C58C0`、`0x1848B2CD0`、`0x1848B68D0`；Ghidra decompile list 同步新增三者。
+- 目标：确认 `0x1847C58C0` 的直接上游是否存在，并继续取得空间 helper 本体/调用者反编译，推进其输出数据流。
