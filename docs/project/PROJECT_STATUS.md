@@ -406,3 +406,15 @@
 - **更贴近战术状态的当前主线**：复用旧 offset scan，针对 MATCH_PLAYER+0x1278/+0x1350 的高信号 writers 做定点反编译：0x18006BB00（11 次 +0x1278 写入）、0x18006FFF0（11 次 +0x1350）、0x180072B20（两字段写入）、0x182AF75C0（动态索引 +0x1278）、0x1833E5060（掩码更新 +0x1278）。
 - 当前 active Run 46283638508：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)，只 decompile phase snapshot writers/consumers/callers，不做 offset scan。
 - 尚未确认上述 writers 的对象身份、UI 指令含义和战术输入来源；无动态实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-29：空间记录流已追到 descriptor 与内存缓冲区；原始调用者仍待定位
+
+- 新报告：[FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md)。
+- Run 46283253829 / Artifact 15319605011 / SHA-256 4a665ff0abe07855526fb7f5ecc2446eb2196a98a40c442ced36456800e5395a；Run 46283980630 / Artifact 15318789736 / SHA-256 3e9f167c65496dded62b3a70afeb9f09b993aaf31e09b44062522fe8eaf386c0。
+- 重要更正：direct-callgraph 的 OUT_CALL 是所选函数向外调用的 callee；IN_CALL 才是 direct caller。Run 46283253829 只有 19 条 OUT_CALL、0 条 IN_CALL，caller seed 文件为空。因此并未找到 0x1807E67C0 的 direct callers；此前将 19 个 OUT_CALL 解释为 callers 的记录作废。
+- 0x1807E67C0 接收 descriptor param_3：+0x10 是 buffer pointer，+0x18 是 buffer length；创建 descriptor object vtable 0x184CA69A8，字段 +0x10/+0x18 保存 pointer/length。
+- 0x180F3F7E0 创建 stream wrapper（vtable 0x184C3FDC8，wrapper+0x18 持有 descriptor object）；slot +0x28 → 0x180F3F830 bounded read。parser 检查 little-endian magic 0x2E706B6D（字节 mkp.），再调用 0x184C03540 处理 match-context stream。
+- 0x1807E6610 是下游 cache/asset processing 路径，维护两个 0x1E10 object slots；不等于 descriptor 原始生产者。
+- 当前 active Run 46284143210：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284143210)，通过 Ghidra references 查找 0x1807E67C0/0x184C03540/0x1807E6610 的 code/data/function-pointer xrefs；另有 Run 46283638508 追 IP/OOP phase snapshot writers。
+- 未证明 descriptor/buffer 来自 tactic UI；无 formation/role/duty/PI/TI mapping、动态实验、胜率结论或 FMF 修改。
