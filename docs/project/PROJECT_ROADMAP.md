@@ -290,3 +290,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 3. 六组数据的语义未知；不得直接命名为球员位置、阵型槽位或 IP/OOP。
 4. 当前 active Run 46281869342：追 constructor/serializer/setup/stream helper 的所有直接调用者，找出 stream 的 concrete source 和 record 值上游。无 offset scan。
 5. 只有在定位非零值的写入源后，才判断 formation/role/duty/PI/TI 是否参与；随后再做单变量动态实验。
+
+
+## 2026-11-29：Trace concrete stream owner for spatial records
+
+1. Run 46281869342 已闭合直接调用图，报告：[FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md](FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md)。
+2. 0x184C04DA0 只由 nested object constructor target 0x1977A07B0 调用；0x184C039C0 只由 stream target 0x197798300 调用。暂无其他直接 record setter。
+3. 0x184C03540 有 13 个 callers；下一步反编译它们，找出传入 param_2 的 stream object 和 vtable +0x28 concrete implementation。
+4. 当前 active Run 46282202987：有限 caller decompilation，不重复 offset scan。
+5. 只有定位 stream data source / nonzero record setter 后，才判断是否连接 match setup 或 tactic inputs。
