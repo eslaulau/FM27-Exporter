@@ -414,3 +414,16 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 修复 parent trace workflow 的第二次失败原因：fallback 内重复执行 `mkdir ghidra`（目录已存在）；现已改为 `mkdir -p ghidra`。同一轮加入 `0x184865900` 为 target 与 caller seed，commit `dfc25d88186d562f86daaa21f8cd6e59f935a8bb`，新 run 待核验。
 - 地址引用扫描器现已把 RVA DWORD 原始匹配与 absolute QWORD pointer candidate 分开标注，避免误将 code bytes 当函数指针表；相关脚本 commit `5dbe4624822969f39d964257e30b3daf23a9d044`。
 - 下一步：读取新 parent trace Artifact，确定 `0x184865900` 的 direct callers；沿其返回值/输出参数继续追至 action consumer，再闭合 MATCH_PLAYER `+0x140/+0x144` 写回与 physics/Transform。
+
+### 2026-11-29 增量：0x184865900 的两个直接上游已定位
+
+- Run 46267413018 success；Artifact 15312514063，SHA-256 `ce0322f44fa7105193ffebc2d7417d3fdd0adba8afa6ab8d63b22da4f0cc0f43`。
+- Direct CALL graph：
+  - `0x180148310 → 0x184865900` @ `0x18014845C`。
+  - `0x184856010 → 0x184865900` @ `0x18485628F`、`0x184856BE0)、`0x184859AC5`。
+- `0x184856010` 是 match/player phase-state coordinator：按比赛时钟、player `+0x1C64`、role/phase、空间/related-player 条件调用 `0x184865900`；对返回值 2 更新 active/related player pointer 和状态字段；还调用 `0x18485B2B0`。
+- `0x180148310` 是外层状态解码/dispatch：先调用 `0x1848EA3A0`，按状态码和 team/player flags 选择 `0x184865900` 或 `0x18485CA40`；后者调用 `0x184862CB0`。
+- 当前 E3 静态主链：`0x180148310 / 0x184856010 → 0x184865900 → 0x18487FE80 → 0x1848EFBC0 → 0x1800A8F70 + 0x1848B2CD0`。这是目前最完整的外层状态 → role/phase → tactical candidate → target-cache/spatial gate 链；尚未闭合 live XY writeback / physics / Transform。
+- Run 46267762126 已加入 `0x184856010`、`0x180148310` 作为 targets 和 caller seeds，当前执行中，目标是继续定位两个外层函数的 callers。
+- Run 46267435765（修订后的地址引用扫描）success；Artifact 待读取。此前 Run 46266902145 的结果已证实 `0x184865900` direct CALL `0x18487FE80`（两个 callsites）和 `0x18485B2B0`（两个 callsites）；没有 absolute QWORD pointer slots，raw RVA DWORD 不作为指针表证据。
+- 下一步：读取 Run 46267762126 Artifact，继续上溯 `0x184856010` / `0x180148310` 的 callers；检查 `0x184865900` 返回值 2 与 output/state buffers 的下游消费者。最终目标仍是找到 MATCH_PLAYER `+0x140/+0x144` 的真实写回和 physics/Unity Transform commit。
