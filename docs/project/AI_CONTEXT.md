@@ -962,3 +962,14 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，workflow `.github/workflows/fm27-suitability-profile-producer-trace.yml` 追 vtable +0x340 profile producer、15-byte profile constructor/field sources，以及 0x181003950 callers。
 - **下一步最高优先级：** 找出 profile 15 个 byte fields 的 producer 和语义；确认 vtable +0x40 candidate rating method的实际类/字段来源；随后把 profile/selector 和 +0x40 option qword 与 UI enum/behavior consumers 连接。
 - 无具体 UI role/PI/TI label mapping、无动态单变量比赛干预/胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
+
+
+## 2026-11-30 会话核对：恢复上下文并确认两条未完成研发任务
+
+- 本轮按本文件协议重新核对 `PROJECT_STATUS.md`、`PROJECT_ROADMAP.md`、`ASSET_REGISTER.md`、`CHAT_HANDOFF.md`，并复核最近逆向报告；没有重做已完成的 scorer、selector lookup、role/duty compact mapping 或 movement target-cache 扫描。
+- 复核 Run 46288907410 报告：15-slot profile selector 映射、`0x181758940` / `0x181758FE0` 字段读取、`0x181C50090` IP 评分路径已确认；15 个 profile byte 的生产者/语义仍未知。
+- Run 46289445355（`fm27-suitability-profile-producer-trace.yml`）状态核验为 in_progress。Native package 校验和 Ghidra 定向反编译步骤已成功，正在执行 profile/suitability helper direct-call trace；尚无 Artifact，不能报告新反编译发现。
+- 在最近提交列表发现并核验更直接覆盖 UI 指令映射的 Run 46289739916（`fm27-instruction-option-tables.yml`）。它提取 33-entry 与 17-entry instruction option lookup tables 的步骤已完成；当前 Ghidra 正在反编译 `0x182B57BA0`、PI manager `0x183793740`、loader 和已知 PI/role candidate gates；caller graph 与 Artifact 尚未完成。此任务直接对应 PI/TI option → native application path，优先级高于继续扩展角色评分函数。
+- Run 46240706565（历史 shot-outcome run31）已确认 success，Artifact 15302047678；其结果已在既有报告中，不作为本轮新发现，也不重跑。
+- 本轮没有新完成的引擎反编译证据、没有动态比赛干预/胜率结果、没有生成或修改 FMF。两个当前 active run 的结论均保持“待 Artifact 核验”。
+- 下一步：先读取 Run 46289739916 Artifact，解析 33/17 项 lookup table 与 `0x182B57BA0` 的 0x48-stride instruction collection / two-byte option pairs / per-player application helpers，按实际 caller 和对象身份连接 UI PI/TI option 到 team/player records；再读取 Run 46289445355 Artifact，映射 15-slot profile producer 与 virtual `+0x40` candidate-rating source。之后只补齐二者共同缺失的 option-bit → behavior consumer，不重复已经完成的 compact role/duty 与 score consumer扫描。
