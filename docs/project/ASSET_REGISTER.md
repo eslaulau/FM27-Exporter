@@ -17,6 +17,8 @@
 | 角色职责 compact ID | FM27_27.1.1_RoleDutyCompactIds_20261128.tsv | 直接作为已有映射表，不重新提取 |
 | 行为候选与角色评分 | FM27_27.1.1_ActionContextRoleScoring_Run31_20261129.md | 继续研究角色如何改变候选生成/评分语义 |
 | 移动与空间链 | FM27_27.1.1_MovementActionChain_Run56_20261128.md | 复用已有候选移动/空间链，避免重扫 |
+| 方向分布与参数 evaluator | FM27_27.1.1_Run_46115767659_CandidateMovementMechanics_20261128.md | Run #7/#8 已确认 11-slot modifier、evaluator、10 组曲线和 related-player blend；不要重复函数扫描 |
+| 参数向量来源扫描 | Parameter Source Run #5 Artifact 15257309602 | 已扫 19,082 函数但未确认 MATCH_PLAYER vector writer；禁止重复固定偏移全量扫描 |
 | 射门决策 | FM27_27.1.1_ShotActionDecision_Run46234414817_20261129.md | 仅在连接战术输入和射门选择时继续 |
 | XG 数据链 | FM27_27.1.1_XGExpectedGoalsSchema_Run46216732243_20261129.md 等 | 作为结果/质量指标辅助，不取代胜率验证 |
 
@@ -30,6 +32,7 @@
 - 触发 commit：5ec958a0f05085152b0e0322ab57b860b5137b6d。
 - Artifact：Run36_FM27_TacticalTrace.zip，Artifact ID 15304975261。
 - Artifact 下载后 SHA-256：`0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`。
+- 历史关键 Artifacts：Run #7 `15255297010`；Run #8 `15256007922`；Run #12 `15256413119`；Parameter Source Run #5 `15257309602`。Artifact 可用性以 GitHub 当前状态为准。
 - 新增静态映射报告：`FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md`。
 - 目标包括 MATCH_PLAYER phase/vector refresh、probability parameter writer、team slot parameter modifier 和 role-duty assignment loops。
 - 后续分析必须先检查此 Artifact 中现有反编译、xref 和字段引用，再决定是否需要新的窄范围 trace。
