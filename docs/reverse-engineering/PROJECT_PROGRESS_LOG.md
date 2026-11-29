@@ -4545,3 +4545,15 @@ undefined
 - IP 0x1828AB4C0 使用 0x181C50090；OOP 0x1828AB8B0 使用不同 suitability/ranking path。两条链保持分开。
 - 下一步：属性 context 的构造/填充来源、15 属性顺序、虚函数属性 ID 和 mask bits enum mapping、0x1818602F0 lookup population，以及 option bit 的 behavior consumers。
 - 无动态单变量比赛实验/胜率结论，无 Unity final commit 证明，无 FMF 修改。
+
+
+### 2026-11-30：Run 46288907410 — selector-to-profile rating mapping
+
+- Report：FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md。
+- Artifact 15321630500；SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+- 0x181758940 maps selector bits to 15-entry profile indices and selects the maximum rating; 0x181758FE0 reads byte ratings at profile +0x08..+0x16, with special threshold/neighbor handling.
+- 0x181C50090 IP score obtains profile through virtual +0x340, selects index, reads rating, then adds 0x181003950 suitability and player/context modifiers.
+- 0x181003950 shared IP/OOP suitability evaluator, mode2 virtual +0x40 candidate rating, age/state/context modifiers, return clamp 1..200.
+- 0x181C67680 alternate IP scoring mode; 0x1818602F0 metadata key/value fallback resolver.
+- Active Run 46289445355: trace profile producer and direct callers to identify 15 profile byte sources/names.
+- Do not decode selector +0x00 using role/duty TSV for +0x40. No UI labels/dynamic experiment/win-rate/FM F changes.
