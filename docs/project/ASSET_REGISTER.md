@@ -89,3 +89,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Movement output builder / caller graph | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 8 节；`scripts/ghidra/TraceNativeCallGraph.java` | Run 46263274771 Artifact 15310689880；`0x1848EFBC0` 将 movement record 复制到 caller-owned output buffer；Run 46263959158 导出 direct callers/callees |
 
 | Capstone native direct-call graph scanner | `scripts/engine_analysis/scan_native_direct_callgraph.py` | Commit `e5a2722f3a47108eacdd16eb5c27e3123b84d5dd`; PE runtime-function-aware x64 direct CALL edges; Run 46265851411 currently executing caller decompilation |
+
+| Movement output direct callers and indirect-dispatch candidates | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 10 节 | Run 46265851411 Artifact 15312650831；三个直接调用者；下一步函数地址引用扫描 Run 46266902145 |
