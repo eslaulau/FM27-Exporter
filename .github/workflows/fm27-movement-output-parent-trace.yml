@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/fm27-movement-output-parent-trace.yml"
+      - "scripts/engine_analysis/scan_native_field_offset_refs.py"
       - "scripts/engine_analysis/scan_native_direct_callgraph.py"
       - "scripts/ghidra/DecompileNativeFunctionSeeds.java"
   workflow_dispatch:
@@ -78,6 +79,7 @@ jobs:
             --target 0x1848B68D0 \
             --target 0x1848B2CD0 \
             --target 0x1847C58C0 \
+            --target 0x1847C5350 \
             --target 0x18483B820 \
             --target 0x18483CDD0 \
             --target 0x184709800 \
@@ -96,6 +98,7 @@ jobs:
             --seed-target 0x1848B68D0 \
             --seed-target 0x1848B2CD0 \
             --seed-target 0x1847C58C0 \
+            --seed-target 0x1847C5350 \
             --seed-target 0x18483B820 \
             --seed-target 0x18483CDD0 \
             --seed-target 0x184709800 \
@@ -105,6 +108,39 @@ jobs:
             --max-caller-seeds 12
           cat analysis/movement-output-parent-trace/native-direct-callgraph.tsv
           cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt
+
+      - name: Scan live-position and target-cache field references
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/movement-output-parent-trace/field-offset \
+            --offset 0x140 \
+            --offset 0x144 \
+            --offset 0x1AA0 \
+            --offset 0x1AA4 \
+            --offset 0x1AA8 \
+            --offset 0x1AAC \
+            --offset 0x1BB0
+          cat analysis/movement-output-parent-trace/field-offset/native-field-offset-summary.json
+          python - <<'PY'
+          import csv, pathlib
+          src = pathlib.Path("analysis/movement-output-parent-trace/field-offset/native-field-offset-xrefs.tsv")
+          out = pathlib.Path("analysis/movement-output-parent-trace/field-offset/field-writer-function-seeds.txt")
+          rows = list(csv.DictReader(src.open(encoding="utf-8"), delimiter="\\t"))
+          # Prioritize explicit writes to current XY fields; retain read/write
+          # candidates separately from target-cache and movement-record fields.
+          selected = []
+          for row in rows:
+              if row["offset"] in {"0x140", "0x144"} and "WRITE" in row["access"]:
+                  va = int(row["function_rva"], 16) + 0x180000000
+                  if va not in selected:
+                      selected.append(va)
+          out.write_text("".join(f"0x{x:X}\\n" for x in selected[:80]), encoding="utf-8")
+          print(f"live_xy_write_function_seeds={len(selected[:80])}")
+          print(out.read_text(encoding="utf-8"))
+          PY
 
       - name: Decompile parent callers and immediate dispatchers
         shell: bash
