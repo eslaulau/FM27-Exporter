@@ -933,3 +933,18 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46288907410：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288907410)，workflow `.github/workflows/fm27-role-suitability-score-components.yml` 定向拆 0x181003950、0x181C67680、0x181758940/0x181758FE0、0x1818602F0、0x180103A10。
 - **下一步最高优先级：** 解析 IP scorer 的底层 rating/suitability components 和 OOP ranking shared function；映射 score inputs to exact attribute/enum fields；再把 selector and option bit 对应到 UI names 和 actual behavior consumers。保持 IP/OOP 分开分析。
 - 无具体 UI PI/TI label mapping、无动态单变量比赛干预/胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
+
+
+## 2026-11-30 最新检查点：role suitability scorer components 已拆解（Run 46288907410）
+
+- 报告：`docs/reverse-engineering/FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md`。
+- Run 46288907410 success；Artifact 15321630500；ZIP SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+- `0x181758940(attribute_context, selector_mask)`：枚举 0x1..0x4000 的 one-hot bits，将置位 bit 映射至属性索引 0..14，取被选属性中最高 byte 值对应索引。它是 selector→attribute-index max selector，不是 role-name lookup。
+- `0x181758FE0(attribute_context,index,mode=1)`：读取选中属性值；索引 6/7/8/9/11/13 等存在关联属性阈值修正（20、17 等），说明部分属性存在 linked-attribute cap/adjustment。15 个属性的名字/顺序仍未映射。
+- `0x181C50090`：IP candidate scoring routine。param_2 selector mask；param_3 optional comparison context；param_4 additional mode; param_6 candidate scoring mode; param_7 role/player context; param_10 optional trace collector。以 0xDC 为初始 factor，使用 0x181758940/0x181758FE0 的选中属性；调用 0x181003950 产生 suitability-like scores并按 mode 比较/混合；再应用 context virtual attributes IDs 0x42/0x3B/0x41/0x3E/0x3F、selector mask groups 0x1B00/0x19B6C/0x11248/0x8924、context rank 与 relation-list adjustments；最后输出 1..200 bounded score。不是简单线性加权和，原始 IDs/常量尚未语义映射。
+- `0x181C67680`：独立 suitability comparator，调用两次 0x181C50090，结合虚函数 +0x48 的候选 rating、selector-selected attribute 和 mask group 做比值/差异修正；语义名尚未证实。
+- `0x1818602F0`：先查 param_1+0xA8 显式 byte-key→rank lookup；无命中时对 raw keys 0x18/0x19/0x04/0x01 执行 context-dependent fallback，输出小 rank 值。不可先标为 role/PI/TI。
+- IP/OOP 算法分离保持：IP 0x1828AB4C0 枚举允许 option bits 并调用 0x181C50090；OOP 0x1828AB8B0 走 0x181003950 suitability + conflict resolution，不调用 IP candidate scorer。
+- **当前检查点：** Run 46288907410 已完成并分析，尚无新 active run。下一步最高优先级是有限定向追踪： (1) 15-byte attribute context 的 constructor/population 与 enum/string metadata；(2) virtual attribute IDs 与 selector mask bits 的 enum mapping；(3) 0x1818602F0 的 +0xA8 lookup population/key source；(4) IP/OOP option bits 的下游 behavior consumers。完成这些映射后才进入单变量动态比赛干预。
+- 禁止重复 broad offset scan；不猜 UI labels；不声称胜率提升；不生成/修改 FMF。
+- 本检查点无动态单变量比赛实验、无 measured win-rate、无 Unity final commit proof。
