@@ -399,3 +399,13 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 2. IP 对 58 个候选 bits 用 0x181C50090 评分并选最大值；OOP 用 0x181003950 比较球员 suitability 并处理 slot conflicts，不调用 IP scorer。
 3. 当前 active Run 46288907410：拆 0x181003950、0x181C67680、0x181758940/FE0、0x1818602F0，并交叉核对 0x180103A10 compact role/duty mapping。
 4. 之后把 score inputs 和 option bits 映射到 verified UI enum/string，再追到 match behavior consumers；不要直接把 scoring weights 当作 UI 指令。
+
+
+## 2026-11-30：role suitability score component trace
+
+1. Run 46288907410 success，报告：[FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md](FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md)；Artifact 15321630500，SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+2. 0x181758940 selector mask→attribute index max selector；0x181758FE0 selected attribute value and linked-attribute adjustments。
+3. 0x181C50090 IP candidate scorer combines selected attribute, 0x181003950 suitability, contextual virtual attributes, selector groups, and context/rank modifiers; returns 1..200. 0x181C67680 is a separate ratio/comparison layer.
+4. 0x1818602F0 uses explicit byte-key→rank lookup at param+0xA8, else context fallback for several raw keys. No UI meaning assigned.
+5. IP 0x1828AB4C0 / OOP 0x1828AB8B0 remain distinct ranking pipelines.
+6. Next bounded task: map the 15-byte attribute context and virtual IDs/mask groups; trace rank lookup population and option-bit behavior consumers. Do not repeat offset scans; do not generate FMF or claim win-rate effects.
