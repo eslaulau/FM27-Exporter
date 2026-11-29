@@ -186,4 +186,4 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 
 | Asset | Workflow | Status |
 |---|---|---|
-| Phase-gated direction-reference vector writers | [fm27-phase-direction-vector-source.yml](../../.github/workflows/fm27-phase-direction-vector-source.yml) | Run 46278083279 queued; narrow offsets +0x200/+0x280/+0x1A0 plus phase refs +0x1278/+0x1350/+0x718 |
+| Phase-gated direction-reference vector writers | [fm27-phase-direction-vector-source.yml](../../.github/workflows/fm27-phase-direction-vector-source.yml) | Run 46278083279 in progress; narrow offsets +0x200/+0x280/+0x1A0 plus phase refs +0x1278/+0x1350/+0x718 |
