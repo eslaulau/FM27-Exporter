@@ -270,3 +270,12 @@
 - 新报告：[FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md](FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md)。
 - Run 46283253829 confirms underlying memory-stream vtable 0x184CA69A8: +0x08 returns buffer pointer; +0x10 returns length. 0x1807E67C0 direct incoming callgraph empty; likely indirect dispatch, so this generic buffer path is parked.
 - 当前 active：[Run 46283638508](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)，优先反编译 IP/OOP phase snapshot +0x1278/+0x1350 的高信号 writer candidates。
+
+
+## 2026-11-29：Buffer descriptor path and corrected caller interpretation
+
+- 报告：[FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md](FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md)。
+- 0x1807E67C0 receives a descriptor whose +0x10/+0x18 fields are buffer pointer/length, wraps it through 0x180F3F7E0, and parses a stream with 0x184C03540.
+- 0x184CA69A8 is the descriptor vtable; 0x184C3FDC8 is the stream wrapper vtable; wrapper slot +0x28 reaches bounded reader 0x180F3F830.
+- Important correction: OUT_CALL edges are outgoing callees, not callers. Run 46283253829 found no IN_CALL to 0x1807E67C0; its original descriptor producer remains unknown.
+- Active: [Run 46284143210 xrefs](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284143210) and [Run 46283638508 phase snapshot writers](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508).
