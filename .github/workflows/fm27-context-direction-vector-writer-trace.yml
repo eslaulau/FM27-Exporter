@@ -1,0 +1,169 @@
+name: FM27 context direction vector writer trace
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-context-direction-vector-writer-trace.yml"
+      - "scripts/engine_analysis/scan_native_field_offset_refs.py"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeeds.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-context-direction-vector-writer-trace
+  cancel-in-progress: true
+
+jobs:
+  trace-context-vectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan context pointer and nested vector fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/context-direction-vector-writers \
+            --offset 0x153F8 --offset 0x1A0 --offset 0x200 \
+            --offset 0x278 --offset 0x27C
+          python - <<'PY'
+          import csv, json, pathlib
+          p = pathlib.Path("analysis/context-direction-vector-writers/native-field-offset-xrefs.tsv")
+          rows = list(csv.DictReader(p.open(encoding="utf-8"), delimiter="\\t"))
+          refs = {}
+          for r in rows:
+              refs.setdefault(r["function_rva"], {}).setdefault(r["offset"], []).append(r)
+          pointer_writers = []
+          nested_vector_writers = []
+          context_consumers = []
+          for fn, byoff in refs.items():
+              ptr_write = [r for r in byoff.get("0x153F8", []) if "WRITE" in r["access"]]
+              ptr_read = [r for r in byoff.get("0x153F8", []) if "READ" in r["access"]]
+              vec_write = [r for off in ("0x1A0", "0x200") for r in byoff.get(off, []) if "WRITE" in r["access"] and r["memory_base"] not in ("rsp", "rbp")]
+              vec_read = [r for off in ("0x1A0", "0x200") for r in byoff.get(off, []) if "READ" in r["access"]]
+              if ptr_write:
+                  pointer_writers.append((fn, len(ptr_write), len(ptr_read), len(vec_write)))
+              if ptr_read and vec_write:
+                  nested_vector_writers.append((fn, len(vec_write), len(ptr_read), len(ptr_write)))
+              if ptr_read and vec_read:
+                  context_consumers.append((fn, len(vec_read), len(ptr_read)))
+          pointer_writers.sort(key=lambda x: (-x[1], int(x[0], 16)))
+          nested_vector_writers.sort(key=lambda x: (-x[1], -x[2], int(x[0], 16)))
+          context_consumers.sort(key=lambda x: (-x[1], int(x[0], 16)))
+          ranked = []
+          for group in (pointer_writers, nested_vector_writers):
+              for fn, *_ in group:
+                  if fn not in ranked:
+                      ranked.append(fn)
+          ranked = ranked[:40]
+          known = ["0x184709800", "0x1847B9BE0", "0x1847AD440", "0x18481A6A0",
+                   "0x18003FEF0", "0x1800408D0", "0x1800644B0", "0x18004E620"]
+          image_base = 0x180000000
+          seed_vas = [f"0x{image_base + int(fn, 16):X}" for fn in ranked]
+          targets = list(dict.fromkeys(seed_vas + known))
+          seed_targets = list(dict.fromkeys(
+              [f"0x{image_base + int(fn, 16):X}" for fn, *_ in pointer_writers[:8]] +
+              [f"0x{image_base + int(fn, 16):X}" for fn, *_ in nested_vector_writers[:8]] +
+              ["0x184709800", "0x18003FEF0"]))
+          out = pathlib.Path("analysis/context-direction-vector-writers")
+          (out / "writer-seeds.txt").write_text("".join(x + "\\n" for x in seed_vas), encoding="utf-8")
+          (out / "target-vas.txt").write_text("".join(x + "\\n" for x in targets), encoding="utf-8")
+          (out / "seed-target-vas.txt").write_text("".join(x + "\\n" for x in seed_targets), encoding="utf-8")
+          summary = {
+              "pointer_field_writers": pointer_writers,
+              "nested_vector_writers_with_context_pointer": nested_vector_writers,
+              "context_vector_readers": context_consumers[:80],
+              "selected_writer_vas": seed_vas,
+              "callgraph_target_vas": targets,
+              "callgraph_seed_target_vas": seed_targets
+          }
+          (out / "context-vector-candidate-ranking.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+          print("POINTER_FIELD_WRITERS", pointer_writers[:20])
+          print("NESTED_VECTOR_WRITERS", nested_vector_writers[:30])
+          print("SELECTED_WRITER_VAS", seed_vas)
+          PY
+      - name: Trace callers of context vector writers
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          while IFS= read -r va; do args+=(--target "$va"); done < analysis/context-direction-vector-writers/target-vas.txt
+          seed_args=()
+          while IFS= read -r va; do seed_args+=(--seed-target "$va"); done < analysis/context-direction-vector-writers/seed-target-vas.txt
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/context-direction-vector-writers/callgraph \
+            "${args[@]}" "${seed_args[@]}" --max-caller-seeds 3
+      - name: Decompile context vector writers and callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra-project-context-vectors ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
+            curl --fail --location --retry 4 --retry-all-errors \
+              "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+              --output ghidra.zip
+            unzip -q ghidra.zip -d ghidra
+            GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          fi
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-context-vectors" FM27ContextVectors \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeeds.java \
+              "$PWD/analysis/context-direction-vector-writers/native-function-decompilations.txt" \
+              0x184709800 0x1847B9BE0 0x1847AD440 0x18481A6A0 \
+              0x18003FEF0 0x1800408D0 0x1800644B0 0x18004E620 \
+              $(cat analysis/context-direction-vector-writers/writer-seeds.txt | tr '\\n' ' ') \
+              $(cat analysis/context-direction-vector-writers/callgraph/movement-output-caller-seeds.txt | tr '\\n' ' ') \
+              > analysis/context-direction-vector-writers/ghidra-console.log 2>&1
+          test -s analysis/context-direction-vector-writers/native-function-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|FUNCTION_NOT_FOUND_AFTER_CREATE" \
+            analysis/context-direction-vector-writers/ghidra-console.log
+      - name: Upload context direction vector writer trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Context-Direction-Vector-Writer-Trace
+          path: analysis/context-direction-vector-writers/
+          if-no-files-found: warn
+          retention-days: 14
