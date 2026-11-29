@@ -69,10 +69,12 @@ jobs:
             --target 0x184862CB0 \
             --target 0x1848BC3F0 \
             --target 0x1848E7EF0 \
+            --target 0x184865900 \
             --seed-target 0x18487FE80 \
             --seed-target 0x18485B2B0 \
             --seed-target 0x184862CB0 \
-            --max-caller-seeds 8
+            --seed-target 0x184865900 \
+            --max-caller-seeds 12
           cat analysis/movement-output-parent-trace/native-direct-callgraph.tsv
           cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt
 
@@ -87,7 +89,7 @@ jobs:
             curl --fail --location --retry 4 --retry-all-errors \
               "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
               --output ghidra.zip
-            mkdir ghidra
+            mkdir -p ghidra
             unzip -q ghidra.zip -d ghidra
             GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
           fi
@@ -99,7 +101,7 @@ jobs:
             -scriptPath scripts/ghidra \
             -postScript DecompileNativeFunctionSeeds.java \
               "$PWD/analysis/movement-output-parent-trace/native-function-decompilations.txt" \
-              0x1848EFBC0 0x18487FE80 0x18485B2B0 0x184862CB0 \
+              0x1848EFBC0 0x18487FE80 0x18485B2B0 0x184862CB0 0x184865900 \
               $(cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt | tr '\n' ' ') \
               > analysis/movement-output-parent-trace/ghidra-console.log 2>&1
           test -s analysis/movement-output-parent-trace/native-function-decompilations.txt
