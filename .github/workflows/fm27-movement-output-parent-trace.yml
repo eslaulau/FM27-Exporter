@@ -72,12 +72,20 @@ jobs:
             --target 0x184865900 \
             --target 0x180148310 \
             --target 0x184856010 \
+            --target 0x18483A490 \
+            --target 0x184850710 \
+            --target 0x1842D7AC0 \
+            --target 0x180096E00 \
             --seed-target 0x18487FE80 \
             --seed-target 0x18485B2B0 \
             --seed-target 0x184862CB0 \
             --seed-target 0x184865900 \
             --seed-target 0x180148310 \
             --seed-target 0x184856010 \
+            --seed-target 0x18483A490 \
+            --seed-target 0x184850710 \
+            --seed-target 0x1842D7AC0 \
+            --seed-target 0x180096E00 \
             --max-caller-seeds 12
           cat analysis/movement-output-parent-trace/native-direct-callgraph.tsv
           cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt
