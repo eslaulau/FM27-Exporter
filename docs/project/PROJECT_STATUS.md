@@ -429,3 +429,16 @@
 - 0x18006BB00 是 IP bulk propagation，0x18006FFF0 是 OOP bulk propagation；两者共同由 0x184C26A00 refresh orchestrator 调用。0x180072B20 是 per-player refresh，按 player slot +0x23F1 读取对应 team records。
 - 当前 active：Run 46284143210（loader xrefs）；Run 46284925285 / 46284918853（扩展 tactical instruction/role trace，含字段扫描 +0x1938/+0x1C58/+0x22D8..+0x22E4 和已确认 writers/helpers）。
 - 目前只证明 team slot record → phase snapshot 的静态数据流；记录内部具体 role/duty/PI/TI 语义和 UI 上游 writer 仍待证实。无动态实验、胜率结论或 FMF 修改。
+
+
+## 2026-11-29：team slot +0x40 qword 与 IP/OOP role-duty compact fields 已接上
+
+- 新报告：[FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md](../reverse-engineering/FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md)。
+- Run 46284925285 success / Artifact 15319663376 / SHA-256 \`9689bf7188a926b9429d9906faaca853e0b3d8da0cd98bf30ace2b839cffadda\`。
+- IP table record +0x40（team +0x1978 + slot*0x48）经 bulk refresh 写到 MATCH_PLAYER +0x12B8/+0x1300；OOP table record +0x40（team +0x1C98 + mapped_slot*0x48）写到 +0x1390/+0x13D8。
+- 已知 native writer 0x180103A10 将同一对 phase-specific qwords作为 role/duty bitfield carrier：IP role mask 0x3FB7B49A90FDEFF → 0x180104760 → +0x22D8；IP duty mask 0x6E00000（另有 bit0x22 special case）→ +0x22DC；OOP role mask 0x3FFBF81FFFFF → 0x1801043B0 → +0x22E0；OOP duty mask 0x406E00000 → +0x22E4。完整 enum/compact mapping 已由 Run34 与 TSV 记录，不重复研究。
+- 这建立了 team slot +0x40 qword → MATCH_PLAYER role/duty carrier fields → compact IDs 的强结构桥；0x18484D320 等调用点的具体参数指针身份将在下一轮直接反编译闭合。
+- +0x00 dword 仍是另一组 phase snapshot，0x184709800 使用 bit0 选空间参考向量；不要与 +0x40 role/duty qword 混淆。
+- 0x182B57BA0 另发现 0x48-stride instruction collection 和双字节 option pairs，通过静态查表改 bitset 并调用 per-player helpers；PI/TI/combined semantics 未确认。
+- 当前 active Run 46285846965：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285846965)，针对 +0x1938/+0x1978/+0x1C58/+0x1C98/+0x1FBC 的候选 writers/builders 反编译和 caller graph；Run 46285304580 仍在追通用 loader code/data xrefs（次优先级）。
+- 无具体 PI/TI pair→UI mapping、无动态单变量实验/胜率结论、无 FMF 修改。
