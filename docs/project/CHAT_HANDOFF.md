@@ -277,3 +277,15 @@
 - Workflow：[phase direction vector source trace](../../.github/workflows/fm27-phase-direction-vector-source.yml)，当前 queued。
 - 只追 +0x200/+0x280 auxiliary vector writers、+0x1A0 alternate vector 和 IP/OOP phase refs；不重扫 709800/B9BE0。
 - Artifact 完成后，按对象身份追写入值来源和上游 tactic input。
+
+
+## 最新交接：Run 46278793177 完成；嵌套 context vector writer 追踪进行中
+
+- 新报告：[FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md](../reverse-engineering/FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md)。
+- Run 46278793177 success；Artifact 15317725291；SHA-256 `7d7c966abfbeacf710098f7d1cf268e103f7103a6beadaf8b8145247d25613e5`。
+- 29 个 corrected VA seeds 中 27 个成功；0x18297EB80 指令重叠失败，0x18299E640 timeout。
+- 关键对象纠正：在 0x184709800 调用上下文，param_1=MATCH_PLAYER+0x80；param_1+0xE0 是 context pointer，param_1+0xE8 是 associated player/context pointer。方向参考 vectors 在 context +0x153F8 所指 nested object 的 +0x1A0/+0x200，不是 player +0x200。
+- phase bit0（IP/OOP snapshot 由 team +0x718 选择）与 context/related-player condition 一起选择 nested vector，调用 B9BE0 得到 heading code 并写 sample +0x16。不要把 bit0 映射成具体 UI PI/TI，尚无 managed serialization 证据。
+- 本轮候选反编译没有确认 nested vector writer。0x1847AD440 等已确认是空间/phase consumers；0x1817D6260、0x18018C970 的 +0x200 命中是不同对象/不同字段。
+- 当前 active Run 46280162500：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46280162500)。workflow `.github/workflows/fm27-context-direction-vector-writer-trace.yml`，扫描 +0x153F8 pointer 与 nested +0x1A0/+0x200/+0x278/+0x27C，筛选 writers 并追 direct callers。
+- 下一步：先核验 Run 46280162500 的 candidate ranking、Ghidra decompilation 和 caller graph；只追对象身份闭合的写入者。禁止重复旧 offset sweep、709800/B9BE0 主体反编译。无动态实验/胜率结论，无 FMF 修改。
