@@ -3494,3 +3494,78 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Still unresolved: runtime value/writers of `MATCH+0xA3A`; the actual numeric coefficients and intercept/scale values; validator `param_1` identity vs `_DAT_18587E3E8`; full dispatch/callback source for `0x128400`; six model categories' exact data assignments.
 - Do not use `_DAT_18587E3F0` 27-slot table, `0x3ADF110` player-rating schema, or `0x4BFB570` match stats/player attributes as XG coefficients.
 - Tactical work remains complete-tactic integrated design and season-scale evaluation only; no isolated single-variable tests.
+
+## 2026-11-29：Run #11–#13 完成；XG model-version key 已定位到四字节 version tuple（本次暂停检查点）
+
+### Run #11 — MATCH+0xA3A field references and registry singleton references
+
+- Workflow：[Run 46218274914](https://github.com/eslaulau/FM27-Exporter/actions/runs/46218274914)，success。
+- Artifact：`15293146397`，`FM27-XG-Match-Model-Key-Trace`，21,678 bytes；SHA-256 `cdb77bcfdb5c787e4a700902084d5a29d830f7ee69954ad4b7ad7f8ac7bb9c04`。
+- 扫描完整解码 144,876 个 runtime functions，匹配 `MATCH+0xA3A` displacement 共 660 条指令、291 个函数。
+- 重要读写点：
+  - `0x28D3D80`：从 source 对象读取 `+0xA3A)，复制到 destination 对象；这是 MATCH state copy/clone path。
+  - `0x32240A0`：若对象 `+0xA3D` byte 小于 `0x1C)，则向 `+0xA3A` 写入 `0x1C000000`。
+  - `0x4C28970`：创建/复制对象后执行同样的 `<0x1C` 检查与 `0x1C000000` fallback。
+- 未发现其他直接 DWORD store 指令写入该偏移；不能排除 bulk-copy / generic memory helper 写入，但以上是扫描到的显式 store sites。
+- 这 660 条指令里大量是针对相同结构偏移的读取/比较，不能把每条都当作模型键写入。
+
+### Run #12 — version_number converter and MATCH key writer decompilation
+
+- Workflow：[Run 46218687691](https://github.com/eslaulau/FM27-Exporter/actions/runs/46218687691)，success。
+- Artifact：`15292653928`，`FM27-XG-Match-Key-Writers-Trace`，41,817 bytes；SHA-256 `d46480cebae0ce98ae5c012c8ec5209bf0bad40571165c9d89d2d52b35e1a1fb`。
+- `0x128400` 在读取每个 model entry 的 `version_number` 后，先将局部 4-byte key 初始化为 `0x1B010001)，再调用 `0x12B080(&key, version_value)`。
+- `0x12B080` 对 version object 做四个 nested property lookup，使用运行时 key handles `0x18588FA38`、`0x18588FA40`、`0x18588FA48`、`0x18588FA50`；依次写入 `param_1[3])、`[2])、`[1])、`[0]`。
+- 每个子项支持多种 scalar typed-value 分支，转换为 0–255 byte；对于缺失/unsupported/sentinel 项，保留输入预置的 byte。
+- 因此 Expected Goals schema 的 `version_number` 形成四组件、打包成 DWORD 的 model lookup key。四个子属性的字符串名称仍未恢复。
+- 两个不同默认值必须严格区分：
+  - validator local fallback：`0x1B010001`；
+  - MATCH object fallback：`0x1C000000`。
+- 两者不是同一数值；当前运行时 `version_number` 是否最终解析为 `0x1C000000)，以及 validator map key 是否与 MATCH field 精确一致，仍未证实。
+- `0x28D3D80` 只是 copy source value；两个初始化函数写入的是 fallback，不是从当前 config 动态解析得到的值。
+- 专题报告：[XG Model Version Key](FM27_27.1.1_XGModelVersionKey_Run46218687691_20261129.md)。
+
+### Run #13 — expected-goals generic config accessors
+
+- Workflow：[Run 46218328659](https://github.com/eslaulau/FM27-Exporter/actions/runs/46218328659)，success。
+- Artifact：`15292608462`，`FM27-XG-Config-Accessors-Trace`，30,832 bytes；SHA-256 `3abb55e72b144c85971f93c4fdfcc242023a916b98620bed61ba2ca5f3864bfa`。
+- 已确认配置路径及常规访问链：
+  - `0x12B6C0`：通过配置管理器取得 `expected_goals/models` 对应对象。
+  - `0x12BC10`：建立配置遍历/iterator 对象。
+  - `0x12AC30`：从配置 entry collection 读取条目。
+  - `0x127410`：根据 interned key 在 sorted nested-property table 查找属性。
+  - `0x12B080`：将 `version_number` 四个子属性转换为 packed 4-byte key。
+- `0x3ADECD0` 注册根 path 与 `version_number`、`coefficients`、`shot_type`、`intercept` 四个 root keys。
+- `0x3ADF110`、`0x122B00` 和 `0x4BFB570` 的 player-rating/role/match-stat/player-attribute schema 路径已排除，不是 XG model coefficient parser。
+
+### Run #10 follow-up — raw RVA matches classification
+
+- Workflow：[Run 46218244923](https://github.com/eslaulau/FM27-Exporter/actions/runs/46218244923)，success。
+- Artifact：`15291874692`，`FM27-XG-Validator-Reference-Scan`，1,790 bytes；SHA-256 `e8dd8d8567636225c18df815412bc9903526a3ed327631eea5f692ebb529078b`。
+- 对 `0x128400` 的 6 个额外 raw RVA 命中均不落在有效 PE runtime-function body；5 个位于 `.tls$` section，1 个位于 `.text` 的非 executable raw subrange。
+- 这些是未分类 raw-data hits；没有证据认定为 callback/function pointers。唯一已解释的命中仍是 `.pdata` RUNTIME_FUNCTION record。
+- 全模块仍无 direct CALL、instruction-level immediate/RIP-relative address reference 或 absolute VA qword 指向 `0x128400`。不能据此声称框架没有间接 dispatch。
+
+### 当前原生 XG 证据链（可恢复摘要）
+
+1. `0x15050` 建立 XG_SHOT_DATA 特征；调用 `0x170A0`，传入 `MATCH+0xA3A` 地址作为 top-level key。
+2. `0x170A0` 以 `*param_4` 搜 top-level model/version key，再用 `XG_SHOT_DATA+0x34` category byte 搜类别模型。
+3. 三组 map：
+   - registry `+0x08/+0x10)：feature selector byte vector；
+   - registry `+0x20/+0x28)：对应 float coefficient vector；
+   - registry `+0x38/+0x40)：output scale、XOR-encoded input scale、bias/intercept。
+4. 公式结构：`weighted_sum = Σ(feature[selector[i]] × coefficient[i])`；`z = input_scale × (weighted_sum + bias)`；`xg = output_scale / (exp_approx(z) + fixed_denominator)`。
+5. 七个精确 feature key/offset 以 handoff 第29节和报告 `FM27_27.1.1_XGSchemaToEvaluator_Link_Run46216732243_20261129.md` 为准。
+6. Expected-goals validator `0x128400` 从 `expected_goals/models` 读取配置并插入同样偏移结构的三组 sorted maps；但 validator 的 runtime `param_1` 是否等于 evaluator 使用的 `_DAT_18587E3E8`，仍未证实。
+
+### 下次恢复的唯一优先顺序
+
+1. 追踪四个 version subkey handles `0x18588FA38`…`0x18588FA50` 的注册点，恢复真实字段名。
+2. 恢复当前 `MATCH+0xA3A` 的真实 runtime value，并确认 validator 生成的 `version_number` DWORD 是否与它相同。
+3. 找出六个 `XG_SHOT_DATA+0x34` category codes 对应的模型 entry，并提取三张 map 的 selector arrays、weights、scale/bias。
+4. 再判断能否以真实引擎模型机制反推完整四后卫 tactic。
+
+### 本次暂停状态
+
+- 所有最近工作流均已完成，当前没有挂起/运行中的 Actions job。
+- 代码脚本、专题报告、进度日志及交接文档已提交到 `eslaulau/FM27-Exporter`。
+- 用户明确禁止单变量战术试验；继续先做机制闭环，之后直接设计一套多位置协同的完整四后卫战术，用完整赛季评价，不安排单项 A/B。
