@@ -58,3 +58,13 @@
 Run #36 再检查显示 `0x1842D3910 → 0x182AFB290` 的 callsite 位于 match tick 的事件/记录生产上下文：caller 返回后可能追加 `+0x12F44` 类型 `0x11` 记录。此证据不能定义 callee 的职责。新增 workflow 除定向反编译外，增加 11 个关键偏移的窄 field-xref scan（重点 `+0x140/+0x144` WRITE sites）。
 
 下一步以实际 `+0x140/+0x144` 写入者为锚点反向追对象身份和 caller；先核验 workflow Artifact，再决定是否继续 `0x182AFB290` 分支。详见 [边界复核报告](../reverse-engineering/FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)。
+
+## 2026-11-29 执行增量：字段引用已扫描，定点扩展运行中
+
+Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，并反编译五个目标函数。新报告见 [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md)。
+
+当前关键变化：
+1. `0x182AFB290` 已确认是按 evaluator 参数、phase 和空间距离对 team 球员筛选/排序的函数，不是 current XY writer；不再追其作为 Transform commit。
+2. `0x184865900` 同一 RSI 基址读 `+0x140/+0x144`、写 `+0x1AA0/+0x1AA4`，优先反编译以明确 target-cache 的计算和消费者。
+3. 扫描到的 `+0x140/+0x144` WRITE 数量很多，栈与初始化噪声明显；下一轮以对象身份筛选，不能继续扩大偏移全扫。
+4. Run 46261766193 已修复 Ghidra seed 参数行并正在执行；完成后先读 Artifact，再决定是否需要新的扫描。
