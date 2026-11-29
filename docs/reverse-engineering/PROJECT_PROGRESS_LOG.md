@@ -2900,3 +2900,42 @@ Run [46209300006](https://github.com/eslaulau/FM27-Exporter/actions/runs/4620930
 新增独立 workflow `.github/workflows/fm27-player-ball-event-analysis.yml`，追踪 `0x1A6E70/0x1A87E0/0x1A7980/0x1A7FB0`、`0x011450`、`0x1691C0`、`0x166400`、`0x079980`、`0x4D1F0`、`0x4943510`、`0x139230`、`0x13F820`、`0x195AB0`、`0x4C01760` 与 `0x47C58C0` 的 direct callers/static pointers/field consumers。
 
 目的：解出各个 +0x21C4/+0x70C 等累计字段的读取者、清零时点、输出/UI/exporter 对应；解事件码 `0x0C/0x30B/0x31/0x55/0x75` 的 dispatch 和语义；寻找真正 match score/goal result writer。字段名仍保持中性 performance/interaction accumulator，不按外观或事件名称猜测正式统计含义。
+
+## 2026-11-29 — 进球向第一项可测试结果：IP AttackDuty 与 SupportDuty 的原生空间分支
+
+### 项目范围再次收敛
+
+只研究能改变己方进球机会、射门选择/质量或正式进球结果的原生计算。研究对象限定为进攻阵型/站位、IP role/duty、PI、TI、跑位/接应、传球/盘带、射门/shot-zone、门将/球路和正式进球判定。一般防守/逼抢、环境碰撞和统计事件，只有直接接入己方进球链才追踪。
+
+### 已有部分结果，可现在开始 A/B
+
+- IP duty compact IDs：AttackDuty `0x5F`；SupportDuty `0x5E`。
+- `0x48B68D0` 是多个 movement/action/candidate 阶段共用的空间候选生成/变换函数。它读取当前球员战术上下文与候选位置，使用方向 LUT 生成/缩放候选位移。
+- 原生反编译显示 IP AttackDuty `0x5F` 进入一个特殊评分/缩放分支；IP SupportDuty `0x5E` 进入另一组全局系数分支。这证明两种职责改变原生候选空间计算，不是纯 UI 标签差异。
+- 具体系数值、单位、最终净位移方向还未完全解出；不声称 AttackDuty 必然更容易进球。
+
+首个低成本试验已写入 `FM27_27.1.1_GoalAttack_Test_01_AttackDuty_vs_SupportDuty.md`：
+- A 组：当前四后卫基线 tactic，不改。
+- B 组：选一个现有前场宽位攻击角色，保持角色不变，只切换 IP Support ↔ Attack duty；首轮只改一个位置，TI、PI、OOP 职责和阵型全部不动。
+- 每组先做 10 场联赛 pilot，比较 xG/90、禁区内射门/90、禁区触球/90、射门质量及进球/90。小样本只作方向筛选，不能单凭进球数下结论。
+
+### PI 交叉发现的正确解读
+
+- `PI_CROSS_OFTEN=5` 对应 `0x20`；`PI_CROSS_LESS_OFTEN=6` 对应 `0x40`。
+- `0xA7D20` 检查 mask `0x60`；两种 PI 任一置位都会绕过该函数后段的一组空间拒绝条件。
+- 这只证明它们改变一个空间候选 gate；两个位在这一 gate 内效果相同，尚不能证明经常传中比少传中产生更多/更好传中。先不将其当作正向测试结果，继续追 actual crossing action selector。
+
+### 球样本与射门空间的现有连接
+
+- Run `46209909894` 已完成 success，Artifact `15289986003`。
+- `0x4943510` 读取 MATCH_BALL future sample、玩家 XY/heading、phase PI 和候选空间关系并返回条件结果；direct callers 中包含 `0x481A6A0`（advanced shot-zone spatial processor）和 per-player action/candidate callers。
+- `0x4943510` 不是 xG/shot probability；当前未确认它的返回值具体怎样改变 shot-zone target/score。
+
+### 下一步（只追进球链）
+
+1. 直接反编译 `0x481A6A0`，恢复其调用 `0x4943510` 的返回条件如何改变 shot-zone candidate/target/score。
+2. 单独反编译 `0x4943510` 本体和最主要 caller，确定哪些 PI/位置/朝向/球轨迹条件会通过或拒绝进攻候选。
+3. 从 shot-zone 往下追射门目标/质量、门将/球路因素和正式 goal/score writer。
+4. 将可证实的输入映射为具体 TI/PI/IP role/duty，并继续以短周期 A/B 结果筛选。
+
+**证据等级：** AttackDuty/SupportDuty 两种原生分支已确认；哪种更好尚待 A/B；射门质量和最终进球判定仍未破解。
