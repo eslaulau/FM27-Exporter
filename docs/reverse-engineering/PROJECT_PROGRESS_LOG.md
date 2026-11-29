@@ -4089,3 +4089,15 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - `0xA8F70` 的 OOP candidate branches 检查 phase bits `0x2000/0x4000` 与 OOP compact role IDs `0x4D/0x58`；`0x80` 分支调用 `0x36BE0`。这些 role ID 的 UI/中文角色映射仍需 fm-ta 对照。
 - 新报告：[FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md](FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md)。证据等级 E3（静态分支和位置算术）；16-byte position result 到 live position commit、managed UI PI/TI 到 phase bit 的映射仍未确认。
 - 下一步：追 `0x48B68D0` 返回的 16-byte position result 到 live position commit；再把 managed PI/TI enum/serialization 对照 phase record；随后连接 Run #23/#26 candidate scorer/dispatcher。参数向量写入源作为并行子线。
+
+### 2026-11-29 补充：candidate position 已进入 per-player target cache 与方向消费者
+
+- 下载并复核 Run #56 Artifact 15251543526，SHA-256 `4ccf48200a85b8834cabc8e61b910476d39f7005d35fb76bd25f4793bc7f2eae`；本轮没有新 Ghidra scan。
+- Run #56 的直接 CALL xref 证实 `0x48B68D0` 不止一个调用者：`0x48B2CD0` 有 7 个 callsites；另有 `0x4856010`、`0x48EFBC0`、`0x4850710`、`0x12CAC0`、`0x80FF0`、`0x49812D0`、`0xE4120` 等调用者。详细地址见新报告。
+- `0x48B2CD0` 多次调用 `0x48B68D0`，并把 16-byte 目标位置向量写入 `MATCH_PLAYER+0x1AA0..+0x1AAF`；后续按 phase、team state、时间、候选状态和几何条件对目标点进行平滑/调整。
+- `0x1832240A0` 调用 `0x48B2CD0`，将结果写入 per-player target cache，设置 `MATCH_PLAYER+0x23E1=1`，再根据目标点与参考位置的距离选择球员并写 match context `+0x12E98/+0x12E70`。
+- `0x18492A2B0` 调用 `0x48B2CD0` 后，读取 `+0x1AA0/+0x1AA4` 与当前坐标 `+0x140/+0x144` 的差，缩放到 pitch grid 并通过 `0x1858B6748` 方向表生成方向索引。
+- 已有 `0xA7D20` 和 `0x184874AC0` 也读取 `+0x1AA0`，将目标点与关联球员位置结合 phase PI / candidate state 做 spatial gate。由此确认 role/PI gate → candidate position → target cache → direction/phase spatial consumers 的 E3 静态链。
+- 新报告：[FM27_27.1.1_CandidatePositionToTargetCache_Run56_20261129.md](FM27_27.1.1_CandidatePositionToTargetCache_Run56_20261129.md)。
+- 边界：`+0x1AA0..+0x1AAF` 是目标位置缓存，不是当前坐标或已证实的 Transform；target cache → live movement command/physics/Transform writer 仍未闭合。与 `+0x1BB0` movement record / `0x61660` 链不得未经对象身份核对就合并。
+- 下一步：以 `MATCH_PLAYER+0x1AA0..+0x1AAF` 为锚点，追所有真实读写者和 match selected-player pointer `+0x12E98/+0x12E70` 到运动/physics tick；并行对照 `+0x1BB0` movement record 链，只有指针/字段/callsite 对得上才合并。随后再完成 managed PI/TI enum/serialization 映射。
