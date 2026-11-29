@@ -2811,3 +2811,14 @@ Run [46209300006](https://github.com/eslaulau/FM27-Exporter/actions/runs/4620930
 2. 查 `0x4856010` 输出 record 与 `0x96270` / `0x4C80` 的 shared output/table consumer；只在确认字段传递或同一对象指针后合并链路。
 3. 沿 `0x184BEB910` 和 world geometry proxy vtables 分类碰撞对象，优先确认 goal frame/net 与 player/keeper body collider 是否在 `world+0x11ED0` 体系中。
 4. 找 sample flags `+0x2F6/+0x2F7` 和 team score/stat fields 的真实 readers/writers；不用更多关键词扫描替代数据流追踪。
+
+
+## 2026-11-29 — 建立 MATCH_BALL sample-context flag 的专用读写追踪任务
+
+`0x47BAC10` 对其 sample-context `param_1` 写入 `+0x2F6` 与 `+0x2F7`；调用方 `0x47BA760` 在推进后续样本时用 `+0x2F7`、`+0x2F9` 和 ring status `*param_1+0x88` 作为终止/继续条件。另有多个候选构建/预测调用者读取这两个 flag，但它们的对象身份和语义不能只按位移推断。
+
+新增长度受限的 field scanner `scan_native_ball_sample_fields.py`，只扫描 sample-context offsets `+0x2F4/+0x2F6/+0x2F7/+0x2F9/+0x29C/+0x2A0`；并建立独立 workflow `.github/workflows/fm27-ball-sample-result-analysis.yml`，只由自身 wrapper/workflow 触发，避免修改共享 Ghidra 脚本造成 workflow fanout。
+
+目标包括 `0x47BA760`、`0x47BAC10`、`0x47BC8A0`、`0xD6FE0`、`0xD77F0`、`0x4BEB910`（由 VA `0x184BEB910` 减 ImageBase `0x180000000` 得到的 RVA）、`0x47C58C0`、`0x47D3650`、`0x47C9600`、`0x42D5DF0`、`0x42D2440`、`0x4936080`、`0xC6A70`、`0xC6E50`。
+
+本任务只回答 flags 的真实写入者/读取者、对象类型、设置条件和导致的后续分支，以及几何接触响应函数的真实消费者。不得将 `+0x2F6/+0x2F7` 直接命名为进球、出界或门将触球标志，直到关联到比分或碰撞对象 RTTI。
