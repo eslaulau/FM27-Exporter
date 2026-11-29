@@ -3929,3 +3929,17 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 
 - Run #25 `46236997979` reached the Capstone scan successfully (70 targets, 622 confirmed call/jump sites) but stopped before Ghidra because the newly added offset lines contained doubled shell continuation backslashes. This was a workflow YAML quoting/continuation defect, not a native-analysis or scanner failure.
 - Corrected the continuation characters in workflow commit `7743b41be156768192e45ed54281f61d27095af9`. Run #26 `46237081010` was queued at the last check; inspect its completion/artifact before further changes.
+
+
+### Run #26 completed: spatial candidate production and scoring chain
+
+- Run #26 `46237081010` succeeded; artifact `15300875594`, SHA-256 `fc3ecb57d859e85249c4727977f229c77f18f9320f7fdee41ad2dc5362672cb0`. Workflow commit `7743b41be156768192e45ed54281f61d27095af9`.
+- Report: [FM27_27.1.1_ActionCandidateProducers_Run26_20261129.md](FM27_27.1.1_ActionCandidateProducers_Run26_20261129.md).
+- Candidate context lifecycle confirmed: `+0x540` points to `+0x550) storage, `+0x548` is count/capacity metadata, stride `0xD0), action code `+0xB4), score `+0x9C). Initializer `0x184C331D0` clears `0x6840) bytes at `+0x550) and initializes `+0x6D90`.
+- Two candidate appenders identified: `0x18473A8E0` and `0x1847A3040`. Both construct spatial/directional candidates, apply angular/position/time/eligibility checks, append records to `+0x540), and increment `+0x548). `0x18473A8E0` invokes eligibility gate `0x18473C7C0`; `0x1847A3040` invokes geometry gate `0x184744090`.
+- Scorer `0x18474D290` applies shared factor `0x184748AD0) and category factors: category 1 `0x1800CD950`, category 2 `0x1800CCB80`, category 3 `0x18495B300`, category 4 `0x184740B50`. It combines factors with context multipliers `+0x14A30/+0x14A34/+0x14A38/+0x14A3C`, writes integer score `+0x9C), and selects the highest-scoring candidate with flag/attribute tie-breaks.
+- Dispatcher `0x180007760` calls the scorer, copies the selected `0xD0)-byte record to active action record `+0x470), and dispatches code families including `0x02–0x22` to `0x180007E60` and `0x38–0x49` to `0x180020DC0`.
+- Run #26 scanned 144,876 runtime functions; 70 named targets; 317 decoded target candidates; 622 confirmed call/jump sites. Field references: `+0x540` 561, `+0x548` 480, `+0x6D90` 205, `+0x14EA0` 217.
+- Still unknown: exact action-code labels; all candidate field semantics; mapping from formation/IP-OOP role+duty/PI/TI to these producer/scorer inputs; final ball/keeper/official-score writer. No FMF changed.
+- Added focused next-pass targets `0x18473A8E0`, `0x1847A3040`, `0x18473C7C0), `0x184744090`; Ghidra now imports only `+0x548) WRITE refs to locate additional candidate appenders without repeating broad flag/event scans. Script commit `374d75063eee37c0538959f1ba32425f8e7887c7`; workflow commit `a1ad09540f2ea995cabea82d93a57cd7b7ce6fa7`.
+- Next: recover upstream callers and parameter provenance for the two producers; inspect eligibility/geometry gates; map action codes to concrete handlers; then connect tactical fields into native candidate creation/scoring.
