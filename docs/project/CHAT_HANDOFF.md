@@ -62,3 +62,9 @@
 ## 下一项工作
 
 主线从已确认的 `0xA8F70 → 0x48B68D0 → 0x48B2CD0 → MATCH_PLAYER+0x1AA0..+0x1AAF` 继续：先追 target cache 到 live movement command/physics/Transform writer；同时对照 IL2CPP dump + fm-ta catalog 解出 managed PI/TI enum/serialization 到 phase record 的映射；之后再接 Run #23/#26 candidate scorer/dispatcher。方向分布 evaluator 和 MATCH_PLAYER 参数向量写入源是并行子线，禁止重复 Run #5 固定偏移全量扫描。详见 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md)。
+
+
+## 本轮增量（2026-11-29）
+
+- 新增 [TargetCacheVsMovementRecordBoundary](../reverse-engineering/FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)：`0x182B05590` 分别复制 MATCH_PLAYER `+0x1BB0` movement record 与 `+0x1AA0..+0x1AAC` target cache（E3），两者尚无已证实汇合点。
+- 新增 targeted Ghidra helper `scripts/ghidra/DecompileNativeFunctionSeeds.java` 和 workflow `.github/workflows/fm27-target-cache-live-commit.yml`；精确反编译目标和 Artifact 状态见报告。Actions 运行尚未核验。
