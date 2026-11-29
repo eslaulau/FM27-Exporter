@@ -1,0 +1,76 @@
+name: FM27 extract simatch configuration archives
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-extract-simatch-config.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-extract-simatch-config
+  cancel-in-progress: true
+jobs:
+  extract-simatch-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download and verify FM27 engine analysis package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output package.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  package.zip" | sha256sum --check
+      - name: Extract only simatch config archives and inspect signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted/source
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("extracted/source").resolve()
+          wanted = {
+              "shared/data/simatch.fmf",
+              "shared/data/simatchshared.fmf",
+          }
+          found = set()
+          with zipfile.ZipFile("package.zip") as archive:
+              for info in archive.infolist():
+                  name = info.filename.replace(chr(92), "/").lstrip("./")
+                  if name not in wanted:
+                      continue
+                  target = (root / pathlib.PurePosixPath(name)).resolve()
+                  if root not in target.parents:
+                      raise SystemExit(f"unsafe path: {name}")
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with archive.open(info) as src, target.open("wb") as dst:
+                      while chunk := src.read(1024 * 1024):
+                          dst.write(chunk)
+                  found.add(name)
+          missing = wanted - found
+          if missing:
+              raise SystemExit("missing expected files: " + ", ".join(sorted(missing)))
+          PY
+          mkdir -p extracted/inspection
+          {
+            echo "FM27 27.1.1 simatch archive extraction"
+            echo "Package SHA256: 99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6"
+            for f in extracted/source/shared/data/*.fmf; do
+              echo
+              echo "===== $f ====="
+              file "$f"
+              stat -c 'SIZE=%s' "$f"
+              sha256sum "$f"
+              xxd -l 128 "$f"
+              echo "--- printable strings matching expected-goals/model markers ---"
+              strings -a -n 4 "$f" | grep -Ei 'expected.?goals|open_goal|obscured|version_year|version_release|version_major|version_minor|coefficients|shot_type|intercept|regular|volleys|headers' | head -n 300 || true
+            done
+          } | tee extracted/inspection/simatch-inspection.txt
+      - name: Upload original simatch archives and inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Simatch-Config-Archives
+          path: extracted/
+          if-no-files-found: error
+          retention-days: 14
