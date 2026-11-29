@@ -227,3 +227,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - Run 46274820793 已定位各 C5350 driver 的上游父节点：`18324F0C0→1832240A0`；`180885130/183B31190→183B2B020`；`1805D6F30/18324ECB0→184C28970`；`180E5C4C0→1828C1020`；`180C5D6A0→1828CBE50→1828CD300`；test/setup `180C4A620/180EC4410→180C5CFF0`。多个 execution contexts 保持独立；runtime controller 的最外层 owner 未证明。
 - `0x184709800` 直接消费 MATCH_PLAYER IP/OOP snapshot bit 0，按 team phase 选择 `+0x1278/+0x1350`，并改变传给 `0x1847B9BE0` 的上下文 buffer；bit0 的 UI 语义未映射。这已建立 tactical phase bit → spatial/sample context 的实际影响路径。
 - 与 CD7D0 位置写回结合：phase snapshot → sample/spatial helper → per-player time-indexed sample → MATCH_PLAYER +140..+14C。下一步只追 D3650、CE1B0、B9BE0 三个函数。
+
+
+## 2026-11-29：样本轨迹对象边界纠正与 phase-gated producer follow-up
+
+- Run 46275545632 / Artifact 15314929981 已成功核验，报告：[SampleTrackUpdaterAndClockContext](../reverse-engineering/FM27_27.1.1_SampleTrackUpdaterAndClockContext_Run46275545632_20261129.md)。
+- D3650 被重新定性为 match-clock 驱动的 match-level state/context updater，不是 player coordinate producer。
+- CE1B0 首参是独立 sample-track object；其 +0x100/+0xF0 buffer 与 MATCH_PLAYER +0x180/+0x170 不同对象、不同字段空间。CE1B0 维护 track sample history/current sample fields。
+- CD7D0 的 per-player sample→MATCH_PLAYER +0x140..+0x14C 写回仍确认；缺样本路径调用 0x184709800，后者按 IP/OOP phase bit0 选择输入向量并调用 0x1847B9BE0。
+- 下一步只反编译/强制识别 0x184709800 和 0x1847B9BE0，解决 phase-gated sample producer；新 workflow fm27-phase-sample-producer-trace.yml 已提交，run 待核验。
