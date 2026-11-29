@@ -1,0 +1,63 @@
+name: FM27 expected-goals validator code/data reference scan
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-xg-validator-reference-scan.yml"
+      - "scripts/engine_analysis/scan_native_code_target_refs.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-xg-validator-reference-scan
+  cancel-in-progress: true
+jobs:
+  xg-validator-refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan direct calls, RIP-relative addresses and raw pointer references
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_code_target_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/xg-validator-reference-scan \
+            --target-rva 0x128400
+          cat analysis/xg-validator-reference-scan/target-reference-summary.txt
+      - name: Upload validator reference scan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-XG-Validator-Reference-Scan
+          path: analysis/xg-validator-reference-scan/
+          if-no-files-found: warn
+          retention-days: 14
