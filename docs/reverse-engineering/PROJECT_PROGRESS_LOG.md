@@ -4486,3 +4486,16 @@ undefined
 - 0x182B57BA0 decomp shows a separate 0x48-stride instruction collection with two-byte option pairs, static lookup tables and per-player application helpers; semantic mapping pending.
 - Active Run 46285846965 traces source-table writer candidates and direct callers; no repeated broad scan.
 - No PI/TI UI pair mapping, no dynamic outcome experiment, no win-rate claim, no FMF modification.
+
+
+### 2026-11-30：Run 46286369330 — 11-slot tactical table mutation contract
+
+- Report：FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md。
+- Artifact 15319923280；SHA-256 `81c0e32de198b250002f3132839d8933ee4e4b01f9d807a18262102a611e950a`。
+- IP/OOP tables：team+0x1938 / team+0x1C58；11 records；stride 0x48；record +0x00 selector/key dword；+0x40 option carrier qword。
+- 0x184848060 IP / 0x1848484F0 OOP slot mutators compare selector IDs and copy pair-list qword into record+0x40 (pair stride 0x10); otherwise apply slot/category fallback rules. Allowed masks differ by phase.
+- 0x18484D320 consumes IP table; 0x184969440 consumes OOP table and maps each player by MATCH_PLAYER+0x23F1. 0x180069A30 orchestrates reset/normalize/consume sequence.
+- 0x1800773F0 / 0x18007DBA0 normalize/propagate duty-related bitfields across 11 records.
+- 0x40 carrier is already connected by Run 46284925285 to MATCH_PLAYER phase snapshots and 0x180103A10 compact role/duty IDs. Still not all caller arguments/UI enum labels closed.
+- Active Run 46287380710: decompile direct callers 0x1800982C0, 0x181BCA6D0, 0x1828AB4C0, 0x1834690B0, 0x18012D9C0, 0x181BCE1A0, 0x1828AB8B0 and exact pair-list source. Secondary Run 46285304580 continues loader indirect xrefs.
+- No runtime intervention, win-rate evidence or FMF changes.
