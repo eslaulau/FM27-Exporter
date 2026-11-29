@@ -316,3 +316,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 2. 0x181497AF0 和 0x184C039C0 都经 vtable slot +0x28 传输字节，分别用于 header 与 spatial records。
 3. 当前 active Run 46282925711：从 vtable 0x184C3FDC8 读取 +0x10/+0x18/+0x20/+0x28/+0x30/+0x38/+0x40 目标地址并反编译。
 4. 先确认 +0x28 的 concrete implementation 和 underlying stream/buffer owner，再追 serialized record values 的来源；不猜 `mkp.` 文件语义。
+
+
+## 2026-11-29：Trace underlying buffer owner
+
+1. Run 46282925711 已解析 wrapper vtable 0x184C3FDC8：slot +0x28=0x180F3F830（有界内存读取），报告：[FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md](FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md)。
+2. underlying stream object vtable=0x184CA69A8；对象 +0x10=buffer pointer，+0x18=length；这两个值来自 0x1807E67C0 的 descriptor param_3。
+3. 当前 active Run 46283253829：解 underlying vtable +0x08/+0x10 getters，并找 0x1807E67C0 callers 以追 descriptor owner。
+4. 追到 buffer owner 后，验证数据来源是 match setup、tactic config、save/load 还是其他；不得仅凭 `mkp.` magic 推断格式。
