@@ -3255,3 +3255,34 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
 - **未确认：** per-record float hash的准确属性名及它是否直接来自native XG_SHOT_DATA +0x2C/+0x30；中间可能有native aggregation / event-to-TypedValue转换。
 - 实战价值：N8-T01 A/B pilot可以直接记录终场累计XG、半场/全场变化和进球前后曲线增长；不要只用实际进球数判定。
 - 专题报告：FM27_27.1.1_ManagedXGChartBridge_20261129.md 第6节。
+
+
+## 2026-11-29 — 战术研发方法修订：不做单变量测试，改为整套战术优化
+
+用户明确要求：**不要做单变量测试。**
+
+- 停止N8-T01 AMR Support vs Attack单职责A/B路线，不再要求导入两份FMF、分别跑10场或提交两组数据。
+- N8-T01文件和D3构建记录保留为历史技术产物；不删除，但不再列作当前待执行测试。
+- 战术研发以完整版本为单位，综合多个位置的角色/职责、PI和允许调整的TI；在固定四后卫与OOP结构限制下，以原生计算链直接形成多因素联动方案。
+- 完整赛季的积分、实际进球、xG、射门质量、机会分布、失球和累计xG曲线用于整套战术诊断；不把某个单独PI/职责的贡献做单变量归因。
+
+### Run 46214917825：XG Registry 生命周期精确追踪
+- Run success；Artifact `15291192774`，477,604 bytes；SHA-256 `b088959555540387fa39999437c6008e5eb918755aafe3c86a519013bbe30255`。
+- 数据引用扫描：144,876个runtime functions；8,644条数据引用；1,806个唯一引用函数。
+- XG registry全局 `_DAT_18587E3E8` 在静态文件映像全0，说明依赖运行时构造；其直接代码引用只有 `0x15050`、`0x4BF94C0`、`0x4C13940`。
+- `0x4BF94C0` 是singleton初始化函数：分配0x50字节，写vtable并清零成员指针；通过 `0x4BF9590` 的准备检查后调用 `0x4BF9DF0`、`0x4BF9AE0`、`0x4BF95D0`、`0x4BF9610`、`0x4BF9680`、`0x4BF96C0`、`0x4BF95A0`、`0x4BF9700` 等初始化/注册/完成函数。
+- `0x4C13940` 释放singleton中的三个容器并释放0x50对象，将全局指针置零。
+- 具体模型selector/权重/bias/scale尚未提取；下一轮应定点追上述初始化子函数及其配置源，不重复全量扫描。
+
+### Run 46215059404：游戏内累计XG曲线数据路径
+- Run success；Artifact `15290723703`；SHA-256 `818433f4371c2eb55fff81c16ec7f05eba5de09a4144c48cd130209b5e505eef`。
+- `0x97E1D0`绑定XGDataBindingPath；`0x97F850`更新home/away TypedValue记录；`0x97F060`逐条读取TypedValue并生成曲线点。
+- hash `0x43554D57` 的float增量逐条累加成Y；hash `0x6D637574`的integer作为X；`0x5144664C/0x6F676538`的bool标记ScoreChanged。
+- DataPoint的Y是running cumulative float sum，X是整数时间/分钟值；默认X轴90、Y轴范围2.5。已确认这是**累计xG曲线**，不是单次射门score直接作图。
+- 尚未证明图表TypedValue float直接等于native `XG_SHOT_DATA+0x2C/+0x30`，中间仍可能有汇总/事件转接层。
+
+### 下一阶段主线
+1. 定点反编译 `0x4BF94C0` 调用的Registry准备/注册子函数，提取真实类别配置、feature selector、权重、bias和scale；
+2. 把阵型/位置/角色职责/PI/TI的输入路径接入7个XG几何特征；
+3. 按整套战术的多位置联动关系直接设计新版本；
+4. 用完整赛季结果及累计XG曲线整体评价，不进行单变量A/B。
