@@ -2695,3 +2695,62 @@ Run `46206989914`（Player Spatial Behavior, Artifact `15288012099`）和其字�
 3. 取 Run `46208257601` artifact，检查哪些 native functions读取/写入 `+0x1BB0` accepted movement record、`+0x1D50` action record 和 `+0x140/+0x144` active coordinates，构建真正的接受→应用→提交链。
 4. MATCH_BALL 线暂不再搜关键词；沿 `0x47BC8A0` / `0x47BAC10` 写入的球样本/状态字段找 consumer、碰撞响应、射门/触球记录、比分状态写入者。用数值字段和 event callback vtable tracing，不依赖名字命中。
 5. 把已确认的 role/duty branch、ball-reachability gate 与 action position commit 完全对齐，再建立可测试的 tactic hypotheses；每条 hypothesis 对应具体 native input、期望行为变量和真实比赛指标。未闭合结果链前不宣称任何角色/PI/TI 组合最佳。
+
+
+## 2026-11-29 — 首次闭合候选动作到 MATCH_PLAYER 实际位置写入（Run 46208257568 / 46208257601）
+
+### 产物
+
+- Position/action trace Run `46208257568`, Artifact `15288876598`（2,647,986 bytes）。
+- Player sample source/field trace Run `46208257601`, Artifact `15288896548`（8,949,577 bytes）。
+- 本轮检查本地解压产物：`/mnt/data/fm27-live-review/action-record-applier-trace/` 与 `/mnt/data/fm27-live-review/sample-field-consumer-trace/`。
+
+### 1. `0x945C0 → 0x96270 → 0x4C80` 是真实的 per-player active position writer path
+
+`0x47C5350` match-state dispatcher 在 phase `+0x1556C == 5` 分支调用 `0x945C0`。`0x945C0` 初始化空间/样本 context，更新两队 player slot 状态、ball context 与未来样本窗口，然后调用 `0x96270` 两次（sites `0x94CB2`、`0x94F57`），分别处理 match 的 player-list context。
+
+`0x96270` 从 `param_1+0x138 + slot*8` 逐个取 MATCH_PLAYER root pointer。每个 player 读取 root `+0x140/+0x144` 当前 XY、`+0x150..+0x15F` 的位置/运动缓存、`+0x208/+0x210` 时间索引与候选时间、`+0x23C4/+0x23C6/+0x23C7` 状态/side context、`+0x280` match 等字段。它依据玩家类型/阶段/当前候选记录/场地和 team context 形成四浮点目标样本。
+
+当 `player+0x208 == -1` 等特定候选样本无效条件成立时，`0x96270` 调 `0x96E00` 重新生成 player movement/action candidate。这个 wrapper 依次调用 `0x83B820`、`0x83CDD0`、`0x856010`，处理 player 的 accepted movement record `+0x1BB0` 和 candidate context，再经 `0xA32E0` 整理输出动作记录。`0x96270` 读取 `0x96E00` 生成的四浮点目标，并进行当前点/目标点距离、future tick 余量、场地边界及状态门控。
+
+通过空间/时间门控后，`0x96270` 调 `0x4C80(player+0x80, &target, 0x5A)`，之后清理 `player+0x1BB0` accepted movement record。两个调用点均在 `0x945C0` 函数体内。
+
+### 2. `0x4C80` 的组件偏移已准确映射到 MATCH_PLAYER root 坐标
+
+`0x4C80` 的 `param_1` 是嵌入的 player sample component。当 caller 传 `player+0x80` 时：
+- component `+0xC0/+0xC8` = MATCH_PLAYER root `+0x140/+0x148`：四浮点样本的前两个 64-bit 槽，包含当前 XY；
+- component `+0xD0/+0xD8` = MATCH_PLAYER root `+0x150/+0x158`：同一四浮点样本复制到位置缓存向量；
+- 它另写 ring sample、direction/time index、tick metadata。
+
+因此 `0x96270 → 0x4C80(player+0x80)` 是从候选目标到 MATCH_PLAYER 当前坐标字段和位置缓存字段的明确 native write path，不只是意图记录或 caller output buffer。
+
+### 3. `0x2AFB290` 是另一个条件式 position-cache → current-position commit stage
+
+`0x2AFB290` 被 `0x42D3910`（site `0x42D4C4C`）和 `0x42D58E0`（site `0x42D5BEB`）调用。其循环中，若 player state byte `+0x1233 > 0x84`、player time index `+0x208` 已有效且小于 `match+0x154EC` 当前 tick，则执行：
+
+`player+0x140..+0x14F ← player+0x150..+0x15F`
+
+随后进入该 player 的当前 tick position/spatial update path。它为“缓存向量变成当前 active position”提供另一条明确证据。此函数不读 `player+0x1D50`，所以不可把 `0x11D910` 写入动作记录直接画成 `0x2AFB290` 的输入；中间的 cache producer/consumer 要单独闭合。
+
+### 4. 对 `0x11D910` 的重新定性
+
+`0x11D910` 有两个直接 caller：`0x4850710`（site `0x4852BB2`）和 `0x42D7AC0`（site `0x42D7B96`）。它写动作记录 type `0x6E`、四浮点目标/位移向量、direction LUT 派生量、scalar 与 flags 到 `player+0x1D50` 的 0xD0-byte record。函数自身没有写 `player+0x140/+0x144` 或 `+0x150/+0x158`。因此它应被标注为 player action-record encoder/finalizer，不是 active position writer。
+
+`0x42D7AC0` 被 `0x42D3910` 调用。该 match/tick 阶段先根据 `player+0x1BB0` accepted record 与若干候选门控整理 `player+0x1D50`，随后 `0x42D3910` 再调用 `0x2AFB290`。这说明二者在同一 tick orchestration 中出现，但 action record 到 position cache 的直接因果关系仍未证明。
+
+### 5. 现在已经闭合与仍待闭合的因果关系
+
+已闭合：`role/duty/PI + player/match/ball sample context → 0x856010 candidate/action computation → 0x96E00 candidate output → 0x96270 spatial/time/range gate → 0x4C80(player+0x80) → root +0x140 current XY and +0x150 cache`。
+
+尚未完全闭合：
+- `0x4850710 → 0x11D910 → player+0x1D50` action record 的消费者；它是否影响 `0x96270`、+0x150 cache 或另一套运动动作执行器。
+- `0x2AFB290` cache→current commit stage 与 `0x96270` direct component writer 两条路径何时各自生效、是否在不同 player state/duty/phase 使用。
+- 不同 compact role/duty/PI 在 `0x856010`/`0x48B68D0` 的具体系数和 candidate branch 如何改变最终 target vector；数值单位和输出效益需对齐实战数据。
+- MATCH_BALL collision/keeper/goal-line/score result 的最终消费者仍未闭合。
+
+### 下一步
+
+1. 追 `0x42D7AC0` / `0x11D910` 写入 `player+0x1D50` 的所有直接/间接读者，确定它和 `+0x150` cache 的关系。
+2. 把 `0x96270` 的候选分支与 `0x856010`/`0x48B68D0` role/duty/PI 的输出字段做逐项匹配，列出条件→目标点→距离/时间门控→位置写回。
+3. 对比 `0x96270` 与 `0x2AFB290` 两个写入/提交路径的 phase、state、time gate；不把同一字段写入的不同阶段混为一谈。
+4. 最后继续球状态到碰撞/门将/比分的结果链。完成结果消费者后才进入四后卫战术反向组合和比赛验证。
