@@ -40,6 +40,13 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x104760L,"IP_ROLE_DUTY_COMPACT_ID_CONVERTER");
         targets.put(0x1043b0L,"OOP_ROLE_DUTY_COMPACT_ID_CONVERTER");
         targets.put(0xa6ac0L,"ACTION_CODE_CONTEXT_VALUE_HELPER");
+        targets.put(0x103a10L,"PLAYER_ROLE_DUTY_COMPACT_ASSIGNER");
+        targets.put(0x2b05590L,"PLAYER_ROLE_DUTY_BLOCK_COPY");
+        targets.put(0x185090L,"PLAYER_ROLE_DUTY_BLOCK_BULK_WRITER");
+        targets.put(0x42f6660L,"TEAM_SLOT_TO_PLAYER_PHASE_ASSIGNER");
+        targets.put(0x42f72a0L,"PLAYER_PHASE_RECORD_REFRESH");
+        targets.put(0x49812d0L,"TEAM_PLAYER_SLOT_POPULATION_LOOP");
+        targets.put(0x72b20L,"PLAYER_ROLE_PHASE_REFRESH_HELPER");
         targets.put(0x473a8e0L,"SPATIAL_ACTION_CANDIDATE_PRODUCER_A");
         targets.put(0x47a3040L,"SPATIAL_ACTION_CANDIDATE_PRODUCER_B");
         targets.put(0x473c7c0L,"SPATIAL_CANDIDATE_ELIGIBILITY_GATE");
@@ -301,7 +308,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
             summary.println("SCANNER_CALL_XREFS_MISSING="+tsv.getAbsolutePath());
             return;
         }
-        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L,0x1691c0L,0x80320L,0x610a990L,0x80b40L,0x14220L,0xcd950L,0xf340L,0x473a8e0L,0x47a3040L,0x473c7c0L,0x4744090L,0x4731980L,0x85b0L,0x1efb0L,0x2dce0L,0xcae0L,0xd090L,0x47a5840L,0x47ac490L,0x104760L,0x1043b0L,0xa6ac0L,0x47b8320L,0x4799140L,0x4c331d0L,0x15f3c0L,0x169150L,0x20dc0L,0x24d50L,0x4be8170L,0x4be7000L,0x4bea010L,0x4be8b30L,0x4be9c00L,0x46dfe50L,0x46e03a0L,0x248f0L,0x47b9680L,0x4986090L,0x170a0L,0x15050L,0x168020L,0x167d20L,0x165cf0L,0x4c00e20L,0x4c00e60L,0x4c01070L));
+        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L,0x1691c0L,0x80320L,0x610a990L,0x80b40L,0x14220L,0xcd950L,0xf340L,0x473a8e0L,0x47a3040L,0x473c7c0L,0x4744090L,0x4731980L,0x85b0L,0x1efb0L,0x2dce0L,0xcae0L,0xd090L,0x47a5840L,0x47ac490L,0x104760L,0x1043b0L,0xa6ac0L,0x103a10L,0x2b05590L,0x185090L,0x42f6660L,0x42f72a0L,0x49812d0L,0x72b20L,0x47b8320L,0x4799140L,0x4c331d0L,0x15f3c0L,0x169150L,0x20dc0L,0x24d50L,0x4be8170L,0x4be7000L,0x4bea010L,0x4be8b30L,0x4be9c00L,0x46dfe50L,0x46e03a0L,0x248f0L,0x47b9680L,0x4986090L,0x170a0L,0x15050L,0x168020L,0x167d20L,0x165cf0L,0x4c00e20L,0x4c00e60L,0x4c01070L));
         int accepted=0;
         try(BufferedReader br=new BufferedReader(new FileReader(tsv))) {
             String line=br.readLine(); // header
