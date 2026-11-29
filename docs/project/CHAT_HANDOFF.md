@@ -360,3 +360,12 @@
 - underlying object vtable=0x184CA69A8；对象 +0x10 保存 buffer pointer，+0x18 保存 length，来自 0x1807E67C0 的 descriptor param_3。
 - 当前 active Run 46283253829：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283253829)，解 underlying vtable +0x08/+0x10 并追 0x1807E67C0 的 callers。
 - 下一步定位 descriptor buffer owner，判断数据是否来自战术配置/比赛设置/存档；不推断 `mkp.` 语义。无 UI mapping、无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：buffer reader 已定位，主线回到 IP/OOP snapshot 写入者
+
+- 报告：[FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md)。
+- Run 46283253829 / Artifact 15319605011 / SHA-256 `4a665ff0abe07855526fb7f5ecc2446eb2196a98a40c442ced36456800e5395a`。
+- underlying vtable 0x184CA69A8：+0x08 返回 object+0x10 buffer pointer，+0x10 返回 object+0x18 length；0x1807E67C0 将 descriptor param_3+0x20 和 param_3[6] 写入该对象。direct incoming caller 为空，可能间接注册调用；先封存。
+- 当前 active Run 46283638508：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)，定点反编译 0x18006BB00、0x18006FFF0、0x180072B20、0x182AF75C0、0x1833E5060，核实 MATCH_PLAYER+0x1278/+0x1350 phase snapshot writer 的对象身份和上游输入。
+- 不重复 offset scan；无 UI PI/TI mapping、无动态实验/胜率结论，无 FMF 修改。
