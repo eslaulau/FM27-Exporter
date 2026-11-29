@@ -4452,3 +4452,14 @@ undefined
 - 0x1807E67C0 stores descriptor param_3+0x20 and param_3[6] into these fields. Direct incoming callgraph empty; likely indirect registration/callback. Park this generic stream path pending later xref.
 - Re-prioritized tactical state: active Run 46283638508 decompiles existing scan's +0x1278/+0x1350 writers: 0x18006BB00, 0x18006FFF0, 0x180072B20, 0x182AF75C0, 0x1833E5060 and consumers/callers. No offset scan.
 - No UI PI/TI mapping, no dynamic experiment/win-rate result, no FMF modification.
+
+
+### 2026-11-29：Runs 46283253829 / 46283980630 — descriptor and stream path
+
+- Report：FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md。
+- Run 46283253829 Artifact 15319605011 SHA-256 4a665ff0abe07855526fb7f5ecc2446eb2196a98a40c442ced36456800e5395a；Run 46283980630 Artifact 15318789736 SHA-256 3e9f167c65496dded62b3a70afeb9f09b993aaf31e09b44062522fe8eaf386c0。
+- 纠正 direct-callgraph：OUT_CALL 是所选函数发出的调用，IN_CALL 才是 callers。Run 46283253829 对 0x1807E67C0 只有 OUT_CALL、没有 IN_CALL；movement-output-caller-seeds 为空。此前把 19 个 OUT_CALL 当作 loader callers 的解释错误，已在报告中明确废止。
+- 0x1807E67C0 param_3+0x10/+0x18 是 buffer pointer/length；descriptor object vtable 0x184CA69A8 的 +0x08/+0x10 getters 返回这两个字段。0x180F3F7E0 创建 wrapper vtable 0x184C3FDC8，slot +0x28 → 0x180F3F830 bounded read。
+- 0x1807E67C0 检查 mkp. magic 后调用 0x184C03540(match-context object, stream,...). 0x1807E6610 是 downstream cache path，不是原始 descriptor producer。
+- 当前 active Run 46284143210：Ghidra xrefs；Run 46283638508：IP/OOP phase snapshot writers。下一步追 descriptor 创建者和 record nonzero value source。
+- 未证明 tactic UI source、PI/TI mapping、dynamic outcome effect；不生成 FMF。
