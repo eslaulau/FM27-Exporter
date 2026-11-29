@@ -240,3 +240,13 @@
 - E3：match-player position sample → current coordinate fields writeback 已确认；Unity Transform/physics/render commit 未确认。
 - 下一步只追 D3650/CE1B0 与差异化 callers，不再做全模块 offset scan。
 - 报告：`FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md`。
+
+
+## Run 46274820793：driver parent tree 与 phase-bit sample gate
+
+- Artifact 15315509048；SHA-256 `5b8a9866797ca63a262c945f4613efea0ce2575687bbdb4383a7832e9fec9ce9`。
+- C5350 parent edges：`180C4A620/180EC4410→180C5CFF0`；`180E5C4C0→1828C1020`；`180C5D6A0→1828CBE50→1828CD300`；`18324F0C0→1832240A0`；`180885130/183B31190→183B2B020`；`1805D6F30/18324ECB0→184C28970`。
+- `180E0A3B0/180E0B300` 无已知 direct caller，不认定 top-level Tick。
+- `184709800` 读取所选 IP/OOP record bit0，并据此选择 `1847B9BE0` 的 context input；该 phase bit 已证明进入 spatial/sample behavior gate，UI PI/TI 语义未映射。
+- 新报告：`FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md`。
+- 下一步只反编译 `1847D3650/1847CE1B0/1847B9BE0`；不要重复全模块 offset 扫描。
