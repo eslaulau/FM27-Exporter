@@ -73,7 +73,6 @@ jobs:
             > analysis/tactical-instruction-decision/ghidra-console.log 2>&1
           test -s analysis/tactical-instruction-decision/native-score-tactic-summary.txt
           test -s analysis/tactical-instruction-decision/native-score-tactic-decompilations.txt
-          cat analysis/tactical-instruction-decision/native-target-seed-summary.txt
       - name: Upload tactical instruction and role trace
         if: always()
         uses: actions/upload-artifact@v4
