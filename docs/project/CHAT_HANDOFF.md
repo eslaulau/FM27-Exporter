@@ -137,3 +137,13 @@
 - RVA_DWORD slots 不是已证实的函数指针表。
 - Run 46266986981 反编译失败原因为 workflow 重复 mkdir ghidra，已修复为 mkdir -p。
 - Run 46267413018 正在反编译 `0x184865900` 和 parent callers，且增加对 `0x184865900` 的上一层 caller 扫描。
+
+## Run 46266902145：修正 caller 关系并找到上游协调者
+
+- Artifact 15312612542，SHA-256 `bf8cc39cd40a5fd8381f0e83e6986d4a09d0f05bd8e727c2c4a7196dd1f79330`。
+- `0x184865900 → 0x18487FE80`：`0x184866ACA`、`0x18486CEC4`。
+- `0x184865900 → 0x18485B2B0`：`0x184868BB0`、`0x1848703CF`。
+- `0x18485CA40 → 0x184862CB0`：`0x18485CAB6`；其他调用 `0x18485B2B0` 的函数见报告第 11 节。
+- `0x184865900` 读取 current XY、更新 target cache，并调用 `0x18487FE80` 做 role/phase/spatial candidate gate。当前链为 `184865900 → 18487FE80 → 1848EFBC0 → 1800A8F70/1848B2CD0`。
+- 之前“18487FE80 没有 direct caller”的判断作废：之前扫描 target list 未包含它。RVA DWORD 原始匹配也不是函数指针表证据。
+- parent workflow 已修复重复 mkdir，并将 `0x184865900` 加入 target/seed；commit `dfc25d88186d562f86daaa21f8cd6e59f935a8bb`。
