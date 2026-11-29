@@ -4346,3 +4346,10 @@ undefined
 - 0x184709800 是 phase-aware sample synthesizer。CD7D0 路径首参为 MATCH_PLAYER+0x80；向 param1+0xF0（MATCH_PLAYER base +0x170）扩展 buffer 写入 0x20-byte records，包含四个 32-bit 分量、float、16-bit metadata 和 packed flags。
 - IP/OOP snapshot bit0 经 team +0x718 选相应 +0x1278/+0x1350 phase record，选择方向参考向量；B9BE0 结果写入 sample record +0x16。E3：phase bit0→direction vector choice→direction metadata→time-indexed sample。
 - 不把 B9BE0 定义为 movement integrator；不为 bit0 猜测 UI 指令名。下一步追 auxiliary vector +0x200 与 alternate vector 的 writers/initializers，并映射 managed option；然后找 runtime consumer 与做动态单变量测试。
+
+
+### 2026-11-29：active follow-up — phase direction vector source
+
+- Workflow .github/workflows/fm27-phase-direction-vector-source.yml，commit 5789053a8530b3d78457407e1fdce999df781c7a；Run 46278083279 queued。
+- 定向扫描字段 +0x200/+0x280/+0x1A0、+0x1278/+0x1350/+0x718；筛选 +0x200/+0x280 writer，phase context refs 优先，最多 32 个 writer seeds；并纳入 0x184709800/0x1847B9BE0 有限 direct callers。
+- 目标：查清 phase bit0 选中的辅助向量与 alternate vector 的写入/初始化来源。待 Artifact 后判断，不提前声称结果。
