@@ -19,6 +19,10 @@
 - 现有研究基线：FM27 27.1.1+2511875；每轮必须核对目标 DLL hash。
 - Run #32–34：角色/职责字段写入和 compact ID 转换。
 - Run #36：成功 Artifact 15304975261，Run36_FM27_TacticalTrace.zip；Run ID 46246494004。
+- Run #36 Artifact 已下载并核验 SHA-256 `0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`；新报告 [Run36 参数向量与 slot modifier 映射](../reverse-engineering/FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md)。
+- `0x18003C720` 的 parameter index→MATCH_PLAYER 字段映射已整理；index 语义未确认。
+- `0x1846E4740` 读取按 slot 排列的 32-bit modifier word，bit 可调整 `+0x2C4/+0x123B/+0x2180/+0x222C/+0x22B8/+0x2270/+0x1216/+0x22A0/+0x228C` 等字段；控制字来源和 UI 映射未确认。
+- `0x1848334D0` 读取 index `0x42`，写入 `+0x2284` 并参与动态计算；最终足球语义未确认。
 - 重点函数（复用现有报告和 Artifact，不做重复全量扫描）：
   - 0x180103A10：角色/职责 compact field writer；
   - 0x180104760 / 0x1801043B0：IP/OOP role-duty compact ID converter；
@@ -29,8 +33,8 @@
 
 ## 当前未知项（优先级）
 
-1. PI：具体设置到 native 写入字段、消费者与条件分支的映射。
-2. TI：球队指令到 team/player context 的写入路径和真实消费者。
+1. PI：具体 UI 设置到 native 写入字段、消费者与条件分支的映射；参数向量 index→字段已映射，UI 语义未解。
+2. TI：球队指令到 team/player context 的写入路径和真实消费者；slot modifier word 的上游构造者待查。
 3. 角色职责：compact ID 如何改变候选行为生成/评分，而不仅是进入 MATCH_PLAYER。
 4. 参数向量：MATCH_PLAYER+0x480 各索引、team coefficient 的来源及语义。
 5. 结果验证：将实际战术版本与比赛样本正确关联，避免回档重复样本和误归因。
@@ -47,4 +51,4 @@
 
 ## 下一项工作
 
-复用 Run #36 产物，围绕 PI/TI 的实际输入映射做窄范围研究；先定位写入端与消费者，再做单变量行为验证。详见 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md)。
+不要重新反编译 `0x18003C720`、`0x1848334D0`、`0x1846E4740`。先查 `0x1846E4740` 的调用者/间接调用注册与 slot-word 数组构造者，再对照 fm-ta `catalog.json` 和 IL2CPP tactic bridge，找出一条具体 PI/TI 选项到原生控制字/phase record 的输入链。之后沿已映射字段查消费者，设计最小单变量行为验证。详见 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md)。
