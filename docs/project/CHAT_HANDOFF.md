@@ -155,3 +155,11 @@
 - `0x184856010`：按 clock、phase、role 和空间状态调用 `0x184865900`，对返回值 2 更新 active/related player pointers；并有 `0x18485B2B0` action-record 分支。
 - `0x180148310`：调用 `0x1848EA3A0` 取状态码，按 flags dispatch 到 `0x184865900` 或 `0x18485CA40`；后者调用 `0x184862CB0`。
 - Run 46267762126 正在继续追这两个函数的 callers。
+
+## Run 46267855520：phase-state conditional transition
+
+- Artifact 15313125835，SHA-256 `156b7acf34a277bedc2598b09dea2790d4db4371ccb075b350c7a57ccfc48a35`。
+- `0x184856010` 在两处调用 `0x180148310`：`0x184859223`、`0x18485A137`。
+- `0x184856010` 在三处调用 `0x184865900`：`0x18485628F`、`0x184856BE0)、`0x184859AC5`。
+- 当 `0x184865900` 返回 2，phase coordinator 写相关 player pointer、`param_8[0x18]=0xFFFFFFFF)、`MATCH_PLAYER+0x232C) 当前比赛时钟，然后调用 `0x180148310`。返回码含义未确认。
+- 下一步：将 `0x184856010` 加入 direct caller scan target，继续找更上层 update driver；追状态和输出到 movement consumer。
