@@ -1,4 +1,4 @@
-name: FM27 shot outcome and ball-kick mechanics
+name: FM27 tactical input and match parameter trace
 on:
   push:
     paths:
@@ -43,7 +43,7 @@ jobs:
                           while chunk:=src.read(1024*1024): dst.write(chunk)
           PY
           test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
-      - name: Scan shot, kick-sample and set-piece callers
+      - name: Scan tactical role, duty and parameter callers
         shell: bash
         run: |
           set -euo pipefail
@@ -70,6 +70,12 @@ jobs:
             --target 0x42F72A0:PLAYER_PHASE_RECORD_REFRESH \
             --target 0x49812D0:TEAM_PLAYER_SLOT_POPULATION_LOOP \
             --target 0x72B20:PLAYER_ROLE_PHASE_REFRESH_HELPER \
+            --target 0x3AD90:MATCH_PLAYER_PHASE_PARAMETER_REFRESH \
+            --target 0x3C720:MATCH_PLAYER_PARAMETER_VECTOR_REFRESH \
+            --target 0x48334D0:MATCH_PLAYER_PROBABILITY_PARAMETER_WRITER \
+            --target 0x46E4740:TEAM_SLOT_PARAMETER_MODIFIER \
+            --target 0x484D320:TEAM_SLOT_ROLE_DUTY_ASSIGNMENT_LOOP_A \
+            --target 0x4969440:TEAM_SLOT_ROLE_DUTY_ASSIGNMENT_LOOP_B \
             --target 0x473A8E0:SPATIAL_ACTION_CANDIDATE_PRODUCER_A \
             --target 0x47A3040:SPATIAL_ACTION_CANDIDATE_PRODUCER_B \
             --target 0x473C7C0:SPATIAL_CANDIDATE_ELIGIBILITY_GATE \
@@ -153,7 +159,27 @@ jobs:
             --offset 0x22D8 \
             --offset 0x22DC \
             --offset 0x22E0 \
-            --offset 0x22E4
+            --offset 0x22E4 \
+            --offset 0x1300 \
+            --offset 0x13D8 \
+            --offset 0x480 \
+            --offset 0x484 \
+            --offset 0x488 \
+            --offset 0x48C \
+            --offset 0x490 \
+            --offset 0x494 \
+            --offset 0x498 \
+            --offset 0x49C \
+            --offset 0x4A0 \
+            --offset 0x4A4 \
+            --offset 0x4A8 \
+            --offset 0x4AC \
+            --offset 0x4B0 \
+            --offset 0x4B4 \
+            --offset 0x4B8 \
+            --offset 0x4BC \
+            --offset 0x4C0 \
+            --offset 0x4C4
           cat analysis/shot-outcome/field-offset/native-field-offset-summary.json
       - uses: actions/setup-java@v4
         with:
@@ -168,7 +194,7 @@ jobs:
             --output ghidra.zip
           mkdir ghidra
           unzip -q ghidra.zip -d ghidra
-      - name: Decompile shot outcome and kick-sample paths
+      - name: Decompile tactical role and match-parameter paths
         shell: bash
         run: |
           set -euo pipefail
@@ -186,7 +212,7 @@ jobs:
           test -s analysis/shot-outcome/shot-outcome-summary.txt
           test -s analysis/shot-outcome/shot-outcome-decompilations.txt
           cat analysis/shot-outcome/shot-outcome-summary.txt
-      - name: Upload shot outcome trace
+      - name: Upload tactical input trace
         if: always()
         uses: actions/upload-artifact@v4
         with:
