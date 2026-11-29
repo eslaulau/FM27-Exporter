@@ -1013,3 +1013,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 该结果把 UI PI/TI option category → native lookup → team bitset/per-player IP/OOP slot applier 链推进到 E3；仍未证明所有写入与 team +0x1938/+0x1C58 物理对象同一，也未完成各 PI/TI 的最终行为消费者和动态因果实验。
 - 下一步最高优先级：定向反编译 `0x182B57BA0` 的 9 个 direct callers，追 record owner/producer；追 `param_1/param_2+0xE0` team bitset 的下游 consumers；核实四个 helpers 写入的 slot +0x40 carriers 是否与已知 team slot 表及 MATCH_PLAYER phase records 同一对象；再把选项连接到已知 behavior gates。
 - 本轮仍无动态比赛干预/胜率结论、无 FMF 生成或修改。
+
+
+## 2026-11-30 增量：profile caller ownership 复核与 PI/TI caller trace 启动
+
+- Run 46290018548 success；Artifact 15321881399，SHA-256 `7a93cf1baf494bcf6eec8858d9a0c24921e6898e05aba98fd45d04d8c3228208`。新报告：`FM27_27.1.1_SuitabilityProfileCallerOwnership_Run46290018548_20261130.md`。
+- 该 run 成功反编译 `0x1816A6BF0` 的六个 direct callers：`0x1825CC020`、`0x1825FF270`、`0x182F56BA0`、`0x182F57DB0`、`0x182F5AE90`、`0x183147780`；callsite 已记录在报告。
+- 结论是这些函数确为 profile-dependent scorer 的上游调用者/评分上下文，但仍未解析 virtual `+0x340` 的具体 vtable implementation，也未找到 15-byte profile 的 constructor/writer 或 virtual `+0x40` candidate-rating implementation。此为有用的排除/边界结果，不把这些 callers 误称为 profile producers。
+- 已在 `.github/workflows/fm27-instruction-option-tables.yml` 增加 `0x182B57BA0` 的 9 个 direct callers、两个共享 helper callers（`0x181AA0AE0`/`0x181AA0C00`）及下游 slot/role writers/consumers（`0x18484D320`、`0x184969440`、`0x180069A30`、`0x180103A10`）作为 Ghidra seeds 和 callgraph targets。
+- 该 workflow 更新 commit `e0f74111c2c7605787dec827f10c6e0b97702413`；新 Run 46290582738 已排队，待完成并读取 Artifact。它是当前最高优先级 active task：追 instruction record producer → PI/TI applier → IP/OOP slot carriers → MATCH_PLAYER phase snapshots。
+- Run 46289739916 的完整报告已完成：29/29 team groups 和 17/17 player groups 与 fm-ta catalog 精确匹配；`0x182B57BA0` team/per-player records、IP/OOP routing 已确认。不要重复表提取或 catalog 对照。
+- 下一步：核验 Run 46290582738；追 9 个 caller 的 record source/manager object，team +0xE0 bitset consumers，四个 helper 写入字段，并通过同一对象指针闭合到已知 team slot/phase record。profile vtable producer 仍保留为次级任务。
+- 本轮无动态比赛干预、无胜率结论、无 FMF 修改/生成。
