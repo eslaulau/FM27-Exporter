@@ -142,7 +142,7 @@
 
 - 新报告：[FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md](FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md)。
 - Run 46269675716 确认 `0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。C58C0 未找到 direct caller，可能由间接调度进入；top-level tick 未证明。
-- Run 46270344994 正在进一步追 C58C0/B2CD0/B68D0。
+- Run 46270344994 已完成并新增专项报告；C5350→C58C0 已确认，B2CD0 写入 +1AA0 target cache；Run 46273433077 正在追 C5350 caller 与 +140/+144 writer。
 
 
 ## 2026-11-29 补充：match-state dispatcher 与 target cache
