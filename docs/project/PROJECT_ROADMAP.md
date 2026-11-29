@@ -212,3 +212,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - 发现原始 +140/+144 扫描产生大量跨结构 false positives；已明确废弃按 RVA 取前 80 writer seeds 的方法，并从下一轮 workflow 移除宽泛扫描。
 - 下一步仅追九个 driver 的 callers，区分 runtime owner / simulation context；只反编译五个窄候选写入函数 `0x1842D1EE0`、`0x1847CC0C0`、`0x1847CD7D0`、`0x184BF1290`、`0x184559D70`，以确认对象身份后再决定是否为 live XY commit。
 - PI/TI phase-mask managed serialization mapping 与动态单变量实验仍未完成；不生成/修改 FMF，不宣称胜率。
+
+
+## 2026-11-29：首次确认 match-player 位置写回
+
+- Run 46274355467 反编译 `0x1847CD7D0`：遍历 match player array `+0x14EE0`，按 match clock `+0x154EC` 从 player `+0x170/+0x180` 时间序列样本中选择坐标，写入 `MATCH_PLAYER+0x140..+0x14C`。E3：确认位置样本写回 player 当前坐标字段；Transform/physics/render 最终提交未证明。
+- 主链：`0x1847C5350 → 0x1847C58C0 → 0x1847D3650 → 0x1847CD7D0 → MATCH_PLAYER+0x140..+0x14C`。
+- CD7D0 还由 `0x1842D3910`、`0x180053380`、`0x18007EB10`、`0x1800945C0` 调用；这些状态上下文须分开。
+- 下一步定向追 D3650 样本准备、CE1B0 后置样本同步和差异化 callers，回溯样本的上游行为生产者；禁止重复全模块 offset 扫描。
