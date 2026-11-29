@@ -52,3 +52,9 @@
 已复核 `0x182B05590` 对 `MATCH_PLAYER+0x1BB0` 与 `+0x1AA0..+0x1AAC` 的分别复制，确认不能仅凭同对象归属合并 target cache 与 movement record。新报告见 [TargetCacheVsMovementRecordBoundary](FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)。
 
 新增窄范围 Ghidra helper/workflow，直接反编译 `0x182AFB290`、`0x182AFBD40` 及其 tick 上下文；Actions 运行结果待核验。完成后优先追实际 `+0x140/+0x144` 写回，再并行映射 managed PI/TI enum 到 phase record。禁止重扫 Run #56 主体或把尚未确认的 callee 作用写成事实。
+
+## 2026-11-29 优先级细化
+
+Run #36 再检查显示 `0x1842D3910 → 0x182AFB290` 的 callsite 位于 match tick 的事件/记录生产上下文：caller 返回后可能追加 `+0x12F44` 类型 `0x11` 记录。此证据不能定义 callee 的职责。新增 workflow 除定向反编译外，增加 11 个关键偏移的窄 field-xref scan（重点 `+0x140/+0x144` WRITE sites）。
+
+下一步以实际 `+0x140/+0x144` 写入者为锚点反向追对象身份和 caller；先核验 workflow Artifact，再决定是否继续 `0x182AFB290` 分支。详见 [边界复核报告](../reverse-engineering/FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)。
