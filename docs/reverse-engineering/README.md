@@ -279,3 +279,12 @@
 - 0x184CA69A8 is the descriptor vtable; 0x184C3FDC8 is the stream wrapper vtable; wrapper slot +0x28 reaches bounded reader 0x180F3F830.
 - Important correction: OUT_CALL edges are outgoing callees, not callers. Run 46283253829 found no IN_CALL to 0x1807E67C0; its original descriptor producer remains unknown.
 - Active: [Run 46284143210 xrefs](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284143210) and [Run 46283638508 phase snapshot writers](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508).
+
+
+## 2026-11-29：Team IP/OOP slot records feed live player snapshots
+
+- 报告：[FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md](FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md)。
+- IP team table +0x1938 and OOP table +0x1C58 (both 11 records, 0x48 stride) now statically map to MATCH_PLAYER phase snapshots. OOP uses remap +0x1FBC.
+- 0x18006BB00 / 0x18006FFF0 are the bulk IP/OOP writers; 0x184C26A00 refreshes both; 0x180072B20 performs per-player refresh.
+- Active expanded tactical trace: [Run 46284925285](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284925285) / [Run 46284918853](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284918853).
+- Specific role/duty/PI/TI field meanings remain open pending the source/converter trace.
