@@ -87,3 +87,8 @@
 - Run 46265851411 确认 `0x1848EFBC0` 的直接调用者是 `0x18485B2B0`、`0x184862CB0`、`0x18487FE80`。
 - `0x18487FE80` 是 role/phase/spatial candidate gate，七处调用 EFBC0；未发现 direct CALL caller，现转向函数地址引用/indirect dispatch。
 - 详见报告第 10 节。
+
+## 2026-11-29 补充：movement output upstream coordinator
+
+- Run 46266902145 发现 `0x184865900` 直接调用 `0x18487FE80`、`0x18485B2B0`、`0x1848E7EF0`，是多个 movement-output 分支的共同上游候选（E2）。
+- 其自身及其他 parent callers 正在 Run 46267413018 中定向反编译。
