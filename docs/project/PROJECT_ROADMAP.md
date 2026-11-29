@@ -180,3 +180,10 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - 继续 P1：对照现有 fm-ta catalog / IL2CPP serialization，给 `0x18483CDD0` 使用的确切 IP/OOP record masks 赋予 UI PI/TI 名称；不得仅凭位值猜测。
 - Run 46269159762 正在补充 `0x18003FEF0` 的上游 callers 和三个 near-consumer 函数，结果待 Artifact 核验。
 - P3/P4 仍未开始：尚无输入变化→可观测行为→比赛结果的 E4 因果实验，也没有 E5 胜率验证；不生成 FMF。
+
+
+## 2026-11-29：match-level update parent trace
+
+- Run 46269159762 将静态行为更新路径上溯为 `0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- `0x1847D6F60` 有 match clock、双队 player list、IP/OOP phase snapshot 和 event/clock gate，属于强 match-level update/scheduler candidate；但其 direct caller 和调度频率未确认。
+- 当前最高优先级：扫描/反编译 `0x1847D6F60` 的 direct caller；并行追 `+0x670/+0x23E0/+0x23E1) 消费者与 B68D0/B2CD0 输出；保持对 current XY/physics/Transform 写回的独立证据要求。
