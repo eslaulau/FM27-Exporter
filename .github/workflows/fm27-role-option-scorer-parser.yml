@@ -1,0 +1,121 @@
+name: FM27 role option scorer and tactic property parser
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-role-option-scorer-parser.yml"
+      - "scripts/ghidra/CreateAndDecompileNativeSeeds.java"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-role-option-scorer-parser
+  cancel-in-progress: true
+
+jobs:
+  trace-option-scorer-and-tactic-parser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Decompile role option scorer and tactic parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra-project-role-option-parser ghidra analysis/role-option-parser
+          cat > analysis/role-option-parser/seeds.txt <<'EOF'
+          0x181C50090
+          0x1828AB4C0
+          0x1828AB8B0
+          0x1828B51C0
+          0x1802B1B00
+          0x1821493B0
+          0x181A9E510
+          0x1802B0AE0
+          0x180773D00
+          0x18077EE80
+          0x181225E80
+          0x1800975C0
+          0x181BCA2A0
+          0x181BCA6D0
+          0x181BCE1A0
+          EOF
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
+            curl --fail --location --retry 4 --retry-all-errors \
+              "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+              --output ghidra.zip
+            unzip -q ghidra.zip -d ghidra
+            GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          fi
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-role-option-parser" FM27RoleOptionParser \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeeds.java \
+              "$PWD/analysis/role-option-parser/native-function-decompilations.txt" \
+              $(cat analysis/role-option-parser/seeds.txt | tr '\n' ' ') \
+              > analysis/role-option-parser/ghidra-console.log 2>&1
+          test -s analysis/role-option-parser/native-function-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|FUNCTION_NOT_FOUND_AFTER_CREATE" \
+            analysis/role-option-parser/ghidra-console.log
+      - name: Trace direct callers and callees
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          mkdir -p analysis/role-option-parser/callgraph
+          targets=(
+            0x181C50090 0x1828AB4C0 0x1828AB8B0 0x1828B51C0
+            0x1802B1B00 0x1821493B0 0x181A9E510 0x1802B0AE0
+            0x180773D00 0x18077EE80 0x181225E80 0x181BCA6D0
+          )
+          args=()
+          for va in "${targets[@]}"; do args+=(--target "$va"); done
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/role-option-parser/callgraph \
+            "${args[@]}" --max-caller-seeds 12
+      - name: Upload role option scorer and tactic parser trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Role-Option-Scorer-And-Tactic-Parser
+          path: analysis/role-option-parser/
+          if-no-files-found: warn
+          retention-days: 14
