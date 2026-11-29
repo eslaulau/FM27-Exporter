@@ -4110,3 +4110,12 @@ undefined
 - workflow `fm27-target-cache-live-commit.yml` 更新 commit `9302169190ce09cd0658c2997c31f8d722520976`，新增 11 个偏移的 Capstone scan：`0x140,0x144,0x1AA0,0x1AA4,0x1AA8,0x1AAC,0x1BB0,0x1C44,0x1C64,0x12E98,0x12E70`，用于定位 current XY 写入者并区分对象身份。
 - 当前连接的 GitHub 工具未提供 workflow run 列表/dispatch 查询，因此本轮无法验证新增 workflow 是否已运行或 Artifact 是否生成。不得把待核验任务写成成功。
 - 下一步：取得 workflow Artifact 后优先按 `+0x140/+0x144` WRITE sites 反向追 caller；再核对 `+0x1AA0` target cache 与 `+0x1BB0` movement record 的基址对象身份。若 `0x182AFB290` 没有直接相关读写，则停止追这条 branch。
+
+### 2026-11-29：Live XY / target-cache field reference Run 46260000574
+
+- Workflow run 46260000574 success；Artifact 15310100270，SHA-256 `5c7529f7226ca08afb1cf85e476be8fdd9472eb444f4f3a23985be4b34caa93a`。Engine package SHA-256 `99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6`；game_plugin.dll SHA-256 `4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee`。
+- Capstone scan：144,876 runtime functions；4,279 candidate functions decoded；15,886 confirmed memory operands。
+- `0x182AFB290` 使用 evaluator index 0x17/0x11/0x43、phase bit、球员坐标与空间距离对队内球员排序，输出 match context `+0x3E0` 指针数组；没有写 `+0x140/+0x144`。E3 静态机制，不是 live position commit。
+- `0x184865900` 在 RSI 基址读取 `+0x140/+0x144` 并写 `+0x1AA0/+0x1AA4`，列为下一优先目标；target cache 与 current XY 的数据关系仍需完整反编译。
+- 扩展 run 46261483407 因 seed list shell continuation 被解析为额外参数 `\\` 而失败；field scan 和 Artifact 上传成功。workflow 已修正为单行 seed list，commit `b35f3f751a5537a30ffbc79aadf210b304049fce`，run 46261766193 执行中。
+- 不做动态比赛实验，不做胜率推断；下一步先消费扩展 Artifact。
