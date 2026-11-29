@@ -308,3 +308,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | 27-entry selector lookup and paired IP/OOP source record | [FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md](FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md) | Run 46287888083 / Artifact 15320661757; lookup at 0x184F1A9FC; source records stride 0x30 with IP bytes +0x10 and OOP bytes +0x1B |
 | Role option score function and structured parser | [Workflow](../../.github/workflows/fm27-role-option-scorer-parser.yml) | Active Run 46288363318; scorer 0x181C50090, IP/OOP option selectors and parser helpers |
+
+
+## 2026-11-30 — IP/OOP role option scoring algorithms
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| IP/OOP option scoring algorithms | [FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md](FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md) | Run 46288363318 / Artifact 15321062849; IP 0x181C50090 score-max over 58 bits; OOP 0x181003950 candidate ranking/slot conflict path |
+| Role suitability score components | [Workflow](../../.github/workflows/fm27-role-suitability-score-components.yml) | Active Run 46288907410; exact scoring dependencies and compact enum bridge |
