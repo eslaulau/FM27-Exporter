@@ -4389,3 +4389,14 @@ undefined
 - 0x184C039C0 processes nested+0x1A0 through stream vtable +0x28 and calls 0x180182AB0(stream,nested+0x260) plus 0x180182B50(nested+0x1A0,stream). Exact stream helpers are next.
 - Active Run 46281472696: `.github/workflows/fm27-spatial-reference-record-source-decompile.yml`; finite decompilation of stream and match setup helpers.
 - Next: trace nonzero record values into serialization or match setup, then test whether any source is formation/role/PI/TI. No UI mapping, no dynamic match experiment, no win-rate claim, no FMF changes.
+
+
+### 2026-11-29：Run 46281472696 — spatial record serialization fields
+
+- Report：FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md。
+- Artifact 15318486534；SHA-256 `94ab4604553827246be1faa61a840596d48133521c473ea538e1cf0860e92423`。
+- 0x180182B50 处理 record0（nested+0x1A0）的 18 个 dwords：6 组，每组 3 个 32-bit 分量，组步长 0x10；0x184C039C0 以同样模式处理 record1（nested+0x200）。两条记录各 0x60 bytes。
+- 0x180182AB0 处理 nested+0x260 的另一个 3-component field；+0x270..+0x284 是 bounds/state fields。
+- 不将六组字段直接解释成六名球员/六个阵型位置；record0/record1 的 side/phase 意义未知。
+- 当前 active Run 46281869342：`.github/workflows/fm27-spatial-record-lifecycle-callgraph.yml`，只追 ctor/serializer/setup/stream helpers direct callers，定位 concrete stream source 和记录值来源。
+- 无用户战术输入映射、无 PI/TI/role mapping、无动态实验/胜率结论、无 FMF 修改。
