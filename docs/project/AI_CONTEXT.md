@@ -362,3 +362,11 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - `0x180107910` 是 MATCH_PLAYER teardown/unregister 路径，清理 team/player registry、related-player links、active pointers/flags；不是 movement consumer。
 - 新增 `scripts/ghidra/TraceNativeCallGraph.java`，用于导出直接 callers/callees。Workflow commit `6c4818cf44baea29a832b4473802ff1d4c647eb0`，Run 46263959158 正在执行，目标为 `0x1848EFBC0`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848B2CD0`、`0x1800A8F70`、`0x1848B68D0`、`0x1848A6E20`。
 - 下一步：读取 callgraph Artifact，定位 `0x1848EFBC0` 的真实 caller；反编译 caller 并跟踪 `param_5` output buffer 到下一层消费者/物理写回。
+
+### 2026-11-29 增量：direct caller 追踪工具修正，Run 46265851411 执行中
+
+- Run 46263959158 success，Artifact 15311327622，SHA-256 `5f72967462d00c811a83266d27c25cf27c89561c664947d42134ef5355eebefc`。其 Ghidra decompilation 成功，但 `native-function-callgraph.tsv` 只有表头。原因是 Ghidra 项目采用 `-noanalysis`，ReferenceManager call references 未建立；该空文件不是无 caller 的证据。
+- 新增 `scripts/engine_analysis/scan_native_direct_callgraph.py`（commit `e5a2722f3a47108eacdd16eb5c27e3123b84d5dd`）：解析 PE exception-directory runtime-function 边界，使用 Capstone 解码 x64 direct CALL rel32，导出精确直接调用边；不推断 indirect calls。
+- workflow 已加入该扫描，并将 `0x1848EFBC0` 的 direct caller VAs 自动附加到 Ghidra decomp seeds。workflow commit `7e0c4bc2e986e2fd11fdbf8ba1353cb42953297f`。
+- Run 46265851411：字段扫描成功；direct-call scan 成功；Ghidra 定向反编译仍在进行。Artifact 尚未上传，caller 数量、具体 caller VA/callsite 与反编译结果均待核验。
+- 下一步：读取 Run 46265851411 Artifact，确认 `0x1848EFBC0` 的 direct caller 列表及调用参数；检查 `param_5` 对应的输出对象是否被写入 action/physics/Transform 层。若 direct callers 不存在或链路经 indirect dispatch，改查函数指针/虚表调用，不要将 direct-call 缺失误判为没有调用者。
