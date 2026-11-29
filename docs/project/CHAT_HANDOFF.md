@@ -468,3 +468,11 @@
 - +0x00 selector 与 +0x40 role/duty qword 是不同字段；只有 +0x40 carrier 可按 RoleDutyCompactIds.tsv 解码。
 - 当前 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 vtable +0x340 profile producer、15-byte profile source 和 shared suitability callers。
 - 下一步确认 profile byte names and vtable +0x40 score inputs，再映射 UI and behavior consumers；无动态实验/胜率结论，无 FMF 修改。
+
+
+## 并行进度：PI/TI option application 与 role suitability profile
+
+- Run 46289739916：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289739916)，正在导出 0x182B57BA0 使用的两张静态表（0x185055108：33×0x18；0x1850554F8：17×0x18），并拆解 0x1828BED60 / 0x1828BDF20 / 0x1828BEA20 / 0x1828BD9C0。
+- 既有静态证据：0x182B57BA0 处理 0x48-byte instruction records 与 2-byte instruction/option pairs；表内 ID 列表决定是否允许应用，之后进入 per-player helper。具体 PI/TI UI label 尚未确认。
+- Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 15-byte suitability profile producer。
+- 两条工作流分别解决指令 option mapping 与 role scoring inputs，不重复旧扫描。
