@@ -73,7 +73,10 @@ jobs:
             --target 0x180148310 \
             --target 0x184856010 \
             --target 0x18483A490 \
-            --target 0x18483A490 \
+            --target 0x18003FEF0 \
+            --target 0x18483B820 \
+            --target 0x18483CDD0 \
+            --target 0x184709800 \
             --target 0x184850710 \
             --target 0x1842D7AC0 \
             --target 0x180096E00 \
@@ -84,7 +87,10 @@ jobs:
             --seed-target 0x180148310 \
             --seed-target 0x184856010 \
             --seed-target 0x18483A490 \
-            --seed-target 0x18483A490 \
+            --seed-target 0x18003FEF0 \
+            --seed-target 0x18483B820 \
+            --seed-target 0x18483CDD0 \
+            --seed-target 0x184709800 \
             --seed-target 0x184850710 \
             --seed-target 0x1842D7AC0 \
             --seed-target 0x180096E00 \
@@ -116,6 +122,7 @@ jobs:
             -postScript DecompileNativeFunctionSeeds.java \
               "$PWD/analysis/movement-output-parent-trace/native-function-decompilations.txt" \
               0x1848EFBC0 0x18487FE80 0x18485B2B0 0x184862CB0 0x184865900 0x184856010 0x180148310 \
+              0x18003FEF0 0x18483B820 0x18483CDD0 0x184709800 \
               $(cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt | tr '\n' ' ') \
               > analysis/movement-output-parent-trace/ghidra-console.log 2>&1
           test -s analysis/movement-output-parent-trace/native-function-decompilations.txt
