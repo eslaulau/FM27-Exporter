@@ -180,3 +180,10 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Asset | Report / Artifact | Result |
 |---|---|---|
 | Phase-gated sample synthesis and direction lookup | [PhaseGatedSampleSynthesis](../reverse-engineering/FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md) | Run 46277321661 / Artifact 15317081127; SHA-256 ccda6a399d4b6ed75bcc1d1ff0d2e59de126b0fc36981597b701121099bba060; phase bit0 selects direction reference and writes direction code to extended sample record +0x16 |
+
+
+## 2026-11-29 — Active direction vector source trace
+
+| Asset | Workflow | Status |
+|---|---|---|
+| Phase-gated direction-reference vector writers | [fm27-phase-direction-vector-source.yml](../../.github/workflows/fm27-phase-direction-vector-source.yml) | Run 46278083279 queued; narrow offsets +0x200/+0x280/+0x1A0 plus phase refs +0x1278/+0x1350/+0x718 |
