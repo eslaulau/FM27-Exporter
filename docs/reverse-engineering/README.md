@@ -190,3 +190,9 @@
 - Run 46277321661 Artifact 15317081127，SHA-256 ccda6a399d4b6ed75bcc1d1ff0d2e59de126b0fc36981597b701121099bba060。
 - 0x184709800 已定性为 phase-aware time-indexed sample synthesizer；0x1847B9BE0 为二维方向量化 lookup；IP/OOP phase bit0 选择方向参考向量，其 direction code 写入 MATCH_PLAYER 扩展样本记录 +0x16。
 - 下一步追辅助向量写入源并完成 bit0 managed PI/TI mapping；之后继续追 sample 到 runtime movement/Transform consumer。
+
+
+## 当前 active：phase direction vector source trace
+
+- Run 46278083279 queued；workflow `.github/workflows/fm27-phase-direction-vector-source.yml`。
+- 仅扫描 +0x200/+0x280/+0x1A0 与 phase refs +0x1278/+0x1350/+0x718，筛选 vector writer 并反编译有限 caller 集；结果待 Artifact 核验。
