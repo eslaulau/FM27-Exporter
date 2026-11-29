@@ -270,3 +270,10 @@
 - 0x184709800 是 phase-aware sample synthesizer，向 MATCH_PLAYER base +0x170 写 0x20-byte extended sample records。
 - IP/OOP phase bit0 选择方向参考向量；B9BE0 direction code 写入 record +0x16。E3：phase gate 已接入真实时间序列样本记录；UI PI/TI 名称仍未知。
 - 下一步：追 subobject +0x200 auxiliary vector 和 alternate vector 的 writer/initializer；对照现有 IL2CPP dump/fm-ta catalog 映射 bit0 的 managed option；再追 runtime movement/physics/Transform consumer。禁止重扫 709800/B9BE0 主体。
+
+
+## 当前 active follow-up：Run 46278083279
+
+- Workflow：[phase direction vector source trace](../../.github/workflows/fm27-phase-direction-vector-source.yml)，当前 queued。
+- 只追 +0x200/+0x280 auxiliary vector writers、+0x1A0 alternate vector 和 IP/OOP phase refs；不重扫 709800/B9BE0。
+- Artifact 完成后，按对象身份追写入值来源和上游 tactic input。
