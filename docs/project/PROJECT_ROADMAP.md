@@ -343,3 +343,13 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 4. 修正 callgraph 语义：OUT_CALL 是 selected function 的 outgoing callees，IN_CALL 才是 direct callers。Run 46283253829 对 0x1807E67C0 没有 IN_CALL，故 descriptor producer 未找到。
 5. 当前 active Run 46284143210 用 Ghidra code/data xrefs 找 indirect callers/function-pointer references；Run 46283638508 并行追 IP/OOP phase snapshot writers。
 6. 先定位 descriptor/buffer owner，再追 serialized spatial records 的初始非零值；不可把 mkp. 当 tactic file，不可猜 PI/TI UI 语义。
+
+
+## 2026-11-29：IP/OOP team slot record source-to-player bridge
+
+1. 报告：[FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md](FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md)。
+2. 已确认 IP source table +0x1938 与 OOP source table +0x1C58，均为 11 records、stride 0x48；OOP 另有 +0x1FBC slot remap。
+3. Bulk writers 0x18006BB00/0x18006FFF0 将每条记录的 +0x00 dword 和 +0x40 qword 复制到对应 MATCH_PLAYER IP/OOP snapshot fields；0x184C26A00 成对刷新。
+4. 0x180072B20 按 player slot +0x23F1 单人刷新同一数据，说明不是只在序列化加载时填充。
+5. 当前 active Runs 46284925285 / 46284918853：扩展 tactical decision trace，包含 slot writers、role/duty converter、slot helpers 和 team/player field scan。
+6. 下一步解析 +0x48 record 字段布局、+0x22D8..+0x22E4 compact role/duty IDs 的写入源及 converters，再映射具体 UI PI/TI；禁止按偏移或名字猜测。
