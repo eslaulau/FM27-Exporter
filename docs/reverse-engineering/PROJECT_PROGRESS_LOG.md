@@ -4305,3 +4305,13 @@ undefined
 - 狭窄候选写入函数：`1842D1EE0`（16-byte vector @ +140）、`1847CC0C0`（vector @ +140）、`1847CD7D0`（vector @ +140）、`184BF1290`（scalar @ +140）、`184559D70`（dword @ +144）；对象身份未确认。
 - 报告：`FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md`。
 - Run 46274355467 已触发；删除宽泛 offset scan，定向追九个 driver caller 与上述五个 candidate writers/callers。
+
+
+### 2026-11-29：Run 46274355467 — match-player position sample writeback
+
+- Run success；Artifact 15315851370；ZIP SHA-256 `d6287144b1de81f7fd96c73821b8c09200dab49db51a7e054b47c557f00015f0`。
+- `0x1847CD7D0` 遍历 match context `+0x14ED8/+0x14EE0` player array，读取 match clock `+0x154EC)，从 player `+0x180` 四槽环形 sample 或 `+0x170` 扩展 sample buffer 选取时间对应样本，写回 player `+0x140/+0x144/+0x148/+0x14C`，并更新 `+0x220/+0x228/+0x22A`。
+- C58C0 在 `0x1847C59F1` 调用 D3650，随后在 `0x1847C59F7` 调用 CD7D0；CD7D0 还被 `0x1842D3910`、`0x180053380`、`0x18007EB10`、`0x1800945C0` 调用。
+- E3：确认 player object 内的 time-indexed position sample → current coordinate fields 写回；尚未证明 Unity Transform/physics/render commit。
+- CD7D0 更新 sample 时调用 `0x184709800`，player loop 后调用多次 `0x1847CE1B0`。新报告：`FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md`。
+- 下一步只追 D3650/CE1B0 及不同 CD7D0 callers，不做新的全模块 offset scan。
