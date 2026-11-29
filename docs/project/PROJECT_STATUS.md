@@ -11,6 +11,7 @@
 - Run #32–34 已研究角色职责字段写入和 compact ID 转换。
 - Run #7/#8 已研究方向分布参数和 0x184704100 evaluator；0x1846E4740 的 11-slot modifier 已确认，0x1848334D0 的 +0x21F8 概率门控更新与 related-player blend 已有历史报告。详见 [Run #56 历史研究主报告](../reverse-engineering/FM27_27.1.1_Run_46115767659_CandidateMovementMechanics_20261128.md)，不要重复函数主体扫描。
 - Run #12 已导出 10 组 evaluator 归一化曲线常量；Parameter Source Run #5 扫描了 19,082 个候选函数，但没有证明任何候选是真正 MATCH_PLAYER 参数向量写入者，TEAM +0x149E4..+0x14A00 直接写入数为 0。
+- Run #12 的 field-offset xref 中，0x184C1A450 虽命中 +0x480/+0x4A0/+0x4C0，但反编译显示它是大型容器聚合结构（+0x480 对应 param_1[0x90]），不是 MATCH_PLAYER；offset-only 命中必须先做对象身份确认。
 - Run #23/#26 已确认 action candidate context、scorer、dispatcher 和 spatial candidate coordinator；战术输入到这些 producer/scorer 的映射仍未完成。
 - Run #36 已有成功 Artifact：Run ID 46246494004，Artifact ID 15304975261，名称 Run36_FM27_TacticalTrace.zip。
 - 2026-11-29 已下载并核验 Run #36 Artifact（SHA-256 `0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`），新增报告 [Run36 参数向量与 slot modifier 映射](../reverse-engineering/FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md)。
