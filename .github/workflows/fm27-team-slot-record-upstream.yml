@@ -70,9 +70,9 @@ jobs:
             0x1848484F0 0x1800773F0 0x18007DBA0
           )
           args=()
-          for va in "\${targets[@]}"; do args+=(--target "$va"); done
+          for va in "${targets[@]}"; do args+=(--target "$va"); done
           seed_args=()
-          for va in "\${seed_targets[@]}"; do seed_args+=(--seed-target "$va"); done
+          for va in "${seed_targets[@]}"; do seed_args+=(--seed-target "$va"); done
           python scripts/engine_analysis/scan_native_direct_callgraph.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/team-slot-record-upstream/callgraph \
