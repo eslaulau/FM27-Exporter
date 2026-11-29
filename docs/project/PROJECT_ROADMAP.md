@@ -123,3 +123,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - 复用既有反编译，`0x184865900` 同时读取 current XY `+0x140/+0x144)、更新 target cache `+0x1AA0..+0x1AAC)，并执行 phase/role/spatial orchestration。
 - 新主链：`0x184865900 → 0x18487FE80 → 0x1848EFBC0 → 0x1800A8F70 / 0x1848B2CD0`。仍未闭合 live XY writeback / physics / Transform。
 - 已将 `0x184865900` 加入 parent caller scan，workflow commit `dfc25d88186d562f86daaa21f8cd6e59f935a8bb`。下一步定向反编译它的 callers，沿其输出与调度链追踪。
+
+## 外层 player-state dispatch 已向上追一层
+
+- `0x184865900` 由 `0x180148310`（一个 callsite）和 `0x184856010`（三个 callsites）直接调用。
+- `0x184856010` 是 match/player phase-state coordinator：根据 clock、`+0x1C64`、role/phase 和空间条件调用 per-player orchestrator；检查返回值 2 并更新 active/related player 状态。
+- `0x180148310` 先调用 `0x1848EA3A0` 解码状态，再 dispatch 到 `0x184865900` 或 `0x18485CA40`；后者调用 `0x184862CB0`。
+- 当前 E3 主链：`180148310 / 184856010 → 184865900 → 18487FE80 → 1848EFBC0 → 1800A8F70 + 1848B2CD0`。
+- Run 46267762126 正在扫描 `0x184856010`、`0x180148310` 的 direct callers 并反编译。
