@@ -19,6 +19,7 @@
 - 现有研究基线：FM27 27.1.1+2511875；每轮必须核对目标 DLL hash。
 - Run #32–34：角色/职责字段写入和 compact ID 转换。
 - Run 46227159290/46228652662：tactic loaders → 0x103A10 IP/OOP snapshots → 0x72B20 phase/slot refresh → 0x3793740 PI manager → 0xA8F70 role/PI candidate aggregator → 0xA77D0/0xA79A0/0xA7D20/0xA8080 phase/role/space gates。详细输入和门控结论已存在，禁止重复同一30-seed trace。
+- 新增二次分析报告 [TacticalInputToPositionConsumer](../reverse-engineering/FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md)：0x48B68D0 在 0x1848BA754 直接调用 0xA8F70，成功后消费输出 bit 0x4000 调整 candidate position；下一步追 16-byte result 到 live position commit。
 - Run #7/#8：方向分布参数、0x184704100 evaluator、related-player blend；Run #12：10 组归一化曲线常量；Parameter Source Run #5：参数向量写入源仍未找到（禁止重复固定偏移全量扫描）。详见 [Run #56 历史主报告](../reverse-engineering/FM27_27.1.1_Run_46115767659_CandidateMovementMechanics_20261128.md) 和 docs/reverse-engineering/PROJECT_PROGRESS_LOG.md。
 - Run #23/#26：action candidate context、scorer、dispatcher、spatial candidate coordinator 已确认；战术输入到这些路径仍未映射。
 - Run #36：成功 Artifact 15304975261，Run36_FM27_TacticalTrace.zip；Run ID 46246494004。
@@ -59,4 +60,4 @@
 
 ## 下一项工作
 
-主线从 Run 46228652662 继续：先对照 IL2CPP dump + fm-ta catalog 解出 managed PI/TI enum/serialization，再追 `0xA8F70` 的 attacking candidate flags 到 immediate consumer/accepted position/action record；之后接 Run #23/#26 candidate scorer/dispatcher。方向分布 evaluator 和 MATCH_PLAYER 参数向量写入源是并行子线，禁止重复 Run #5 固定偏移全量扫描。详见 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md)。
+主线从已确认的 `0xA8F70 → 0x48B68D0` 继续：先追 `0x48B68D0` 返回的 16-byte candidate position 到 live position commit；并对照 IL2CPP dump + fm-ta catalog 解出 managed PI/TI enum/serialization 到 phase record 的映射；之后接 Run #23/#26 candidate scorer/dispatcher。方向分布 evaluator 和 MATCH_PLAYER 参数向量写入源是并行子线，禁止重复 Run #5 固定偏移全量扫描。详见 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md)。
