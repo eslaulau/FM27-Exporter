@@ -44,6 +44,18 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
         seeds.put(0x4bf67e0L, "UPDATE_MATCH_PLAYER_TACTIC_SNAPSHOT");
         seeds.put(0x103a10L, "COPY_TACTICAL_DATA_TO_MATCH_PLAYER");
         seeds.put(0x72b20L, "REFRESH_MATCH_PLAYER_FROM_TACTIC_POSITION");
+        // Confirmed 11-slot IP/OOP snapshot propagation path (Run 46283638508).
+        seeds.put(0x6bb00L, "APPLY_TEAM_IP_SLOT_SNAPSHOTS_TO_MATCH_PLAYERS");
+        seeds.put(0x6fff0L, "APPLY_TEAM_OOP_SLOT_SNAPSHOTS_TO_MATCH_PLAYERS");
+        seeds.put(0x4c26a00L, "REFRESH_BOTH_IP_OOP_PLAYER_SNAPSHOTS");
+        seeds.put(0x69a30L, "TACTIC_STATE_UPDATE_CALLER_IP_OOP");
+        seeds.put(0x92bb0L, "TACTIC_STATE_UPDATE_AND_SLOT_SELECTION");
+        seeds.put(0x492ed70L, "DECODE_PLAYER_SLOT_DERIVED_BYTE");
+        seeds.put(0x484edb0L, "LOOKUP_ROLE_DUTY_SLOT_RECORD");
+        seeds.put(0xc5580L, "POST_PLAYER_TACTIC_REFRESH");
+        seeds.put(0xc1900L, "MAP_TACTIC_SLOT_RECORD_TO_PLAYER_INDEX");
+        seeds.put(0x6c530L, "TACTIC_PLAYER_REFRESH_CALLER");
+        seeds.put(0x71ce0L, "TACTIC_PLAYER_REFRESH_CALLER_B");
         seeds.put(0x104760L, "IP_ROLE_DUTY_COMPACT_ID_CONVERTER");
         seeds.put(0x1043b0L, "OOP_ROLE_DUTY_COMPACT_ID_CONVERTER");
         seeds.put(0x3793740L, "PLAYER_INSTRUCTIONS_MANAGER_CORE");
