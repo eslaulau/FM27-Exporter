@@ -105,6 +105,18 @@ def main():
                                  "rva":hex(rva),"va":hex(base+rva)})
                 pos=idx+1
         raw_hits.sort(key=lambda x:(x["kind"],x["section"],int(x["raw_offset"],16)))
+        # Classify raw RVA matches: capture surrounding bytes and test whether the
+        # virtual address falls inside any PE runtime-function body.
+        for hit in raw_hits:
+            raw_off=int(hit["raw_offset"],16)
+            hit["context_hex"]=mm[max(0,raw_off-32):min(len(mm),raw_off+36)].hex(" ")
+            hit["runtime_function_owner"]=None
+            hit_rva=int(hit["rva"],16)
+            for begin,end,unwind in runtime:
+                if begin<=hit_rva<end:
+                    hit["runtime_function_owner"]={"begin_rva":hex(begin),"end_rva":hex(end),
+                        "unwind_info_rva":hex(unwind),"offset_from_entry":hex(hit_rva-begin)}
+                    break
         result={"target_rva":hex(args.target_rva),"target_va":hex(target),
                 "runtime_functions":len(runtime),"decoded_functions":decoded,"skipped_oversize":skipped,
                 "direct_calls":direct,"instruction_address_refs":rip,
