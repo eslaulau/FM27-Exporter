@@ -3205,3 +3205,14 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
 2. 抽取 MATCH+0xA3A model keys、category codes、feature selector lists、weights、bias、scale、output constants；
 3. 映射 +0x2C/+0x30 至官方 FM exporter/比赛统计字段；
 4. 将具体 TI/PI/role/duty 输入逐项映射至7项特征，再迭代 A/B。
+
+
+## 2026-11-29 — 当前最新任务：抽取 XG Registry 权重与模型 key（Run 46214434242）
+
+- Workflow: [FM27 XG model registry and coefficients trace](https://github.com/eslaulau/FM27-Exporter/actions/runs/46214434242)
+- 已提交代码：
+  - `scripts/engine_analysis/scan_native_xg_registry_refs.py` — 定向扫描 RIP-relative XG registry/模型常量引用，以及 MATCH 结构字段位移 `+0xA3A)。
+  - `scripts/ghidra/TraceXGModelRegistry.java` — dump registry global / 相关全局常量并反编译引用函数。
+  - `.github/workflows/fm27-xg-model-registry-analysis.yml` — 独立窄范围工作流。
+- 本检查点状态：game package SHA256校验通过；原生全函数数据引用扫描步骤正在执行；尚无artifact。不可宣称已取得模型权重。
+- 目标：恢复 `_DAT_18587E3E8) Registry 初始化/加载函数、`MATCH+0xA3A) key 的读写路径、7项 feature selectors / weights / bias / model scale / output constants。已解出的 `0x170A0) 加权sigmoid主体不再重复扫描。
