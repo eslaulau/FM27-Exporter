@@ -310,3 +310,13 @@
 - 0x184C039C0 通过 stream vtable +0x28 处理该子对象，调用 0x180182AB0(stream,nested+0x260) 与 0x180182B50(nested+0x1A0,stream)。
 - 当前 active Run 46281472696：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281472696)，反编译上述 stream helpers 与 match setup helpers。
 - 下一步只追 record nonzero values 的来源，判断来自 serialized config、match setup 还是 runtime tactic input；不要猜 UI PI/TI。无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：空间记录字段布局已拆解，正在追调用者/值来源
+
+- 报告：[FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md)。
+- Run 46281472696 / Artifact 15318486534 / SHA-256 `94ab4604553827246be1faa61a840596d48133521c473ea538e1cf0860e92423`。
+- 两条固定记录：record0 nested+0x1A0，record1 nested+0x200，各 0x60 bytes；每条含六组 3-component 32-bit values，组步长 0x10。0x180182B50 处理 record0，0x184C039C0 内联处理 record1。nested+0x260 另有 3-component field，由 0x180182AB0 处理。
+- 六组数据的语义和 record0/1 的 side/phase 含义未知；不要猜成六名球员或阵型槽位。
+- 当前 active Run 46281869342：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281869342)，追 ctor/serializer/setup/stream helpers 的直接调用者与 concrete stream source，不做新的 offset scan。
+- 下一步找非零值的实际上游写入者，再映射 formation/role/duty/PI/TI。无动态实验/胜率结论，无 FMF 修改。
