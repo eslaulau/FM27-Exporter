@@ -4218,3 +4218,13 @@ undefined
 - `0x184856010 → 0x180148310` 在两个 sites；`0x184856010 → 0x184865900` 在三个 sites。
 - `0x184865900` 返回 2 时，`0x184856010` 更新 related player pointer、状态槽与 match clock，再进入 `0x180148310` dispatcher。
 - 状态码 2 语义未确认；不能等同移动成功或 Transform commit。
+
+
+### 2026-11-29：Run 46268142526 — per-player behavior coordinator 上游
+
+- Run 46268142526 success；Artifact 15313161424，ZIP SHA-256 `b093bcfa3cbb02151b3671ae47fa6b150bc1ef244aa66f0f13bec3c1be024240`。
+- `0x184856010` 四个 direct callers：`0x180096E00`、`0x1842D7AC0`、`0x18483A490`、`0x184850710`。
+- `0x18483A490` 是 match-level player loop：遍历 match context `+0x14648` 的 player pointer array（count `+0x147F8`），对当前 player 从 `+0x1BB0` 准备 0xD0 record，调用 `0x18483B820`、`0x18483CDD0`，再调用 `0x184856010`；使用 match clock `+0x154EC)、IP/OOP snapshots 和 current XY gates。
+- E3：行为协调器处于 match-level per-player update pass；尚未证明该函数就是顶层 tick，也未闭合 record 到 physics/Transform。
+- 新报告：`FM27_27.1.1_BehaviorCoordinatorParents_Run46268142526_20261129.md`。
+- 已将 `0x18483A490` 加入 direct-call target/seed，workflow commit `015fbeafd2388306b6779297f6779c271c2bc788`，等待下一轮 callers。
