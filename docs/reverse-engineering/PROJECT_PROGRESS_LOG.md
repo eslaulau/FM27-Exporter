@@ -4366,3 +4366,15 @@ undefined
 - 候选误报排除：0x1817D6260 的 +0x200 是 allocator 新对象字段初始化；0x18018C970 的 +0x200 是重复布局中的 byte state field；两者均非目标向量 writer。
 - 新 object-anchored workflow `.github/workflows/fm27-context-direction-vector-writer-trace.yml` 已提交；active Run 46280162500。它扫描 context +0x153F8 与 nested +0x1A0/+0x200/+0x278/+0x27C，并对同函数 pointer/vector writer 候选追 direct callers。
 - 下一步只分析 Run 46280162500 的 pointer/vector writer candidates；不重复上一轮 offset sweep 或 709800/B9BE0 主体。无 UI 指令映射、无 Unity final commit、无动态实验/胜率结论、无 FMF 修改。
+
+
+### 2026-11-29：Runs 46280162500 / 46280772925 — nested context object lifecycle
+
+- Combined report：FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md。
+- Run 46280162500 / Artifact 15317389095 / SHA-256 `e86401a4eac4ce095982723cc15ac8d12a28028c56e7d9d47f98177976c7cb1f`；Run 46280772925 / Artifact 15317647388 / SHA-256 `c4dde05a13bae36b6e4a416e73e101ea61509e8a46d9c2384106b23f62859f8c`。
+- 0x184C045E0 分配 0x3B0 nested object，调用 0x184C04C20(new_object, context)，再写入 context+0x153F8；0x184BFECC0 对应释放。
+- 0x184C04C20 thunk target 0x1977A07B0 调用 0x184C04DA0(new_object+0x1A0) 初始化 nested spatial subobject；0x184C038C0 thunk target 0x197798300 调用 0x184C039C0(nested+0x1A0) 处理 versioned stream/serialization。
+- 0x184C03540 在 +0x153F8 null 时构造对象，并调用 0x184C038C0；生命周期已静态闭合。
+- +0x1A0/+0x200 是 0x60 stride spatial reference records 的相邻记录的强候选解释：0x1847AD440 以 +0x1A0 + slot*0x60 索引；0x1847BAC10 选择 +0x1A0/+0x200 并计算 XY delta/heading。具体记录数量/字段等 helper 完成。
+- 当前 active Run 46281074280，workflow `.github/workflows/fm27-context-spatial-record-array-init.yml`，仅 decompile 0x184C04DA0、0x184C04D60、0x184C039C0 和有限 consumers。
+- 下一步只追空间记录初始化/序列化，不重扫 709800/B9BE0 或 broad offsets。无 PI/TI mapping、无 Unity final commit、无动态实验/胜率、无 FMF 修改。
