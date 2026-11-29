@@ -3837,3 +3837,13 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Script commit: `0b34b2376dde98866afa53562a651435ef2e2bf1`; workflow commit: `37013c6e98f1902d9ea044fabb97870f2155e8b3`.
 - GitHub Actions run `46233955013` (run #16, push event) is now confirmed and started. Current job `shot-outcome` is `in_progress`; checkout has completed and native-package download is next. Artifact not yet available.
 - Next: monitor run 16; after artifact upload inspect `native-target-call-xrefs.tsv`, `shot-outcome-xrefs.txt`, `shot-outcome-decompilations.txt`, and summary. Specifically resolve helper callers, event-hub callback implementation and XG action-flag consumers. Do not claim official goal writer until score mutation is directly demonstrated.
+
+
+## 2026-11-29 — Run 16 analyzed; action-code and event-writer pass queued
+
+- Run `46233955013` (#16) completed successfully; artifact `15298653594`, SHA-256 `4f18995eb0f345cea70decf8ddd6f30f838a43072b52cf7e9e5514a7f0a64ceb`. Full report: [FM27_27.1.1_ShotOutcome_Run46233955013_20261129.md](FM27_27.1.1_ShotOutcome_Run46233955013_20261129.md).
+- New confirmed function semantics: `0x180168020` emits timed action-state events `0x11–0x1A` through `0x180169150`; `0x180167D20` propagates a derived value across active players and appends compact records; `0x180165CF0` is a generic 12-byte record-buffer append; `0x184C00E20/0x184C00E60` write event types `0x2E/0x1C`; `0x184C01070` writes type `0x1F` context telemetry. None is a confirmed score writer.
+- Dispatcher distinction corrected: `0x1842D5DF0` is a subscription-list dispatcher that calls subscriber vtable slot `+0x10`; it is not the unresolved `0x1801691C0` payload dispatcher callback at object `param_1+0x18`, vtable slot `+0x38`.
+- `0x18610A990` calls `0x180014220` when action selector is `'8'` before it builds the current XG object, then sets high action flags in `param_4+0x6D90` from current XG thresholds. The helper `0x180014220` reads prior context bits and returns an action/event code; it is now an explicit next target.
+- Follow-up pass added exact seeds `0x14220`, `0x15F3C0`, `0x169150`, and corrected `focusTargets` to include all six helper RVAs. Script commit `0c743b6e26854527b53aaa1d6d9583a454e63e4e`; workflow commit `8532efe9e34212b71a14e0b2689eff30863f701c`. Run #17 was superseded/cancelled by run #18; run `46234414817` (#18) is queued.
+- Next: inspect run #18 artifact; resolve `0x180014220` action-code output, timed event writer IDs, argument provenance for `0x1801691C0`, and its callback vtable slot. Official score/goal writer remains unproven. N1/N2/N8 tactical baseline unchanged.
