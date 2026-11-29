@@ -521,3 +521,11 @@
 - 注意：+0x00 selector dword 与 +0x40 role/duty qword 是不同字段；不要把 selector 的 bit 直接按 RoleDutyCompactIds.tsv 解码。+0x40 carrier 的精确 role/duty bits 仍由该 TSV 映射。
 - 当前 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 virtual +0x340 profile producer/15-byte profile constructor 与 0x181003950 的 direct callers。
 - 未确认 15 个 profile bytes 的人类可读名称；无 PI/TI UI bit 映射、无动态比赛实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-30：PI/TI 指令应用链进入定向拆解（并行任务）
+
+- 依据 Run 46284925285 的既有静态证据，0x182B57BA0 遍历 0x48-byte instruction records 和 2-byte instruction/option pairs；使用两组静态 lookup tables（VA 0x185055108，33×0x18；VA 0x1850554F8，17×0x18）做类别/选项校验，再调用 per-player helpers 0x1828BED60、0x1828BDF20、0x1828BEA20、0x1828BD9C0。
+- 新 active Run 46289739916：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289739916)。该 workflow 将从 DLL 导出两张静态表的指针/计数/条目，并反编译 instruction applier、per-player helpers、PI/TI manager 和 behavior candidate gates。
+- 同时保留 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，继续追 15-byte suitability profile 的构造来源。两个任务互不重复。
+- 目标是把每个 instruction ID + option ID 映射到具体 UI PI/TI，再连到实际行为门控；在表内容与字符串/枚举证据闭合前，不猜 UI 名称。
