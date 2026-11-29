@@ -4185,3 +4185,12 @@ undefined
 - `0x184856010` 按比赛时钟、phase、role 和空间条件调用 per-player orchestrator，检查返回值 2 并更新 active/related player state。
 - `0x180148310` 调用 `0x1848EA3A0` 解码状态，再 dispatch 到 `0x184865900` 或 `0x18485CA40`。
 - Run 46267762126 已加入两个外层函数作为 target/caller seed，继续上溯。
+
+### 2026-11-29：IP/OOP phase snapshot → behavior dispatcher
+
+- 复用 Run 46267413018 Artifact 15312514063，新增报告 `FM27_27.1.1_PhaseBehaviorDispatcher_Run46267413018_20261129.md`。
+- `0x180148310` 根据 team context `+0x718` 选择 IP record `+0x1278` 或 OOP record `+0x1350`；选中记录 bit 0 控制调用 `0x184865900` 或 `0x18485CA40`。直接调用点 `0x18014845C`。
+- 这将已知 IP/OOP tactical snapshot 接到 per-player behavior coordinator 的入口，证据 E3；bit 0 和状态字节的 UI 语义尚未确定。
+- Run 46267435765 地址引用 Artifact 15312623705 没有 absolute QWORD function-pointer slots，只有原始 RVA DWORD 命中和已知 direct CALL；不据此推断存在间接 dispatch table。
+- 已把 `0x180148310` 加入 direct-call scan target/seed。workflow commit `23c36f06dff19e75a911f1a757222d2e3b754c6e`，Run 46267855520 in progress，等待 Artifact。
+- 下一步：定位 `0x180148310` 的 immediate caller，追阶段调度上下文；随后闭合行为输出至 live movement/action consumer，并行映射 managed PI/TI serialization。无动态实验、无 FMF 改动、无胜率结论。
