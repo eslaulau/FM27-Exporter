@@ -52,6 +52,18 @@ jobs:
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/shot-outcome \
             --target 0x14220:XG_ACTION_CODE_CONTEXT_DECISION_HELPER \
+            --target 0x20DC0:XG_ACTION_CODE_TO_SHOT_ACTION_DISPATCHER \
+            --target 0x24D50:ACTION_BRANCH_9_HANDLER \
+            --target 0x4BE8170:ACTION_BRANCH_A_HANDLER \
+            --target 0x4BE7000:ACTION_BRANCH_BC_HANDLER \
+            --target 0x4BEA010:ACTION_BRANCH_D_HANDLER \
+            --target 0x4BE8B30:ACTION_BRANCH_E_HANDLER \
+            --target 0x4BE9C00:ACTION_BRANCH_F_HANDLER \
+            --target 0x46DFE50:ACTION_BRANCH_G_HANDLER \
+            --target 0x46E03A0:ACTION_BRANCH_H_HANDLER \
+            --target 0x248F0:SHOT_TARGET_GEOMETRY_HELPER \
+            --target 0x47B9680:SHOT_TARGET_PROBABILITY_HELPER \
+            --target 0x4986090:SHOT_DIRECTION_ANGLE_HELPER \
             --target 0x15F3C0:SHOT_ACTION_EVENT_ORCHESTRATOR \
             --target 0x169150:SHOT_ACTION_TIMED_EVENT_WRITER \
             --target 0x15050:XG_SHOT_DATA_OBJECT_BUILDER \
@@ -63,12 +75,6 @@ jobs:
             --target 0x47CAC90:XG_TICK_COLLECTION_PRE_UPDATE \
             --target 0x47CA550:XG_TICK_COLLECTION_MAINTENANCE \
             --target 0x47CFD80:XG_TICK_COLLECTION_PER_TICK_PROCESSOR \
-            --target 0x168020:SHOT_ACTION_EVENT_STATE_HELPER_A \
-            --target 0x167D20:SHOT_ACTION_EVENT_STATE_HELPER_B \
-            --target 0x165CF0:SHOT_ACTION_EVENT_STAT_HELPER \
-            --target 0x4C00E20:SHOT_EVENT_PLAYER_RESULT_HELPER_A \
-            --target 0x4C00E60:SHOT_EVENT_PLAYER_RESULT_HELPER_B \
-            --target 0x4C01070:SHOT_EVENT_CONTEXT_RESULT_HELPER \
             --target 0x168020:SHOT_ACTION_EVENT_STATE_HELPER_A \
             --target 0x167D20:SHOT_ACTION_EVENT_STATE_HELPER_B \
             --target 0x165CF0:SHOT_ACTION_EVENT_STAT_HELPER \
@@ -103,6 +109,11 @@ jobs:
             --target 0x47C5350:MATCH_STATE_MACHINE_DISPATCHER \
             --target 0x4D930:SHOT_EVENT_TICK_PHASE_METADATA_WRITER
           cat analysis/shot-outcome/native-target-call-summary.json
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/shot-outcome/field-offset \
+            --offset 0x6D90
+          cat analysis/shot-outcome/field-offset/native-field-offset-summary.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
