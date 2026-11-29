@@ -494,3 +494,16 @@
 - 0x1802B1B00 structured decode branch 经 0x1821493B0 构建 11-byte array 后交给 IP converter；raw tag constants 只保留数值，外层文件身份未证明。
 - 当前 active Run 46288907410：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288907410)，拆解 0x181003950、0x181C67680、0x181758940/FE0、0x1818602F0，并核对 compact enum bridge。
 - 无 UI role/duty/PI/TI 名称映射、无动态单变量比赛实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-30：role suitability scorer 底层属性选择与评分组件已拆解
+
+- 新报告：[FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md](../reverse-engineering/FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md)。
+- Run 46288907410 success / Artifact 15321630500 / SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+- 0x181758940 将 selector bitmask 映射到 0..14 属性索引，并在选中的属性中取最大值；0x181758FE0 读取所选属性值，对部分索引根据关联属性阈值执行调整。具体属性名/顺序仍待 constructor/population/string metadata 映射。
+- 0x181C50090 是 IP candidate scoring path：结合 selector-selected attribute value、0x181003950 suitability score、角色/球员上下文虚函数属性（原始 IDs 0x42/0x3B/0x41/0x3E/0x3F）、selector mask group、contextual rank 和关系修正，最终返回 1..200 bounded score。不是简单线性权重表。
+- 0x181C67680 是另一层 suitability comparator：调用两次 0x181C50090 并结合属性/selector context 做比值与修正。
+- 0x1818602F0 先查 param+0xA8 byte-key→rank lookup，缺失时对 keys 0x18/0x19/0x04/0x01 使用上下文 fallback；不得先命名为 PI/role。
+- IP/OOP 分离仍成立：IP 0x1828AB4C0 使用 0x181C50090 给候选 option bits 评分；OOP 0x1828AB8B0 使用 0x181003950 suitability 排序/冲突处理。
+- 下一步：追 15 属性上下文构造/填充和字符串/enum 表；解析虚函数 attribute IDs 与 selector mask bit groups；追 0x1818602F0 lookup population/key source；再连接 option bits 到 behavior consumers/UI labels。无新 active run，作为本次卡顿恢复后的检查点。
+- 尚无具体 UI role/duty/PI/TI label mapping；无动态单变量 match intervention、无胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
