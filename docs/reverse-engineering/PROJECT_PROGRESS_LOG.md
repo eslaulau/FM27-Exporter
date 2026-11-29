@@ -4128,3 +4128,11 @@ undefined
 - `0x1828D1650` 对另一 side 的 active player pointer 写 `+0x1BB0/+0x1BB4/+0x1BB8/+0x1BBC`，设置 `+0x1C64=0x5858`，之后立即调用 `0x180045AC0`；该 helper 已加入下一轮定点反编译。
 - `0x1815B9410` 是大规模初始化/清零管理路径候选，不是 current XY writer；`0x1817D6260` 是 0x280 大小对象构造工厂，也不是 MATCH_PLAYER writer。
 - Run 46262462851（commit `81cb4d71625b938b86e718281e4ab9b2db9fc0e0`）正在运行，目标为 `0x180045AC0` immediate consumer。
+
+### 2026-11-29：Run 46262462851 immediate consumer 检查
+
+- Run 46262462851 success；Artifact 15311310242，SHA-256 `789230f374a30665498f8a1aefd073b329699ebe6608e0c7cf0dc55c0cc84f6a`。
+- `0x180045AC0` 的 2,293 行反编译显示其主要更新 +0x1Exx/+0x22xx 状态与计数器，调用事件/状态 helper；没有直接读取 `+0x1BB0/+0x1C64/+0x140/+0x144/+0x1AA0`。因此不是已证实的 movement-record consumer。
+- `0x18481A6A0` 写 movement-like record，但 Run #36 call-xrefs 显示两个 caller `0x1847C58C0` 和 `0x1847FD470`，归入 Advanced Shot Zone spatial processing，不泛化为通用移动。
+- 交叉字段候选：`0x180107910` 读取 +0x140/+0x1BB0，写 +0x1AA0 和状态 0x71；`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0` 同时读取 current XY / target cache / movement record / state。
+- workflow commit `6d6c73695311382ae23bb8d1d5b99754a67511cf`，Run 46263274771 已排队。
