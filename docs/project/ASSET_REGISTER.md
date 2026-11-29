@@ -259,3 +259,12 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Underlying memory buffer getters | [FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md](FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md) | Run 46283253829 / Artifact 15319605011; vtable 0x184CA69A8 +0x08/+0x10 return buffer pointer/length |
 | IP/OOP phase snapshot writer decompilation | [Workflow](../../.github/workflows/fm27-ip-oop-phase-snapshot-writer-trace.yml) | Active Run 46283638508; decompile high-signal writes to +0x1278/+0x1350 and direct callers |
+
+
+## 2026-11-29 — Spatial record buffer descriptor path
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Buffer descriptor and stream wrapper | [FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md](FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md) | Runs 46283253829 / 46283980630; descriptor pointer/length, wrapper, bounded read, mkp. header and nested context parser established |
+| Loader function-pointer xrefs | [Workflow](../../.github/workflows/fm27-spatial-record-loader-xrefs.yml) | Active Run 46284143210; code/data refs to loader/context parser |
+| IP/OOP phase snapshot writer trace | [Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508) | Active run; targeted phase snapshot writer/consumer branch |
