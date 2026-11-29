@@ -322,3 +322,14 @@
 - 0x1847AD440、0x18481A6A0、0x18003FEF0、0x1800408D0、0x1800644B0 是相关空间/阶段消费者；本轮没有确认嵌套向量的 writer/initializer。0x1817D6260 的 +0x200 写入是新分配对象初始化；0x18018C970 的 +0x200 是结构复制中的单字节状态字段；不能作为向量 writer。
 - 新增 object-anchored workflow `.github/workflows/fm27-context-direction-vector-writer-trace.yml`。当前 active Run 46280162500：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46280162500)。本轮扫描 +0x153F8 context pointer 与嵌套 +0x1A0/+0x200 及边界 +0x278/+0x27C，筛选同函数上下文引用和向量写入，并追候选 writers 的 direct callers。
 - 不重扫 0x184709800/0x1847B9BE0 主体，不重复上一轮全局 offset scan。仍未映射具体 UI PI/TI、未证明 vector 由战术输入写入、未证明 Unity Transform/physics final commit；无动态单变量实验、无胜率结论、未生成/修改 FMF。
+
+
+## 2026-11-29：nested context spatial record 生命周期已定位
+
+- 新报告：[FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md](../reverse-engineering/FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md)。
+- Run 46280162500 success / Artifact 15317389095 / SHA-256 `e86401a4eac4ce095982723cc15ac8d12a28028c56e7d9d47f98177976c7cb1f`；Run 46280772925 success / Artifact 15317647388 / SHA-256 `c4dde05a13bae36b6e4a416e73e101ea61509e8a46d9c2384106b23f62859f8c`。
+- 0x184C045E0 是 MATCH_CONTEXT+0x153F8 nested object 构造器：分配 0x3B0 bytes，调用 0x184C04C20 初始化，再存入 +0x153F8；0x184BFECC0 是对应析构/释放路径。
+- 0x184C04C20 thunk target 0x1977A07B0 的构造体中，调用 0x184C04DA0(new_object+0x1A0) 初始化空间参考记录子对象；0x184C038C0 thunk target 0x197798300 则调用 0x184C039C0(nested+0x1A0) 处理该子对象的版本化 stream/serialization 路径。
+- 0x184C03540 在 +0x153F8 为空时构造 nested object，并随后调用 0x184C038C0；对象生命周期已静态闭合。+0x1A0 与 +0x200 更可能是同一组 0x60 stride spatial reference records 的相邻记录，而非两个独立向量：0x1847AD440 按 0x60 stride 索引，0x1847BAC10 选择/读取 +0x1A0 或 +0x200。
+- 当前 active Run 46281074280：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281074280)。仅反编译 0x184C04DA0、0x184C04D60、0x184C039C0 及有限交叉核验函数；不重复字段扫描。
+- 尚未映射空间记录到具体阵型/角色/职责/PI/TI；尚无战术 UI 指令因果链、Unity final commit、动态单变量实验或胜率结论；无 FMF 修改。
