@@ -529,3 +529,13 @@
 - 新 active Run 46289739916：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289739916)。该 workflow 将从 DLL 导出两张静态表的指针/计数/条目，并反编译 instruction applier、per-player helpers、PI/TI manager 和 behavior candidate gates。
 - 同时保留 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，继续追 15-byte suitability profile 的构造来源。两个任务互不重复。
 - 目标是把每个 instruction ID + option ID 映射到具体 UI PI/TI，再连到实际行为门控；在表内容与字符串/枚举证据闭合前，不猜 UI 名称。
+
+
+## 2026-11-30 增量：原生 PI/TI lookup 与 applier 已建立 UI crosswalk
+
+- Run 46289739916 success；Artifact 15321661839，SHA-256 `fe5649ae7e516865d5841d4467e56c02abe96ed7ff0d564442721fcdd3fa8907`。
+- 原生 33-entry team instruction table 与 fm-ta catalog 的 29 个已定义 team instruction groups 完全匹配；原生 17-entry player instruction table 与 17 个 player instruction groups 完全匹配。类别/选项 UI 中文标签可从 catalog 精确映射。
+- `0x182B57BA0` 区分 0x48-stride team/per-player instruction records；team record 使用 native_bit table 和 +0xE0 bitset；per-player record 按 player slot 将 PI option pair 分流到 IP/OOP 11-slot arrays，调用四个不同 helpers。
+- IP PI 类别为 index 0..10、15、16；OOP PI 类别为 index 11..14（逼抢、盯人、铲抢、指定盯防）。此为当前静态 applier 路由，不等于已证明每个选项的行为效果。
+- 详细映射见 [NativeInstructionOptionTablesAndApplier](../reverse-engineering/FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md)。
+- 未解决：9 个 direct callers 的 record producer/manager identity；team +0xE0 bitset consumers；四个 helpers 与 team +0x1938/+0x1C58 及 MATCH_PLAYER phase fields 的同对象证明；具体 behavior consumer 和动态实验。
