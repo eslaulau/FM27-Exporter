@@ -395,3 +395,14 @@
 - 0x1807E67C0 创建的 underlying stream object 使用 vtable 0x184CA69A8；object +0x10 接收 descriptor param_3+0x20 的 buffer pointer，object +0x18 接收 param_3[6] 的 length。wrapper 只负责读取这段内存。
 - 当前 active Run 46283253829：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283253829)，解 underlying vtable 0x184CA69A8 的 +0x08/+0x10 getters，并追 0x1807E67C0 的 direct callers，找到 descriptor param_3 的上游 owner；不做 offset scan。
 - 仍未确定 buffer 内容是否为战术输入；无 UI PI/TI mapping、无动态实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-29：底层 buffer descriptor 已定位；优先转向 IP/OOP snapshot 写入者
+
+- 新报告：[FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md)。
+- Run 46283253829 success / Artifact 15319605011 / SHA-256 `4a665ff0abe07855526fb7f5ecc2446eb2196a98a40c442ced36456800e5395a`。
+- underlying vtable 0x184CA69A8：+0x08→0x1807E7E30 返回 object+0x10 buffer pointer；+0x10→0x1807E7E40 返回 object+0x18 length；+0x18→0x1800E85E0 no-op。确认底层是 pointer/length memory buffer descriptor。
+- 0x1807E67C0 将 param_3+0x20 写入 underlying object+0x10，将 param_3[6] 写入 object+0x18；direct callgraph 未找到 0x1807E67C0 的直接 caller（caller seed 空），说明可能由间接注册/回调调用，不能据此判断无引用。此 stream 路径暂时封存，后续如需要再做函数指针/注册表 xref。
+- **更贴近战术状态的当前主线**：复用旧 offset scan，针对 MATCH_PLAYER+0x1278/+0x1350 的高信号 writers 做定点反编译：0x18006BB00（11 次 +0x1278 写入）、0x18006FFF0（11 次 +0x1350）、0x180072B20（两字段写入）、0x182AF75C0（动态索引 +0x1278）、0x1833E5060（掩码更新 +0x1278）。
+- 当前 active Run 46283638508：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)，只 decompile phase snapshot writers/consumers/callers，不做 offset scan。
+- 尚未确认上述 writers 的对象身份、UI 指令含义和战术输入来源；无动态实验/胜率结论、无 FMF 修改。
