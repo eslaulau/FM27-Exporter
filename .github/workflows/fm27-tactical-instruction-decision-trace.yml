@@ -42,6 +42,14 @@ jobs:
                           while chunk:=src.read(1024*1024): dst.write(chunk)
           PY
           test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan confirmed team and match-player tactical fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_match_player_fields.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/tactical-instruction-decision/field-scan
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
