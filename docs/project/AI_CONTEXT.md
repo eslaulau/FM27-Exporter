@@ -611,3 +611,18 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 4. 定位 MATCH_PLAYER `+0x140/+0x144` 的真实 WRITE sites，沿调用链追 physics/velocity/Transform；不要把 `+0x1BB0` action record 当成 live XY。
 5. 对照 fm-ta catalog 与 IL2CPP serialization 精确映射 `0x18483CDD0` 消费的 IP/OOP phase masks 到 UI PI/TI；不要仅凭 bitmask 猜名。
 6. 输入→行为→可观测结果链闭合后再开展单变量动态实验，随后 E5 独立样本胜率验证。当前没有足够证据生成/修改 FMF，也没有任何新胜率结论。
+
+
+## 2026-11-29 最新增量：Run 46270344994 找到 match-state dispatcher，并确认 target-cache 写入者
+
+- 已重新读取 AI_CONTEXT 与 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF；本轮继续以 FM27 27.1.1+2511875 为静态逆向基线。
+- Run 46270344994 success；Artifact 15313513038，ZIP SHA-256 `3fed8abbe47249d50efcf563e7b60d4a93d42851c84d73c2d8737369084d2807`；[Workflow](https://github.com/eslaulau/FM27-Exporter/actions/runs/46270344994)。
+- 新 direct CALL：`0x1847C5350 → 0x1847C58C0` @ `0x1847C5450`。当前静态链扩展为 `0x1847C5350 → 0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- `0x1847C5350` 是按 match state/mode、clock `+0x154EC` 和状态字段 `+0x1556B/+0x1556C` 选择处理分支的 dispatcher；state 1 调 C58C0，之后更新 state 并遍历 callback/interface collection。E3：match-state scheduler/dispatcher candidate；其自身 caller 和最外层 simulation Tick 未证明。
+- `0x1848B2CD0` 是 target-cache manager：可读取有效缓存 `+0x1AA0..+0x1AAF`；刷新时调用 B68D0 构造 16-byte candidate vector，写回 `+0x1AA0..+0x1AAF`，执行约束/平滑并设置 `+0x23E1=1`；`+0x23E0` 参与模式分支。该缓存不是 current XY。
+- `0x1848B68D0` 读取 player-like `+0x140/+0x144` 作空间比较，构造 caller-owned 16-byte output vector；没有证明它直接写 MATCH_PLAYER current XY。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。
+- 同步更新 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF。
+- 当前活跃 Run 46273433077；workflow commit `0c9095c24cd795d6ea275ae48bb6aeebdb826574`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46273433077)。native package verification 与 direct-call scan 已成功；field-offset scan 正在运行；Ghidra decompile/Artifact pending。该 run 新增 C5350 direct caller target，并扫描 offsets `0x140/0x144/0x1AA0/0x1AA4/0x1AA8/0x1AAC/0x1BB0`，将明确 WRITE 的 current-XY offset candidate functions 送入 Ghidra。
+- 下一步：先核验 Run 46273433077；读取 C5350 callers 与 field-offset references；优先反编译对 `+0x140/+0x144` 有明确 WRITE 的函数，沿其调用链确认 MATCH_PLAYER 对象身份、物理/速度更新和 Unity Transform consumer。不得将 target cache、candidate output、`+0x1BB0` record 误称 current position commit。
+- 无动态比赛实验、无 FMF 修改/生成、无胜率结论。旧 N1/N2/N8 仍不作为新战术父版。
