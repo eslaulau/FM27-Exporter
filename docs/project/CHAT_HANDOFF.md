@@ -24,6 +24,7 @@
 - `0x1846E4740` 读取按 slot 排列的 32-bit modifier word，bit 可调整 `+0x2C4/+0x123B/+0x2180/+0x222C/+0x22B8/+0x2270/+0x1216/+0x22A0/+0x228C` 等字段；控制字来源和 UI 映射未确认。
 - `0x1848334D0` 读取 index `0x42`，写入 `+0x2284` 并参与动态计算；最终足球语义未确认。
 - 已在 Run #36 的既有反编译中找到局部消费者：`+0x2180`→`0x1847AD440` 候选门槛；`+0x228C`→`0x1847AD440/0x184731980/0x1847A5840/0x184780880` 空间/上下文门槛；`+0x123B`→`0x1847A5840/0x184731980/0x1848334D0` 的位置/时间/动态计算条件。Run #36 未提供这些偏移的完整 field xref 清单。
+- `0x184704100` 的参数读取机制已解出：signed byte vector、index 低 8 位、index 0–14 ×5、context flags 驱动 team coefficient 和状态修正；index/flags 都不能直接当 UI PI/TI ID。条件 index `0x3C` 也已加入 `+0x22B8` 映射。
 - 重点函数（复用现有报告和 Artifact，不做重复全量扫描）：
   - 0x180103A10：角色/职责 compact field writer；
   - 0x180104760 / 0x1801043B0：IP/OOP role-duty compact ID converter；
