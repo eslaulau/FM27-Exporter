@@ -840,3 +840,18 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46284143210：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284143210)，通过 Ghidra references 找 0x1807E67C0/0x184C03540/0x1807E6610 的 code/data/function-pointer refs；Run 46283638508：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)，追 IP/OOP phase snapshot writers/consumers。
 - **下一步优先级：** 先解析 loader entry 的 code/data xrefs（直接调用扫描无法覆盖 indirect/function-pointer dispatch），找 param_3 descriptor creator 和底层 buffer owner；并行解析 phase snapshot writer，确认 phase bits 的写入来源。随后把真实来源与 spatial record 结构连接起来，再映射 formation/role/duty/PI/TI。
 - 仍无具体 UI PI/TI/role/formation mapping，无动态单变量比赛实验/胜率结论，无 Unity final movement commit，无 FMF 生成/修改。
+
+
+## 2026-11-29 最新突破：team IP/OOP 11-slot tables → MATCH_PLAYER phase snapshots
+
+- 报告：docs/reverse-engineering/FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md。
+- Run 46283638508 success；Artifact 15319063619；SHA-256 \`b15797188c83dfe4bc704c890637cd861af7b364d9fbbd74054a2414b4f8dff5\`。
+- IP source table = team/tactical object +0x1938，11 records，stride 0x48。每条 record +0x00 dword 写入 MATCH_PLAYER +0x1278/+0x12C0；record +0x40 qword 写入 +0x12B8/+0x1300。
+- OOP source table = team/tactical object +0x1C58，11 records，stride 0x48；OOP remap = +0x1FBC。record +0x00 dword 写入 MATCH_PLAYER +0x1350/+0x1398；record +0x40 qword 写入 +0x1390/+0x13D8。
+- 0x18006BB00 = IP bulk propagation；0x18006FFF0 = OOP bulk propagation；0x184C26A00 = paired refresh orchestrator；0x180072B20 = per-player refresh, reads player slot +0x23F1 and team object pointer +0x298.
+- 0x184709800 之前已证明读取 MATCH_PLAYER +0x1278 或 +0x1350 的 bit0，并根据 team context +0x718 选择 phase branch。现在两套字段的上游来源已连接到 team 11-slot tables。
+- Direct callers: 0x18006BB00/0x18006FFF0 are called by 0x180069A30, 0x180092BB0, 0x184C26A00. 0x180072B20 has multiple player refresh callers.
+- **项目方向推进：** 这比 serialized match-context stream 更接近真实战术输入。下一步必须解析 team slot record +0x00/+0x40、+0x22D8..+0x22E4 compact role/duty IDs、0x18492ED70/0x18484EDB0/0x1800C5580 helpers，并追 tactic manager/PI manager 上游写入者。
+- 当前 active Runs 46284925285 和 46284918853：workflow .github/workflows/fm27-tactical-instruction-decision-trace.yml 已扩展 snapshot writers、paired refresh、slot helpers、caller context，并新增 scan_native_match_player_fields.py 对 team/player tactical fields 做定向扫描。
+- 不把 +0x00 bit0 直接命名为 UI instruction；不把 +0x40 qword 直接命名为 role/duty，需 converter/field writer 证明。
+- 无动态干预、无单变量比赛实验/胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
