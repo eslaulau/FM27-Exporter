@@ -129,3 +129,8 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Movement-record near consumers and phase-gated spatial assignment | [FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md](../reverse-engineering/FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md) | Run 46268837005 Artifact 15312848841; ZIP SHA-256 `546ffeb17730d84b4b0961382c61903da3783c2445567c59d392b3b6dfa99232`; `0x18483CDD0` consumes IP/OOP phase-record masks, current XY and movement-record fields in spatial relationship/assignment logic; no Transform commit proven |
 
 | Follow-up outer update and near-consumer trace | Workflow commit `b8000bb7566f28f054dd919ac88f5891481e29c2`; Run 46269159762 | Active at last check; adds caller/consumer seeds `0x18003FEF0`, `0x18483B820`, `0x18483CDD0`, `0x184709800`; results pending |
+
+
+| Match update orchestrator above player behavior loop | [FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md](../reverse-engineering/FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md) | Run 46269159762 Artifact 15313476742; ZIP SHA-256 `9671615aec45a01bdadc5b2ad9d05005e3966e4c03951d39bf48731465b6e035`; `0x1847D6F60 → 0x18003FEF0 → 0x18483A490); outer caller of `0x1847D6F60` still unknown |
+
+| Match update orchestrator parent trace | Workflow commit `7ee953d7ed370cab947d20fe43cf48e90bcdb41f` | Adds `0x1847D6F60` as direct-call target/seed and decompilation target; Actions run pending at last check |
