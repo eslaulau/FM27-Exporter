@@ -174,3 +174,11 @@
 - C5350 多个 execution context 的 immediate parents 已定位；runtime controller owner 仍有未知 indirect entry。
 - `0x184709800` 根据 IP/OOP snapshot bit0 选择传给 `0x1847B9BE0` 的 context buffer，证明 phase bit 进入 sample/spatial behavior 路径；UI 语义未知。
 - 下一步只定向反编译 D3650、CE1B0、B9BE0。
+
+
+## 2026-11-29：Sample-track updater 与 phase-gated producer
+
+- 新报告：[FM27_27.1.1_SampleTrackUpdaterAndClockContext_Run46275545632_20261129.md](FM27_27.1.1_SampleTrackUpdaterAndClockContext_Run46275545632_20261129.md)。
+- Run 46275545632 Artifact 15314929981（SHA-256 093c4d5fd0b88844c7c4d570a08e013249b9bd5abc3774b819a301db78b3ebad）。
+- D3650 是 match-level clock/state updater；CE1B0 是 sample-track object history updater，不能与 MATCH_PLAYER 的 +170/+180 缓冲区混同；CD7D0 的 player position writeback 结论维持。
+- 下一项窄范围任务：反编译/强制识别 184709800 与 1847B9BE0，确认 IP/OOP phase bit0 选定上下文的真实 sample producer。
