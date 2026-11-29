@@ -91,3 +91,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Capstone native direct-call graph scanner | `scripts/engine_analysis/scan_native_direct_callgraph.py` | Commit `e5a2722f3a47108eacdd16eb5c27e3123b84d5dd`; PE runtime-function-aware x64 direct CALL edges; Run 46265851411 currently executing caller decompilation |
 
 | Movement output direct callers and indirect-dispatch candidates | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 10 节 | Run 46265851411 Artifact 15312650831；三个直接调用者；下一步函数地址引用扫描 Run 46266902145 |
+
+| Movement output upstream caller scan | Report section 10; Artifact 15312612542 / 15312677153 | `0x184865900` directly calls `0x18487FE80`, `0x18485B2B0`, `0x1848E7EF0`; parent decomp retry Run 46267413018 |
