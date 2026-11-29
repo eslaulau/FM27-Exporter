@@ -104,3 +104,9 @@
 - `0x180107910` 实际是 MATCH_PLAYER teardown/unregister 路径：解除 team/player registry 和 related-player links、清理 active pointers/flags、调用 finalizer/movement-history cleanup；不是通用移动执行器。
 - 新报告第 8 节记录上述结果。已新增 Ghidra script `scripts/ghidra/TraceNativeCallGraph.java`，导出目标函数直接 callers/callees。
 - Callgraph workflow commit `6c4818cf44baea29a832b4473802ff1d4c647eb0`，Run 46263959158 已启动；目标函数为 `0x1848EFBC0`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848B2CD0`、`0x1800A8F70`、`0x1848B68D0`、`0x1848A6E20`。下一步按真实 caller/callee 追 `param_5` 输出缓冲，定位消费端。
+
+### 2026-11-29：movement output caller scan 改用 Capstone direct-call graph
+
+- Run 46263959158 的 Ghidra decompilation 成功，但 `native-function-callgraph.tsv` 只有表头。由于导入采用 `-noanalysis`，ReferenceManager 没有可用的已分析 call references；空文件不是“没有 caller”的证据。
+- 新增 `scripts/engine_analysis/scan_native_direct_callgraph.py`：读取 PE exception directory 的 runtime-function 边界，使用 Capstone 解码真实 x64 direct CALL 指令，导出目标函数的直接 callers/callees；不臆测 indirect calls。
+- workflow commit `7e0c4bc2e986e2fd11fdbf8ba1353cb42953297f`；Run 46265851411：field scan 与 direct-call scan 已成功，Ghidra 定向反编译仍在运行。caller 数量及调用点待 Artifact 核验。
