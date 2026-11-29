@@ -289,7 +289,7 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 ### 下一轮最高优先级
 
 1. 先核验 `fm27-target-cache-live-commit.yml` 的 Actions run；若生成 Artifact，读取 5 个精确函数，重点检查 `0x182AFB290` 是否读取/写入 MATCH_PLAYER `+0x1AA0`、`+0x1BB0`、`+0x140/+0x144`，并区分 team/player 对象身份。
-2. 若 callee 没有这些字段的直接读写，排除该分支，转向已有的 `0x2AFB290` 位置应用路径及其真正 callers；不重复 Run #56/Run #8 已完成函数扫描。
+2. 若 callee 没有这些字段的直接读写，排除该分支，改从 `+0x140/+0x144` 的真实 WRITE sites 反向追 caller；不再把 `0x182AFB290` 预设为位置应用函数，也不重复 Run #56/Run #8 已完成函数扫描。
 3. 并行对照 IL2CPP dump + fm-ta catalog，完成 managed PI/TI enum/serialization → IP/OOP phase record 的逐项映射；不把 evaluator index/context flags 当作 UI 指令 ID。
 4. 只有确认 candidate target 与 live XY/physics/Transform 的直接数据流后，才设计单变量动态行为实验；其后再连接 action scorer 和胜率验证。
 
