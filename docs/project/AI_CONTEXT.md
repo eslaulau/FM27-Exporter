@@ -740,3 +740,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46281074280：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281074280)。workflow `.github/workflows/fm27-context-spatial-record-array-init.yml` 只反编译 0x184C04DA0、0x184C04D60、0x184C039C0 和有限交叉核验函数。
 - **下一步唯一最高优先级：** 拆解 0x184C04DA0 的记录数组构造，0x184C039C0 的 stream 字段读写，以及它们调用的具体 helper；确定记录的值来自静态默认值、match setup、还是可变战术/球员输入。随后再映射到 formation/role/duty/PI/TI。不得猜测 UI 语义。
 - 未证明具体 PI/TI 输入映射、未证明记录由战术 UI 直接改变、未证明 Unity final commit；无动态单变量实验/胜率结论；无 FMF 生成/修改。
+
+
+## 2026-11-29 最新：spatial reference record array layout 已由 initializer 确认
+
+- Run 46281074280 success；Artifact 15317727659；SHA-256 `31d6b8a055ef0dc53627b01d305906345259c05e117ca996ff87536b5440f6cd`。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md`。
+- 0x184C04DA0 的 param_1=nested+0x1A0；清零 0xD0 bytes 后设置 relative +0xD0/+0xD8/+0xE0。由此确认两条相邻固定 0x60-byte records：record0 nested+0x1A0..+0x1FF；record1 nested+0x200..+0x25F；清零区额外覆盖 0x10 bytes。
+- nested +0x270/+0x278 是消费者读取的 bounds-like constants；+0x280 初始化为两个 -1.0f sentinel。具体物理/UI 名称未知。
+- 0x184C039C0 对 nested+0x1A0 子对象执行 stream operations（vtable +0x28），并调用 0x180182AB0(stream,nested+0x260) 与 0x180182B50(nested+0x1A0,stream)。record nonzero values 尚未定位。
+- 当前 active Run 46281472696：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281472696)。workflow `.github/workflows/fm27-spatial-reference-record-source-decompile.yml` 只反编译 0x180182AB0、0x180182B50、0x184C056A0、0x184C04DE0、0x184C03950、0x184C03CE0 和有限上下文函数。
+- **下一步最高优先级：** 拆 stream helpers，确定两条空间记录的非零值来源；检查 match setup helper 是否把 formation/role/PI/TI 输入转成这些记录。只有看到字段来源和写入链后再映射 UI 名称。
+- 未证明任何具体 PI/TI/formation/role 影响；未证明 Unity final commit；无动态单变量实验/胜率结论；无 FMF 生成/修改。
