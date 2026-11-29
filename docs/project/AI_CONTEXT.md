@@ -534,3 +534,30 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前四条 E3 静态 player-update branches 都汇入 `0x184856010)，但不能未经动态证据合并成单一 tick path。
 - 新增 workflow `fm27-movement-record-helper-trace.yml`，Run 46268837005 正在定向反编译 `0x18483B820)、`0x18483CDD0)、`0x184709800) 及其 callers；该三函数是 +0x1BB0 record 的近端消费者/处理器。
 - 下一步：读取 Run 46268837005 Artifact，确认 helper 对 `+0x1BB0) 的真实读写和下游 callees；同时继续追 `0x18003FEF0)、`0x1847DDD40)、`0x1842D3910)、`0x180096270) 的更上层 callers。最终目标仍是找到 live XY `+0x140/+0x144` writer 与 physics/Transform commit。
+
+
+## 2026-11-29 最新增量：Run 46268837005 phase-record spatial consumer
+
+- 已重新核对本文件及 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、CHAT_HANDOFF、逆向报告索引；当前研究基线仍为 FM27 27.1.1+2511875，game_plugin.dll SHA-256 `4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee`，分析包 SHA-256 `99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6`。
+- Run 46268559972 success；Artifact 15313810477，ZIP SHA-256 `a476c54985cee070ab65c4358adf923e3c8fad35283733baca9eb7edebf5335a`。direct callers：`0x18003FEF0 → 0x18483A490` @ `0x18003FFE6`；`0x1847DDD40 → 0x184850710` @ `0x1847DDF0C`；`0x1842D3910 → 0x1842D7AC0` @ `0x1842D558F`；`0x180096270 → 0x180096E00` @ `0x180096520`。四条 branch 汇入 `0x184856010`，但无动态证据证明它们同属一个 tick。
+- `0x18003FEF0` 检查 active player `+0x12E98)、clock/phase，调用 `0x18483A490` 批量更新 player list，随后调用 `0x18005DBD0` 与 `0x180051820`。可称 outer player/match update orchestrator candidate，不可直接命名顶层 simulation tick。
+- Run 46268837005 success；Artifact 15312848841，ZIP SHA-256 `546ffeb17730d84b4b0961382c61903da3783c2445567c59d392b3b6dfa99232`。新报告：`docs/reverse-engineering/FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md`。
+- `0x18483B820` 读取 player-like `+0x1C64)、`+0x1BB8)、current XY，维护 `+0x20D0/+0x20D8` related-object list，并结合时间/空间/phase gates；未证明它写 live XY。
+- `0x18483CDD0` 根据 team `+0x718` 选择 related player IP `+0x1278) / OOP `+0x1350) snapshot，消费 masks `0x1C/0x10/0x7C/0x60/0x248/0x124/0x6490/0x11248)；结合 current XY、related-player `+0x1BB0/+0x1BB4)、`0x1848B68D0` candidate-position helper、`0x1848B2CD0` target helper，更新 related context `+0x670) 与 player flags `+0x23E0/+0x23E1)。E3：phase-specific tactical state 已进入 spatial relationship/assignment decision path。各 mask UI 名称、`+0x670) 语义、输出是否提交 live XY/physics/Transform 仍未知。
+- `0x184709800` 有大量 direct callers，传入对象和上下文不同；暂定 shared sample/position processing helper，必须逐调用点区分，不得一概称 movement integrator。
+- 本轮无动态比赛实验、无 FMF 修改/生成、无胜率结论。
+- 同步更新了 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF，并新增本轮报告。
+
+### 当前执行状态：Run 46269159762
+
+- Workflow commit：`b8000bb7566f28f054dd919ac88f5891481e29c2`；Run：https://github.com/eslaulau/FM27-Exporter/actions/runs/46269159762。
+- 在本轮结束前最后核验状态为 `in_progress`；任务包括扫描 `0x18003FEF0` 的 callers，并反编译 `0x18483B820`、`0x18483CDD0`、`0x184709800` 和选定上游函数。Artifact 未完成，不能声称结果已出。
+
+### 下一轮最高优先级
+
+1. 先核验 Run 46269159762 的最终状态与 Artifact；不要重复 Run 46268837005。
+2. 追 `related_context+0x670`、`MATCH_PLAYER+0x23E0/+0x23E1` 的读/写消费者，判断它们代表什么 player relationship/assignment 状态，以及是否驱动后续行为。
+3. 追 `0x1848B68D0/0x1848B2CD0` 输出在 caller-owned buffer / action record 中的后续消费；对象身份必须保持明确。
+4. 继续从真实 MATCH_PLAYER `+0x140/+0x144` WRITE sites 追 physics/Transform commit；不得把 `+0x1BB0` record、target cache 或状态码当作 live position。
+5. 对照 fm-ta catalog 与 IL2CPP serialization，逐项映射本分支所用 IP/OOP masks 的 UI PI/TI 名称；不重复已完成的角色/职责目录和编码研究。
+6. 输入→行为→可观测结果链闭合后再做单变量动态比赛实验；E5 独立样本胜率验证仍未开始。旧 N1/N2/N8 不作为战术设计基线，不生成/修改 FMF。
