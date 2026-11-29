@@ -111,3 +111,9 @@
 - `0x1848EFBC0` 读取 +0x1BB0 和 +0x1C64，按状态/空间条件将 16-byte movement record 复制到 caller-owned `*param_5` 输出缓冲。它是目前最接近 movement command/output 的节点，但没有写 current XY。
 - `0x180107910` 是 player teardown/unregister，不是通用 movement consumer。
 - 已新增 callgraph script `TraceNativeCallGraph.java`；Run 46263959158 正在执行，输出关键函数的 direct callers/callees。
+
+## 新增：修正 callgraph 证据缺口
+
+- Run 46263959158 Artifact 15311327622 中 `native-function-callgraph.tsv` 只有表头。原因是 Ghidra 项目使用 `-noanalysis`，ReferenceManager call refs 未建立；不可据此声称函数没有 callers。
+- 新增 Capstone direct-call scanner `scripts/engine_analysis/scan_native_direct_callgraph.py`，通过 PE exception-directory runtime boundaries + x64 CALL 指令，导出 direct callers/callees。
+- Run 46265851411 已完成 field scan 与 direct-call scan，Ghidra caller 定向反编译仍在执行。等 Artifact 后，优先追 `0x1848EFBC0` caller 的 `param_5` output buffer。
