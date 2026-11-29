@@ -148,9 +148,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FM27-XG-Schema-Consumers-Trace
-          path: |
-            analysis/xg-schema-consumers/
-            analysis/xg-schema-consumers/
-            analysis/xg-schema-consumers/
+          path: analysis/xg-schema-consumers/
           if-no-files-found: warn
           retention-days: 14
