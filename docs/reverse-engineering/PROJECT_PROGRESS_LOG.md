@@ -4353,3 +4353,16 @@ undefined
 - Workflow .github/workflows/fm27-phase-direction-vector-source.yml，commit 5789053a8530b3d78457407e1fdce999df781c7a；Run 46278083279 in progress。
 - 定向扫描字段 +0x200/+0x280/+0x1A0、+0x1278/+0x1350/+0x718；筛选 +0x200/+0x280 writer，phase context refs 优先，最多 32 个 writer seeds；并纳入 0x184709800/0x1847B9BE0 有限 direct callers。
 - 目标：查清 phase bit0 选中的辅助向量与 alternate vector 的写入/初始化来源。待 Artifact 后判断，不提前声称结果。
+
+
+### 2026-11-29：Run 46278793177 — corrected-VA vector candidate decompilation and object correction
+
+- Run success；Artifact 15317725291；SHA-256 `7d7c966abfbeacf710098f7d1cf268e103f7103a6beadaf8b8145247d25613e5`；workflow https://github.com/eslaulau/FM27-Exporter/actions/runs/46278793177。
+- 29 个 corrected VAs 中 27 个成功反编译；0x18297EB80 指令重叠失败，0x18299E640 timeout。
+- 新报告：FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md。
+- 纠正 0x184709800 的对象归属：param_1=MATCH_PLAYER+0x80 sample subobject；param_1+0xE0=context pointer；param_1+0xE8=associated player/context object。lVar18 = *(context+0x153F8) 是嵌套 context object；两个方向参考向量分别位于 nested object +0x1A0 和 +0x200。旧“player subobject +0x200 auxiliary vector”描述错误，已由新报告取代。
+- phase snapshot bit0（IP/OOP record 由 team +0x718 选择）与 context +0x15560/related-player condition 共同选择 nested +0x1A0 或 +0x200；随后调用 0x1847B9BE0，方向 code 写入 sample record +0x16。E3 static path；UI PI/TI mapping 未知。
+- 0x1847AD440 消费 nested +0x1A0 vector array（slot stride 0x60）用于空间候选 gate；0x18481A6A0 与 0x18003FEF0 等为相关 consumers。没有确认 nested vector writer。
+- 候选误报排除：0x1817D6260 的 +0x200 是 allocator 新对象字段初始化；0x18018C970 的 +0x200 是重复布局中的 byte state field；两者均非目标向量 writer。
+- 新 object-anchored workflow `.github/workflows/fm27-context-direction-vector-writer-trace.yml` 已提交；active Run 46280162500。它扫描 context +0x153F8 与 nested +0x1A0/+0x200/+0x278/+0x27C，并对同函数 pointer/vector writer 候选追 direct callers。
+- 下一步只分析 Run 46280162500 的 pointer/vector writer candidates；不重复上一轮 offset sweep 或 709800/B9BE0 主体。无 UI 指令映射、无 Unity final commit、无动态实验/胜率结论、无 FMF 修改。
