@@ -249,6 +249,6 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 
 ## 当前 active follow-up：direction-reference vector source
 
-- Run 46278083279 queued；workflow：fm27-phase-direction-vector-source.yml。
+- Run 46278083279 in progress；workflow：fm27-phase-direction-vector-source.yml。
 - 窄字段范围：+0x200/+0x280/+0x1A0 与 phase context +0x1278/+0x1350/+0x718。优先找写入者并保留对象身份，连接到 0x184709800 的 direction-reference vector selection。
 - 不重复反编译 0x184709800/0x1847B9BE0；不将 phase bit0 命名成 UI 指令，直到 managed serialization mapping 有证据。
