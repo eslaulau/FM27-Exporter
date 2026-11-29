@@ -272,3 +272,23 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 2026-11-29 已建立项目章程、架构、路线图、证据标准、实验标准、状态、资产登记、模板和分区索引；Exporter 根 README 已改为完整引擎研发项目入口；fm-ta README 已补充仓库职责边界。历史报告和 workflow 未删除，未启动重复扫描，未修改用户 FMF。
 
 **注意：项目文档治理完成不等于引擎逆向完成。核心研发仍是 PI/TI/角色职责到引擎行为的映射与因果验证。**
+
+
+## 2026-11-29 最新会话增量：target cache 与 movement record 边界复核
+
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md`。
+- 复用 Run #56 Artifact 15251543526（SHA-256 `4ccf48200a85b8834cabc8e61b910476d39f7005d35fb76bd25f4793bc7f2eae`）中 `0x182B05590` 的反编译，确认同一 MATCH_PLAYER 复制例程分别处理：
+  - movement record：调用 `0x1842D2570(param_1+0x1BB0,param_2+0x1BB0,param_3)`；
+  - target cache：独立复制 `+0x1AA0/+0x1AA4/+0x1AA8/+0x1AAC` 四个 float lanes。
+  证据等级 E3：两块状态在对象复制中分别处理；不证明 target cache 转换为 movement record。
+- Run #36 Artifact 15304975261（SHA-256 `0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`）显示 `0x1842D3910` 在 callsite `0x1842D4C4C` 调用 `0x182AFB290`；首参来自 match context 的 team 集合指针（+0x15380 或 +0x15388）。旧 Artifact 未包含 callee 本体，故 target cache → 当前坐标/Transform 仍未确认。
+- Movement Commit Run #8 Artifact 15258718019 SHA-256 `8671b85490b6a539695ea1243f436ea0f6264c67b8dd7c1962c39de46325df79`；Movement Handoff Run #6 Artifact 15257969048 SHA-256 `6186a067a59de43d4579b13ea3c0ceae9ad6eb18c39770832c5f6f7700e4bb71`；Movement Record Run #5 Artifact 15258786644 SHA-256 `ef3faead65523306d49d860f66f649a6ac7975432cf46dd56a2696a75fb98225`。这些复核仍支持 `+0x1BB0 → 0x4915090 → 0x4911C10 → 0x4863C40` 只闭合到 action/output buffer，不能称为 Transform commit。
+- 新增精确反编译工具：`scripts/ghidra/DecompileNativeFunctionSeeds.java`；新增 workflow：`.github/workflows/fm27-target-cache-live-commit.yml`。精确目标 VA：`0x182AFB290`、`0x182AFBD40`、`0x1842D58E0`、`0x182B08DF0`、`0x1842D3910`。Workflow 提交已创建，但本轮尚未读取到 Actions run / Artifact；不能声称反编译成功。待下一轮先核验实际运行状态。
+- 本轮未做全量/重复 Ghidra 扫描、未做动态比赛实验、未生成或修改 FMF。胜率效果仍未验证。
+
+### 下一轮最高优先级
+
+1. 先核验 `fm27-target-cache-live-commit.yml` 的 Actions run；若生成 Artifact，读取 5 个精确函数，重点检查 `0x182AFB290` 是否读取/写入 MATCH_PLAYER `+0x1AA0`、`+0x1BB0`、`+0x140/+0x144`，并区分 team/player 对象身份。
+2. 若 callee 没有这些字段的直接读写，排除该分支，转向已有的 `0x2AFB290` 位置应用路径及其真正 callers；不重复 Run #56/Run #8 已完成函数扫描。
+3. 并行对照 IL2CPP dump + fm-ta catalog，完成 managed PI/TI enum/serialization → IP/OOP phase record 的逐项映射；不把 evaluator index/context flags 当作 UI 指令 ID。
+4. 只有确认 candidate target 与 live XY/physics/Transform 的直接数据流后，才设计单变量动态行为实验；其后再连接 action scorer 和胜率验证。
