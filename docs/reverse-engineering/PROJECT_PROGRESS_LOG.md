@@ -2835,3 +2835,16 @@ Run [46209300006](https://github.com/eslaulau/FM27-Exporter/actions/runs/4620930
 另外复核旧 shot trace：`0x42D2440` 是对象池/事件对象释放回调（依赖 TLS + free-list、`InterlockedPushEntrySList` 与计数递减），不是 UBallKickSample listener callback；`0x42D5DF0` 才是泛化 event-list dispatcher。`0x166400` 是 bounded event/stat queue writer，当前只确认写入 8-byte records（时间/侧别相关字段）到 owner `+0x4C8` 队列，不能命名成 goal-score writer。`0x42DDC80` / `0x28D6E30` 在现有反编译中也是对象池 release callbacks，不是 set-piece outcome calculator。
 
 新 workflow Run `46209909894`（ball sample flags and result consumers）已完成字段扫描与 native call scan，正在 Ghidra decompile；等待 Artifact 来确认所有 +0x2F6/+0x2F7 readers/writers 与 geometry response consumer。
+
+
+## 2026-11-29 — `0x4943510` 将 MATCH_BALL future sample/`+0x2F6` 接入球员动作与射门空间分支
+
+已有 Position Commit Artifact 反编译到 `0x4943510`（2581 bytes）。这个函数以球员/MATCH_PLAYER context、MATCH_BALL sample context、候选/对侧对象和时间标量为输入。若 sample context `+0x2F6==1`，它首先推进 `0x47BA760`，直到 `+0x2F6` 清零、`+0x2F9` / ring status `*param_2+0x88` 终止，或没有更多样本。
+
+在一个按 side/对手对象分流的分支中，它取 match tick 和下一个可用的 ball ring record（样本 `+0x690` 向量及对应时间/位置分量），再与球员候选点比较。对两侧分别选择 `match tactical context+0x1A0 + side*0x60` 的 anchor；当 candidate/player 与未来 ball sample 到 anchor 的距离关系不满足时返回 false。其他分支检查玩家当前 XY/heading（player `+0x140/+0x144/+0x228`）、phase PI masks `match/player +0x1278/+0x1350`、样本 tick、角度差 360 LUT，以及候选球员/对手的空间关系，最终返回 bool。
+
+直接 CALL caller（来自 machine xref/decompiled caller output）至少包括：`0x4850710`（per-player action table orchestrator）、`0x4863C40`（movement action output dispatcher）、`0x4853D20`（candidate pipeline）、`0x481A6A0`（advanced shot-zone spatial processor）、`0xB8700`（candidate/history spatial gate）、`0xA6310`、`0xAC1F0`、`0x4838FB0`、`0x483B820`。因此这是共享的 player-vs-ball/time/anchor predicate，实际参与 per-player action generation 与 shot-zone spatial analysis，而不仅是 MATCH_BALL 内部 sample update。
+
+目前可闭合的跨对象链条：`MATCH_BALL sample ring + flags/time → 0x4943510 (player candidate + side anchor + phase/PI + heading test) → per-player action/movement/shot-space caller result`。它尚未证明射门概率或进球结果；需要继续看 `0x4943510` 的 bool 返回如何改变调用者 candidate flags/score，并将其与此前 `0xC6E50` 距离/时间 reachability gate 对齐。
+
+专用 field scan Run `46209909894` 仍在 Ghidra 阶段；完成后需下载 Artifact 并校验 `+0x2F6/+0x2F7` 的全部 consumers/writers，之后再更新此节的语义边界。
