@@ -2754,3 +2754,12 @@ Run `46206989914`（Player Spatial Behavior, Artifact `15288012099`）和其字�
 2. 把 `0x96270` 的候选分支与 `0x856010`/`0x48B68D0` role/duty/PI 的输出字段做逐项匹配，列出条件→目标点→距离/时间门控→位置写回。
 3. 对比 `0x96270` 与 `0x2AFB290` 两个写入/提交路径的 phase、state、time gate；不把同一字段写入的不同阶段混为一谈。
 4. 最后继续球状态到碰撞/门将/比分的结果链。完成结果消费者后才进入四后卫战术反向组合和比赛验证。
+
+
+## 2026-11-29 — 下一轮窄范围追踪：MATCH_PLAYER +0x1D50 action record 的所有消费者
+
+前一轮已确认 `0x11D910` 将 0xD0-byte action record 写到 `MATCH_PLAYER+0x1D50`，但本函数自身不写活动坐标；当前真正的位置写入由 `0x96270 → 0x4C80(player+0x80)` 完成。为补齐两条链之间的缺口，新建独立扫描器 `scan_native_action_record_fields.py`，只扫描 root offset `+0x1D50`，并沿用现有 Ghidra caller decompiler 中已存在的 `PLAYER_ACTION_RECORD_APPLIER` 优先级。
+
+新增独立 workflow `.github/workflows/fm27-action-record-consumer-analysis.yml`，只由该 workflow 和 wrapper 脚本变更触发；不修改共享 Ghidra 脚本、不触发其他多个 Ghidra workflow。目标包括 `0x11D910`、`0x42D7AC0`、`0x4850710`、`0x96E00`、`0x96270`、`0x945C0`、`0x4C80`、`0x2AFB290`、`0x42D3910`。
+
+新 workflow 输出必须回答：哪些函数读/写 `player+0x1D50`；它的 0xD0 record 哪些字段被使用；是否将 action vector 复制/转换到 root `+0x150/+0x158` 或直接传给下一层 movement executor；`0x42D7AC0` 的 accepted record path 和 `0x4850710` phase action-table path 是否最终汇入同一个 movement cache writer。
