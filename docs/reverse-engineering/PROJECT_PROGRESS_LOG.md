@@ -3612,3 +3612,17 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Evaluator constants confirmed from plugin: scale-XOR mask starts at RVA `0x4C5AD40` (first DWORD `0x80000000`); additive denominator at RVA `0x4C58A74` is `1.0f`. Per-category input/output scales are still not recovered.
 - Naming issue remains open: package path and JSB `shot_type` are `open_goal_headers`, while native validator category descriptor uses `open_goal_header_visible` (category 7). Keep this discrepancy explicit; do not silently normalize it.
 - Next: confirm real constructor/caller path for MATCH fallback; recover per-category selector/weight/scale records; resolve the open-goal header label; follow XG score fields to shot result and official score. No one-variable tactical tests.
+
+
+## 2026-11-29 — XG version-number subkey names decoded; checkpoint saved
+
+- Narrow Ghidra string-dump workflow [Run 46221015912](https://github.com/eslaulau/FM27-Exporter/actions/runs/46221015912) completed successfully; artifact `15293354443`.
+- The four version-number property names are now directly read from native static data:
+  1. `0x185090C08` = `version_year`
+  2. `0x185090C15` = `version_release`
+  3. `0x185090C25` = `version_major`
+  4. `0x185090C33` = `version_minor`
+- In `0x12B080`, these values are converted/clamped to bytes and stored as `param_1[3]` = year, `param_1[2]` = release, `param_1[1]` = major, `param_1[0]` = minor. Therefore the resulting DWORD's little-endian byte order is `[minor, major, release, year]`.
+- This explains the seeded validator key `0x1B010001` as bytes `[1,0,1,27]` (year=27, release=1, major=0, minor=1), but does **not** prove the live parsed config version or MATCH `+0xA3A` value equals that seed. MATCH fallback `0x1C000000` remains distinct.
+- Do not launch another broad scan. Next core task is to verify the actual model version value and connect it to the live MATCH key, then extract only the six category records' selectors/weights/scales/bias from the existing three maps. After that, trace the XG score consumer into shot outcome and official goal/score. No unrelated scans and no single-variable tactic tests.
+- New handoff/report update is committed with this checkpoint.
