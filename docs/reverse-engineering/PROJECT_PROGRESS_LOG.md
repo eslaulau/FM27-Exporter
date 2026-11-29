@@ -4202,3 +4202,12 @@ undefined
 - `0x18485CA40` 复制 0xD0-byte caller action/state record，调用 `0x184862CB0`，按 IP/OOP snapshot bit 0、match clock、action-record code、time/space threshold 和 `+0x1C64` 状态处理。
 - 一个窄分支将 action-record code 改为 `0x68`，并复制 current position `+0x140..+0x14C` 到 caller-owned record；这仍不是已证实的 physics/Transform commit。
 - code 0x68 与 context `+0x599/+0x58C` 的业务语义待确认。
+
+
+### 2026-11-29：Run 46267855520 — phase dispatcher caller
+
+- Run 46267855520 success；Artifact 15313125835，ZIP SHA-256 `156b7acf34a277bedc2598b09dea2790d4db4371ccb075b350c7a57ccfc48a35`。
+- 两个 direct CALL site 证明 `0x184856010` 调用 `0x180148310`：`0x184859223`、`0x18485A137`。
+- `0x184856010` 是更高层 per-player behavior/action coordinator，多处调用 `0x184865900`，并按状态/返回值条件调用 phase dispatcher `0x180148310`；还使用 `+0x154EC` match clock、`+0x1C64` player state、phase snapshots 和 caller-owned output。
+- E3：phase dispatcher 接入 per-player behavior/action coordinator；其上游 tick/scheduler caller 尚未定位。
+- Workflow commit `1f0a7fb158cb3b94b6accf76f240256d647efb2f` 将 `0x184856010` 加入 direct-call target/seed，下一轮查它的 callers。
