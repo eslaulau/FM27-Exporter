@@ -3873,3 +3873,9 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Added field-offset scanner `scripts/engine_analysis/scan_native_field_offset_refs.py` and wired it into the next workflow. It scans exact `+0x6D90` memory operands, maps them to native functions, and Ghidra imports those field consumers. The same pass seeds the `0x180020DC0` action dispatcher and its branch helpers. Script commit `e6a77a9a4ad99eca113f7f0c715bfa015d239cc2`; workflow commit `bc7095263adbf29c502bbf74b4652bf4f6f23dfc`.
 - Run #19 was superseded/cancelled by run #20. Run `46234949691` (#20) is in progress; native package and Capstone scan completed, and Ghidra decompilation is underway. Its artifact is not yet available.
 - Next: inspect Run 20 field-offset output and imported functions, prioritize readers/writers of bits 31/32 at `+0x6D90`, then trace the shot-target branch into its final shot event and the official scoreboard writer. N1/N2/N8 tactical baseline unchanged.
+
+
+### Event hub object provenance narrowed
+
+- `0x18015F3C0` loads its event-hub object from `MATCH+0x14EA0` (`param_1[0x29D4]`) and passes it into `0x1801691C0`.
+- `0x1801691C0` dereferences `event_hub+0x18`, then calls that object's vtable `+0x38`; other functions query the same interface through vtable `+0x30`. The next pass should scan writes/references to match offset `0x14EA0` to find its constructor/initializer and concrete interface type.
