@@ -316,3 +316,10 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | IP/OOP option scoring algorithms | [FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md](FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md) | Run 46288363318 / Artifact 15321062849; IP 0x181C50090 score-max over 58 bits; OOP 0x181003950 candidate ranking/slot conflict path |
 | Role suitability score components | [Workflow](../../.github/workflows/fm27-role-suitability-score-components.yml) | Active Run 46288907410; exact scoring dependencies and compact enum bridge |
+
+
+## 2026-11-30 — Role suitability score components
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Role suitability score components | [FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md](FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md) | Run 46288907410 / Artifact 15321630500; selector→attribute max, linked attribute adjustment, IP score composition, separate comparator and context rank fallback |
