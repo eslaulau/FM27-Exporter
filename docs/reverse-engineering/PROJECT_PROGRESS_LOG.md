@@ -4168,3 +4168,12 @@ undefined
 - Parent direct-call Artifact 15312677153，SHA-256 `37e7b212d8b1d43c029fe76866447bb5535cb0ceb1227ae97d12d40969b895e8`：记录 `0x18485B2B0` 的四个额外 parent callers 和 `0x184862CB0` 的 caller `0x18485CA40`。
 - RVA_DWORD data slots 不足以证明 function-pointer dispatch。
 - Run 46266986981 因重复 mkdir ghidra 失败；workflow 已修复，Run 46267413018 执行中。
+
+### 2026-11-29：Run 46266902145 地址引用复核
+
+- Run 46266902145 success；Artifact 15312612542，SHA-256 `bf8cc39cd40a5fd8381f0e83e6986d4a09d0f05bd8e727c2c4a7196dd1f79330`。
+- `0x184865900` direct CALL `0x18487FE80` at `0x184866ACA` / `0x18486CEC4`；direct CALL `0x18485B2B0` at `0x184868BB0` / `0x1848703CF`。
+- `0x18485CA40` direct CALL `0x184862CB0` at `0x18485CAB6`。
+- `0x184865900` 已有 decomp 显示它读 current XY、写 target cache，并执行 role/phase/spatial orchestration；因此将其升级为 EFBC0 上游关键协调函数。
+- 纠正：先前 0x18487FE80 direct caller=0 的说法不成立，因为前次扫描 target list 未包含该函数。
+- 地址扫描的 raw RVA DWORD 匹配不作为 pointer-table 证据；没有 absolute QWORD function-pointer slots。
