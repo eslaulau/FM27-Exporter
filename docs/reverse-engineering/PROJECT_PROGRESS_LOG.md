@@ -4411,3 +4411,13 @@ undefined
 - 0x184C03540 有 13 个直接调用者：0x1807E67C0、0x180C5CFF0、0x180C67B80、0x180E09020、0x180E0B620、0x180E0DFC0、0x1822B7830、0x1822BA360、0x1828188C0、0x1828C2280、0x1828C4D80、0x1828CCDF0、0x1918F2DE0。
 - 当前 active Run 46282202987：反编译这些 callers 和构造对象 callers，定位 param_2 stream object / vtable+0x28 的 concrete implementation。
 - 不重复 field offset scan；无 PI/TI mapping、无动态实验/胜率结论、无 FMF 修改。
+
+
+### 2026-11-29：Run 46282202987 — stream caller decompilation
+
+- Report：FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md。
+- Artifact 15318781552；SHA-256 `0216d0f34180cf696a48e377c37ee32032240ce6f4071031a689ba00530d0615`；19/19 requested functions decompiled.
+- 0x1807E67C0 constructs a stream wrapper via 0x1800C62B0 / 0x180F3F7E0 / 0x181497AD0 / 0x181497AF0, checks 0x2E706B6D (little-endian `mkp.`), then passes stream object to 0x184C03540.
+- 12 additional direct callers pass stream wrappers to the same context serialization/loading path; 0x180C5CFF0 retained separately as test/setup-oriented.
+- Stream virtual slot +0x28 implementation and underlying buffer/data owner still unknown.
+- Active Run 46282546960: decompile stream factories/wrappers; no offset scan. No tactic UI mapping, no dynamic win-rate experiment, no FMF change.
