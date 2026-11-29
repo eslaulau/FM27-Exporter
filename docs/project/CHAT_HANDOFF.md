@@ -412,3 +412,14 @@
 - +0x40 qword 已连接到 MATCH_PLAYER phase snapshot 和 compact role/duty ID 转换，但 UI label / 每个 bit 对应的 PI/TI/role 尚未完全确认。
 - 当前 active Run 46287380710：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287380710)，追额外 manager callers 与 pair-list 数据来源。次级 Run 46285304580 追 spatial stream indirect xrefs。
 - 不重复 broad scan；先闭合 pair-list 构造与 caller 参数，再映射 UI enums 和 behavior consumers；之后才做单变量动态实验。无 FMF 修改。
+
+
+## 最新交接：compact role selector → option scoring
+
+- 报告：[FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md](../reverse-engineering/FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md)。
+- Run 46287380710 success / Artifact 15320627192 / SHA-256 `3e0478d31450b1cc8656ea9a54799cb219be2863546c068f93bef18954d2c570`。
+- IP 0x181BCA6D0 / OOP 0x181BCE1A0 接收 11-byte signed inputs（-15..+11），经 0x184F1A9FC lookup 写 selector dword 到各 0x48 slot record +0x00。
+- 0x1800982C0/0x18012D9C0 根据 selector 过滤 option bits；0x1828AB4C0 对允许候选调用 0x181C50090 评分，最高分写入 record +0x40。
+- +0x40 继续连接 phase-specific MATCH_PLAYER snapshots 和 0x180103A10 compact role/duty fields；UI labels/PI/TI bit meanings 尚未确认。
+- 当前 active Run 46287888083：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287888083)，导出 lookup table 并追输入数组来源。
+- 不重做 broad scans；先闭合输入 producer、lookup 值、UI enum/display strings，再追 behavior consumers。无动态胜率结论，无 FMF 修改。
