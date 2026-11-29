@@ -4008,3 +4008,17 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Therefore the direct chain is: `MATCH_PLAYER+0x22D8) (IP role compact ID; 9 = Winger) → `0x184748AD0(category=4)` → factor → candidate score `+0x9C` → acceptance/active action selection.
 - Winger ID 9 skips the non-Winger-specific geometry branch; other IP role IDs enter it and may be sent to an alternate factor path when phase/side/position gates pass. Numeric factor by role/context remains to be tabulated.
 - Report addendum commit `2747fb6328d7571ff4050c2ba758ab8968e22d8a`.
+
+
+## 2026-11-29 — Run #32: four role/duty fields mapped to their native writer and copy paths
+
+- Run #32 `46242135938` succeeded; artifact `15302542457`, SHA-256 `9cc6917dc2579b39528c52d48b08a56ca182ad460d1cdb10ac1c493f0fb81c4e`.
+- Full report: [FM27_27.1.1_RoleDutyFieldWriters_Run32_20261129.md](FM27_27.1.1_RoleDutyFieldWriters_Run32_20261129.md), commit `350acf0cd5f44eb752e81930c52c01d9c311163f`.
+- Field scan: 144,876 runtime-function entries; 744 functions decoded; 1,736 confirmed memory operands across offsets `+0x540/+0x548/+0x6D90/+0x14EA0/+0x22D8/+0x22DC/+0x22E0/+0x22E4`.
+- Confirmed field reference counts: `+0x22D8` IP role = 191 (189 reads, 2 writes); `+0x22DC` IP duty = 6 (4 reads, 2 writes); `+0x22E0` OOP role = 73 (70 reads, 3 writes); `+0x22E4` OOP duty = 3 (1 read, 2 writes).
+- Primary writer candidate `0x180103A10` explicitly writes all four fields in one function range (`0x103A10–0x103E56`). This is the next exact decomp target.
+- Player copy function `0x182B05590` reads all four values from one player object and writes them to another.
+- Function `0x180185090` contains `movups [rsi+0x22D8], xmm0`, a 16-byte store candidate; decompile to verify its initialization/copy context.
+- Direct consumers: `0x1848B68D0) reads IP duty IDs Attack `0x5F)/Support `0x5E) and IP role IDs such as AdvancedCentreBack `0x12), BallPlayingGoalkeeper `0x10), WideCentreBack `0x2F); `0x1800A79A0) checks IP Stopper duty `0x5C). OOP role `+0x22E0) has a broad consumer set across spatial/defensive functions. The scan found no independent semantic consumer for OOP duty `+0x22E4) beyond its copy path; this is not proof of no effect.
+- Run #33 next targets: `0x180103A10), `0x182B05590), `0x180185090), upstream team/slot functions `0x1842F6660), `0x1842F72A0), `0x1849812D0), and phase refresh helper `0x180072B20). Goal: recover IP/OOP slot record → native converter → MATCH_PLAYER compact field provenance.
+- No FMF modified.
