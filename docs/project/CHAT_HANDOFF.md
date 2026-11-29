@@ -423,3 +423,14 @@
 - +0x40 继续连接 phase-specific MATCH_PLAYER snapshots 和 0x180103A10 compact role/duty fields；UI labels/PI/TI bit meanings 尚未确认。
 - 当前 active Run 46287888083：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287888083)，导出 lookup table 并追输入数组来源。
 - 不重做 broad scans；先闭合输入 producer、lookup 值、UI enum/display strings，再追 behavior consumers。无动态胜率结论，无 FMF 修改。
+
+
+## 最新交接：selector lookup 已导出，IP/OOP 输入同源配对
+
+- 报告：[FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md](../reverse-engineering/FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md)。
+- Run 46287888083 success / Artifact 15320661757 / SHA-256 `fd338450e54e7f94e250d9f5de7c9a846ce4166e63c19b30fefb2e283affbf5c`。
+- 0x184F1A9FC 27-entry lookup 已提取；signed input -15..+11 → selector dword，精确表见报告。
+- 0x180645370 的 0x30-stride record 内 IP input +0x10、OOP input +0x1B；分别传给 0x181BCA6D0 / 0x181BCE1A0。
+- 0x1828B51C0 根据 flags 调用 0x1828AB4C0 / 0x1828AB8B0；0x1802B1B00 → 0x1821493B0 → 11-byte buffer 是 structured tactic/config import 候选，但外层格式未证实。
+- 当前 active Run 46288363318：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288363318)，解析 0x181C50090 scoring、IP/OOP scorer 和 parser helpers。
+- 不猜 UI labels；先闭合 scorer 输入/输出和 paired source 的上游 owner，再做 enum/string mapping 与 behavior consumers。
