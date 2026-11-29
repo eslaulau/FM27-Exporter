@@ -194,5 +194,5 @@
 
 ## 当前 active：phase direction vector source trace
 
-- Run 46278083279 queued；workflow `.github/workflows/fm27-phase-direction-vector-source.yml`。
+- Run 46278083279 in progress；workflow `.github/workflows/fm27-phase-direction-vector-source.yml`。
 - 仅扫描 +0x200/+0x280/+0x1A0 与 phase refs +0x1278/+0x1350/+0x718，筛选 vector writer 并反编译有限 caller 集；结果待 Artifact 核验。
