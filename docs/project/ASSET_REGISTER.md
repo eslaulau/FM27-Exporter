@@ -353,3 +353,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Asset | Report / Artifact | Result |
 |---|---|---|
 | Native team/player instruction lookup tables and applier | [FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md](../reverse-engineering/FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md) | Run 46289739916 / Artifact 15321661839; 29/29 team instruction groups and 17/17 player instruction groups exactly match fm-ta catalog; 0x182B57BA0 distinguishes team vs player records and routes PI categories into IP/OOP slot helpers |
+
+
+## 2026-11-30 — Suitability profile caller ownership
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Six direct callers of profile-dependent scorer | [FM27_27.1.1_SuitabilityProfileCallerOwnership_Run46290018548_20261130.md](../reverse-engineering/FM27_27.1.1_SuitabilityProfileCallerOwnership_Run46290018548_20261130.md) | Run 46290018548 / Artifact 15321881399; six callers decompiled; confirmed score-consumer contexts, but no concrete +0x340 vtable implementation/profile-byte producer found |
+| PI/TI instruction-record caller and slot-consumer trace | [Actions](../../actions/runs/46290582738) | Run 46290582738 queued; decompiles nine 0x182B57BA0 callers, shared applier callers, and known IP/OOP slot consumers/writers |
