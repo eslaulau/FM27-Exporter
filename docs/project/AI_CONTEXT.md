@@ -382,7 +382,7 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - `0x18485B2B0`：状态/动作记录处理函数，初始化/写入 0xD0 输出记录，按阶段/时间/空间条件调用 EFBC0；失败时按类型字段分派到多个 action handlers。E3：状态/动作路径，非位置提交。
 - `0x184862CB0`：时间窗/空间条件 gate，计算 current XY 与 match spatial anchor 距离后调用 EFBC0；失败走 fallback。E3：高层 gate，非位置提交。
 - EFBC0 内部 direct calls：`0x1800A8F70` 两处（role/PI candidate aggregator），`0x1848B2CD0` 一处（target-cache candidate helper）。说明 tactical candidate aggregation 和 target-cache 计算汇入同一候选行为判断；不等同于已证明的运动执行。
-- `0x18487FE80` 当前 direct CALL caller 数为 0；这是“direct call scan 未发现”，不是无调用关系的证明。可能由函数指针/表驱动/间接 dispatch 调用，需查绝对 VA/RVA pointer slots 和 RIP-relative data refs。
+- `0x18487FE80` 的 caller count 不能从 Run 46265851411 推断，因为该 run 的 target list 没包含它。Run 46266902145 已确认 `0x184865900` 在 `0x184866ACA`、`0x18486CEC4` 两处直接 CALL `0x18487FE80`；因此当前已闭合到直接上游函数，不再将其标为 indirect-only。
 - Run 46266725903 的 Capstone direct-call scan 成功，但 Ghidra step 因缺少 `ghidra/` 目录使 `find` 在 `set -e` 下提前失败；已修正 workflow：commit `6699f6b342aaaed613aa6ca9d79b52e0787cbfbf`，加入 Java 21 setup 与 `mkdir -p ghidra`。修复版 Run 46266986981 queued。
 - 新增 `scripts/engine_analysis/scan_native_function_address_refs.py`（commit `c24fa3ceae99d78ba275e02062ef9804bdddde32`），workflow `.github/workflows/fm27-indirect-movement-dispatch-trace.yml`（commit `a1546b82db5e79d37b42f87907519d99eac094a0`）；Run 46266902145 正在扫描 `0x18487FE80`、`0x18485B2B0`、`0x184862CB0` 的绝对 VA/RVA pointer slots 与 RIP-relative code refs。
 - 下一步：读取 Run 46266902145 的地址引用 Artifact；同时读取 Run 46266986981 的 Ghidra parent decomp Artifact。先确定 `0x18487FE80` 的上游间接调度函数，再跟踪它的返回值/输出缓冲进入 action consumer。最终目标仍是 MATCH_PLAYER `+0x140/+0x144` live XY writer 与 physics/Unity Transform commit。
