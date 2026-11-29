@@ -300,3 +300,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Compact role selector and per-slot option scoring | [FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md](FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md) | Run 46287380710 / Artifact 15320627192; IP/OOP 11-byte inputs map through 0x184F1A9FC to selector dwords; 0x1828AB4C0 scores option bits and writes winner to +0x40 |
 | Selector lookup table and caller provenance | [Workflow](../../.github/workflows/fm27-role-selector-lookup-callers.yml) | Active Run 46287888083 |
+
+
+## 2026-11-30 — Selector lookup and paired IP/OOP input provenance
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| 27-entry selector lookup and paired IP/OOP source record | [FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md](FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md) | Run 46287888083 / Artifact 15320661757; lookup at 0x184F1A9FC; source records stride 0x30 with IP bytes +0x10 and OOP bytes +0x1B |
+| Role option score function and structured parser | [Workflow](../../.github/workflows/fm27-role-option-scorer-parser.yml) | Active Run 46288363318; scorer 0x181C50090, IP/OOP option selectors and parser helpers |
