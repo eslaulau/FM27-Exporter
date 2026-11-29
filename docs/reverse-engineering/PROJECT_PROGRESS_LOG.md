@@ -3333,10 +3333,10 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
 `0x4BF94C0` 的反编译显示，ready-check 通过后依序：
 - 创建/准备配置对象；
 - 处理上述 27 行；
-- 调用资源加载入口 `0x180121A60(0x1B010001)`；
+- 调用 helper `0x180121A60(0x1B010001)`；目前只确认调用时传入该常量，函数是否加载 XG 资源及常量具体语义尚未确认；
 - 初始化多个 feature/resource registration helper（`0x4BF95D0`、`0x4BF9610`、`0x4BF9680`、`0x4BF96C0`、`0x4BF95A0`、`0x4BF9700`）。
 
-这说明注册表元数据与资源 ID `0x1B010001` 参与同一初始化链；尚未证明该资源中具体存放了哪一类模型参数。
+这说明该 helper 位于注册器初始化调用序列中；不能仅凭参数常量称它为 XG 资源加载器，也不能据此断言它加载了模型权重。
 
 ### Run #4：专门导出静态行表并反编译 parser / resource helpers
 
