@@ -125,7 +125,7 @@
   - `0x18485B2B0` @ `0x18485B769`
   - `0x184862CB0` @ `0x1848631B4`
   - `0x18487FE80` @ 七处：`0x184880A36`、`0x184880CA1`、`0x184880EC8`、`0x184882EEC`、`0x1848834EC`、`0x1848836DC`、`0x184883BED`
-- `0x18487FE80`：角色/阶段/空间候选 gate，调用 EFBC0 并按 bool 结果接受或 fallback；无 direct CALL caller，需找函数地址引用/间接 dispatch。
+- `0x18487FE80`：角色/阶段/空间候选 gate，调用 EFBC0 并按 bool 结果接受或 fallback；Run 46266902145 已确认其直接调用者是 `0x184865900`，调用点 `0x184866ACA`、`0x18486CEC4`。
 - `0x18485B2B0`：状态/动作记录处理；`0x184862CB0`：时间窗/空间 gate。二者均非位置提交。
 - EFBC0 内部调用 `0x1800A8F70` 和 `0x1848B2CD0`，连接 tactic candidate gate 与 target-cache 计算。
 - Run 46266902145 查 indirect dispatch pointer refs；Run 46266986981 重跑 parent decomp（修复缺少 Java/ghidra 目录问题）。
