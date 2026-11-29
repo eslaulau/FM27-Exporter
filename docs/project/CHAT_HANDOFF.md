@@ -369,3 +369,13 @@
 - underlying vtable 0x184CA69A8：+0x08 返回 object+0x10 buffer pointer，+0x10 返回 object+0x18 length；0x1807E67C0 将 descriptor param_3+0x20 和 param_3[6] 写入该对象。direct incoming caller 为空，可能间接注册调用；先封存。
 - 当前 active Run 46283638508：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)，定点反编译 0x18006BB00、0x18006FFF0、0x180072B20、0x182AF75C0、0x1833E5060，核实 MATCH_PLAYER+0x1278/+0x1350 phase snapshot writer 的对象身份和上游输入。
 - 不重复 offset scan；无 UI PI/TI mapping、无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：空间记录流已追到 buffer descriptor，正在找原始 producer
+
+- 报告：[FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md)。
+- Run 46283253829 Artifact 15319605011 SHA-256 4a665ff0abe07855526fb7f5ecc2446eb2196a98a40c442ced36456800e5395a；Run 46283980630 Artifact 15318789736 SHA-256 3e9f167c65496dded62b3a70afeb9f09b993aaf31e09b44062522fe8eaf386c0。
+- 0x1807E67C0 descriptor param_3+0x10 = buffer pointer，+0x18 = length；0x184CA69A8 是 descriptor vtable；0x180F3F7E0 创建 stream wrapper，0x184C3FDC8 是 wrapper vtable，slot +0x28 → 0x180F3F830 bounded read。header magic bytes are mkp.，不能据此断言是 tactic file。
+- **callgraph 重要更正：** OUT_CALL 是 selected function 调用的 callee，IN_CALL 才是 caller。Run 46283253829 对 0x1807E67C0 没有 IN_CALL，原始 descriptor producer 未找到；此前 19 个 OUT_CALL 不是 callers。
+- 当前 active Run 46284143210：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284143210)，用 Ghidra code/data xrefs 找 function-pointer refs；Run 46283638508 并行追 IP/OOP phase writers。
+- 目标仍是从真实数据源建立 tactical input → native record → behavior/outcome 链；不猜 UI 名称、不宣称胜率、不改 FMF。
