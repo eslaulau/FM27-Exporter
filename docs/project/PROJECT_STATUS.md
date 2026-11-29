@@ -165,3 +165,11 @@
 - `0x184856010` 已确认是更高层 per-player behavior/action coordinator，并在两个直接调用点触发 `0x180148310`；它也多次调用 `0x184865900`。
 - 新 workflow Run 46268142526 当前正在定向反编译 `0x184856010` 的 direct callers；等待 Artifact 后确定 match tick/scheduler 上游。
 - 尚未证明 caller-owned action/movement output 写入 live XY、physics 或 Unity Transform；尚未完成每个 PI/TI enum 的原生行为映射；没有动态胜率实验结果。
+
+
+## 2026-11-29 最新进展：行为协调器已定位到比赛级球员循环
+
+- Run 46268142526 成功，确认 `0x184856010` 有四个直接调用者，其中 `0x18483A490` 遍历 match context `+0x14648` 球员数组（count `+0x147F8`），逐个准备 0xD0 movement/action record 并调用行为协调器。
+- 证据报告：`FM27_27.1.1_BehaviorCoordinatorParents_Run46268142526_20261129.md`。
+- Run 46268559972 正在追 `0x18483A490` 的直接调用者，以定位更上层 simulation tick/update driver。
+- 未证明 record 已提交至 physics/Transform；PI/TI 的 UI 语义映射及动态胜率实验仍未完成。
