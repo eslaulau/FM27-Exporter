@@ -307,6 +307,6 @@
 
 ### 当前 active：phase direction vector source trace
 
-- Workflow commit 5789053a8530b3d78457407e1fdce999df781c7a；Run 46278083279 queued：https://github.com/eslaulau/FM27-Exporter/actions/runs/46278083279。
+- Workflow commit 5789053a8530b3d78457407e1fdce999df781c7a；Run 46278083279 in progress：https://github.com/eslaulau/FM27-Exporter/actions/runs/46278083279。
 - 只追 phase/direction vector 相关字段 +0x200/+0x280/+0x1A0 和 phase snapshot +0x1278/+0x1350、team phase +0x718；优先反编译 vector writer 与 0x184709800/0x1847B9BE0 的有限 callers。
 - 目标是定位辅助向量及 alternate vector 的真实写入源，不重扫 sample synthesizer 主体。
