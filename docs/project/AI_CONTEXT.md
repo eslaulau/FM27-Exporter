@@ -472,3 +472,12 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 E3 状态机主链：`0x184856010 → 0x184865900 → 0x18487FE80 → 0x1848EFBC0 → 0x1800A8F70 + 0x1848B2CD0`。若 `0x184865900` 返回 2，则 `0x184856010 → 0x180148310 → 0x184865900/0x18485CA40`。
 - 当前 Run 46267855520 的 target list 未包含 `0x184856010` 本身，因此它的 direct callers 尚未扫描。下一轮必须加入 `0x184856010` 为 target 和 caller seed，找出更上层 tick/update driver，并继续追 `param_8[0x13])、`param_8[0x18])、`+0x232C) 和 0xD0 output buffer。
 - 最终目标不变：证明战术/角色/PI/TI 对 movement/action consumer 的因果影响，找到 MATCH_PLAYER `+0x140/+0x144` live XY 写回、physics integration 或 Unity Transform commit；不把 candidate gate/状态码当作物理移动证据。
+
+
+### 2026-11-29 当前运行状态：Run 46268142526
+
+- Workflow：`fm27-movement-output-parent-trace.yml`，Run #6，链接 https://github.com/eslaulau/FM27-Exporter/actions/runs/46268142526。
+- 当前已完成：checkout、Java setup、native package SHA 校验、Capstone direct-call scan。
+- 当前正在：Ghidra 定向反编译；目标包含 `0x184856010`，并将它的 direct callers 自动加入 decomp seeds。
+- 截至本次 AI_CONTEXT 更新，run 仍为 `in_progress`，Artifact 尚未上传。不得声称 caller 已定位。
+- 下一轮先核验该 run 的最终状态与 Artifact；若成功，读取 `0x184856010` 的 direct callers 和反编译结果，沿其上游定位 match tick/scheduler。
