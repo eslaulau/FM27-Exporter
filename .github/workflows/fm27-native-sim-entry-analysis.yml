@@ -79,7 +79,7 @@ jobs:
             --term "BallContact" \
             --term "goalkeeper_save" \
             --term "goal_line" \
-            --term "shot_result"
+            --term "shot_result" \
             --term "GOAL_SCORED" \
             --term "GOAL_EVENT" \
             --term "MATCH_GOAL" \
