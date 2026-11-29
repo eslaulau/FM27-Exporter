@@ -379,3 +379,13 @@
 - **callgraph 重要更正：** OUT_CALL 是 selected function 调用的 callee，IN_CALL 才是 caller。Run 46283253829 对 0x1807E67C0 没有 IN_CALL，原始 descriptor producer 未找到；此前 19 个 OUT_CALL 不是 callers。
 - 当前 active Run 46284143210：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284143210)，用 Ghidra code/data xrefs 找 function-pointer refs；Run 46283638508 并行追 IP/OOP phase writers。
 - 目标仍是从真实数据源建立 tactical input → native record → behavior/outcome 链；不猜 UI 名称、不宣称胜率、不改 FMF。
+
+
+## 最新交接：team 11-slot IP/OOP tables 已连到 MATCH_PLAYER
+
+- 报告：[FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md](FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md)。
+- Run 46283638508 / Artifact 15319063619 / SHA-256 \`b15797188c83dfe4bc704c890637cd861af7b364d9fbbd74054a2414b4f8dff5\`。
+- IP table +0x1938, stride 0x48 → MATCH_PLAYER +0x1278/+0x12B8/+0x1300；OOP table +0x1C58, stride 0x48, remap +0x1FBC → player +0x1350/+0x1390/+0x13D8。
+- Writers: 0x18006BB00 IP; 0x18006FFF0 OOP; paired refresh 0x184C26A00; per-player refresh 0x180072B20.
+- 当前 active Runs 46284925285/46284918853：扩展 tactical instruction/role trace，新增 writer/helper seeds 和字段扫描。
+- 下一步拆 record +0x00/+0x40 各字段、role/duty compact IDs +0x22D8..+0x22E4、以及上游 tactic manager writers；不要猜 UI 名称。无动态实验/胜率结论，无 FMF 修改。
