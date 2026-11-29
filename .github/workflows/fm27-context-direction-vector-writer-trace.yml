@@ -66,7 +66,7 @@ jobs:
           python - <<'PY'
           import csv, json, pathlib
           p = pathlib.Path("analysis/context-direction-vector-writers/native-field-offset-xrefs.tsv")
-          rows = list(csv.DictReader(p.open(encoding="utf-8"), delimiter="\\t"))
+          rows = list(csv.DictReader(p.open(encoding="utf-8"), delimiter="\t"))
           refs = {}
           for r in rows:
               refs.setdefault(r["function_rva"], {}).setdefault(r["offset"], []).append(r)
@@ -103,9 +103,9 @@ jobs:
               [f"0x{image_base + int(fn, 16):X}" for fn, *_ in nested_vector_writers[:8]] +
               ["0x184709800", "0x18003FEF0"]))
           out = pathlib.Path("analysis/context-direction-vector-writers")
-          (out / "writer-seeds.txt").write_text("".join(x + "\\n" for x in seed_vas), encoding="utf-8")
-          (out / "target-vas.txt").write_text("".join(x + "\\n" for x in targets), encoding="utf-8")
-          (out / "seed-target-vas.txt").write_text("".join(x + "\\n" for x in seed_targets), encoding="utf-8")
+          (out / "writer-seeds.txt").write_text("".join(x + "\n" for x in seed_vas), encoding="utf-8")
+          (out / "target-vas.txt").write_text("".join(x + "\n" for x in targets), encoding="utf-8")
+          (out / "seed-target-vas.txt").write_text("".join(x + "\n" for x in seed_targets), encoding="utf-8")
           summary = {
               "pointer_field_writers": pointer_writers,
               "nested_vector_writers_with_context_pointer": nested_vector_writers,
@@ -153,8 +153,8 @@ jobs:
               "$PWD/analysis/context-direction-vector-writers/native-function-decompilations.txt" \
               0x184709800 0x1847B9BE0 0x1847AD440 0x18481A6A0 \
               0x18003FEF0 0x1800408D0 0x1800644B0 0x18004E620 \
-              $(cat analysis/context-direction-vector-writers/writer-seeds.txt | tr '\\n' ' ') \
-              $(cat analysis/context-direction-vector-writers/callgraph/movement-output-caller-seeds.txt | tr '\\n' ' ') \
+              $(cat analysis/context-direction-vector-writers/writer-seeds.txt | tr '\n' ' ') \
+              $(cat analysis/context-direction-vector-writers/callgraph/movement-output-caller-seeds.txt | tr '\n' ' ') \
               > analysis/context-direction-vector-writers/ghidra-console.log 2>&1
           test -s analysis/context-direction-vector-writers/native-function-decompilations.txt
           grep -E "DECOMPILED|DECOMPILE_FAILED|FUNCTION_NOT_FOUND_AFTER_CREATE" \
