@@ -726,3 +726,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 新增 object-anchored workflow：`.github/workflows/fm27-context-direction-vector-writer-trace.yml`；当前 active Run 46280162500：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46280162500)。该 run 扫描 context +0x153F8 pointer 与 nested +0x1A0/+0x200/+0x278/+0x27C，筛选 pointer writers 和同函数 nested-vector writers，并追 selected candidates 的 direct callers。
 - **下一步唯一最高优先级：** 核验 Run 46280162500；以 `MATCH_PLAYER+0x80 → +0xE0 context pointer → +0x153F8 nested object` 为对象身份锚点，找到 +0x1A0/+0x200 向量真实 writer/initializer，追赋值源和上游输入。然后验证其是否受 formation/role/duty/PI/TI 控制。不要重扫 709800/B9BE0 主体或做无差别 offset sweep。
 - 仍未完成 managed PI/TI serialization → phase bit mapping；未证明 vectors 由具体战术输入控制；未证明 Unity Transform/physics final commit；无动态单变量实验、无 E5 胜率结论；未生成/修改 FMF。
+
+
+## 2026-11-29 新进展：nested context spatial reference object lifecycle 已闭合到 helper
+
+- Run 46280162500 success / Artifact 15317389095 / SHA-256 `e86401a4eac4ce095982723cc15ac8d12a28028c56e7d9d47f98177976c7cb1f`。
+- Run 46280772925 success / Artifact 15317647388 / SHA-256 `c4dde05a13bae36b6e4a416e73e101ea61509e8a46d9c2384106b23f62859f8c`。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md`。
+- 对象生命周期：0x184C045E0 分配 0x3B0 bytes nested object，调用 0x184C04C20(new,context)，写入 context+0x153F8；0x184BFECC0 调用 cleanup 并释放 pool object。
+- 0x184C04C20 thunk target 0x1977A07B0 在构造时调用 0x184C04DA0(new_object+0x1A0)；0x184C038C0 thunk target 0x197798300 调用 0x184C039C0(nested+0x1A0) 处理 versioned stream/serialization。0x184C03540 在 +0x153F8 null 时触发构造并随后调用 stream path。
+- 结构解释更新：nested +0x1A0 是一组 0x60-stride spatial reference records 的起点；+0x200 很可能是第二条记录（+0x1A0+0x60），不是另一个独立向量。证据：0x1847AD440 用 player slot *0x60 索引；0x1847BAC10 在 +0x1A0/+0x200 间选择并计算 XY delta/heading；0x184709800 phase gate 也在两者间选择。记录总数和字段布局仍待 helper decomp。
+- 候选误报控制：0x184BF1290、0x18003E4E0、0x1800F8050、0x1801A5210、0x1847BAC10 的偏移共现不构成目标记录写入证据；后几者主要为消费者/候选处理路径。
+- 当前 active Run 46281074280：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281074280)。workflow `.github/workflows/fm27-context-spatial-record-array-init.yml` 只反编译 0x184C04DA0、0x184C04D60、0x184C039C0 和有限交叉核验函数。
+- **下一步唯一最高优先级：** 拆解 0x184C04DA0 的记录数组构造，0x184C039C0 的 stream 字段读写，以及它们调用的具体 helper；确定记录的值来自静态默认值、match setup、还是可变战术/球员输入。随后再映射到 formation/role/duty/PI/TI。不得猜测 UI 语义。
+- 未证明具体 PI/TI 输入映射、未证明记录由战术 UI 直接改变、未证明 Unity final commit；无动态单变量实验/胜率结论；无 FMF 生成/修改。
