@@ -54,12 +54,22 @@ jobs:
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/goal-shot-callers \
             --target 0x481A6A0:ADVANCED_SHOT_ZONE_SPATIAL_PROCESSOR \
+            --target 0x481FCC0:SHOT_ZONE_CANDIDATE_DECISION_HELPER \
+            --target 0x49534D0:SHOT_ZONE_CANDIDATE_VALIDATOR \
             --target 0x4943510:PLAYER_BALL_FUTURE_SAMPLE_SPATIAL_PREDICATE \
             --target 0x48B68D0:ROLE_DUTY_CANDIDATE_POSITION_BUILDER \
             --target 0x4850710:PLAYER_ACTION_TABLE_ORCHESTRATOR \
             --target 0x4863C40:MOVEMENT_ACTION_OUTPUT_DISPATCHER \
             --target 0x4853D20:PLAYER_CANDIDATE_PIPELINE \
-            --target 0x4C01760:SHOT_EVENT_RECORD_WRITER
+            --target 0x47FD470:SHOT_ZONE_SECONDARY_PROCESSOR_CALLER \
+            --target 0x15F3C0:SHOT_EVENT_ACTION_ORCHESTRATOR \
+            --target 0x4C01760:SHOT_EVENT_RECORD_WRITER \
+            --target 0x4C01A80:SHOT_EVENT_PLAYER_STATE_HELPER \
+            --target 0x4C01AC0:SHOT_EVENT_CONTEXT_HELPER \
+            --target 0x4C01B70:SHOT_ZONE_RESULT_BRANCH_HELPER \
+            --target 0x4C0E480:SHOT_ZONE_EVENT_DISPATCH_HELPER \
+            --target 0x137890:SPATIAL_ACTION_RECORD_BUILDER \
+            --target 0x1AE980:SPATIAL_CONTACT_EVENT_HELPER
           cat analysis/goal-shot-callers/native-target-call-summary.json
 
       - name: Set up Java 21
