@@ -445,3 +445,15 @@
 - 0x1828B51C0 通过独立 flags 触发两条路径。0x181C50090 综合 selector rating、0x181003950、player metadata/traits 和 conditional modifiers。
 - 当前 active Run 46288907410：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288907410)，拆 0x181003950、0x181C67680、0x181758940/FE0、0x1818602F0。
 - 下一步明确 scoring inputs/weights 与 UI enum 映射，再追 option bits 的 behavior consumers；无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：role suitability scorer 底层逻辑已拆解
+
+- 报告：[FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md](FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md)。
+- Run 46288907410 success / Artifact 15321630500 / SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+- 0x181758940 将 selector bitmask 映射到 0..14 属性索引并选最大值；0x181758FE0 读取该属性值，对部分索引按关联属性阈值调整。
+- 0x181C50090 是 IP candidate scorer：结合 selected attribute、0x181003950 suitability、虚函数属性 IDs、selector groups、上下文 rank/modifiers，输出 1..200。0x181C67680 是独立的 suitability comparator。
+- 0x1818602F0 先查 param+0xA8 byte-key/rank lookup，缺失时按 context fallback；raw keys 尚未映射，不能叫 PI/role。
+- IP 0x1828AB4C0 与 OOP 0x1828AB8B0 的评分/排序路径不同，保持分开。
+- 下一步追 15 属性 context 构造/填充、虚函数 attribute IDs/selector bits 的 enum 对应、lookup population 和 option-bit behavior consumers。不要重复 broad offset scan。
+- 无动态单变量实验/胜率结论，无 Unity final commit，无 FMF 修改。
