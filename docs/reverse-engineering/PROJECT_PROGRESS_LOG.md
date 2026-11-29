@@ -4533,3 +4533,15 @@ undefined
 - OOP 0x1828AB8B0 不调用 0x181C50090；按 11-slot player mapping，使用 0x181003950(mode 2)比较 suitability、解决 slot conflict，再构造 OOP carrier qwords。
 - Active Run 46288907410：分解 0x181003950 / 0x181C67680 / 0x181758940 / 0x181758FE0 / 0x1818602F0，并核对 compact enum bridge。
 - 无 UI labels/PI/TI bit mapping、无动态实验/胜率结论、无 FMF 修改。
+
+
+### 2026-11-30：Run 46288907410 — role suitability scoring components
+
+- Report：FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md。
+- Artifact 15321630500；SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+- 0x181758940 将 selector mask 中置位的 bits 映射到属性索引 0..14，并取最大属性值对应索引；0x181758FE0 读取该属性值并对部分索引应用关联属性阈值修正。
+- 0x181C50090 是 IP 候选评分主路径，使用 selector 属性、0x181003950 suitability、虚函数属性 IDs 0x42/0x3B/0x41/0x3E/0x3F、selector mask group 与 context rank/modifiers，输出 1..200。
+- 0x181C67680 是独立 suitability comparator；0x1818602F0 优先读取 param+0xA8 显式 byte-key/rank 表，否则按 context 做 fallback。原始 ID 未映射，不得标注为 UI 指令。
+- IP 0x1828AB4C0 使用 0x181C50090；OOP 0x1828AB8B0 使用不同 suitability/ranking path。两条链保持分开。
+- 下一步：属性 context 的构造/填充来源、15 属性顺序、虚函数属性 ID 和 mask bits enum mapping、0x1818602F0 lookup population，以及 option bit 的 behavior consumers。
+- 无动态单变量比赛实验/胜率结论，无 Unity final commit 证明，无 FMF 修改。
