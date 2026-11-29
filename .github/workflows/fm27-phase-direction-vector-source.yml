@@ -1,0 +1,133 @@
+name: FM27 phase direction vector source trace
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-phase-direction-vector-source.yml"
+      - "scripts/engine_analysis/scan_native_field_offset_refs.py"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeeds.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-phase-direction-vector-source
+  cancel-in-progress: true
+
+jobs:
+  direction-vector-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan only phase/direction vector fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/phase-direction-vector-source \
+            --offset 0x200 --offset 0x280 --offset 0x1A0 \
+            --offset 0x1278 --offset 0x1350 --offset 0x718
+          python - <<'PY'
+          import csv, pathlib
+          p = pathlib.Path("analysis/phase-direction-vector-source/native-field-offset-xrefs.tsv")
+          rows = list(csv.DictReader(p.open(encoding="utf-8"), delimiter="\t"))
+          phase = {}
+          for r in rows:
+              phase.setdefault(r["function_rva"], set()).add((r["offset"], r["access"]))
+          writers = []
+          for fn, refs in phase.items():
+              wrote_vector = any(off in ("0x200", "0x280") and "WRITE" in access for off, access in refs)
+              phase_context = any(off in ("0x1278", "0x1350", "0x718") for off, access in refs)
+              if wrote_vector and phase_context:
+                  writers.append(fn)
+          if not writers:
+              writers = sorted({r["function_rva"] for r in rows
+                                if r["offset"] in ("0x200", "0x280") and "WRITE" in r["access"]},
+                               key=lambda x: int(x, 16))[:32]
+          writers = sorted(set(writers), key=lambda x: int(x, 16))[:32]
+          out = pathlib.Path("analysis/phase-direction-vector-source/vector-writer-seeds.txt")
+          out.write_text("".join("0x" + x[2:] + "\n" for x in writers), encoding="utf-8")
+          print("VECTOR_WRITER_SEEDS", len(writers), writers)
+          PY
+      - name: Trace direct callers of phase sample synthesis
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/phase-direction-vector-source/callgraph \
+            --target 0x184709800 \
+            --target 0x1847B9BE0 \
+            --seed-target 0x184709800 \
+            --seed-target 0x1847B9BE0 \
+            --max-caller-seeds 12
+      - name: Decompile vector writers and sample callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/phase-direction-vector-source ghidra-project-phase-vector ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
+            curl --fail --location --retry 4 --retry-all-errors \
+              "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+              --output ghidra.zip
+            unzip -q ghidra.zip -d ghidra
+            GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          fi
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-phase-vector" FM27PhaseDirectionVector \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeeds.java \
+              "$PWD/analysis/phase-direction-vector-source/native-function-decompilations.txt" \
+              0x184709800 0x1847B9BE0 \
+              $(cat analysis/phase-direction-vector-source/vector-writer-seeds.txt | tr '\n' ' ') \
+              $(cat analysis/phase-direction-vector-source/callgraph/movement-output-caller-seeds.txt | tr '\n' ' ') \
+              > analysis/phase-direction-vector-source/ghidra-console.log 2>&1
+          test -s analysis/phase-direction-vector-source/native-function-decompilations.txt
+          cat analysis/phase-direction-vector-source/ghidra-console.log
+      - name: Upload phase direction vector source trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Phase-Direction-Vector-Source
+          path: analysis/phase-direction-vector-source/
+          if-no-files-found: warn
+          retention-days: 14
