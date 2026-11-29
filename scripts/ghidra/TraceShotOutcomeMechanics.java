@@ -16,7 +16,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
     private static final long EXCEPTION_RVA=0x18176000L;
     private static final long EXCEPTION_SIZE=0x1A8710L;
     private static final long MAX_BODY=0x30000L;
-    private static final int MAX_CALLERS=140;
+    private static final int MAX_CALLERS=180;
     private static final int MAX_CALLEES=96;
 
     private final NavigableMap<Long,long[]> ranges=new TreeMap<>();
@@ -27,6 +27,11 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
 
     {
         targets.put(0x14220L,"XG_ACTION_CODE_CONTEXT_DECISION_HELPER");
+        targets.put(0xcd950L,"XG_FLAG_GATED_SHOT_ACTION_FACTOR");
+        targets.put(0xf340L,"SHOT_ACTION_CONTEXT_PROCESSOR");
+        targets.put(0x47b8320L,"SHOT_ACTION_GEOMETRY_RESOLVER");
+        targets.put(0x4799140L,"SHOT_ACTION_RESULT_HELPER");
+        targets.put(0x4c331d0L,"PLAYER_ACTION_FLAGS_INITIALIZER");
         targets.put(0x20dc0L,"XG_ACTION_CODE_TO_SHOT_ACTION_DISPATCHER");
         targets.put(0x24d50L,"ACTION_BRANCH_9_HANDLER");
         targets.put(0x4be8170L,"ACTION_BRANCH_A_HANDLER");
@@ -319,7 +324,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
             String line=br.readLine(); // header
             while((line=br.readLine())!=null) {
                 String[] c=line.split("\\t");
-                if(c.length<5 || !"0x6D90".equalsIgnoreCase(c[0])) continue;
+                if(c.length<5 || (!"0x6D90".equalsIgnoreCase(c[0]) && !"0x14EA0".equalsIgnoreCase(c[0]))) continue;
                 long caller;
                 try { caller=Long.decode(c[2]); }
                 catch(Exception ex) { continue; }
@@ -332,7 +337,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
                 Function cf=ensureFunction(caller,"FIELD_6D90_CALLER_"+Long.toHexString(caller),summary);
                 if(cf!=null) {
                     callers.put(caller,cf);
-                    summary.println("FIELD_OFFSET_CALLER_IMPORTED\\tOFFSET=0x6D90\\tCALLER=0x"+
+                    summary.println("FIELD_OFFSET_CALLER_IMPORTED\\tOFFSET="+c[0]+"\\tCALLER=0x"+
                         Long.toHexString(caller)+"\\tACCESS="+c[1]+"\\tSITE="+c[4]);
                     accepted++;
                 }
