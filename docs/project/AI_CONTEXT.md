@@ -752,3 +752,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46281472696：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281472696)。workflow `.github/workflows/fm27-spatial-reference-record-source-decompile.yml` 只反编译 0x180182AB0、0x180182B50、0x184C056A0、0x184C04DE0、0x184C03950、0x184C03CE0 和有限上下文函数。
 - **下一步最高优先级：** 拆 stream helpers，确定两条空间记录的非零值来源；检查 match setup helper 是否把 formation/role/PI/TI 输入转成这些记录。只有看到字段来源和写入链后再映射 UI 名称。
 - 未证明任何具体 PI/TI/formation/role 影响；未证明 Unity final commit；无动态单变量实验/胜率结论；无 FMF 生成/修改。
+
+
+## 2026-11-29 最新：spatial record stream layout 已拆解，下一步追调用者和值来源
+
+- Run 46281472696 success；Artifact 15318486534；SHA-256 `94ab4604553827246be1faa61a840596d48133521c473ea538e1cf0860e92423`。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md`。
+- record0 = nested+0x1A0，record1 = nested+0x200；各 0x60 bytes。每条记录包含六组 3-component 32-bit values，组步长 0x10。0x180182B50 处理 record0；0x184C039C0 处理 record1。另有 nested+0x260 三分量字段由 0x180182AB0 处理；+0x270..+0x284 为 bounds/state。
+- 六组字段的语义未知；record0/record1 的 team/side/phase 对应关系未知。禁止直接解释成六名球员、六个阵型位置或两种战术阶段。
+- stream helper 使用 vtable +0x28 传输 32-bit 字段；这是 serialized field path，不等于已找到 tactical UI source。0x184C056A0 等 match setup helpers 尚未给出 formation/role/PI/TI 写入链。
+- 当前 active Run 46281869342：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281869342)。workflow `.github/workflows/fm27-spatial-record-lifecycle-callgraph.yml` 只扫描指定 constructor/serializer/setup/stream targets 的 direct callers；不重做 offset scan。
+- **下一步最高优先级：** 定位 stream interface 的 concrete implementation/owner，追 0x184C039C0 的输入数据源；同时检查 0x184C04DA0/0x184C039C0 的其他 direct callers，找出非零记录值由谁写入。只有源头闭合后再映射 formation/role/duty/PI/TI。
+- 无具体 UI 指令映射、无动态单变量实验/胜率结论、无 Unity final commit、无 FMF 生成/修改。
