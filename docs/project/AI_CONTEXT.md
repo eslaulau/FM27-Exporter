@@ -310,3 +310,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 3. 若 `0x182AFB290` 不读写这些字段，停止追该 branch，不因 caller label 或后续事件数组写入而推断。
 4. 并行继续 managed PI/TI enum/serialization → phase record 映射；现阶段具体 UI PI/TI 语义未完成，不得提前给战术指令效果结论。
 5. 只有行为链闭合后才设计单变量动态实验；胜率需 E5 独立样本验证。
+
+### 2026-11-29 增量：Run 46260000574 已完成字段扫描并定性球员排序函数
+
+- 读取并核对 Run 46260000574（commit `9302169190ce09cd0658c2997c31f8d722520976`），run success；Artifact 15310100270，SHA-256 `5c7529f7226ca08afb1cf85e476be8fdd9472eb444f4f3a23985be4b34caa93a`。
+- 本次使用的 engine package SHA-256 `99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6`；game_plugin.dll SHA-256 `4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee`。
+- Capstone 扫描 144,876 runtime functions，4,279 candidate functions decoded，15,886 confirmed memory operands。+0x140/+0x144 WRITE 命中很多，含栈/初始化误报；不可按偏移直接认定 current XY writer。
+- 新报告 `docs/reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md`。
+- `0x182AFB290` 完整反编译后确认是 team 球员筛选/排序路径：按 evaluator index 0x17/0x11/0x43、phase bit、球员当前 XY 和空间距离评分，输出排序球员指针到 match context +0x3E0；读取 +0x140/+0x144，不写回坐标（E3）。停止将其视为 live position/Transform writer。Evaluator index 不是 UI PI/TI ID。
+- 新候选 `0x184865900` 在同一 RSI 基址读取 +0x140/+0x144，并写 +0x1AA0/+0x1AA4；需要定向反编译确认 target-cache 计算/调整语义。+0x1AA0/+0x1AA4 的主要 writer 仍包括 `0x1848B2CD0` 和 `0x184865900`。
+- 扩展 workflow 第一次（run 46261483407）因 seed-list shell 续行错误将反斜线作为 Ghidra 参数而失败；field scan 已成功并上传 Artifact 15310277530。workflow 已修正为单行 seed list，commit `b35f3f751a5537a30ffbc79aadf210b304049fce`，Run 46261766193 当前执行中（已完成下载、Capstone scan，正在 Ghidra 定向反编译），结果未核验。
+- 本轮没有动态比赛实验、没有引擎代码修改、没有 FMF 修改/生成，也没有胜率结论。
+- 下一步：读取 Run 46261766193 的最终状态和 Artifact；优先分析 `0x184865900`、`0x1832240A0`、`0x1815B9410`、`0x1817D6260`、`0x1847E44C0`、`0x1828D1650`、`0x18481A6A0`。按对象基址区分初始化/栈/聚合结构；从真实 MATCH_PLAYER +0x140/+0x144 WRITE site 反向追 physics/Transform commit。
