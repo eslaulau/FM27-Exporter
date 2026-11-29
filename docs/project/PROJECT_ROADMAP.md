@@ -245,3 +245,10 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - 0x184709800 是 phase-aware time-indexed sample synthesizer，向 MATCH_PLAYER 扩展 sample buffer base +0x170 写 0x20-byte records；记录含四个 32-bit 分量和 direction metadata。
 - IP/OOP phase bit0 选择方向参考向量，B9BE0 的返回方向写入 sample record +0x16；已从 phase gate 接到真实样本记录（E3），但 UI PI/TI 名称未知。
 - 下一步追 subobject +0x200 auxiliary vector 与 alternate vector 的 writer/initializer；对照现有 IL2CPP dump 与 fm-ta catalog 映射具体 managed option；再追 sample→runtime movement/physics/Transform，并做单变量动态验证。
+
+
+## 当前 active follow-up：direction-reference vector source
+
+- Run 46278083279 queued；workflow：fm27-phase-direction-vector-source.yml。
+- 窄字段范围：+0x200/+0x280/+0x1A0 与 phase context +0x1278/+0x1350/+0x718。优先找写入者并保留对象身份，连接到 0x184709800 的 direction-reference vector selection。
+- 不重复反编译 0x184709800/0x1847B9BE0；不将 phase bit0 命名成 UI 指令，直到 managed serialization mapping 有证据。
