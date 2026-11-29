@@ -89,3 +89,11 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 ### 候选再分类
 
 `0x180107910` 通过既有 Run #36/Run #8 call-xrefs 可归入 shot-event / shot-payload 路径（调用 shot-event payload finalizer、clock/phase normalizer 和 movement-history updater），不作为通用移动执行器。Run 46263274771 仍反编译它以确认 shot-event 数据流；通用移动候选优先看 `0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。
+
+## Run 46263274771：movement output buffer 已定位，下一步追 caller
+
+- `0x1848BC3F0`：role/phase gate → `0x1800A8F70` / `0x1848B2CD0` → caller-owned spatial candidate vector。
+- `0x1848E7EF0`：current XY / target cache / related movement record / state 的布尔空间门控。
+- `0x1848EFBC0`：根据 movement record、target cache、current XY 和状态，选择并复制 16-byte movement record 到 caller-owned `*param_5` 输出缓冲；这是目前最接近 command/output 的节点，尚未证明物理写回。
+- `0x180107910` 重分类为 MATCH_PLAYER teardown/unregister，不再当作 movement consumer。
+- 已新增 `TraceNativeCallGraph.java`，Run 46263959158 正在执行，导出三个关键函数及其 helpers 的直接 caller/callee。下一步反编译 `0x1848EFBC0` 的真实 caller，沿 `param_5` 输出到下游写回。
