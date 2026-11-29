@@ -97,3 +97,9 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 - `0x1848EFBC0`：根据 movement record、target cache、current XY 和状态，选择并复制 16-byte movement record 到 caller-owned `*param_5` 输出缓冲；这是目前最接近 command/output 的节点，尚未证明物理写回。
 - `0x180107910` 重分类为 MATCH_PLAYER teardown/unregister，不再当作 movement consumer。
 - 已新增 `TraceNativeCallGraph.java`，Run 46263959158 正在执行，导出三个关键函数及其 helpers 的直接 caller/callee。下一步反编译 `0x1848EFBC0` 的真实 caller，沿 `param_5` 输出到下游写回。
+
+## 当前执行：movement output direct caller
+
+- 不再使用 `-noanalysis` 下空的 Ghidra ReferenceManager 输出判断无 caller。
+- 新 Capstone 工具 `scripts/engine_analysis/scan_native_direct_callgraph.py` 以 PE runtime-function 边界解码真实 direct CALL；workflow Run 46265851411 已完成字段扫描和 direct-call scan，正在反编译 `0x1848EFBC0` 的 caller seeds。
+- 下一步读取 Artifact，核实 caller VA/callsite 与参数传递；优先跟踪 `param_5` 输出缓冲区到下游，必要时追 indirect-call dispatch；最终目标仍是 current XY / physics / Unity Transform commit，不是单纯构建调用图。
