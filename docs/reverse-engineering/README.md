@@ -81,3 +81,9 @@
 - Ghidra `-noanalysis` 导入下的 ReferenceManager callgraph 输出为空，不可作为无 caller 的证据。
 - 使用 `scripts/engine_analysis/scan_native_direct_callgraph.py` 从 PE runtime-function 表和 Capstone 指令流导出真实 direct CALL edges。
 - Run 46265851411 已成功完成 field scan 和 direct-call scan，当前反编译 movement output caller seeds。
+
+## 2026-11-29 补充：movement output direct callers
+
+- Run 46265851411 确认 `0x1848EFBC0` 的直接调用者是 `0x18485B2B0`、`0x184862CB0`、`0x18487FE80`。
+- `0x18487FE80` 是 role/phase/spatial candidate gate，七处调用 EFBC0；未发现 direct CALL caller，现转向函数地址引用/indirect dispatch。
+- 详见报告第 10 节。
