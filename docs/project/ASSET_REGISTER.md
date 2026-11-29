@@ -292,3 +292,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Team tactical slot mutation and consumption | [FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md](FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md) | Run 46286369330 / Artifact 15319923280; 11-slot IP/OOP tables, selector +0x00, option carrier +0x40, mutators 0x184848060/0x1848484F0 |
 | Tactical slot mutation manager callers | [Workflow](../../.github/workflows/fm27-tactical-slot-mutation-callers.yml) | Active Run 46287380710; traces manager callers and pair-list input provenance |
+
+
+## 2026-11-30 — Role selector conversion and per-slot option scoring
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Compact role selector and per-slot option scoring | [FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md](FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md) | Run 46287380710 / Artifact 15320627192; IP/OOP 11-byte inputs map through 0x184F1A9FC to selector dwords; 0x1828AB4C0 scores option bits and writes winner to +0x40 |
+| Selector lookup table and caller provenance | [Workflow](../../.github/workflows/fm27-role-selector-lookup-callers.yml) | Active Run 46287888083 |
