@@ -4400,3 +4400,14 @@ undefined
 - 不将六组字段直接解释成六名球员/六个阵型位置；record0/record1 的 side/phase 意义未知。
 - 当前 active Run 46281869342：`.github/workflows/fm27-spatial-record-lifecycle-callgraph.yml`，只追 ctor/serializer/setup/stream helpers direct callers，定位 concrete stream source 和记录值来源。
 - 无用户战术输入映射、无 PI/TI/role mapping、无动态实验/胜率结论、无 FMF 修改。
+
+
+### 2026-11-29：Run 46281869342 — record lifecycle direct caller graph
+
+- Report：FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md。
+- Artifact 15318263951；SHA-256 `2b843853dac91f87747e1119d7c3f1c3ba61723f68583f37b638ceaaca4acf94`。
+- 0x184C04DA0 的唯一 direct caller 是 0x1977A07B0 constructor target；0x184C039C0 的唯一 direct caller 是 0x197798300 stream target。0x184C03540 调用 0x184C038C0，后者再调用 0x184C039C0。
+- 0x180182AB0 / 0x180182B50 仅由 0x184C039C0 调用；当前没有发现独立的 direct native tactical setter。
+- 0x184C03540 有 13 个直接调用者：0x1807E67C0、0x180C5CFF0、0x180C67B80、0x180E09020、0x180E0B620、0x180E0DFC0、0x1822B7830、0x1822BA360、0x1828188C0、0x1828C2280、0x1828C4D80、0x1828CCDF0、0x1918F2DE0。
+- 当前 active Run 46282202987：反编译这些 callers 和构造对象 callers，定位 param_2 stream object / vtable+0x28 的 concrete implementation。
+- 不重复 field offset scan；无 PI/TI mapping、无动态实验/胜率结论、无 FMF 修改。
