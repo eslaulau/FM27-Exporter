@@ -100,3 +100,5 @@
 - `0x18481A6A0` 的 movement-like record 写入属于 Advanced Shot Zone spatial processing。
 - Run #3 field-xref 多字段交集锁定：`0x180107910`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。
 - Run 46263274771 已排队，专门反编译上述四个函数。下一步追 +1BB0/+1C64 → +1AA0 → physics/Transform，不重复广扫。
+
+补充限定：`0x180107910` 虽然读 +0x140/+0x1BB0、写 +0x1AA0 和状态 0x71，但复用 Run #36/Run #8 call-xrefs 可见它调用 `0x1801691C0`（shot-event payload finalizer）、`0x18498D400`（shot-event clock/phase normalizer）及 `0x184709800`（movement-history sample updater）。因此先归入 shot-event / shot-payload 分支，不作为通用移动执行器；Run 46263274771 将用于确认其具体消费方式。通用移动候选优先剩 `0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。
