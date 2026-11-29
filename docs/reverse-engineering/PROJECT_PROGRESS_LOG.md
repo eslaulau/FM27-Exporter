@@ -3423,3 +3423,74 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
 - 完成后先取 Artifact；不要重新跑已成功的 Run `46216981853`。
 
 **证据状态：** XG root model validator 与加权 evaluator 的 container-offset 匹配 = 已确认；`param_1` 是否就是 `_DAT_18587E3E8` = 未确认；六类模型实际 coefficients/bias 与 category lookup = 仍待取得。27-slot table、`0x3ADF110` player-rating schema、`0x4BFB570` match-stat schema 均不得当作 XG 权重。
+
+## 2026-11-29：Run #8/#9/#10 完成；XG evaluator 三类记录结构恢复，Run #11/#12 追配置框架与 model-key
+
+### Run #8 — validator / insert helpers / evaluator decompilation
+
+- Workflow：[Run 46217319214](https://github.com/eslaulau/FM27-Exporter/actions/runs/46217319214)，success；Artifact `15292256650`。
+- `0x128400` validator inserts into sorted record arrays at `param_1+0x08`、`+0x20`、`+0x38`; matching offsets are read by `0x170A0` evaluator.
+- `0x4BFD4F0`、`0x4BFD670`、`0x4BFD3C0` are sorted dynamic-array insertion helpers; record stride 0x20 in first two maps and 0x10 in output parameter map; each helper uses its first DWORD/byte region as sort key, with remaining payload moved/copied.
+- `0x170A0` lookup: top-level key `*param_4`; nested key `XG_SHOT_DATA+0x34` byte.
+- `0x15050` stores pointer to `MATCH+0xA3A` in temporary context `+0x110`, then passes that pointer to `0x170A0` as `param_4`; therefore `*param_4` is the match-level XG model/config key. Actual writers/value are not yet traced.
+
+#### Confirmed payload roles of the three evaluator maps
+
+| Registry member | Per-category payload | Meaning |
+|---|---|---|
+| `+0x08/+0x10` | 0x20-byte record; vector begin `+0x08`, end `+0x10` | Byte array of feature selector IDs 0–6 |
+| `+0x20/+0x28` | 0x20-byte record; vector begin `+0x08`, end `+0x10` | Float coefficient array, positionally paired with selector bytes |
+| `+0x38/+0x40` | 0x10-byte record | output scale `+0x04`, encoded input scale `+0x08`, bias/intercept `+0x0C` |
+
+Formula structure:
+
+```
+weighted_sum = Σ(feature[selector[i]] * coefficient[i])
+z = input_scale * (weighted_sum + bias)
+xg_score = output_scale / (exp_approx(z) + fixed_denominator)
+```
+
+If the top-level key or one of the per-category records is absent, `0x170A0` returns 0.0. It writes the score into `XG_SHOT_DATA+0x2C` and `+0x30`. The encoded input scale is DWORD-XOR-decoded with constant at `0x184C5AD40`; denominator is at `0x184C58A74`.
+
+### Run #9 — callback table false positive resolved as `.pdata`
+
+- Workflow：[Run 46217536330](https://github.com/eslaulau/FM27-Exporter/actions/runs/46217536330)，success；Artifact `15292951028`。
+- The one Ghidra DATA reference to `0x180128400` in the limited `-noanalysis` project points to a PE x64 `.pdata` `RUNTIME_FUNCTION` record: Begin RVA `0x128400`, End RVA `0x12AC2F`, UnwindInfo RVA `0x572DF50`.
+- `0x183ADEC90` is the static destructor/release helper for root path global `_DAT_185890D70`; it is not the XG validator callback descriptor.
+- Important boundary: Run #9 used `-noanalysis`; its single reference was not a full-module reference census.
+
+### Correct seven-feature mapping (replace previous draft labels)
+
+| Selector | Exact schema key | `XG_SHOT_DATA` field |
+|---:|---|---:|
+| 0 | `normalised_distance_to_goal` | `+0x18` |
+| 1 | `normalised_distance_to_closest_occluding_player` | `+0x1C` |
+| 2 | `normalised_players_between_shot_and_goal` | `+0x0C` |
+| 3 | `transformed_angle_from_shot_location_to_centre_of_goal` | `+0x10` |
+| 4 | `transformed_angle_from_player_facing_to_centre_of_goal` | `+0x14` |
+| 5 | `normalised_height_of_ball` | `+0x20` |
+| 6 | `fraction_of_goal_visible` | `+0x24` |
+
+Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is fraction of goal visible, not future-sample span. The feature builder sets `+0x24=1.0` on the no-obstruction/no-visibility-sample branch.
+
+### Run #10 — whole-module caller / raw-pointer scan
+
+- Workflow：[Run 46217917788](https://github.com/eslaulau/FM27-Exporter/actions/runs/46217917788)，success；Artifact `15293007073`，SHA-256 `9be7385f16cc2d4103a2b821a403e25b14f4af323b9e773bc5fecc16b63e9545`。
+- All 144,876 PE runtime functions were decoded; 0 oversized functions skipped.
+- Search for `0x128400`: direct CALL=0; instruction immediate/RIP-relative address ref=0; absolute VA qword=0; raw RVA DWORD matches=7.
+- One raw DWORD hit is the known `.pdata` runtime-function record. Six other DWORD hits are at `.text` raw offset `0x4DD5D67` and `.tls$` offsets `0x1794EB8D/0x1795F3A7/0x17965B65/0x179ABACD/0x179BAC7B`; these are not yet classified as pointers/callbacks.
+- Conclusion: no ordinary direct code reference found across all functions. Do not conclude that no caller exists; relative pointer tables or framework dispatch may still be involved.
+- Full report: [XG Validator Full Module Refs](FM27_27.1.1_XGValidatorFullModuleRefs_Run46217917788_20261129.md).
+
+### Current follow-ups
+
+- Run `46218244923`: repeats the full-module scan with raw-match byte context and runtime-function ownership classification.
+- Run `46218274914`: scans all accesses to `MATCH+0xA3A` and global XG registry `_DAT_18587E3E8`.
+- Run `46218328659`: decompiles generic configuration accessors used by validator (`0x12B6C0`, `0x12BC10`, `0x12AC30`, `0x127410`, `0x12B080`, `0x12B400`, `0x12B560`, `0x12BE60`) to track how `expected_goals/models` is retrieved and traversed.
+
+### Evidence boundary
+
+- Confirmed: XG evaluator maps contain selector bytes, float coefficient arrays, and output-scale/input-scale/bias parameters; the evaluator key comes from `MATCH+0xA3A`; all seven feature names and field mappings are exact.
+- Still unresolved: runtime value/writers of `MATCH+0xA3A`; the actual numeric coefficients and intercept/scale values; validator `param_1` identity vs `_DAT_18587E3E8`; full dispatch/callback source for `0x128400`; six model categories' exact data assignments.
+- Do not use `_DAT_18587E3F0` 27-slot table, `0x3ADF110` player-rating schema, or `0x4BFB570` match stats/player attributes as XG coefficients.
+- Tactical work remains complete-tactic integrated design and season-scale evaluation only; no isolated single-variable tests.
