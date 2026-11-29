@@ -3847,3 +3847,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - `0x18610A990` calls `0x180014220` when action selector is `'8'` before it builds the current XG object, then sets high action flags in `param_4+0x6D90` from current XG thresholds. The helper `0x180014220` reads prior context bits and returns an action/event code; it is now an explicit next target.
 - Follow-up pass added exact seeds `0x14220`, `0x15F3C0`, `0x169150`, and corrected `focusTargets` to include all six helper RVAs. Script commit `0c743b6e26854527b53aaa1d6d9583a454e63e4e`; workflow commit `8532efe9e34212b71a14e0b2689eff30863f701c`. Run #17 was superseded/cancelled by run #18; run `46234414817` (#18) is queued.
 - Next: inspect run #18 artifact; resolve `0x180014220` action-code output, timed event writer IDs, argument provenance for `0x1801691C0`, and its callback vtable slot. Official score/goal writer remains unproven. N1/N2/N8 tactical baseline unchanged.
+
+
+## 2026-11-29 — Accuracy correction: helper caller filter applied in Run 18, not Run 16
+
+- Review of the exact Run 16 script/artifact found that the six helper functions were indeed Ghidra seeds and Capstone `--target` entries, but the Ghidra `focusTargets` list still omitted them. Therefore Run 16's report must not claim that scanner-derived caller import for those six helpers was complete.
+- Corrected report `FM27_27.1.1_ShotOutcome_Run46233955013_20261129.md` to state this limitation explicitly.
+- The corrected `focusTargets` now includes all six helper RVAs, plus the next targets `0x14220`, `0x15F3C0`, and `0x169150`. Script commit `0c743b6e26854527b53aaa1d6d9583a454e63e4e`; workflow commit `8532efe9e34212b71a14e0b2689eff30863f701c`.
+- Run #18 (`46234414817`) is currently in progress and is the first pass with the corrected caller-import filter. Do not attribute its results to Run 16.
