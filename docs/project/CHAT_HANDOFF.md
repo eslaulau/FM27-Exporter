@@ -289,3 +289,14 @@
 - 本轮候选反编译没有确认 nested vector writer。0x1847AD440 等已确认是空间/phase consumers；0x1817D6260、0x18018C970 的 +0x200 命中是不同对象/不同字段。
 - 当前 active Run 46280162500：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46280162500)。workflow `.github/workflows/fm27-context-direction-vector-writer-trace.yml`，扫描 +0x153F8 pointer 与 nested +0x1A0/+0x200/+0x278/+0x27C，筛选 writers 并追 direct callers。
 - 下一步：先核验 Run 46280162500 的 candidate ranking、Ghidra decompilation 和 caller graph；只追对象身份闭合的写入者。禁止重复旧 offset sweep、709800/B9BE0 主体反编译。无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：nested context spatial reference initializer
+
+- 报告：[FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md](../reverse-engineering/FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md)。
+- Run 46280162500 / Artifact 15317389095 / SHA-256 `e86401a4eac4ce095982723cc15ac8d12a28028c56e7d9d47f98177976c7cb1f`；Run 46280772925 / Artifact 15317647388 / SHA-256 `c4dde05a13bae36b6e4a416e73e101ea61509e8a46d9c2384106b23f62859f8c`。
+- 0x184C045E0 分配 0x3B0 nested object，调用 0x184C04C20 初始化并写 context+0x153F8；0x184BFECC0 是释放路径。
+- 0x184C04C20 thunk target 0x1977A07B0 调用 0x184C04DA0(new+0x1A0)；0x184C038C0 thunk target 0x197798300 调用 0x184C039C0(nested+0x1A0) 处理版本化 stream。
+- +0x1A0/+0x200 很可能是 0x60 stride spatial reference records 的相邻槽位；0x1847AD440 按 0x60 stride 索引，0x1847BAC10 选择两槽计算方向。
+- 当前 active Run 46281074280：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281074280)。目标是 decompile 0x184C04DA0、0x184C04D60、0x184C039C0，明确记录构造和加载值来源。
+- 不重复全局 offset scan、709800/B9BE0 主体；不映射未证实的 UI PI/TI，不做胜率声明，不生成 FMF。
