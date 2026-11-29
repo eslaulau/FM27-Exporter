@@ -1,0 +1,48 @@
+# FM27 项目交接入口
+
+新会话/开发者先读本文件，再按链接进入详细报告。不要从头扫描仓库。
+
+## 唯一目标
+
+逆向 FM27 原生比赛引擎，找出阵型、角色/职责、PI、TI 对比赛行为和结果的真实影响，使用可重复实验研发高胜率战术。
+
+## 仓库职责
+
+- Exporter：引擎逆向、运行时 trace、数据导出、实验和统计验证。
+- [fm-ta](https://github.com/eslaulau/fm-ta)：战术参数目录、原生权限/编码、FMF 生成器。
+- 规范入口：[章程](PROJECT_CHARTER.md)、[架构](ARCHITECTURE.md)、[路线图](PROJECT_ROADMAP.md)、[证据标准](EVIDENCE_STANDARDS.md)、[实验标准](EXPERIMENT_STANDARDS.md)。
+
+## 当前基线与既有成果
+
+- 现有研究基线：FM27 27.1.1+2511875；每轮必须核对目标 DLL hash。
+- Run #32–34：角色/职责字段写入和 compact ID 转换。
+- Run #36：成功 Artifact 15304975261，Run36_FM27_TacticalTrace.zip；Run ID 46246494004。
+- 重点函数（复用现有报告和 Artifact，不做重复全量扫描）：
+  - 0x180103A10：角色/职责 compact field writer；
+  - 0x180104760 / 0x1801043B0：IP/OOP role-duty compact ID converter；
+  - 0x18003C720：多项 MATCH_PLAYER 参数向量刷新；
+  - 0x1848334D0：复杂概率/上下文参数写入；
+  - 0x1846E4740：team slot 参数调节；
+  - 0x18484D320 / 0x184969440：team slot role-duty assignment loops。
+
+## 当前未知项（优先级）
+
+1. PI：具体设置到 native 写入字段、消费者与条件分支的映射。
+2. TI：球队指令到 team/player context 的写入路径和真实消费者。
+3. 角色职责：compact ID 如何改变候选行为生成/评分，而不仅是进入 MATCH_PLAYER。
+4. 参数向量：MATCH_PLAYER+0x480 各索引、team coefficient 的来源及语义。
+5. 结果验证：将实际战术版本与比赛样本正确关联，避免回档重复样本和误归因。
+
+## 执行纪律
+
+- 先查已有报告、Artifacts、Ghidra 反编译和 xrefs，再决定是否需要新 trace。
+- 不重新扫描角色目录、PI/TI 菜单、权限、编码、compact ID 转换器或已覆盖函数。
+- 不将 accessor ID 当作 PI/TI ID；不把字段偏移直接命名成足球语义。
+- 每个结论标注 E0–E5；静态发现不能直接声称提高胜率。
+- 新实验记录 build/hash、输入配方、对照变量、存档/fixture、战术 hash、结果和限制。
+- 保留历史报告与失败/取消 run；不得把未完成 run 写成成功。
+- 只有用户明确要求时才生成/修改最终 FMF。
+
+## 下一项工作
+
+复用 Run #36 产物，围绕 PI/TI 的实际输入映射做窄范围研究；先定位写入端与消费者，再做单变量行为验证。详见 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md)。
