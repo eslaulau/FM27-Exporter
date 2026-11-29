@@ -906,3 +906,16 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46287888083：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287888083)。workflow `.github/workflows/fm27-role-selector-lookup-callers.yml` 导出 0x184F1A9FC 27-entry lookup table，并反编译 0x181BCA6D0 / 0x181BCE1A0 direct callers，寻找 11-byte input producer。
 - **下一步最高优先级：** 读取 lookup 27 项实际值；追两个 converter 的上游 caller，识别输入 11-byte array 的构造来源；将 selector dword 与已知 compact role/duty enum 对照；再解析 0x181C50090 的评分特征/参数和 option bit 对应的行为消费端。不要先猜 UI role/PI/TI 名称。
 - 无动态单变量 match intervention、无胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
+
+
+## 2026-11-30 最新：27-entry selector lookup 与 paired IP/OOP input record 已确认
+
+- 报告：`docs/reverse-engineering/FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md`。
+- Run 46287888083 success；Artifact 15320661757；SHA-256 `fd338450e54e7f94e250d9f5de7c9a846ce4166e63c19b30fefb2e283affbf5c`。
+- 0x184F1A9FC 的 27-entry dword lookup 已从 DLL 提取；signed input domain -15..+11，index=value+15。完整值表在 report。输出是 selector bitfield，不能直接命名为 UI role。
+- 0x180645370 处理 0x30-byte-stride source records；同一记录包含 IP 11-byte selector input at +0x10 和 OOP 11-byte input at +0x1B，分别调用 0x181BCA6D0(local,record+0x10,...) 和 0x181BCE1A0(local,record+0x1B)。这确认 IP/OOP selector arrays are paired within one source record。
+- 其他输入路径：0x1800975C0 选择候选 11-byte array 后调用 IP converter；0x181BCA2A0 manager initializer 调 converter；0x183C17190 从 manager tree 取 input；0x1802B1B00 经过 type/key-gated structured decode (0x1821493B0) 产生 11-byte local data，再传 IP converter。raw constants 0x74616354/0x636f6d70/0x70727479/0x4D644454 仍只记录数值，不先解读为文件格式标签；外层 container/caller 尚未闭合。
+- 0x1828B51C0 是 option scoring orchestrator：param_4 调 0x1828AB4C0，param_5 调 0x1828AB8B0；具体 scorer 0x181C50090 仍待解析。
+- 当前 active Run 46288363318：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288363318)。workflow `.github/workflows/fm27-role-option-scorer-parser.yml` 定向 decompile scorer、IP/OOP selectors、orchestrator 和 structured parser helper。
+- **下一步最高优先级：** 拆 0x181C50090 的评分特征/参数，理解 0x1828AB4C0/AB8B0 如何将 selector 转成具体 option bit；追 0x180645370 paired record 的外层 owner与 0x1802B1B00 parser caller；随后映射 enum/string/UI labels 和 behavior consumers。
+- 无具体 UI role/duty/PI/TI label mapping，无动态单变量 match intervention、无胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
