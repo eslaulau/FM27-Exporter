@@ -292,3 +292,21 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 2. 若 callee 没有这些字段的直接读写，排除该分支，转向已有的 `0x2AFB290` 位置应用路径及其真正 callers；不重复 Run #56/Run #8 已完成函数扫描。
 3. 并行对照 IL2CPP dump + fm-ta catalog，完成 managed PI/TI enum/serialization → IP/OOP phase record 的逐项映射；不把 evaluator index/context flags 当作 UI 指令 ID。
 4. 只有确认 candidate target 与 live XY/physics/Transform 的直接数据流后，才设计单变量动态行为实验；其后再连接 action scorer 和胜率验证。
+
+
+## 2026-11-29 本轮补充：Run #36 caller 上下文与 live-position field-xref 任务
+
+- 本轮开始时重新读取本文件、PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、CHAT_HANDOFF 和 target-cache 边界报告，按现有证据继续；未重复 Run #56 主体扫描。
+- 重新下载 Run #36 Artifact 15304975261，SHA-256 `0986700e0ac3d20ed2c9e75ab9b7e89a0b98b4fc5133cb348aff7943391f17a4`。在 `0x1842D3910` 的反编译中再次确认 callsite `0x1842D4C4C → 0x182AFB290`；该调用返回后，caller 在条件分支向 `+0x12F44` 的记录数组追加类型 `0x11` 的 0x14-byte 记录（数组计数 `+0x13E40`）。证据等级 E2：确认调用与 caller 后续记录写入的顺序/上下文；不能据此定义 callee 职责，亦不能声称它写 Transform。
+- Run #36 Artifact 没有 `0x182AFB290` 本体。旧 Artifact 也没有直接证明它读写 MATCH_PLAYER `+0x140/+0x144`、target cache `+0x1AA0..+0x1AAC` 或 movement record `+0x1BB0`。不得用函数名/调用者 label 猜测语义。
+- 更新 workflow `.github/workflows/fm27-target-cache-live-commit.yml`，commit `9302169190ce09cd0658c2997c31f8d722520976`：在五个函数的 Ghidra 定向反编译之外，新增 Capstone 窄字段引用扫描，目标偏移为 `0x140,0x144,0x1AA0,0x1AA4,0x1AA8,0x1AAC,0x1BB0,0x1C44,0x1C64,0x12E98,0x12E70`。重点找 current XY 的 WRITE sites，并依据寄存器基址/对象上下文区分 MATCH_PLAYER、team 与 match context。
+- 当前 GitHub 工具集未提供 workflow run 列表或 dispatch 查询；虽然 workflow 文件已提交，Actions run 和 Artifact 仍待实际核验。本轮不声称 workflow 已成功运行。
+- 本轮没有动态比赛实验、没有修改引擎代码、没有生成/修改用户 FMF；胜率因果仍未验证。
+
+### 下一轮最高优先级（更新）
+
+1. 核验 `fm27-target-cache-live-commit.yml` 的真实 Actions run / Artifact。读取 `0x182AFB290`、`0x182AFBD40` 等函数本体，并读取 11 个字段偏移的 xref 输出。
+2. 首先按 `MATCH_PLAYER+0x140/+0x144` 的真实 WRITE sites 反向追 caller；比较这些写入者与 `+0x1AA0` target cache、`+0x1BB0` movement record 的基址身份和调用上下文。只有直接数据流闭合才合并链路。
+3. 若 `0x182AFB290` 不读写这些字段，停止追该 branch，不因 caller label 或后续事件数组写入而推断。
+4. 并行继续 managed PI/TI enum/serialization → phase record 映射；现阶段具体 UI PI/TI 语义未完成，不得提前给战术指令效果结论。
+5. 只有行为链闭合后才设计单变量动态实验；胜率需 E5 独立样本验证。
