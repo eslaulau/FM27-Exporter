@@ -375,3 +375,13 @@
 - 其他 callers 包含 0x180C67B80、0x180E09020、0x180E0B620、0x180E0DFC0、0x1822B7830、0x1822BA360、0x1828188C0、0x1828C2280、0x1828C4D80、0x1828CCDF0、0x1918F2DE0；0x180C5CFF0 单独标记为 test/setup-oriented。
 - 当前 active Run 46282546960：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282546960)，有限反编译 0x181497AD0/AF0、0x180F3F7E0、0x180C08DD0、0x1800C62B0、0x1834C3E60 等 stream factory/wrapper，锁定 vtable slot +0x28 的实现；不做 offset scan。
 - 尚无 stream source → tactic UI 输入映射；无动态实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-29：stream wrapper vtable 已定位，待解 +0x28 目标
+
+- 新报告：[FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md)。
+- Run 46282546960 success / Artifact 15318582966 / SHA-256 `a568cd04dc73c797ef06e35490668bcf7920831ae090cbfc8dd1247a406ea277`；19 个函数全部成功反编译。
+- 0x180F3F7E0 thunk target 0x189EB8930 初始化 stream wrapper，写入 vtable `0x184C3FDC8`，并保存 wrapped stream pointer。
+- 0x181497AF0 使用该 wrapper 的 vtable slot +0x28 读取 1/2/4-byte header fields；0x184C039C0 使用同一 slot 传输空间记录字段。slot +0x28 是当前具体字节传输入口，但目标函数指针尚未解出。
+- 当前 active Run 46282925711：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282925711)，Ghidra script 读取 vtable 0x184C3FDC8 的多个 slot，优先解 +0x28 并反编译目标；不做 offset scan。
+- 不将 `mkp.` 推断为 tactic 文件；无 UI PI/TI mapping、无动态实验/胜率结论、无 FMF 修改。
