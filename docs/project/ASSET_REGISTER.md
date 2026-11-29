@@ -165,3 +165,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 
 
 | Match-driver parent tree and phase-gated sample consumer | [FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md](../reverse-engineering/FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md) | Run 46274820793 / Artifact 15315509048; parent edges for C5350 drivers; 184709800 phase-record bit0 selects downstream spatial/sample context |
+
+
+## 2026-11-29 — Sample-track updater / phase-gated producer follow-up
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Match-clock state and sample-track updater | [SampleTrackUpdaterAndClockContext](../reverse-engineering/FM27_27.1.1_SampleTrackUpdaterAndClockContext_Run46275545632_20261129.md) | Run 46275545632 / Artifact 15314929981; SHA-256 093c4d5fd0b88844c7c4d570a08e013249b9bd5abc3774b819a301db78b3ebad; D3650 match-level context, CE1B0 track-object history update, CD7D0 player writeback retained |
+| Phase-gated sample producer trace | [Workflow](../../.github/workflows/fm27-phase-sample-producer-trace.yml) | Workflow and forced Ghidra function-creation helper committed; Actions run/artifact pending |
