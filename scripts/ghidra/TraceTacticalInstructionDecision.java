@@ -235,7 +235,8 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
     }
 
     private void decompile(Function f, DecompInterface decomp, PrintWriter out, String label) {
-        out.println("\n// ===== "+f.getEntryPoint()+" "+label+
+        out.println("
+// ===== "+f.getEntryPoint()+" "+label+
             " BODY_BYTES="+f.getBody().getNumAddresses()+" =====");
         if (f.getBody().getNumAddresses()>MAX_DECOMPILE) {
             out.println("// SKIPPED_OVERSIZE");
@@ -325,7 +326,8 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
                 "\tBODY_BYTES="+f.getBody().getNumAddresses());
             dumpRefs(f,refs,callees);
             dumpIncoming(f,refs,callers);
-            asm.println("\n===== "+f.getEntryPoint()+" "+e.getValue()+" =====");
+            asm.println("
+===== "+f.getEntryPoint()+" "+e.getValue()+" =====");
             InstructionIterator it=currentProgram.getListing().getInstructions(f.getBody(),true);
             int n=0;
             while(it.hasNext()&&n<3000){Instruction ins=it.next();asm.println(ins.getAddress()+"\t"+ins);n++;}
@@ -344,7 +346,8 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
                 "\tRVA=0x"+Long.toHexString(rva)+
                 "\tBODY_BYTES="+f.getBody().getNumAddresses());
             dumpRefs(f,refs,new LinkedHashSet<Long>());
-            asm.println("\n===== "+f.getEntryPoint()+" "+f.getName()+" =====");
+            asm.println("
+===== "+f.getEntryPoint()+" "+f.getName()+" =====");
             InstructionIterator it=currentProgram.getListing().getInstructions(f.getBody(),true);
             int n=0;
             while(it.hasNext()&&n<1000){Instruction ins=it.next();asm.println(ins.getAddress()+"\t"+ins);n++;}
@@ -365,7 +368,10 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
             0x4c2fd10L,0x4862cb0L,0x4863c40L,0x4911c10L,0x2afb290L,
             0x47fa990L,0x4865900L,0x496f840L,0x4873400L,0x4874ac0L,0x492d060L,
             0x42d64e0L,0x42d64f0L,0x42d6500L,0x42d6510L,
-            0x4915090L,0x48921a0L,0x48050d0L,0x4782b90L,0x48a6e20L,\n            0x498c940L,0x498d300L,0x4943510L,0x49534d0L,0x4709800L,\n            0x4805260L,0x489dc80L,0x491fd30L,0x4c27980L,\n            0x42d6520L,0x4993230L,0x42d6530L,0x42d6540L,0x42d6550L,
+            0x4915090L,0x48921a0L,0x48050d0L,0x4782b90L,0x48a6e20L,
+            0x498c940L,0x498d300L,0x4943510L,0x49534d0L,0x4709800L,
+            0x4805260L,0x489dc80L,0x491fd30L,0x4c27980L,
+            0x42d6520L,0x4993230L,0x42d6530L,0x42d6540L,0x42d6550L,
             0x42d6560L,0x42d6570L,0x42d6580L,0x42d6590L};
         for(long targetRva:callerTargets) {
             Address target=currentProgram.getImageBase().add(targetRva);
@@ -390,7 +396,8 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
             Function caller=entry.getValue();
             summary.println("PRIORITIZED_INCOMING_CALLER\t"+caller.getEntryPoint()+
                 "\t"+caller.getName()+"\tbytes="+caller.getBody().getNumAddresses());
-            dec.println("\n// ===== PRIORITIZED_INCOMING_CALLER "+caller.getEntryPoint()+
+            dec.println("
+// ===== PRIORITIZED_INCOMING_CALLER "+caller.getEntryPoint()+
                 " "+caller.getName()+" =====");
             if(caller.getBody().getNumAddresses()<=MAX_DECOMPILE) {
                 DecompileResults result=decomp.decompileFunction(caller,decompileTimeout(caller),monitor);
@@ -401,12 +408,14 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
             callerCount++;
         }
         summary.println("PRIORITIZED_INCOMING_CALLERS_ANALYZED="+callerCount);
-        dec.println("\n// PRIORITIZED_INCOMING_CALLERS_ANALYZED="+callerCount);
+        dec.println("
+// PRIORITIZED_INCOMING_CALLERS_ANALYZED="+callerCount);
         summary.println("SEED_FUNCTIONS_ANALYZED="+count);
         summary.println("UNIQUE_DIRECT_CALLS_FOUND="+callees.size());
         summary.println("DIRECT_CALLEES_ANALYZED="+emitted);
         summary.println("KNOWN_INCOMING_CALLERS="+callers.size());
-        dec.println("\n// DIRECT_CALLEES_ANALYZED="+emitted);
+        dec.println("
+// DIRECT_CALLEES_ANALYZED="+emitted);
         decomp.dispose();
         summary.close();refs.close();asm.close();dec.close();
     }
