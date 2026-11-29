@@ -129,3 +129,11 @@
 - `0x18485B2B0`：状态/动作记录处理；`0x184862CB0`：时间窗/空间 gate。二者均非位置提交。
 - EFBC0 内部调用 `0x1800A8F70` 和 `0x1848B2CD0`，连接 tactic candidate gate 与 target-cache 计算。
 - Run 46266902145 查 indirect dispatch pointer refs；Run 46266986981 重跑 parent decomp（修复缺少 Java/ghidra 目录问题）。
+
+## 2026-11-29 最新：上游协调函数候选
+
+- Run 46266902145 Artifact 15312612542：`0x184865900` 直接调用 `0x18487FE80`、`0x18485B2B0`、`0x1848E7EF0`，成为多个 movement-output 分支共同上游候选（E2）。
+- `0x18485B2B0` 的其他 callers：`0x184856010`、`0x18487BFE0`、`0x18487F990`、`0x1849812D0`；`0x184862CB0` caller 为 `0x18485CA40`。
+- RVA_DWORD slots 不是已证实的函数指针表。
+- Run 46266986981 反编译失败原因为 workflow 重复 mkdir ghidra，已修复为 mkdir -p。
+- Run 46267413018 正在反编译 `0x184865900` 和 parent callers，且增加对 `0x184865900` 的上一层 caller 扫描。
