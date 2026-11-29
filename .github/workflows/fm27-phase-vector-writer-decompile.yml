@@ -1,4 +1,4 @@
-name: FM27 phase direction vector writer decompile (VA-corrected)
+name: FM27 phase direction vector writer decompile (VA-corrected, extraction-fixed)
 
 on:
   push:
@@ -48,8 +48,7 @@ jobs:
                       target.parent.mkdir(parents=True, exist_ok=True)
                       with z.open(item) as src, target.open("wb") as dst:
                           while chunk := src.read(1024 * 1024):
-                              while chunk := src.read(1024 * 1024):
-                                  dst.write(chunk)
+                              dst.write(chunk)
           PY
           test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
       - name: Prepare corrected VA seed list
