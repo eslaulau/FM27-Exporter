@@ -157,3 +157,11 @@
 - `0x180148310` 再按状态码/flags dispatch 到 `0x184865900` 或 `0x18485CA40`。
 - 当前状态机链：`184856010 → 184865900 → 18487FE80 → 1848EFBC0 → 1800A8F70 + 1848B2CD0`；返回码 2 时再走 `184856010 → 180148310 → 184865900/18485CA40`。
 - 下一步把 `0x184856010` 加入 direct-call target/seed，找到更上层 tick/update driver；并追踪返回码 2 与输出缓冲进入 movement/action consumer。
+
+
+## 2026-11-29 最新研发状态
+
+- 已将 phase snapshot → behavior dispatcher 链接入项目状态：`0x180148310` 根据 team `+0x718` 选择 IP `+0x1278` / OOP `+0x1350` snapshot，bit 0 控制 `0x184865900` / `0x18485CA40` 分支。
+- `0x184856010` 已确认是更高层 per-player behavior/action coordinator，并在两个直接调用点触发 `0x180148310`；它也多次调用 `0x184865900`。
+- 新 workflow Run 46268142526 当前正在定向反编译 `0x184856010` 的 direct callers；等待 Artifact 后确定 match tick/scheduler 上游。
+- 尚未证明 caller-owned action/movement output 写入 live XY、physics 或 Unity Transform；尚未完成每个 PI/TI enum 的原生行为映射；没有动态胜率实验结果。
