@@ -14,6 +14,9 @@
 - [证据标准 E0–E5](docs/project/EVIDENCE_STANDARDS.md)
 - [实验与统计标准](docs/project/EXPERIMENT_STANDARDS.md)
 - [当前项目状态](docs/project/PROJECT_STATUS.md)
+- [研究资产登记](docs/project/ASSET_REGISTER.md)
+- [实验记录模板](docs/project/EXPERIMENT_TEMPLATE.md)
+- [战术候选模板](docs/project/TACTIC_CANDIDATE_TEMPLATE.md)
 - [CHAT_HANDOFF 交接入口](docs/project/CHAT_HANDOFF.md)
 
 ## 研发闭环
