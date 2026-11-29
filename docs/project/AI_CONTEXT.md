@@ -439,3 +439,11 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 已将 `0x180148310` 加入 direct-call scanner target/seed，workflow commit `23c36f06dff19e75a911f1a757222d2e3b754c6e`；Run 46267855520 当前 in progress，Artifact 尚未生成。该 run 用于寻找 `0x180148310` 的直接调用者。
 - 下一步最高优先级：先核验 Run 46267855520；反编译它找到的 immediate caller，确认 `0x180148310` 是 match tick、phase scheduler 还是其他协调器；继续追 `0x184865900/0x18485CA40` 的输出到 movement/action consumer。并行映射 managed PI/TI enum/serialization 到 IP/OOP phase record。不得重扫 Run #56、Run #32–36 已完成函数或重新扫描全量固定偏移。
 - 本轮未做动态比赛实验、未修改引擎二进制、未生成/修改 FMF；没有胜率结论。
+
+
+### 2026-11-29 补充：bit-set 分支不是空 fallback
+
+- 复用 Run 46267413018 Artifact 中 `0x18485CA40` 的完整反编译（未启动重复扫描），并补充至 PhaseBehaviorDispatcher 报告第 5 节。
+- `0x18485CA40` 先复制 caller 提供的 0xD0-byte action/state record，再调用 `0x184862CB0`；按 team `+0x718` 选择 IP/OOP phase snapshot 并检查 bit 0。
+- 它结合 match clock `+0xA3A`、record code `param_7+0x2D`、时间/空间门槛和 player state `+0x1C64`；一个窄分支将 record code 改为 `0x68`，并把 current position `+0x140..+0x14C` 复制到 caller-owned record。另更新 context `+0x599/+0x58C`。
+- E3：bit-set branch 是独立的 action/state record processing 路径，不是空 fallback；但 code 0x68 的 UI 语义及 record 到 physics/Transform commit 尚未确认。
