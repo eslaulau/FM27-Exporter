@@ -216,3 +216,12 @@
 - +0x1A0/+0x200 很可能是 0x60 stride spatial reference records 的相邻槽位；0x1847AD440 与 0x1847BAC10 的消费路径支持此解释。精确布局等待 helper decompile。
 - 当前 active：[Run 46281074280](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281074280)，仅追 0x184C04DA0/0x184C04D60/0x184C039C0。
 - 尚未映射具体 PI/TI 或阵型/角色输入；无动态实验/胜率结论，无 FMF 修改。
+
+
+## 2026-11-29：Two fixed spatial reference records identified
+
+- 新报告：[FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md](FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md)。
+- Run 46281074280 / Artifact 15317727659 confirms two adjacent 0x60-byte records at nested context +0x1A0 and +0x200. 0x184C04DA0 zeroes their 0xC0-byte payload plus 0x10 bytes, then sets bounds/sentinel fields.
+- 0x184C039C0 processes the subobject through stream helpers 0x180182AB0 and 0x180182B50; values are still zero at constructor time, so actual nonzero source remains open.
+- 当前 active：[Run 46281472696](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281472696)，只反编译 stream 和 match setup helpers。
+- 尚未映射具体阵型/角色/PI/TI；无动态实验/胜率结论。
