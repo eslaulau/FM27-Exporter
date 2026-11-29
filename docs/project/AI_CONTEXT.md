@@ -598,10 +598,10 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 无动态比赛实验，无 FMF 修改或生成，无胜率结论。
 - 已同步更新 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF；新增报告。
 
-### 当前执行：Run 46270344994
+### Run 46270344994 已完成
 
 - Workflow commit：`d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`；[Run 46270344994](https://github.com/eslaulau/FM27-Exporter/actions/runs/46270344994)。
-- 本轮最后核验状态：`in_progress`；已成功触发（push event）。本次把 `0x1847C58C0`、`0x1848B2CD0`、`0x1848B68D0` 加入 direct-call target/seed 和 Ghidra decompile list。Artifact 尚未生成。
+- Run success；Artifact 15313513038，SHA-256 `3fed8abbe47249d50efcf563e7b60d4a93d42851c84d73c2d8737369084d2807`。新 caller、状态调度器和 target-cache 结果见本文件后续“最新增量”章节。当前活跃 run 已更新为 46273433077。
 
 ### 下一轮最高优先级
 
