@@ -1,0 +1,60 @@
+# 研究资产登记与复用索引
+
+本文件登记关键研究资产和入口，避免重复扫描。它不是对全部历史报告的逐项摘要；完整历史保留在 reverse-engineering 目录和 GitHub Actions Artifacts 中。
+
+## 1. 关键逆向报告
+
+| 主题 | 现有资产 | 复用方式 |
+|---|---|---|
+| 战术输入传播 | FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md | 先从已确认输入路径追踪具体消费者 |
+| 输入到行为 | FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md | 作为参数与行为连接点，不重复其已覆盖部分 |
+| 角色职责写入 | FM27_27.1.1_RoleDutyFieldWriters_Run32_20261129.md | 复用 writer 地址、字段偏移与调用点 |
+| 角色职责流水线 | FM27_27.1.1_RoleDutyAndParameterPipeline_Run34_20261129.md | 复用 IP/OOP compact ID 转换与字段写入结论 |
+| 角色职责 compact ID | FM27_27.1.1_RoleDutyCompactIds_20261128.tsv | 直接作为已有映射表，不重新提取 |
+| 行为候选与角色评分 | FM27_27.1.1_ActionContextRoleScoring_Run31_20261129.md | 继续研究角色如何改变候选生成/评分语义 |
+| 移动与空间链 | FM27_27.1.1_MovementActionChain_Run56_20261128.md | 复用已有候选移动/空间链，避免重扫 |
+| 射门决策 | FM27_27.1.1_ShotActionDecision_Run46234414817_20261129.md | 仅在连接战术输入和射门选择时继续 |
+| XG 数据链 | FM27_27.1.1_XGExpectedGoalsSchema_Run46216732243_20261129.md 等 | 作为结果/质量指标辅助，不取代胜率验证 |
+
+所有路径均位于 docs/reverse-engineering/。
+
+## 2. 已有运行时产物
+
+- Run #36：成功，Run ID 46246494004。
+- 运行名称：FM27 tactical input and match parameter trace。
+- 工作流文件路径：.github/workflows/fm27-shot-outcome-analysis.yml（文件名沿用历史命名，实际显示名称已改为 tactical input and match parameter trace）。
+- 触发 commit：5ec958a0f05085152b0e0322ab57b860b5137b6d。
+- Artifact：Run36_FM27_TacticalTrace.zip，Artifact ID 15304975261。
+- 目标包括 MATCH_PLAYER phase/vector refresh、probability parameter writer、team slot parameter modifier 和 role-duty assignment loops。
+- 后续分析必须先检查此 Artifact 中现有反编译、xref 和字段引用，再决定是否需要新的窄范围 trace。
+
+## 3. 已有参数/生成资产（归 fm-ta 管理）
+
+权威资料位于 [fm-ta](https://github.com/eslaulau/fm-ta)：
+- 总索引：00_资料总索引与检索规范.md
+- 原生权限：02_FM27原生权限规则/
+- 编码和导入：03_GEN1编码与导入规则/
+- 离线生成器与 catalog：04_离线原生FMF生成器/
+- 四后卫持续研发：tactic_development/FM27_EngineDividend_4Back/
+
+Exporter 不复制这些目录。引用其版本/commit，并把其参数定义作为输入映射的对照资料。
+
+## 4. Actions 工作流分组
+
+现有工作流按任务族组织，名称和触发方式均需保留审计：
+
+- 原生参数/角色：fm27-tactical-instruction-decision-trace.yml、fm27-role-duty-source-analysis.yml、fm27-parameter-source-analysis.yml。
+- 球员空间/移动：fm27-player-spatial-behavior-analysis.yml、fm27-player-spatial-history-dataflow.yml、fm27-movement-commit-analysis.yml、fm27-movement-handoff-analysis.yml、fm27-movement-record-analysis.yml。
+- 行为/动作候选：fm27-action-record-consumer-analysis.yml、fm27-ball-history-analysis.yml、fm27-ball-sample-result-analysis.yml。
+- 射门/XG：fm27-shot-outcome-analysis.yml、fm27-goal-shot-decision-analysis.yml 和 fm27-xg-* 工作流。
+- 数据导出：fm27-v1.5-cloud-export.yml。
+- CI/兼容性：fm27-exporter-pr-validation.yml、validate-local-exporter-v1.5.yml。
+
+工作流文件名不等于研究结论。改名或合并前必须检查 workflow id、workflow_dispatch 输入、脚本路径、artifact 名称、历史 run 链接和其他文件引用。
+
+## 5. 已知治理问题
+
+- FM27_Role_PI_Permissions.csv 当前为 0 字节且仓库代码搜索无引用；真正的权限资料在 fm-ta。本文件应仅作为兼容性来源指针，不再假装是权限表。
+- PROJECT_PROGRESS_LOG.md 与旧版 FM27_27.1.1_CHAT_HANDOFF_20261129.md 是历史连续记录；保留原文。日常交接使用 docs/project/CHAT_HANDOFF.md。
+- 旧工作流文件名与 display name 不完全一致；暂不移动/删除，待核实所有触发器和消费者后再迁移。
+- 任何旧 Artifact 的可用性和保留期限以 GitHub 实际状态为准；文档记录不代表永久保存承诺。
