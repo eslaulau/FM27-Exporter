@@ -75,3 +75,7 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Target cache / movement record 边界 | FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md | `0x182B05590` 将 `+0x1BB0` movement record 与 `+0x1AA0..+0x1AAC` target cache 分开复制；`0x182AFB290` callee 本体待定向反编译 |
 
 新增脚本：`scripts/ghidra/DecompileNativeFunctionSeeds.java`。新增工作流：`.github/workflows/fm27-target-cache-live-commit.yml`。
+
+| Target cache / live XY 字段引用 | FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md | Run #36 中 `0x1842D3910` 的 callsite 后续进入事件记录分支；workflow 新增 11 个关键偏移的窄 field-xref scan，Actions 待核验 |
+
+工作流最新更新 commit：`9302169190ce09cd0658c2997c31f8d722520976`。
