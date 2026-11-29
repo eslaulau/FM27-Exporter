@@ -70,3 +70,8 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 - PROJECT_PROGRESS_LOG.md 与旧版 FM27_27.1.1_CHAT_HANDOFF_20261129.md 是历史连续记录；保留原文。日常交接使用 docs/project/CHAT_HANDOFF.md。
 - 旧工作流文件名与 display name 不完全一致；暂不移动/删除，待核实所有触发器和消费者后再迁移。
 - 任何旧 Artifact 的可用性和保留期限以 GitHub 实际状态为准；文档记录不代表永久保存承诺。
+
+
+| Target cache / movement record 边界 | FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md | `0x182B05590` 将 `+0x1BB0` movement record 与 `+0x1AA0..+0x1AAC` target cache 分开复制；`0x182AFB290` callee 本体待定向反编译 |
+
+新增脚本：`scripts/ghidra/DecompileNativeFunctionSeeds.java`。新增工作流：`.github/workflows/fm27-target-cache-live-commit.yml`。
