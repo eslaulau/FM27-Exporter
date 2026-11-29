@@ -322,3 +322,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 扩展 workflow 第一次（run 46261483407）因 seed-list shell 续行错误将反斜线作为 Ghidra 参数而失败；field scan 已成功并上传 Artifact 15310277530。workflow 已修正为单行 seed list，commit `b35f3f751a5537a30ffbc79aadf210b304049fce`，Run 46261766193 当前执行中（已完成下载、Capstone scan，正在 Ghidra 定向反编译），结果未核验。
 - 本轮没有动态比赛实验、没有引擎代码修改、没有 FMF 修改/生成，也没有胜率结论。
 - 下一步：读取 Run 46261766193 的最终状态和 Artifact；优先分析 `0x184865900`、`0x1832240A0`、`0x1815B9410`、`0x1817D6260`、`0x1847E44C0`、`0x1828D1650`、`0x18481A6A0`。按对象基址区分初始化/栈/聚合结构；从真实 MATCH_PLAYER +0x140/+0x144 WRITE site 反向追 physics/Transform commit。
+
+### 2026-11-29 增量：Run 46261766193 闭合 movement record → target-cache 的同球员输入链
+
+- Run 46261766193 success；Artifact 15310602233，SHA-256 `a2fa4c3d76d2ac1aead184a407f0c8f578fa50024ba4513f0c0c39427bd4d0ae`；workflow commit `b35f3f751a5537a30ffbc79aadf210b304049fce`；game_plugin.dll SHA-256 `4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee`。
+- 扩展报告 `docs/reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md` 已新增第 6 节，完整记录 Run #3 反编译结果。
+- `0x184865900` 通过 `param_1[0x50/0x51]` 读取同一对象 `+0x140/+0x144`，通过 `param_1[0x6a8..0x6ab]` 更新同一对象 `+0x1AA0..+0x1AAC` target cache；是复杂 per-player target/spatial candidate 计算函数（E3），不是 live XY commit。其部分分支还把 related-player `+0x1BB0` 地址传给 `0x1848B2CD0`。
+- `0x1832240A0` 的同球员输入链已确认：遍历符合状态的 player pointer `lVar19`，调用 `0x1848B2CD0` 时将同一球员 `lVar19+0x1BB0` 作为参数传入；返回 16-byte 向量写回同一球员 `lVar19+0x1AA0`，并设置 `+0x23E1=1`；之后以 target-cache 距离选择球员并更新 match context `+0x12E98/+0x12E70`。证据等级 E3：same-player movement record → target-cache calculation → match-level selection/output。仍不证明物理/Transform commit。
+- `0x1828D1650` 确认写入 player-like 对象 `+0x1BB0..+0x1BBC`，设置 `+0x1C64=0x5858`，随后立即调用 `0x180045AC0`。这已成为当前最高优先级 immediate consumer。
+- `0x1815B9410` 的 +0x140/+0x144 清零引用属于大型初始化/管理路径候选；`0x1817D6260` 是 0x280 对象构造工厂，均不作为 MATCH_PLAYER live XY writer。
+- 新增 workflow seed `0x180045AC0`，commit `81cb4d71625b938b86e718281e4ab9b2db9fc0e0`，Run 46262462851 已完成 Capstone scan，当前正在 Ghidra 定向反编译；状态尚未核验完成。
+- 本轮没有动态比赛实验、没有引擎代码修改、没有 FMF 修改/生成、没有胜率结论。
+- 下一步：读取 Run 46262462851 Artifact，确认 `0x180045AC0` 是否读取 `+0x1BB0` / `+0x1C64` 并进入 action execution/physics/Transform；若没有，继续沿其实际 callees 和对象指针追踪。
