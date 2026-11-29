@@ -4246,3 +4246,21 @@ undefined
 - `0x1842D3910 → 0x1842D7AC0` @ `0x1842D558F`。
 - `0x180096270 → 0x180096E00` @ `0x180096520`。
 - 四条 player-update branches 汇入 `0x184856010)，仍需区分不同上下文，不做动态路径合并。
+
+
+### 2026-11-29：Run 46268837005 — movement-record near consumers / phase spatial assignment
+
+- Run success；Artifact 15312848841，Artifact ZIP SHA-256 `546ffeb17730d84b4b0961382c61903da3783c2445567c59d392b3b6dfa99232`。
+- Capstone direct-call graph 有 869 条边；`0x18483B820` 与 `0x18483CDD0` 的 direct callers 均包括 `0x180096E00`、`0x1842D7AC0)、`0x18483A490`。说明多个 player-update branch 共用这两个 near helpers。
+- `0x18483B820` 读取 player-like `+0x1C64)、`+0x1BB8)、current XY `+0x140/+0x144)，维护 `+0x20D0/+0x20D8) related-object list，并按 phase/time/space 条件分支；没有证明它写 live XY。
+- `0x18483CDD0` 根据 team `+0x718) 选择 related player IP `+0x1278) / OOP `+0x1350) snapshot，消费 masks `0x1C/0x10/0x7C/0x60/0x248/0x124/0x6490/0x11248)；使用 `0x1848B68D0` candidate position、related player `+0x1BB0/+0x1BB4)、current XY，部分路径调用 `0x1848B2CD0)，并更新 related context `+0x670) 与 player flags `+0x23E0/+0x23E1)。
+- E3：IP/OOP tactical phase state 已被证明进入 spatial relationship/assignment decision；UI 名称、具体语义和到 live movement/physics/Transform commit 未确认。
+- `0x184709800` 的 direct callers 非常多，且传入对象子区与上下文不同；暂列 shared sample/position processing helper，不统一认作 movement integrator。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md`。
+- 本轮没有动态比赛实验、没有 FMF 修改/生成，没有胜率结论。
+
+### 2026-11-29：Run 46269159762 — focused parent/consumer follow-up
+
+- workflow commit `b8000bb7566f28f054dd919ac88f5891481e29c2`；Run 46269159762 在本轮结束时 in progress。
+- 新 target/caller seeds：`0x18003FEF0`、`0x18483B820`、`0x18483CDD0`、`0x184709800`；Ghidra targets 同步包含三个 helper 与 outer caller。
+- 下一轮先检查 run/artifact，不要重跑 Run 46268837005；优先追 `+0x670/+0x23E0/+0x23E1) 的下游消费者及 B68D0/B2CD0 的返回值流向。
