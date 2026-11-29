@@ -488,3 +488,11 @@
 - Parallel role suitability Run 46289445355 success; report `FM27_27.1.1_SuitabilityProfileProducerTrace_Run46289445355_20261130.md`; +0x340 implementation and profile byte producer unresolved.
 - Next highest priority: trace the 9 callers of `0x182B57BA0` and exact object/record ownership, then verify helper outputs into known phase snapshot/role-duty carriers. Do not repeat completed table extraction, catalog comparison, or scorer decompilation.
 - No dynamic match experiment, no win-rate claim, no FMF changes.
+
+
+## 2026-11-30 接续补充：profile caller 复核与新 PI/TI caller trace
+
+- Run 46290018548 success，Artifact 15321881399；报告 `FM27_27.1.1_SuitabilityProfileCallerOwnership_Run46290018548_20261130.md`。六个 `0x1816A6BF0` callers 已 decompile，但只确认它们是 scorer consumers，未找到 virtual +0x340 实现或 15-byte profile writer。profile 任务降为次级。
+- PI/TI 主线：Run 46289739916 已精确对照 33-entry/17-entry lookup 与 fm-ta catalog，报告 `FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md`。
+- Run 46290582738 已排队，workflow commit `e0f74111c2c7605787dec827f10c6e0b97702413`。Targets include all nine direct callers of `0x182B57BA0`, `0x181AA0AE0/0x181AA0C00`, `0x18484D320`, `0x184969440`, `0x180069A30`, `0x180103A10`。
+- Next: read Run46290582738 artifact; identify 0x48-stride record source, team +0xE0 bitset consumer, four IP/OOP helper write targets, and exact object continuity to team slots/phase records. No repeat of table extraction/catalog mapping.
