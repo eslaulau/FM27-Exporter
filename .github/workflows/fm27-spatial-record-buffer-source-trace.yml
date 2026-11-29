@@ -1,0 +1,103 @@
+name: FM27 spatial record buffer source trace
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-spatial-record-buffer-source-trace.yml"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeeds.java"
+      - "scripts/ghidra/DumpVtableSlotsAndDecompile.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-spatial-record-buffer-source-trace
+  cancel-in-progress: true
+
+jobs:
+  trace-buffer-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Find direct callers of the binary-buffer loader
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/spatial-record-buffer-source/callgraph \
+            --target 0x1807E67C0 --seed-target 0x1807E67C0 \
+            --max-caller-seeds 20
+      - name: Decompile buffer owners and underlying stream vtable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra-project-buffer-source ghidra analysis/spatial-record-buffer-source
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
+            curl --fail --location --retry 4 --retry-all-errors \
+              "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+              --output ghidra.zip
+            unzip -q ghidra.zip -d ghidra
+            GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          fi
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-buffer-source" FM27SpatialRecordBufferSource \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeeds.java \
+              "$PWD/analysis/spatial-record-buffer-source/native-function-decompilations.txt" \
+              0x1807E67C0 0x184C03540 0x184C039C0 0x181497AF0 \
+              $(cat analysis/spatial-record-buffer-source/callgraph/movement-output-caller-seeds.txt | tr '\n' ' ') \
+            -postScript DumpVtableSlotsAndDecompile.java \
+              "$PWD/analysis/spatial-record-buffer-source/underlying-vtable-targets.txt" \
+              0x184CA69A8 0x8 0x10 0x18 0x20 0x28 \
+              > analysis/spatial-record-buffer-source/ghidra-console.log 2>&1
+          test -s analysis/spatial-record-buffer-source/native-function-decompilations.txt
+          test -s analysis/spatial-record-buffer-source/underlying-vtable-targets.txt
+          grep -E "DECOMPILED|VTABLE_SLOT|DECOMPILED_VTABLE_TARGET|DECOMPILE_FAILED|FUNCTION_NOT_FOUND_AFTER_CREATE" \
+            analysis/spatial-record-buffer-source/ghidra-console.log
+      - name: Upload buffer source trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Spatial-Record-Buffer-Source-Trace
+          path: analysis/spatial-record-buffer-source/
+          if-no-files-found: warn
+          retention-days: 14
