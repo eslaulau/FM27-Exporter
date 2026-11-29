@@ -4062,12 +4062,22 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Run #23/#26 已确认 candidate context `+0x540`、count `+0x548`、stride `0xD0`、action code `+0xB4`、score `+0x9C`；初始化 `0x184C331D0`、scorer `0x18474D290`、dispatcher `0x180007760`、spatial coordinator `0x184731980` 及 producer `0x18473A8E0/0x1847A3040`。后续只连接战术输入，不重扫这条候选链。
 - 用户 2026-11-29 再次明确：以原生引擎证据从零研发新的四后卫战术；旧 N1/N2/N8 不再作为基线，不继承、不修补、不升级；证据闭环前不修改/生成最终 FMF。
 
-### 下一步
-1. 以 MATCH_PLAYER 对象身份和指针为锚点，追 `0xF8050` 初始化、`0x185090` 刷新/复制、`0x3C720` evaluator 的同一对象及源对象；不重复 Run #5 固定偏移扫描。
-2. 对照 fm-ta catalog、角色/职责权限/编码和 IL2CPP tactic bridge，确认具体 UI/managed PI/TI/role-duty 输入如何进入参数向量、phase record、team context 和 action candidate producer/scorer。
-3. 复用 Run #23/#26 候选链与 Run #32–36 字段证据，选择最短可证伪输入→行为链，再设计单变量验证。
+### 下一步（本轮重新核对后调整优先级）
+1. 主线从 Run 46228652662 继续：对照 IL2CPP dump + fm-ta catalog 解出 managed PI/TI enum/serialization，映射到 IP/OOP phase record（+0x1278/+0x1350）和 raw tactic words（+0x12B8/+0x1390）。
+2. 追 `0xA8F70` 的 attacking candidate flags 到 immediate consumer/accepted position/action record；优先 inside-forward/wide-forward/forward-run 与 pass/shot-related branches，复用 `0xA77D0/0xA79A0/0xA7D20/0xA8080` 已有结论，不重扫原函数。
+3. 将已确认 PI/role gates 连接到 Run #23/#26 的 candidate scorer/dispatcher 和 movement/shot-quality pipeline；随后识别实际 team instruction fields 及其 attacking consumers。
+4. MATCH_PLAYER `+0x480` 参数向量和 TEAM coefficient source 保留为并行子线；不重复 Run #5 固定偏移全量扫描，只有对象身份追踪的新证据才继续。
 
 ### 补充：Run #12 参数偏移扫描的对象身份误报
 
 从 Run #12 Artifact 的 match-player-field-xrefs-ghidra.tsv 复核到 RVA 0x4C1A450 对 +0x480/+0x4A0/+0x4C0 有写访问。检查同 Artifact 的完整反编译后，确认 VA 0x184C1A450 的 param_1 是大型聚合容器结构，连续包含多个三指针子容器；+0x480 对应 param_1[0x90]，不是 MATCH_PLAYER 参数向量。
 这再次证明：偏移命中和 MATCH_PLAYER_FIELD 标签不能替代对象身份验证。不得据此把 0x184C1A450 认作 MATCH_PLAYER writer；后续应追真实 MATCH_PLAYER 指针及其源对象。
+### 2026-11-29 补充：战术输入主线重新锁定
+
+- 重新完整核对 [TacticalInputPropagation Run 46227159290](FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md) 与 [TacticalInputToBehavior Run 46228652662](FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md)。两份报告已有 tactic loaders → 0x103A10 IP/OOP snapshots → 0x72B20 phase/slot refresh → 0x3793740 PI manager → 0xA8F70 role/PI aggregator → 0xA77D0/0xA79A0/0xA7D20/0xA8080 phase/role/space gates 的证据。
+- IP record 为 MATCH_PLAYER +0x1278、raw tactic word +0x12B8、role/duty compact +0x22D8/+0x22DC；OOP record 为 +0x1350、raw word +0x1390、role/duty compact +0x22E0/+0x22E4。两阶段必须分开处理。
+- 0xA8F70 读取当前 phase record，调用 0x4813B90 common validator，使用 mask 0x111248/0x208924；具体 UI bit mapping 和 accepted candidate 的 downstream consumer 尚未闭合。
+- 0xA77D0/0xA79A0/0xA7D20/0xA8080 已确认 PI/role/space gates；PI bit 0x10 只在已验证分支对应 Take Fewer Risks=4，不可推广为全局映射。
+- TacticalInputPropagation 报告的 workflow failure 是 post-analysis 文件名 mismatch，Artifact 有效；TacticalInputToBehavior workflow 和 Artifact 成功。两者都不要重复同一 30-seed trace。
+- 报告中旧的 N1 active parent / N2 successor 建议被用户 2026-11-29 新方向覆盖。fm-ta 的 TACTIC_INSTRUCTION_DECISION_LEDGER.md 顶部已添加 supersession notice：历史版本仅作历史数据，不再作为当前父版/设计基线。
+- 本轮未启动新的 Ghidra 扫描、未改引擎代码、未生成/修改 FMF；更新了 AI_CONTEXT、PROJECT_STATUS、PROJECT_ROADMAP、CHAT_HANDOFF、ASSET_REGISTER、逆向索引和 fm-ta 历史账本说明。
