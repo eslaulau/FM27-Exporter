@@ -134,3 +134,8 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Match update orchestrator above player behavior loop | [FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md](../reverse-engineering/FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md) | Run 46269159762 Artifact 15313476742; ZIP SHA-256 `9671615aec45a01bdadc5b2ad9d05005e3966e4c03951d39bf48731465b6e035`; `0x1847D6F60 → 0x18003FEF0 → 0x18483A490); outer caller of `0x1847D6F60` still unknown |
 
 | Match update orchestrator parent trace | Workflow commit `7ee953d7ed370cab947d20fe43cf48e90bcdb41f` | Adds `0x1847D6F60` as direct-call target/seed and decompilation target; Actions run pending at last check |
+
+
+| Match update upper node and spatial consumers | [FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md](../reverse-engineering/FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md) | Run 46269675716 Artifact 15313242806; ZIP SHA-256 `6958c0152b95e585be234398abf9aa59b0916144a21262531d6f87d0813c9658`; chain `0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`; top-level status unproven |
+
+| Match update upper-node / spatial-helper follow-up | Workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`; Run 46270344994 | Active; targets `0x1847C58C0`, `0x1848B2CD0`, `0x1848B68D0) |
