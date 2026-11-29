@@ -98,7 +98,12 @@ jobs:
             --target 0x47C82C0:MATCH_BALL_SAMPLE_CURSOR_ADVANCER \
             --target 0xBC560:PLAYER_ROLE_DIRECTION_SEARCH_CALLER_ORCHESTRATOR \
             --target 0x485CA40:CANDIDATE_ACTION_PIPELINE_UPSTREAM \
-            --target 0x4862CB0:CANDIDATE_TO_ACTION_OUTPUT_PIPELINE
+            --target 0x4862CB0:CANDIDATE_TO_ACTION_OUTPUT_PIPELINE \
+            --target 0x4850710:PLAYER_MOVEMENT_ACTION_TABLE_ORCHESTRATOR \
+            --target 0x11D910:PLAYER_ACTION_RECORD_APPLIER \
+            --target 0x85E350:PLAYER_ACTION_TABLE_POSTPROCESSOR \
+            --target 0xA32E0:PLAYER_ACTION_TABLE_ROW_FINALIZER \
+            --target 0x4814870:ADVANCED_CENTRE_BACK_PRESSING_CANDIDATE_GATE
           cat analysis/position-commit/native-target-call-summary.json
       - name: Set up Java 21
         uses: actions/setup-java@v4

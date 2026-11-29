@@ -80,6 +80,20 @@ jobs:
             --term "goalkeeper_save" \
             --term "goal_line" \
             --term "shot_result"
+            --term "GOAL_SCORED" \
+            --term "GOAL_EVENT" \
+            --term "MATCH_GOAL" \
+            --term "SCORE_CHANGE" \
+            --term "SCORE_UPDATE" \
+            --term "GOAL_LINE_CROSSING" \
+            --term "GOALKEEPER_SAVE" \
+            --term "GOALKEEPER_CONTACT" \
+            --term "BALL_CONTACT" \
+            --term "BALL_COLLISION" \
+            --term "CROSSBAR" \
+            --term "GOALPOST" \
+            --term "NET_CONTACT" \
+            --term "MATCH_EVENT_GOAL"
           cat analysis/native-ball-strings/native-engine-string-summary.json
           cat analysis/native-ball-strings/native-engine-string-xrefs.tsv
       - name: Set up Java 21

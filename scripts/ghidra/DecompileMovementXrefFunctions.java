@@ -56,7 +56,12 @@ public class DecompileMovementXrefFunctions extends GhidraScript {
             s.contains("BALL_SAMPLE_TIME_AVAILABILITY_GATE") ||
             s.contains("BALL_SAMPLE_TO_PLAYER_DISTANCE_RESOLVER") ||
             s.contains("MATCH_BALL_TIME_INTERPOLATED_SAMPLE_READER") ||
-            s.contains("MATCH_BALL_SAMPLE_CURSOR_ADVANCER")) return -36;
+            s.contains("MATCH_BALL_SAMPLE_CURSOR_ADVANCER") ||
+            s.contains("PLAYER_MOVEMENT_ACTION_TABLE_ORCHESTRATOR") ||
+            s.contains("PLAYER_ACTION_RECORD_APPLIER") ||
+            s.contains("PLAYER_ACTION_TABLE_POSTPROCESSOR") ||
+            s.contains("PLAYER_ACTION_TABLE_ROW_FINALIZER") ||
+            s.contains("ADVANCED_CENTRE_BACK_PRESSING_CANDIDATE_GATE")) return -37;
         if (s.contains("PLAYER_POSITION_SAMPLE_OUTPUT_BRANCH") ||
             s.contains("PLAYER_TIME_POSITION_SAMPLE_COMPONENT_WRITER") ||
             s.contains("PLAYER_SAMPLE_RING_STORAGE_ALLOCATOR") ||

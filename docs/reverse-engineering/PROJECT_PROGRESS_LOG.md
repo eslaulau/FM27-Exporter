@@ -2613,3 +2613,32 @@ Run `46206989914`（Player Spatial Behavior, Artifact `15288012099`）和其字�
 `0x4863C40` 由 `0x4862CB0` 的 pipeline 调用，且在 `.xcode` 静态表 `0x1825D158` 有 `MOVEMENT_DECISION_ACTION_OUTPUT_DISPATCHER` 函数指针。其解码签名接收 player、ball/sample context 和多个输出缓冲区；它会调用 `0x4911C10`（动作输出构造）与 `0x4915090`（候选验收），向 `param_7` 结构写四浮点位置/向量、flag、tick/状态信息，并根据 MATCH_BALL 的未来样本进行额外分支。但仍未证明这个结构最终提交到 MATCH_PLAYER 当前坐标 `+0x140/+0x144` 或缓存 `+0x150..+0x15F`。
 
 下一轮优先反编译 `0xA79A0`、`0xA8F70`、`0x48B68D0`，把每个 compact ID 比较条件映射到返回位/输出字段；同时沿函数表 `0x1825D158` 查 `0x4863C40` 间接调用者和 `param_7` 接收者，闭合动作到位置提交。
+
+
+## 2026-11-29 — 角色/职责开始改变候选位移数值；动作记录应用链的新入口
+
+`0x48B68D0` 是由 `0x4850710`、`0x4856010`、`0x4911C10`、`0x497C730`、`0x4864AB0`、`0x48EFBC0` 等多个阶段直接调用的 directional spatial candidate builder。其 `param_1+0x22D0` 战术角色/职责上下文包含 IP role ID (+8) 与 duty ID (+0xC)，OOP role ID 从 `+0x22E0` 区域传入；具体条件会调整候选方向位移幅度或改变候选门控。
+
+### 已解出的数值分支（单位尚未映射）
+
+- IP BallPlayingGoalkeeper `role=0x10`：候选点与当前参考点的平面距离先减 `10.973`；此角色分支把该偏移常数改为 `5.4864`。同一角色还进入专门的 phase/side/目标高度相关缩放分支，并应用独立全局乘数 `UNK_184F945F0`。
+- IP duty Attack `0x5F` 与 IP role BallPlayingGoalkeeper `0x10` 共用特殊候选评分/位移缩放路径；其他角色/职责调用 `0x8CEAC0` 校验后选取基础系数。
+- IP duty Support `0x5E` 在普通职责路径中选择另一项全局系数（`UNK_184E51DC0` 的索引 1 vs 0）。
+- OOP Sweeper Keeper `0x35`、Line Keeper `0x36` 在其门将候选路径中分别乘以 `UNK_184F81C90`、`UNK_184F84EEC`；这会进入方向 LUT 取样的位移幅度。
+- IP NoNonsenseGoalkeeper `0x31` 在同一大函数的另一段候选修正中使用专属乘数 `UNK_184F84EEC`。
+- IP AdvancedCentreBack `0x12` 在 phase PI mask `0x10` 条件满足时调用 `0x4814870`；该 helper 若返回 true，候选路径即被跳过。
+- IP WideCentreBack `0x2F` 在一个匹配状态/PI/上下文条件组合的候选拒绝表达式中作为例外值；本轮已将 `0x4814870` 加入反编译种子，并会对 `0x2F` 的完整条件继续还原。
+
+这些是原生代码中实际的数值系数/分支，不是根据角色名推断的足球行为。系数的游戏空间单位、全局常数数值，以及每个候选向量最终如何转换为玩家位置还未完全映射，因此不能现在就把它们当作战术排名结论。
+
+### 动作输出进入球员对象的下一段
+
+`0x4850710` 遍历 match player slot，按 `slot = side + phase*0x1A` 定位动作表记录；先调用 `0x4856010` 生成该球员行为/候选结果，再做全局后处理 `0x85E350`。每个表槽以 `0xD0` 字节为 stride，结果随后被复制到 `MATCH_PLAYER+0x1D50`（`memcpy` 长度 `0xD0`），并调用 `0x11D910(player, match_context, tactic_context, action_record)`。这已经把“生成动作记录”推进到“将动作记录应用到球员状态”的明确候选入口。
+
+`0x11D910` 是否把该记录写入 `MATCH_PLAYER+0x140/+0x144` 当前坐标，写入 `+0x150..+0x15F` 缓存，还是转交给 Unity/其他运动子系统，仍未证明。已将 `0x11D910`、`0x85E350`、`0xA32E0` 和 `0x4850710` 加入下一轮 caller/decompile targets。
+
+### 球碰撞/比赛结果线
+
+`0x47BC8A0`（MATCH_BALL sample contact/collision preprocessor）对球时间样本执行逐步位置/速度更新。它读取 world `+0x11ED0` 的碰撞几何记录（stride `0x60`），对法线点积/负向穿入条件进行纠正，按碰撞记录类型调用 `0xD6FE0` / `0xD77F0`，并通过 `0x28BD0` 等几何辅助对新位置/速度作修正。可确认这是 MATCH_BALL 时间样本的环境几何接触/碰撞响应；当前未证明这些碰撞记录包括球员/门将，也未确认 goal-line crossing 或进球比分判定。
+
+原生字符串扫描以前的 `goalkeeper_save`、`goal_line`、`shot_result` 未发现代码引用。新一轮额外扫描明确加入 `GOAL_SCORED/GOAL_EVENT/MATCH_GOAL/SCORE_CHANGE/SCORE_UPDATE/GOALKEEPER_SAVE/GOALKEEPER_CONTACT/BALL_CONTACT/BALL_COLLISION/CROSSBAR/GOALPOST/NET_CONTACT` 等精确键，作为查找线索而非预设语义。
