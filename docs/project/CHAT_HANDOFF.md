@@ -83,3 +83,12 @@
 - `0x184865900` 是优先新目标：同一 RSI 基址读取 `+0x140/+0x144`、写 `+0x1AA0/+0x1AA4`。还未反编译定性。
 - Run 46261766193 扩展反编译 workflow 已修正 shell seed 参数并在运行；前一次失败原因为反斜线作为额外 Ghidra 参数传入，field scan 本身成功。
 - 下一步先读取扩展 Artifact，定性 `0x184865900`、`0x1832240A0` 和 `+0x1BB0` writer；只认对象身份与直接数据流证据。
+
+## 最新增量：Run 46261766193 已确认 same-player movement record → target cache
+
+- Run 46261766193 success，Artifact 15310602233，SHA-256 `a2fa4c3d76d2ac1aead184a407f0c8f578fa50024ba4513f0c0c39427bd4d0ae`。
+- 新报告第 6 节：[Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md)。
+- `0x1832240A0` 对当前球员 `lVar19` 调用 `0x1848B2CD0`，将同一球员 `lVar19+0x1BB0` 作为输入参数，返回向量写回同一球员 `lVar19+0x1AA0`，并设置 `+0x23E1=1`；之后以目标距离更新 match-context selected-player pointers `+0x12E98/+0x12E70`。E3。
+- `0x184865900` 也在同一 player-like 对象上读 `+0x140/+0x144`、写 `+0x1AA0..+0x1AAC`，是复杂 per-player target/spatial candidate function。
+- `0x1828D1650` 写 movement record `+0x1BB0..+0x1BBC`、设 `+0x1C64=0x5858`，随后调用 `0x180045AC0`。这就是当前下一项 immediate consumer。
+- Run 46262462851 已加入 `0x180045AC0` 的 Ghidra 定点反编译，状态执行中。不要把目前的 E3 输入关系误写成 Transform/physics commit。
