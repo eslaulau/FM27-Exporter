@@ -3698,3 +3698,12 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - N2 design audit updated in `eslaulau/fm-ta` commit `201fc11251631b6a77adf14f9b6c591c7c4323b9`.
 - Active baseline correction remains: N1 (4-1-2-3) is the D5 parent/current baseline; N8 is historical/archived. N2 is the next complete integrated candidate derived from N1. No single-variable A/B work is authorized.
 - Next narrow research step: trace accepted candidate records through `0x48A8440` / `0x4856010`, `0x4911C10`, and `0x4863C40` into pass/shot candidate selection. No XG registry reruns or broad scans.
+
+## 2026-11-29 — Tactical instruction / player instruction / role decision trace started
+
+- Position/action follow-up [Run 46226238510](https://github.com/eslaulau/FM27-Exporter/actions/runs/46226238510) completed successfully; artifact `15295787872`, SHA-256 `3c2e598948a8cc326024a43c2b1b91dc02851b2dddedf6d55fa5d54d77a08832`.
+- Review of its xrefs shows the newly targeted movement helpers remain embedded in ball-time/sample, player-distance and phase/context evaluation paths. The artifact does **not** establish that these helpers select passes or shots, nor does it map a specific PI/TI to a resulting action. Do not keep extending this branch under pass/shot labels without new evidence.
+- Mainline is now redirected to tactical-input data flow: tactic loading → role/duty and player-instruction state propagation → native PI/role/duty behavior gates → candidate/action consumers. Existing verified native seeds include `0x103A10`, `0x72B20`, `0x1028A40`, `0x4BF67E0`, `0x104760`, `0x1043B0`, `0x4813B90`, `0xA8F70`, `0xA77D0`, `0xA7D20`, `0xA82F0`, `0xA8080`, `0x48B68D0`, and `0x492A2B0`.
+- Added focused Ghidra script `scripts/ghidra/TraceTacticalInstructionDecision.java` and workflow `.github/workflows/fm27-tactical-instruction-decision-trace.yml`. The run after the artifact filename correction is [46227159290](https://github.com/eslaulau/FM27-Exporter/actions/runs/46227159290); it is in progress at this checkpoint.
+- This pass is intended to close which loaded tactical fields and PI/role/duty flags reach the native behavior gates. It is not yet a tactical performance claim. After the artifact is inspected, only the instruction branches with a traceable effect on attacking movement, passing, dribbling, shot creation or shot quality will remain in scope.
+- Current tactical artifact remains N2, built from active parent N1; no replacement tactic or unverified performance claim is introduced by this reverse-engineering pass.
