@@ -19,6 +19,7 @@
 | 参数向量与 slot modifier | FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md | index→MATCH_PLAYER 字段、slot modifier bit→字段改动 |
 | Tactical input → behavior gates | FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md、FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md | IP/OOP phase record、PI manager、role/PI candidate aggregator 和 phase/space gates |
 | PI/role gate → candidate position | FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md | 0xA8F70 输出 flag 经 0x48B68D0 转为 candidate position offset |
+| Candidate position → target cache | FM27_27.1.1_CandidatePositionToTargetCache_Run56_20261129.md | 0x48B2CD0 写 MATCH_PLAYER+0x1AA0..+0x1AAF；match-level selection、direction 与 PI/spatial consumers |
 | 角色职责 | FM27_27.1.1_RoleDutyFieldWriters_Run32_20261129.md、FM27_27.1.1_RoleDutyAndParameterPipeline_Run34_20261129.md | compact ID、写入字段和调用点 |
 | 行为候选/评分 | FM27_27.1.1_ActionContextRoleScoring_Run31_20261129.md、FM27_27.1.1_ActionCandidateScoring_Run23_20261129.md | 候选生成、上下文和评分 |
 | 移动/空间 | FM27_27.1.1_MovementActionChain_Run56_20261128.md、FM27_27.1.1_CandidatePipeline_PressingGeometry_20261128.md | 空间采样、位置和移动行为 |
