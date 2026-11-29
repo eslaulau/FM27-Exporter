@@ -50,3 +50,10 @@
 - 下一步：先核验新增 run；取得 callee 本体后，以对象身份追 `+0x1AA0`、`+0x1BB0` 和 `+0x140/+0x144` 的直接读写，再接 managed PI/TI enum/serialization。
 
 - Target cache / movement record：见 [边界复核报告](FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)。Run #36 进一步确认 `0x1842D3910` 在调用 `0x182AFB290` 后可能写入类型 `0x11` 的 match record；callee 本体未知。新增 workflow 已加入 `+0x140/+0x144` 等 11 个字段偏移的定向引用扫描，run / Artifact 待核验。
+
+## 2026-11-29 Live XY / target-cache field-reference scan
+
+- 新报告：[FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md](FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md)。
+- Run 46260000574 成功；扫描 144,876 个 runtime functions、4,279 个候选函数、15,886 条确认内存操作数。
+- `0x182AFB290` 反编译后定性为球员筛选/排序，读取 `+0x140/+0x144` 但不写回坐标。
+- `0x184865900` 同基址读取 current XY 并写 target cache，是下一轮优先反编译目标。扩展 run 46261766193 的状态以 GitHub Actions 为准。
