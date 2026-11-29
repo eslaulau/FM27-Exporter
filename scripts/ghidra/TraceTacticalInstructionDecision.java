@@ -235,8 +235,7 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
     }
 
     private void decompile(Function f, DecompInterface decomp, PrintWriter out, String label) {
-        out.println("
-// ===== "+f.getEntryPoint()+" "+label+
+        out.println("\n// ===== "+f.getEntryPoint()+" "+label+
             " BODY_BYTES="+f.getBody().getNumAddresses()+" =====");
         if (f.getBody().getNumAddresses()>MAX_DECOMPILE) {
             out.println("// SKIPPED_OVERSIZE");
@@ -326,8 +325,7 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
                 "\tBODY_BYTES="+f.getBody().getNumAddresses());
             dumpRefs(f,refs,callees);
             dumpIncoming(f,refs,callers);
-            asm.println("
-===== "+f.getEntryPoint()+" "+e.getValue()+" =====");
+            asm.println("\n===== "+f.getEntryPoint()+" "+e.getValue()+" =====");
             InstructionIterator it=currentProgram.getListing().getInstructions(f.getBody(),true);
             int n=0;
             while(it.hasNext()&&n<3000){Instruction ins=it.next();asm.println(ins.getAddress()+"\t"+ins);n++;}
@@ -346,8 +344,7 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
                 "\tRVA=0x"+Long.toHexString(rva)+
                 "\tBODY_BYTES="+f.getBody().getNumAddresses());
             dumpRefs(f,refs,new LinkedHashSet<Long>());
-            asm.println("
-===== "+f.getEntryPoint()+" "+f.getName()+" =====");
+            asm.println("\n===== "+f.getEntryPoint()+" "+f.getName()+" =====");
             InstructionIterator it=currentProgram.getListing().getInstructions(f.getBody(),true);
             int n=0;
             while(it.hasNext()&&n<1000){Instruction ins=it.next();asm.println(ins.getAddress()+"\t"+ins);n++;}
@@ -396,8 +393,7 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
             Function caller=entry.getValue();
             summary.println("PRIORITIZED_INCOMING_CALLER\t"+caller.getEntryPoint()+
                 "\t"+caller.getName()+"\tbytes="+caller.getBody().getNumAddresses());
-            dec.println("
-// ===== PRIORITIZED_INCOMING_CALLER "+caller.getEntryPoint()+
+            dec.println("\n// ===== PRIORITIZED_INCOMING_CALLER "+caller.getEntryPoint()+
                 " "+caller.getName()+" =====");
             if(caller.getBody().getNumAddresses()<=MAX_DECOMPILE) {
                 DecompileResults result=decomp.decompileFunction(caller,decompileTimeout(caller),monitor);
@@ -408,14 +404,12 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
             callerCount++;
         }
         summary.println("PRIORITIZED_INCOMING_CALLERS_ANALYZED="+callerCount);
-        dec.println("
-// PRIORITIZED_INCOMING_CALLERS_ANALYZED="+callerCount);
+        dec.println("\n// PRIORITIZED_INCOMING_CALLERS_ANALYZED="+callerCount);
         summary.println("SEED_FUNCTIONS_ANALYZED="+count);
         summary.println("UNIQUE_DIRECT_CALLS_FOUND="+callees.size());
         summary.println("DIRECT_CALLEES_ANALYZED="+emitted);
         summary.println("KNOWN_INCOMING_CALLERS="+callers.size());
-        dec.println("
-// DIRECT_CALLEES_ANALYZED="+emitted);
+        dec.println("\n// DIRECT_CALLEES_ANALYZED="+emitted);
         decomp.dispose();
         summary.close();refs.close();asm.close();dec.close();
     }
