@@ -196,3 +196,13 @@
 
 - Run 46278083279 in progress；workflow `.github/workflows/fm27-phase-direction-vector-source.yml`。
 - 仅扫描 +0x200/+0x280/+0x1A0 与 phase refs +0x1278/+0x1350/+0x718，筛选 vector writer 并反编译有限 caller 集；结果待 Artifact 核验。
+
+
+## 2026-11-29：Corrected phase direction vector object identity
+
+- 新报告：[FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md](FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md)。
+- Run 46278793177 / Artifact 15317725291（SHA-256 `7d7c966abfbeacf710098f7d1cf268e103f7103a6beadaf8b8145247d25613e5`）完成 corrected-VA decompilation；27/29 成功。
+- 纠正：0x184709800 的方向参考向量不是 MATCH_PLAYER 子对象 +0x200；它们位于 `MATCH_PLAYER+0x80 → +0xE0 context pointer → context +0x153F8 nested object → +0x1A0/+0x200`。
+- IP/OOP phase snapshot bit0 与 context/related-player 条件共同选择两个 nested vectors；B9BE0 量化方向并把 code 写入 extended sample record +0x16。UI PI/TI 名称仍未知。
+- 尚无嵌套向量 writer/initializer。当前 active：[Run 46280162500](https://github.com/eslaulau/FM27-Exporter/actions/runs/46280162500)，object-anchored workflow `fm27-context-direction-vector-writer-trace.yml`。
+- 不重复 broad offset scan 或 709800/B9BE0 主体；无动态实验、无胜率结论、无 FMF 修改。
