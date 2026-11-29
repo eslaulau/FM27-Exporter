@@ -4565,3 +4565,16 @@ undefined
 - New Run 46289739916: extracts both static lookup tables (33×0x18 and 17×0x18) and decompiles applier, helpers, manager, and behavior-gate candidates.
 - Parallel Run 46289445355 continues suitability-profile producer trace.
 - No UI PI/TI names assigned yet; await table values and exact writes.
+
+
+### 2026-11-30：Run 46289739916 — UI PI/TI lookup 与 native applier crosswalk 已闭合
+
+- Workflow success；Artifact 15321661839；SHA-256 `fe5649ae7e516865d5841d4467e56c02abe96ed7ff0d564442721fcdd3fa8907`。
+- 新报告：`FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md`。
+- 从 DLL 提取 team table VA `0x185055108`（33×0x18）和 player table VA `0x1850554F8`（17×0x18）。逐项对照 fm-ta catalog：29/29 populated team groups 的 native_bit arrays 完全一致；17/17 player groups 的 option-ID arrays 完全一致。Team table index 直接对应 catalog team instruction ID；player table index 对应 PI category ID。
+- `0x182B57BA0`：处理 0x48-stride instruction records，+0x08=0 是 team records，+0x08=1 是 per-player records。Team pair-list at +0x28，按 33-entry native_bit table 选择并更新 +0xE0 bitset。Per-player player index at +0x01，pair-list at +0x10，pair byte0=option ID、byte1=PI category index。
+- PI category 11..14（逼抢、盯人、铲抢、指定盯防）分流到 OOP `param_1+0x438`；其余 PI 类别分流到 IP `param_1+0x118`。IP helper pair `0x1828BEA20/0x1828BD9C0`；OOP helper pair `0x1828BED60/0x1828BDF20`。
+- 9 direct callers: `0x1803F6FC0`, `0x182703550`, `0x18270BA80`, `0x18270BBD0`, `0x18270BD10`, `0x182BBECD0`, `0x182BBF7A0`, `0x1842F4B00`, `0x1842F4F90`。尚未反编译 caller，不确认 source/manager object identity。
+- 不将 param_1+0x118/+0x438 与 team +0x1938/+0x1C58 仅凭偏移/布局相似而合并。team +0xE0 source/destination semantics 仍需 caller/consumer 验证。
+- Run 46289445355 的 profile producer trace 同轮成功，Artifact 15321028466；已另有报告。+0x340 vtable implementation / 15-byte producer 仍未知。
+- 无动态 match intervention、无胜率结果、无 FMF 修改/生成。
