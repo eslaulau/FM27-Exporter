@@ -3242,3 +3242,16 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
 - Run `46215059404`：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46215059404)，状态在提交时为 queued。
 - 独立导入 `GameAssembly.dll`，只反编译XG chart bind/callback/extract/datapoint和直接caller/callee。
 - 专题报告：`FM27_27.1.1_ManagedXGChartBridge_20261129.md`。
+
+
+## 2026-11-29 — 游戏内累计XG图表的实际数据映射已解出（Run 46215059404）
+
+- Run 46215059404 success；Artifact 15290723703，9,580 bytes；SHA-256 818433f4371c2eb55fff81c16ec7f05eba5de09a4144c48cd130209b5e505eef。
+- 0x97E1D0按chart +0x3E0的XGDataBindingPath订阅TypedValue dataset，callback handle保存在+0x380。
+- 0x97F850收到新TypedValue dataset后清空home/away points list (+0x3C8/+0x3D0)，读取home/away两个record list (hash keys 0x4C596852/0x58726834)，分别调用0x97F060。
+- 0x97F060逐条读取TypedValue：hash 0x43554D57得float增量fVar10并累加到fVar11；hash 0x6D637574得integer X value；hash 0x5144664C/备用0x6F676538得ScoreChanged bool。
+- DataPoint坐标：XPosition = integer / chart +0x394；YPosition = running cumulative sum of float increments / chart +0x390。
+- chart默认 +0x390=2.5 (Y轴量程)、+0x394=90.0 (X轴量程)，回调会根据数据调整量程。故已确认游戏界面使用**累计XG曲线**，不是把单次射门分数直接作为Y。
+- **未确认：** per-record float hash的准确属性名及它是否直接来自native XG_SHOT_DATA +0x2C/+0x30；中间可能有native aggregation / event-to-TypedValue转换。
+- 实战价值：N8-T01 A/B pilot可以直接记录终场累计XG、半场/全场变化和进球前后曲线增长；不要只用实际进球数判定。
+- 专题报告：FM27_27.1.1_ManagedXGChartBridge_20261129.md 第6节。
