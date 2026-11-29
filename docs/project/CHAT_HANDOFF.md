@@ -400,3 +400,15 @@
 - 0x182B57BA0 另有 0x48-byte instruction records 和 two-byte option pairs，查表后修改 bitset 并调用 per-player helpers；UI PI/TI mapping 未确认。
 - 当前 active Run 46285846965：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285846965)，追 team slot record 的原始 writer 和 caller。
 - 下一步闭合 0x18484D320/0x184969440 的传入参数，解析 0x182B57BA0 lookup tables/调用者；不猜 UI 名称、不做未验证胜率声明。
+
+
+## 最新交接：IP/OOP tactical slot mutator 已找到，追 param_3 来源
+
+- 报告：[FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md](../reverse-engineering/FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md)。
+- Run 46286369330 success / Artifact 15319923280 / SHA-256 `81c0e32de198b250002f3132839d8933ee4e4b01f9d807a18262102a611e950a`。
+- IP table team+0x1938，OOP table team+0x1C58；各 11 records，stride 0x48。record+0x00 selector dword；record+0x40 option/role-duty carrier qword。
+- 0x184848060 (IP) / 0x1848484F0 (OOP) 按 slot 更新记录，param_3 pair list 每 0x10 bytes 为 selector dword + qword option mask；selector 匹配则写入 +0x40，否则生成 fallback bits。
+- 0x18484D320/0x184969440 分别消费 IP/OOP table；0x180069A30 refresh orchestration；0x1800773F0/0x18007DBA0 做 phase table bitfield normalization。
+- +0x40 qword 已连接到 MATCH_PLAYER phase snapshot 和 compact role/duty ID 转换，但 UI label / 每个 bit 对应的 PI/TI/role 尚未完全确认。
+- 当前 active Run 46287380710：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287380710)，追额外 manager callers 与 pair-list 数据来源。次级 Run 46285304580 追 spatial stream indirect xrefs。
+- 不重复 broad scan；先闭合 pair-list 构造与 caller 参数，再映射 UI enums 和 behavior consumers；之后才做单变量动态实验。无 FMF 修改。
