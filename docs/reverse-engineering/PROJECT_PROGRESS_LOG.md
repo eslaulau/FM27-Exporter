@@ -3811,3 +3811,13 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - It does not contain an authoritative scoreboard write. The callback implementation and the XG-generated type `0x2F` subscriber are still unresolved.
 - `0x18015F3C0 SHOT_EVENT_ACTION_ORCHESTRATOR` is a second high-priority producer with multiple calls to the same dispatcher; it is not yet proven to be the goal writer.
 - Next: resolve the event-hub vtable slot `+0x38`, trace the `0x2F) subscriber and compare it with the `0x18015F3C0` event producer. Keep score mutation as the final proof target.
+
+
+## 2026-11-29 — XG producer/action consumer caller expansion queued
+
+- Extended `scripts/ghidra/TraceShotOutcomeMechanics.java` with exact seeds for `0x15050`, `0x170A0`, `0x80B40`, `0x80320`, `0x610A990`, and the XG tick collection update/pre-update/maintenance/per-tick functions `0x47C9D50/0x47CAC90/0x47CA550/0x47CFD80`.
+- Expanded the Capstone caller import focus to include `0x1691C0`, `0x80320`, `0x610A990`, `0x80B40`, `0x170A0`, and `0x15050`, so producer and consumer callers are decompiled alongside the event subscription dispatcher and its callers.
+- Updated `.github/workflows/fm27-shot-outcome-analysis.yml` with the matching exact targets. Script commit: `5805e261a1c7e64016b948f1238b11c15b5d0a6f`; workflow commit: `7bd5199bba0bb7be6b721e0c7f3e29185528a5c2`.
+- The push-path workflow is expected to execute from the workflow-file change; its run ID/artifact has not yet been confirmed in this checkpoint. Do not claim new native findings until its artifact is inspected.
+- This is a bounded extension of the existing shot-outcome analysis, not a repeat of XG model extraction. It is designed to resolve the `event_hub+0x18` virtual callback chain and the first callers of XG action-state flags.
+- Next: inspect the new artifact; determine whether `0x42D5DF0` is the `event_hub+0x18` vtable slot `+0x38` implementation or merely an adjacent subscription path; follow its subscribers and `0x6D90` high-bit consumers. Then trace the authoritative goal/score writer. No tactical edits; N1/N2/N8 baseline unchanged.
