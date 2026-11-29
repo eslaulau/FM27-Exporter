@@ -27,7 +27,7 @@ import ghidra.program.model.symbol.RefType;
 import ghidra.program.model.symbol.SourceType;
 
 public class TraceTacticalInstructionDecision extends GhidraScript {
-    private static final int MAX_CALLEES = 96;
+    private static final int MAX_CALLEES = 112;
     private static final int MAX_INCOMING = 200;
     private static final long WINDOW = 0x5000L;
     private static final long MAX_DECOMPILE = 0x20000L;
