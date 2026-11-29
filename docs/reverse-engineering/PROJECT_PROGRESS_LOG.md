@@ -3216,3 +3216,29 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
   - `.github/workflows/fm27-xg-model-registry-analysis.yml` — 独立窄范围工作流。
 - 本检查点状态：game package SHA256校验通过；原生全函数数据引用扫描步骤正在执行；尚无artifact。不可宣称已取得模型权重。
 - 目标：恢复 `_DAT_18587E3E8) Registry 初始化/加载函数、`MATCH+0xA3A) key 的读写路径、7项 feature selectors / weights / bias / model scale / output constants。已解出的 `0x170A0) 加权sigmoid主体不再重复扫描。
+
+
+## 2026-11-29 — Managed XG match-story chart bridge已定位到具体记录提取方法
+
+### Managed metadata证据
+从 Run #56 IL2CPP dump（Artifact `15251543526`）确认：
+- 类型 `FM.UI.FMXGMatchStoryChart`，TypeDefIndex 2377，继承 `SITwoTeamMatchChart`。
+- UXML serialized data有明确 `XGDataBindingPath`（tooltip: Path to bind the XG data）、XG chart datapoint template和datapoint binding name。
+- 内部 `DataPoint`：XPosition float offset 0、YPosition float offset 4、ScoreChanged bool offset 8、DynamicRef offset 0x10。
+- `DataPoint` ctor RVA `0x971270`。
+
+### 关键managed method RVAs（GameAssembly.dll）
+- `0x97E1D0` BindChartData；`0x980450` UnbindChartData；`0x97F850` OnChartDataValueChanged。
+- `0x97F060` ExtractGraphPointsFromRecordList(List<TypedValue>, List<DataPoint>, Color)。
+- `0x980A00` HomeChartData getter；`0x978CE0` AwayChartData getter。
+- `0x9736B0` XGDataBindingPath getter；`0x980A50` XGDataBindingPath setter。
+- `0x984B00` UXML CreateInstance；`0x9850E0` UXML Deserialize。
+
+### 当前含义
+**已确认：** 游戏内存在专用XG match-story chart；它从 TypedValue records 抽取 chart point X/Y floats。
+**未确认：** X/Y分别映射到哪些 TypedValue fields；Y是否对应 native `XG_SHOT_DATA+0x2C/+0x30`、是否是 per-shot score或累积xG；绑定路径和数据生产者仍未解。
+
+### 正在执行的managed桥接trace
+- Run `46215059404`：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46215059404)，状态在提交时为 queued。
+- 独立导入 `GameAssembly.dll`，只反编译XG chart bind/callback/extract/datapoint和直接caller/callee。
+- 专题报告：`FM27_27.1.1_ManagedXGChartBridge_20261129.md`。
