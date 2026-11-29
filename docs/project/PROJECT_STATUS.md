@@ -84,3 +84,11 @@
 - `0x1828D1650` 还确认在 player-like 对象写入 `+0x1BB0..+0x1BBC`，设置 `+0x1C64=0x5858`，之后立即调用 `0x180045AC0`。该函数是当前下一项 immediate consumer。
 - `0x1815B9410` 的 +0x140/+0x144 命中属于未定型的大型管理/清零路径；`0x1817D6260` 是 0x280 对象构造工厂；均不认作 live XY writer。
 - 扩展报告已更新第 6 节。Run 46262462851 已将 `0x180045AC0` 加入定点 Ghidra seed，当前执行中；下一步追它是否消费 +0x1BB0 并推进动作/物理/Transform。
+
+### Run 46262462851：movement-record immediate consumer 已排除，四个交叉消费端已锁定
+
+- Run 46262462851 success，Artifact 15311310242，SHA-256 `789230f374a30665498f8a1aefd073b329699ebe6608e0c7cf0dc55c0cc84f6a`。
+- `0x180045AC0` 主要更新 +0x1Exx/+0x22xx 状态和计数器，并派发 `0x71..0x7B` 事件；没有直接读取 `+0x1BB0/+0x1C64/+0x140/+0x144/+0x1AA0`。因此 `0x1828D1650 → 0x180045AC0` 不能作为 movement-record consumption 证据。
+- `0x18481A6A0` 虽写 +0x1BB0/+0x1C44/+0x1C64，但 Run #36 call-xrefs 显示调用方是 `0x1847C58C0` 与 `0x1847FD470`，属于 Advanced Shot Zone spatial processing；不泛化为通用移动 writer。
+- Run #3 多字段交集锁定四个高价值消费候选：`0x180107910`（读 +0x140/+0x1BB0、写 +0x1AA0、设 +0x1C64=0x71；+0x140 WRITE 是栈临时变量）、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`（均交叉读取 current XY / target cache / movement record / state）。
+- 已扩展 workflow，commit `6d6c73695311382ae23bb8d1d5b99754a67511cf`，Run 46263274771 已创建并排队。下一步只看这四个函数的真实数据流与下游调用，优先确认是否进入速度/加速度积分或 Transform 写回。
