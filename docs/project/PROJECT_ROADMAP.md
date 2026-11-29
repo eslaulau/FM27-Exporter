@@ -409,3 +409,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 4. 0x1818602F0 uses explicit byte-key→rank lookup at param+0xA8, else context fallback for several raw keys. No UI meaning assigned.
 5. IP 0x1828AB4C0 / OOP 0x1828AB8B0 remain distinct ranking pipelines.
 6. Next bounded task: map the 15-byte attribute context and virtual IDs/mask groups; trace rank lookup population and option-bit behavior consumers. Do not repeat offset scans; do not generate FMF or claim win-rate effects.
+
+
+## 2026-11-30：Suitability profile producer
+
+1. Run 46288907410 已确认 selector bits → 15-entry rating profile index → max byte rating；报告：[FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md](FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md)。
+2. 0x181C50090 uses virtual +0x340 profile getter, 0x181758940 index selection, 0x181758FE0 byte read, plus 0x181003950 and player/context modifiers.
+3. 0x181003950 is shared IP/OOP suitability evaluator; OOP uses it for slot conflict ranking; IP uses it as a score component.
+4. 当前 active Run 46289445355：追 vtable +0x340 profile producer、15-byte profile constructor/field sources，以及 shared suitability caller context。
+5. 下一步将 15 profile bytes 对照内部属性/位置枚举，之后再映射到 UI role/PI/TI 与 behavior consumers。不要把 +0x00 selector bits 与 +0x40 role/duty bits 混用。
