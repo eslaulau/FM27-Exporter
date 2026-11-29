@@ -171,3 +171,11 @@
 - `0x18483A490` / `0x184850710` 是 player-list batch/update paths；都复制/读取各 player `+0x1BB0) 0xD0 record，再调用 `0x184856010`。
 - `0x180096E00` / `0x1842D7AC0` 将 `player+0x1BB0) 交给 `0x18483B820)、`0x18483CDD0)，随后调用 `0x184856010`。
 - 下一步：定向分析 `0x18483B820`、`0x18483CDD0)、`0x184709800`，这比继续扩展 phase gate 更接近 movement record 的执行/转换边界。
+
+## Run 46268559972：四条 player-update 分支上溯
+
+- Artifact 15313810477，SHA-256 `a476c54985cee070ab65c4358adf923e3c8fad35283733baca9eb7edebf5335a`。
+- `0x18003FEF0 → 0x18483A490`；`0x1847DDD40 → 0x184850710`；`0x1842D3910 → 0x1842D7AC0`；`0x180096270 → 0x180096E00`。
+- 这些分支都汇入 `0x184856010)，但不能未经动态证据认定同一 tick path。
+- `0x180096270` 明确遍历 player list 并比较 current XY/边界；`0x18483A490` 和 `0x184850710` 处理 player batch records。
+- Run 46268837005 正在分析 `0x18483B820)、`0x18483CDD0)、`0x184709800) 的 movement-record 近端消费。
