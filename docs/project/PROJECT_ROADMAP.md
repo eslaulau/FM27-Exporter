@@ -204,3 +204,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - `0x1848B68D0` 读取 current XY `+0x140/+0x144`，但写入 caller-owned candidate output；live XY commit 仍未闭合。
 - 当前最高优先级：Run 46273433077 扫描 C5350 caller 和 current XY offset xrefs，按明确 WRITE operand 反编译候选函数；然后沿其 callers/callees确认 MATCH_PLAYER 对象身份及物理提交。
 - 继续把具体 managed PI/TI serialization 连接到 phase gates；完成输入→行为→可观测结果链后才开展单变量动态实验。当前无 FMF 修改、无胜率结论。
+
+
+## 2026-11-29：C5350 多个 match-state driver 与扫描收敛
+
+- Run 46273433077 确认 `0x1847C5350` 有 16 个 direct CALL sites / 9 个 caller functions。重要路径：runtime controller `0x180E0A3B0/0x180E0B300`、state machine `0x183B2B020`、phase/event progression `0x1832240A0`、context event simulation `0x184C28970`。它们是独立调用上下文，不可直接合并成单一 Tick。
+- 发现原始 +140/+144 扫描产生大量跨结构 false positives；已明确废弃按 RVA 取前 80 writer seeds 的方法，并从下一轮 workflow 移除宽泛扫描。
+- 下一步仅追九个 driver 的 callers，区分 runtime owner / simulation context；只反编译五个窄候选写入函数 `0x1842D1EE0`、`0x1847CC0C0`、`0x1847CD7D0`、`0x184BF1290`、`0x184559D70`，以确认对象身份后再决定是否为 live XY commit。
+- PI/TI phase-mask managed serialization mapping 与动态单变量实验仍未完成；不生成/修改 FMF，不宣称胜率。
