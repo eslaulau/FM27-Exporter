@@ -344,3 +344,14 @@
 - 0x184C039C0 通过 stream vtable +0x28 处理 +0x1A0 子对象，调用 0x180182AB0(stream,nested+0x260) 与 0x180182B50(nested+0x1A0,stream)。实际 stream helper 和 match setup 值来源待追。
 - 当前 active Run 46281472696：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281472696)，有限反编译 0x180182AB0、0x180182B50、0x184C056A0、0x184C04DE0、0x184C03950、0x184C03CE0 等；不重做 broad scan。
 - 仍未映射这些记录到 formation/role/duty/PI/TI，也无动态实验、胜率或 FMF 修改。
+
+
+## 2026-11-29：空间参考记录序列化字段已拆到 6×3 分量
+
+- 新报告：[FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md)。
+- Run 46281472696 success / Artifact 15318486534 / SHA-256 `94ab4604553827246be1faa61a840596d48133521c473ea538e1cf0860e92423`。
+- 0x180182B50 对 record0（nested+0x1A0）读取/写入 18 个 32-bit 值：6 组，每组 3 个分量，内存步长 0x10；record1（nested+0x200）由 0x184C039C0 以同样字段模式处理。每条记录大小 0x60。
+- nested+0x260 另有 3 个 32-bit 分量，由 0x180182AB0 处理；+0x270..+0x284 为 bounds/state 字段。
+- 已知结构为两个固定 0x60-byte spatial records，每条含六个 3-component values；具体六项语义、record0/record1 的 side/phase 含义均未知。不能猜成六个球员位置或两套阵型。
+- 当前 active Run 46281869342：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281869342)，仅追 0x184C04DA0/0x184C039C0/0x184C03540/0x180182B50 等的直接调用者和 stream source；不重做 offset scan。
+- 仍未找到用户战术输入→记录值的写入链；无 PI/TI/role mapping、无动态实验/胜率结论、无 FMF 修改。
