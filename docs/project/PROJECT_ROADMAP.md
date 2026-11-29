@@ -107,7 +107,7 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 ## 当前最高优先级：上游间接调度与输出参数消费
 
 - Run 46265851411 确认 `0x1848EFBC0` 的三个 direct callers：`0x18485B2B0`、`0x184862CB0`、`0x18487FE80`。
-- `0x18487FE80` 是角色/阶段/空间候选门控器，七个 callsites 将 EFBC0 的布尔返回用于候选接受/回退；它本身没有 direct CALL caller，需检查函数地址引用和间接 dispatch。
+- `0x18487FE80` 是角色/阶段/空间候选门控器，七个 callsites 将 EFBC0 的布尔返回用于候选接受/回退；Run 46266902145 已确认其 direct caller 为 `0x184865900`（两个 callsites），因此不再将其视为尚未找到调用者的函数。
 - `0x18485B2B0`、`0x184862CB0` 是状态/动作记录或时间窗/空间 gate，不是物理提交器。
 - EFBC0 内部直接调用 `0x1800A8F70` 和 `0x1848B2CD0`，形成 tactic candidate aggregation + target-cache spatial calculation → high-level gate。
 - Run 46266902145 正在查三个 gate 函数的绝对 VA/RVA 指针槽与 RIP-relative references；Run 46266986981 修复 Ghidra 环境后正在重试 parent decomp。
