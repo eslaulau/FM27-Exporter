@@ -502,3 +502,19 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 截至本次记录：native package SHA 校验已成功；Capstone direct-call scan 正在执行；Ghidra 反编译与 Artifact 上传待完成。
 - Artifact 尚未生成，不得声称已定位 simulation tick/update driver。
 - 下一轮先核验 Run 46268559972 最终状态和 Artifact，再反编译 immediate callers。不要重复 Run 46268142526。
+
+### 2026-11-29 增量：0x184856010 的四个上游 player update drivers
+
+- Run 46268142526 success；Artifact 15313161424，SHA-256 `b093bcfa3cbb02151b3671ae47fa6b150bc1ef244aa66f0f13bec3c1be024240`。
+- `0x184856010` direct callers：
+  - `0x180096E00` @ `0x180096E80`
+  - `0x1842D7AC0` @ `0x1842D7B5B`
+  - `0x18483A490` @ `0x18483A81B`
+  - `0x184850710` @ `0x184851333`
+- `0x18483A490` 遍历 `match+0x14648+index*8` player list；按球员 slot index 将各 player `+0x1BB0) 的 0xD0 record 复制到 batch output，调用 `0x18483B820)、`0x18483CDD0)、`0x184856010)，并依据 record `+0xB4) 状态分支。E3：player-list batch/update coordinator。
+- `0x184850710` 遍历 `param_2+0x1B0+index*8` player list；读取/复制每个 player `+0x1BB0) record，再调用 `0x184856010)。E3：另一 player-list batch/update path。
+- `0x180096E00`、`0x1842D7AC0` 都将 `player+0x1BB0) 交给 `0x18483B820)、`0x18483CDD0)，然后调用 `0x184856010)；根据 `+0xB4) 状态码继续处理 0xD0 records / event state。
+- 当前已知状态链：`0x18483A490 / 0x184850710 / 0x180096E00 / 0x1842D7AC0 → 0x184856010 → 0x184865900 → 0x18487FE80 → 0x1848EFBC0 → 0x1800A8F70 + 0x1848B2CD0`。其中 `184856010` 返回状态 2 时会调用 `0x180148310` 再 dispatch。仍未证实 live XY/Transform commit。
+- 最高优先级转向 +0x1BB0 的近端消费者：`0x18483B820)、`0x18483CDD0)、`0x184709800)。这些函数被多个 per-player update path 调用，且在进入 phase-state coordinator 前处理 movement record。
+- Run 46268541425 已加入 `0x18483A490`、`0x184850710`、`0x1842D7AC0)、`0x180096E00` 的 direct callers scan；随后需要将上述三个近端 helper 加入定向反编译和 direct-call graph。
+- 下一步优先看 `0x18483B820)/`0x18483CDD0` 的对象写入、参数来源和 downstream callees，判断是否更新 movement record、目标缓存、速度/加速度或 live XY。不要把 0xD0 record copy 或状态码当成移动提交。
