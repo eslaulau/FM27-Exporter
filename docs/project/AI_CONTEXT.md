@@ -775,3 +775,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46282202987：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282202987)。workflow `.github/workflows/fm27-spatial-record-stream-caller-decompile.yml` 反编译这些 callers、0x1828D3D80、0x18454B090 和核心 stream/context functions。
 - **下一步最高优先级：** 从 13 个 callers 找出传给 0x184C03540 的 param_2 stream interface 实例，定位 vtable slot +0x28 的具体实现，判断其输入来自 match setup、tactic configuration、save/load 或其他数据源；再追非零空间记录的写入来源。
 - 无具体 formation/role/duty/PI/TI 映射、无动态单变量实验/胜率结论、无 Unity final commit、无 FMF 生成/修改。
+
+
+## 2026-11-29 最新：spatial record stream caller 已拆解，正在定位 stream vtable
+
+- Run 46282202987 success；Artifact 15318781552；SHA-256 `0216d0f34180cf696a48e377c37ee32032240ce6f4071031a689ba00530d0615`。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md`。
+- 19 个目标函数全部反编译。0x184C03540 的 13 个 direct callers 均将 stream object/wrapper 传入统一 context serialization/loading path。
+- 0x1807E67C0 通过 0x1800C62B0、0x180F3F7E0、0x181497AD0、0x181497AF0 构造 stream wrapper，检查 0x2E706B6D（little-endian bytes `mkp.`），再调用 0x184C03540。该签名只作为字节证据，不能据此认定为 tactic file。
+- 其他 callers：0x180C67B80、0x180E09020、0x180E0B620、0x180E0DFC0、0x1822B7830、0x1822BA360、0x1828188C0、0x1828C2280、0x1828C4D80、0x1828CCDF0、0x1918F2DE0；0x180C5CFF0 单独标记 test/setup-oriented。
+- 当前 active Run 46282546960：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282546960)。workflow `.github/workflows/fm27-spatial-record-stream-wrapper-decompile.yml` 反编译 stream factories/wrappers。
+- **下一步最高优先级：** 从 0x181497AF0 / 0x181497AD0 / 0x180F3F7E0 等确定 stream object vtable，解析 vtable slot +0x28 的 concrete implementation，并追到底层 buffer/data owner；判断 spatial record values 是否来自 tactic config、match setup、save/load 或其他输入。
+- 不推断 `mkp.` 为战术文件；无具体 PI/TI/role/formation mapping、无动态实验/胜率结论、无 Unity final commit、无 FMF 修改。
