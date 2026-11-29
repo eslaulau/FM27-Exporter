@@ -694,3 +694,11 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 不得把 0x1847B9BE0 叫作“移动执行器”；它是二维方向查表/量化 helper。也不能把 phase bit0 命名成 pressing/run wide/hold position 等 UI 指令，UI serialization mapping 未完成。扩展样本 +0x170 writer 已证实；四槽 ring +0x180 的所有写入来源未全部确认。CE1B0 仍是不同 sample-track object updater。
 - **当前最高优先级：** 追踪 player auxiliary vector（0x184709800 首参 subobject +0x200）及 alternate preselected vector 的真实写入/初始化来源；并用现有 IL2CPP dump + fm-ta catalog 将 phase bit0 映射到具体 managed PI/TI option。然后闭合 sample→runtime movement/physics/Transform consumer，最后做单变量动态实验。不要重扫 709800/B9BE0/D3650/CD7D0/CE1B0 主体。
 - 仍无 Unity Transform/physics/render final commit 证据；未做 live toggle、独立比赛样本或胜率验证；未生成/修改 FMF，无胜率结论。
+
+
+## 2026-11-29 当前 active follow-up：phase direction vector source trace
+
+- 新 workflow 已提交：.github/workflows/fm27-phase-direction-vector-source.yml；commit 5789053a8530b3d78457407e1fdce999df781c7a；[Actions run 46278083279](https://github.com/eslaulau/FM27-Exporter/actions/runs/46278083279) 已创建并处于 queued。
+- 本轮只扫描与 phase/direction vector 有关的窄字段：+0x200、+0x280、+0x1A0、+0x1278、+0x1350、+0x718；只反编译 +0x200/+0x280 写入候选、与 phase context 有交集者优先，以及 0x184709800/0x1847B9BE0 的有限直接调用者。不是全模块无差别 offset sweep。
+- 目的：定位 0x184709800 选择的 player auxiliary vector（首参 subobject +0x200）和 alternate vector（match/team context object +0x1A0）的真实 writer/initializer，确认它们是否受角色/PI/TI输入控制。
+- 等待 run 46278083279；完成后优先分析对象身份、写入值来源和上游战术输入，不重复 0x184709800/0x1847B9BE0 主体反编译。
