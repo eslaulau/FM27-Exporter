@@ -189,3 +189,13 @@
 - 新报告：`FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md`。
 - Run 46269159762 正在追 `0x18003FEF0` parent caller 与上述 helper consumers；先核验 Artifact。下一重点：`+0x670/+0x23E0/+0x23E1) 下游消费者、B68D0/B2CD0 输出和 current XY writer。
 - 不做 FMF 改动；未运行动态行为/胜率实验。
+
+
+## Run 46269159762：match update scheduler candidate
+
+- Artifact 15313476742，ZIP SHA-256 `9671615aec45a01bdadc5b2ad9d05005e3966e4c03951d39bf48731465b6e035`。
+- 新链：`0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`；callsite `0x1847D7B49` 与 `0x18003FFE6`。
+- `0x1847D6F60` 维护 `+0x154EC) match clock、遍历双队 player list、选择 IP/OOP phase snapshots，并在 clock/event gate 调用 `0x18003FEF0)，随后 `0x1847DA350) 并更新 `+0x154BC)。E3：match-level update/scheduler candidate；它自己的 caller 和实际 cadence 未知。
+- 新报告：`FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md`。
+- Workflow commit `7ee953d7ed370cab947d20fe43cf48e90bcdb41f` 正在等待 Actions run，目标为 `0x1847D6F60) 的 direct caller。
+- 下一重点：找到 `0x1847D6F60) parent；追 `+0x670/+0x23E0/+0x23E1) 消费者和 candidate/target helper 输出；继续定位 current XY writer。没有 FMF 改动或胜率实验。
