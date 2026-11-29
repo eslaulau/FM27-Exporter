@@ -418,3 +418,10 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 3. 0x181003950 is shared IP/OOP suitability evaluator; OOP uses it for slot conflict ranking; IP uses it as a score component.
 4. 当前 active Run 46289445355：追 vtable +0x340 profile producer、15-byte profile constructor/field sources，以及 shared suitability caller context。
 5. 下一步将 15 profile bytes 对照内部属性/位置枚举，之后再映射到 UI role/PI/TI 与 behavior consumers。不要把 +0x00 selector bits 与 +0x40 role/duty bits 混用。
+
+
+## 2026-11-30：并行追 PI/TI option collection
+
+- 依据已确认的 0x182B57BA0，启动 Run 46289739916，导出 VA 0x185055108（33×0x18）与 0x1850554F8（17×0x18）两组查表记录，并反编译 per-player application helpers。
+- 与 Run 46289445355（15-byte suitability profile producer）并行推进；一个追 PI/TI 应用映射，一个追角色适配评分输入。
+- 下一步根据静态表的 option index/ID lists 与 helper 写入目标，建立 instruction ID → option ID → player state/behavior gate 的逐项映射，再匹配 UI string/enum。
