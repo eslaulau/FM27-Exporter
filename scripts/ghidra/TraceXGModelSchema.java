@@ -104,7 +104,7 @@ public class TraceXGModelSchema extends GhidraScript {
         }
 
         // Direct CALL callers of the schema parser and validation entries.
-        long[] targets={0x128400L,0x3adecd0L,0x3adf110L,0x4bf9590L,0x180121a60L};
+        long[] targets={0x128400L,0x3adecd0L,0x3adf110L,0x4bf9590L,0x121a60L};
         int callerCount=0;
         for(long target:targets) {
             Address a=currentProgram.getImageBase().add(target);
