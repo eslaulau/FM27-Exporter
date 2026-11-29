@@ -481,3 +481,16 @@
 - 0x1828B51C0 按 param_4/param_5 flags 调用 0x1828AB4C0 / 0x1828AB8B0，构成 IP/OOP score-based option selection 的 orchestration。
 - 当前 active Run 46288363318：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288363318)，拆解 0x181C50090 score function、IP/OOP scorer、1828B51C0 orchestrator 和 structured parser helpers。
 - 无具体 UI role/duty/PI/TI label 映射，无动态单变量比赛实验/胜率结论，无 FMF 修改。
+
+
+## 2026-11-30：IP/OOP 角色选项解析算法已分开
+
+- 新报告：[FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md](../reverse-engineering/FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md)。
+- Run 46288363318 success；Artifact 15321062849；SHA-256 `7117f5a6d8729b9779f0090ad3cd8d60338c8c11f11f45b042a6d3ed4db38feb`。
+- 共用编排器 0x1828B51C0 通过 param_4/param_5 分别触发 IP 0x1828AB4C0 与 OOP 0x1828AB8B0；两者算法不同。
+- IP 0x1828AB4C0 枚举 0..57 候选 option bits，按 selector 生成 allowed mask，对每个候选调用 0x181C50090 并取最高分，写入 slot +0x40。
+- 0x181C50090 组合 selector-dependent base rating（0x181758940/0x181758FE0）、可选 0x181003950 suitability、多个 player metadata/trait flags 与 selector-dependent adjustments；返回整数分数。精确属性/系数名待 helper 解码。
+- OOP 0x1828AB8B0 不调用 0x181C50090；它建立 11-slot player context，使用 0x181003950(mode=2)比较候选 suitability、解决 slot conflict，再构造 OOP qword 并写入 +0x40。
+- 0x1802B1B00 structured decode branch 经 0x1821493B0 构建 11-byte array 后交给 IP converter；raw tag constants 只保留数值，外层文件身份未证明。
+- 当前 active Run 46288907410：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288907410)，拆解 0x181003950、0x181C67680、0x181758940/FE0、0x1818602F0，并核对 compact enum bridge。
+- 无 UI role/duty/PI/TI 名称映射、无动态单变量比赛实验/胜率结论、无 FMF 修改。
