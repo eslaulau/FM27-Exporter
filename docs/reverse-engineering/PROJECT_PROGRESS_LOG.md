@@ -4033,3 +4033,36 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - `0x184704100` dynamically evaluates a value from MATCH_PLAYER `+0x480+index` using parameter index, context flags and match/player state. It has many callers including `0x18003C720`, `0x18003AD90`, and `0x1848334D0`.
 - `0x18003AD90` blends current/related-player values using related-player `+0x11C8`, writes live fields around MATCH_PLAYER `+0x21A8..+0x21B8), calls `0x1848334D0` and `0x18003BDB0`, conditionally refreshes via `0x18003C720`, and calls the evaluator for parameter index `0x2B`. This is a high-value player/team context → match-parameter bridge, but not yet a named team-instruction effect.
 - Next: trace serialized tactic/formation/PI sources into bitfields `+0x1300/+0x13D8`; map compact IDs to UI role/duty names; decompile `0x1848334D0` and `0x18003C720` to map `+0x480) vector indices; then trace those named parameters to first behavior consumers. No FMF changed.
+
+## 2026-11-29：Run #36 交叉核对、历史成果恢复与研发优先级校正
+
+本轮未启动新的 Ghidra 扫描，也未修改引擎代码或用户 FMF。工作以下载并复用既有 Artifacts、核对历史报告和纠正长期记忆为主。
+
+### Run #36 Artifact 复核
+- Run ID：46246494004；Artifact ID：15304975261；文件：Run36_FM27_TacticalTrace.zip。
+- 下载后 SHA-256：`0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`。
+- 新增交叉核对报告：[FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md](FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md)。
+- 报告整理 `0x18003C720` 的 parameter index→MATCH_PLAYER 字段写回映射，并从 Run #36 已导出反编译中补充 `+0x2180/+0x228C/+0x123B` 的局部下游消费者。
+- Run #36 对 `0x1846E4740` 的逐位字段效果是交叉核对；该 11-slot 方向分布中心/边界参数 modifier 已在 Run #7 研究，不是本轮首次发现。
+- `0x1848334D0` 是方向分布概率门控字段更新路径：index `0x42` + flags `0x08000000` 写入 `+0x2284`，中间计算使用 `+0x2160`，最终修正 `+0x21F8`。
+
+### 历史研究恢复与冲突校正
+- 重新核对 Run #7/#8/Run #12 与 Run #56 历史报告：`0x1846E4740` 的 11-slot modifier、`0x184704100` evaluator、10 组曲线、related-player blend 均已有历史结论；不得重复扫描或包装成新发现。
+- Run #8 已完整解码 evaluator：读取 `MATCH_PLAYER+0x480+(signed char)ID` signed-byte vector；ID 0–14 先乘 5；第三参数是组合 context flags，会选择 TEAM coefficient 和 phase/time/player 修正。ID/flags 不等于 PI/TI enum。
+- Run #12 Artifact ID `15256413119` 已导出 10 组归一化曲线常量；本轮报告将曲线表整理为可查表形式。
+- 历史日志曾把 `0x3C720` 的 ID `0x12` 调用描述为动态高字节参数。重新核对 `0x184704100` 完整反编译后，确认 evaluator 的参数 ID 阈值、switch、分类位掩码均使用低 8 位；该调用选取 index `0x12`，高位不改变 index/类别分支。Run36 报告已记录此校正。
+- `0x1848334D0` 调用 evaluator 时传入 flags `0x08000000`，会在关联 slot 有效、相关 phase record bit0 未置位时递归计算关联球员同一 index，并按关联球员 `+0x11C8` 权重混合。关联 slot 的足球语义仍未知。
+
+### 参数向量写入源的既有失败结果（不可重复）
+- 已下载 Parameter Source Run #5 Artifact ID `15257309602`，SHA-256 `f2efba892e825aaa5f8d894bd1ac5021c61183061bc137cceb5c10d197b1b2b8`。
+- Run #5 扫描 19,082 个候选函数、47,355 条字段访问、13,146 个访问函数；排除栈帧误报后反编译 9 个 writer 候选，仍未证明任何一个是真正 MATCH_PLAYER 参数向量写入者；TEAM `+0x149E4..+0x14A00` 直接写入数为 0。
+- 不重复 Run #5 的固定偏移全量扫描，不把其 9 个候选 writer 当成 MATCH_PLAYER 向量源。下一步按 MATCH_PLAYER 对象身份/指针传递追踪 `0xF8050` 初始化、`0x185090` 刷新/复制、`0x3C720` evaluator 调用链和上游源对象。
+
+### 已有行为候选链和战术方向
+- Run #23/#26 已确认 candidate context `+0x540`、count `+0x548`、stride `0xD0`、action code `+0xB4`、score `+0x9C`；初始化 `0x184C331D0`、scorer `0x18474D290`、dispatcher `0x180007760`、spatial coordinator `0x184731980` 及 producer `0x18473A8E0/0x1847A3040`。后续只连接战术输入，不重扫这条候选链。
+- 用户 2026-11-29 再次明确：以原生引擎证据从零研发新的四后卫战术；旧 N1/N2/N8 不再作为基线，不继承、不修补、不升级；证据闭环前不修改/生成最终 FMF。
+
+### 下一步
+1. 以 MATCH_PLAYER 对象身份和指针为锚点，追 `0xF8050` 初始化、`0x185090` 刷新/复制、`0x3C720` evaluator 的同一对象及源对象；不重复 Run #5 固定偏移扫描。
+2. 对照 fm-ta catalog、角色/职责权限/编码和 IL2CPP tactic bridge，确认具体 UI/managed PI/TI/role-duty 输入如何进入参数向量、phase record、team context 和 action candidate producer/scorer。
+3. 复用 Run #23/#26 候选链与 Run #32–36 字段证据，选择最短可证伪输入→行为链，再设计单变量验证。
