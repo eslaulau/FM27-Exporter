@@ -107,6 +107,7 @@
   - Run #12 Artifact ID 15256413119；Run #5 Artifact ID 15257309602。
   - Run #5 扫描 19,082 个候选函数、47,355 条字段访问、13,146 个访问函数；排除 248 条 RSP 栈误报和 1,293 条 UnwindInfo 识别的 RBP 栈帧误报。
   - 9 个写入候选反编译后，未证明任何一个是真正 MATCH_PLAYER 参数向量写入者；TEAM +0x149E4..+0x14A00 系数槽位读取存在、直接写入为 0。参数向量/TEAM 系数真实来源仍未找到。
+  - Run #12 的偏移 xref 还出现 0x184C1A450 写入 +0x480/+0x4A0/+0x4C0；反编译证明它的 param_1 是含大量三指针容器子对象的大型聚合结构，+0x480 只是 param_1[0x90]，不是 MATCH_PLAYER。偏移命中/字段标签不能替代对象身份验证。
   - 不要重复 Run #5 的全量固定偏移扫描，也不要把 0x41668D0/0x17D6260/0x29D8F80/0x4089740/0x19FDAE0/0x1C83270/0x1CD9400/0x8224B0/0x1519F00 这些候选直接认作 MATCH_PLAYER 写入者。下一步应以 MATCH_PLAYER 对象身份/指针传递为锚点，沿 0xF8050 初始化、0x185090 参数刷新/复制、0x3C720 evaluator 调用链及其 caller/源对象追踪。
 - **Run #23 / Run #26** 已建立 action candidate 链（详见 progress log 和对应报告）：
   - player_action_context 候选区 +0x540、count +0x548、stride 0xD0；record action code +0xB4、score +0x9C。
