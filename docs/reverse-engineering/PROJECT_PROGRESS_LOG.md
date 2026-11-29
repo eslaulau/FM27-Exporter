@@ -2979,3 +2979,40 @@ Run `46211274983` / Artifact `15290315303` 的字段 xref 与 Ghidra decomp 确�
 ### 5. 语义边界
 
 本轮证明了 interaction accumulators 的 reset、增加、按时间归一化、team/opponent aggregate 处理与 event queue 记录。它们可能参与每段 match phase 的表现计算，但还没有证明是正式球员评分、官方统计列或 scoreboard。正式比赛 goals/assists、team score 和 detailed stats 目前仍来自 exporter 解析的 match report 数据；需要将这些 accumulator 的读取/导出映射或 score-event writer 找到后才可对齐。
+
+## 2026-11-29 — 开始第一轮进球向实测，同时启动射门区域原生链专项反编译
+
+### 首项可实测假设
+
+已创建专题方案 `FM27_27.1.1_GoalAttack_Test_01_AttackDuty_vs_SupportDuty.md`。依据现有原生反编译，IP AttackDuty `0x5F` 和 SupportDuty `0x5E` 在共享候选空间生成器 `0x48B68D0` 中进入不同的评分/缩放分支。此事实支持单变量 A/B，但不预设哪种职责进球更多。
+
+试验仅切换一个现有前场宽位角色的 IP 职责；保持角色、阵型、TI、PI、OOP 和首发不变。先分别跑 10 场，筛选 xG/90、禁区射门/90、禁区触球/90、xG/shot、射门/90 和进球/90。pilot 结果不能当作最终统计结论。
+
+### 射门区域 / 进球链专项任务
+
+新增：
+- `scripts/ghidra/TraceGoalShotDecision.java` — commit `63ed91b712646145de42cb5d8862c765c1baae89`
+- `.github/workflows/fm27-goal-shot-decision-analysis.yml` — commit `f2dfffad2f8651001e6a610f58497db6528e0f1e`
+
+这是一条独立 workflow，只分析：
+- `0x481A6A0` advanced shot-zone spatial processor；
+- `0x4943510` player/ball future-sample spatial predicate；
+- `0x48B68D0` role/duty candidate position builder；
+- `0x4850710` per-player action table；
+- `0x4863C40` action output dispatcher；
+- `0x4853D20` candidate pipeline；
+- `0x4C01760` shot event writer；
+- 上述函数的直接 callers 和部分 direct callees。
+
+本 workflow 使用已校验的 FM27 native package SHA256，单独 concurrency group，不改动其他 workflow 共用的 Ghidra 脚本，避免触发无关工作流。脚本已提交；提交后本次工具检查未能取得对应 run ID / job 状态，因此不得宣称该 workflow 已成功执行。需要后续从 Actions 页面核对执行和 artifact。
+
+### 当前可用机制结果
+
+- 已确认：AttackDuty 与 SupportDuty 进入不同原生空间候选分支。
+- 已确认：`0x4943510` 把 MATCH_BALL future sample、球员位置/朝向、phase PI 与候选空间关系结合，且 caller 包含 `0x481A6A0`。
+- 待验证：shot-zone processor 如何使用 `0x4943510` 的结果影响候选/射门选择。
+- 未破解：射门质量公式、门将/射门球路与正式进球判定。
+
+### 执行纪律
+
+接下来只保留会改变己方进球机会、射门选择/质量或正式进球的分支。暂不追踪 performance/interaction accumulators 的生命周期、一般事件队列、纯防守/逼抢或环境碰撞。它们若没有直接连接射门/进球，停止投入。
