@@ -983,3 +983,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 并行 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 15-byte suitability profile producer/field sources。
 - **下一步 PI/TI 主线：** 把 instruction ID + option ID pair 通过静态允许列表映射到具体 per-player helper 写入字段，再连接 candidate behavior gates 和 verified UI strings/enums。不要把 table index 直接命名为 UI PI/TI。
 - 无动态实验/胜率结论，无 FMF 修改。
+
+
+## 2026-11-30 会话增量：Run 46289445355 已完成并分析
+
+- Run 46289445355 success；Artifact 15321028466，SHA-256 `9c6e9d9599bb28989f1e66cf7be74757e471322bc487726b9f1ec73a9453ce37`；分析包 SHA-256 `99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6`。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_SuitabilityProfileProducerTrace_Run46289445355_20261130.md`。
+- 18 个指定 native seeds 全部成功 Ghidra decompile；Capstone direct-call graph 输出成功。
+- 新增确认：`0x1816A6BF0` 是额外 profile-dependent score consumer：virtual `+0x340` 获取 profile，调用 `0x181758940` / `0x181758FE0`，再与 `0x181003950`、`0x18166B6C0` 和后续 virtual adjustment 组合，score 中间值 clamp 1..200 后乘 base factor。它有六个 direct callers：`0x1825CC020`、`0x1825FF270`、`0x182F56BA0`、`0x182F57DB0`、`0x182F5AE90`、`0x183147780`。这些 callers 的 object/vtable identities 未解。
+- `0x181758940` 与 `0x181758FE0` 分别在本次 target callgraph 中出现 20/16 个 direct call sites，说明 profile helper pair 不只服务于此前分析的 `0x181C50090`；但 callsite count 不能当作不同 UI profile 数量。
+- 该 Artifact 仍未确认 virtual `+0x340` 的具体实现、15 个 profile byte 的写入者/语义，也未确认 virtual `+0x40` candidate-rating method 的实现；报告明确保留这些未知项。
+- 资产登记已追加 Run 46289445355 报告与 Artifact。
+- 当前 Run 46289739916（PI/TI option table/applier）仍 in_progress：33-entry 与 17-entry lookup extraction 已成功，18 个 Ghidra target decompilation 已成功，direct-call graph 步骤正在执行，Artifact 尚未上传。它是下一步最高优先级，因为直接连接 UI PI/TI option → native application/phase records。
+- 下一步：先读取 Run 46289739916 Artifact，分析 33/17 项表、`0x182B57BA0` 及 per-player helpers/callers；以真实对象身份连接 option pair → team/player instruction records → phase/candidate gates。然后再对 Run 46289445355 的六个 callers 做最小定向 vtable trace；不重复 profile/scorer 函数主体。
+- 本轮未做动态比赛干预、未得出胜率结论、未生成或修改 FMF。
