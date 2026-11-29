@@ -233,3 +233,10 @@
 - Run 46281472696 / Artifact 15318486534 确认 record0/record1 各 0x60 bytes；每条有六组 3×32-bit 值，组步长 0x10。额外三分量字段位于 nested+0x260。
 - 0x180182B50 处理 record0；0x184C039C0 处理 record1 和 bounds/state；0x180182AB0 处理 +0x260。字段值的具体含义和来源仍未知。
 - 当前 active：[Run 46281869342](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281869342)，仅追直接调用者与 stream source，不重复 offset scan。
+
+
+## 2026-11-29：Record lifecycle direct callers
+
+- 新报告：[FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md](FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md)。
+- Run 46281869342 / Artifact 15318263951 确认 0x184C04DA0 仅由 constructor target 调用，0x184C039C0 仅由 stream target 调用；0x184C03540 有 13 个直接调用者。
+- 当前 active：[Run 46282202987](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282202987)，反编译这些 callers，定位 concrete stream owner；不重复 offset scan。
