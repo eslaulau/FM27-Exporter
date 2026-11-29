@@ -469,3 +469,15 @@
 - 这连接了 compact input → selector lookup → per-slot allowed option → scoring → option qword；+0x40 继续连接之前的 MATCH_PLAYER phase propagation 与 0x180103A10 compact role/duty IDs。具体 UI role labels / PI/TI bits 尚未逐项解码。
 - 当前 active Run 46287888083：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287888083)，提取 0x184F1A9FC 27-entry lookup values，并追 0x181BCA6D0/0x181BCE1A0 的 direct callers 与输入数组 producer。
 - 无动态单变量比赛实验、无胜率结论、无 FMF 修改。
+
+
+## 2026-11-30：27-entry selector lookup 已导出，IP/OOP 输入在同一源记录中配对
+
+- 新报告：[FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md](../reverse-engineering/FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md)。
+- Run 46287888083 success；Artifact 15320661757；SHA-256 `fd338450e54e7f94e250d9f5de7c9a846ce4166e63c19b30fefb2e283affbf5c`。
+- VA 0x184F1A9FC 的 27-entry dword lookup 已提取；索引 = signed input +15，输入范围 -15..+11。精确映射见报告表格，不能把输出 selector dword 直接命名为 UI role。
+- 0x180645370 解析 0x30-stride source records，同一 record 内 IP 11-byte input 在 +0x10，OOP 11-byte input 在 +0x1B；同一处理分支依次调用 0x181BCA6D0(local,record+0x10,...) 与 0x181BCE1A0(local,record+0x1B)。这是 paired IP/OOP source record 的直接证据。
+- 其他入口：0x1800975C0 从候选 11-byte arrays 中选择后调用 IP converter；0x181BCA2A0 初始化 manager 后调用 converter；0x183C17190 从 manager/tree 取 11-byte data；0x1802B1B00 存在 type/key-gated structured-data decode branch，经 0x1821493B0 解码后把 11-byte local buffer 交给 IP converter。该结构解析路径的外层格式/文件身份仍未证实。
+- 0x1828B51C0 按 param_4/param_5 flags 调用 0x1828AB4C0 / 0x1828AB8B0，构成 IP/OOP score-based option selection 的 orchestration。
+- 当前 active Run 46288363318：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288363318)，拆解 0x181C50090 score function、IP/OOP scorer、1828B51C0 orchestrator 和 structured parser helpers。
+- 无具体 UI role/duty/PI/TI label 映射，无动态单变量比赛实验/胜率结论，无 FMF 修改。
