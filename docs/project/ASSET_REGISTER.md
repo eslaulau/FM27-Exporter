@@ -346,3 +346,10 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Suitability profile producer/caller trace | [FM27_27.1.1_SuitabilityProfileProducerTrace_Run46289445355_20261130.md](../reverse-engineering/FM27_27.1.1_SuitabilityProfileProducerTrace_Run46289445355_20261130.md) | Run 46289445355 / Artifact 15321028466; 18 native seeds decompiled; additional profile consumers and six callers of 0x1816A6BF0 identified; concrete +0x340 implementation/profile-byte producer still unresolved |
 | PI/TI option table and applier trace | [Actions](../../actions/runs/46289739916) | Run 46289739916; 33-entry/17-entry option lookup extraction and Ghidra decompilation complete; direct-call trace in progress, Artifact pending |
+
+
+## 2026-11-30 — Native PI/TI option tables and application
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Native team/player instruction lookup tables and applier | [FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md](../reverse-engineering/FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md) | Run 46289739916 / Artifact 15321661839; 29/29 team instruction groups and 17/17 player instruction groups exactly match fm-ta catalog; 0x182B57BA0 distinguishes team vs player records and routes PI categories into IP/OOP slot helpers |
