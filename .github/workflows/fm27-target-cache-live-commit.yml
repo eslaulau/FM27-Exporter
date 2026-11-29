@@ -101,7 +101,7 @@ jobs:
             -scriptPath scripts/ghidra \
             -postScript DecompileNativeFunctionSeeds.java \
               "$PWD/analysis/target-cache-live-commit/native-function-decompilations.txt" \
-              0x182AFB290 0x182AFBD40 0x1842D58E0 0x182B08DF0 0x1842D3910 0x184865900 0x1832240A0 0x1815B9410 0x1817D6260 0x1847E44C0 0x1828D1650 0x18481A6A0 0x180045AC0 > analysis/target-cache-live-commit/ghidra-console.log 2>&1
+              0x182AFB290 0x182AFBD40 0x1842D58E0 0x182B08DF0 0x1842D3910 0x184865900 0x1832240A0 0x1815B9410 0x1817D6260 0x1847E44C0 0x1828D1650 0x18481A6A0 0x180045AC0 0x180107910 0x1848BC3F0 0x1848E7EF0 0x1848EFBC0 > analysis/target-cache-live-commit/ghidra-console.log 2>&1
           test -s analysis/target-cache-live-commit/native-function-decompilations.txt
           cat analysis/target-cache-live-commit/ghidra-console.log
 
