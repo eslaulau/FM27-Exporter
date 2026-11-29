@@ -94,3 +94,13 @@
 - 已扩展 workflow，commit `6d6c73695311382ae23bb8d1d5b99754a67511cf`，Run 46263274771 已创建并排队。下一步只看这四个函数的真实数据流与下游调用，优先确认是否进入速度/加速度积分或 Transform 写回。
 
 补充限定：`0x180107910` 虽然读 +0x140/+0x1BB0、写 +0x1AA0 和状态 0x71，但复用 Run #36/Run #8 call-xrefs 可见它调用 `0x1801691C0`（shot-event payload finalizer）、`0x18498D400`（shot-event clock/phase normalizer）及 `0x184709800`（movement-history sample updater）。因此先归入 shot-event / shot-payload 分支，不作为通用移动执行器；Run 46263274771 将用于确认其具体消费方式。通用移动候选优先剩 `0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。
+
+### Run 46263274771：战术空间向量、布尔门控、movement output builder 已定性
+
+- Run 46263274771 success，Artifact 15310689880，SHA-256 `fb554c1460a27a3baf6c517caaee871d57aa79c2524c337bc484591adafd177b`。
+- `0x1848BC3F0` 根据 player phase/role 位域分支，调用 `0x1800A8F70` role/PI candidate aggregator 和 `0x1848B2CD0` target-cache helper，输出 caller-owned 4-float spatial candidate vector；E3，未写 current XY。
+- `0x1848E7EF0` 调用 `0x184800C40`、`0x1848B2CD0`，用 current XY、target cache、related-player movement record 和 +0x1C64 状态做空间/行为 gate，返回 bool；E3，未写 current XY。
+- `0x1848EFBC0` 读取 +0x140/+0x144、+0x1AA0、+0x1BB0..+0x1BBC、+0x1C64；根据状态/空间条件把选中的 16-byte movement record 复制到 caller-owned `*param_5` 输出缓冲，并构造其他向量输出。E3：这是目前最接近 movement-command/output 的边界，但 caller 和最终物理/Transform commit 尚未确认。
+- `0x180107910` 实际是 MATCH_PLAYER teardown/unregister 路径：解除 team/player registry 和 related-player links、清理 active pointers/flags、调用 finalizer/movement-history cleanup；不是通用移动执行器。
+- 新报告第 8 节记录上述结果。已新增 Ghidra script `scripts/ghidra/TraceNativeCallGraph.java`，导出目标函数直接 callers/callees。
+- Callgraph workflow commit `6c4818cf44baea29a832b4473802ff1d4c647eb0`，Run 46263959158 已启动；目标函数为 `0x1848EFBC0`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848B2CD0`、`0x1800A8F70`、`0x1848B68D0`、`0x1848A6E20`。下一步按真实 caller/callee 追 `param_5` 输出缓冲，定位消费端。
