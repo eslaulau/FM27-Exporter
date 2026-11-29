@@ -3951,3 +3951,13 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - One early `0x1847A3040` path is gated by match/player state flag `param_1+0x2024 & 0x10000`; later branches invoke it again conditionally. The coordinator also reads action-context flags around `+0x6D90/+0x6DB4`.
 - This establishes an upstream spatial candidate search coordinator, not just two unrelated appenders. Report amended: [ActionCandidateProducers Run #26](FM27_27.1.1_ActionCandidateProducers_Run26_20261129.md).
 - Run #28 is already running with producers and their gates as explicit targets. Do not interrupt it; add `0x184731980` and its direct callers in the following pass.
+
+
+### Focused follow-up queued: coordinator and count-increment writers
+
+- Run #28 was superseded/cancelled when the focused target set was expanded; no result is claimed from that cancelled run. Run #29 was likewise cancelled by the next immediate workflow update.
+- Static field-offset evidence in Run #26 shows the candidate-context `+0x548` count is incremented inside coordinator `0x184731980` and also at native RVAs `0x1800085B0` and `0x18001EFB0`. These two additional functions are **candidate writer leads only** until Ghidra confirms that their base pointer is the same player-action context and that they append 0xD0-byte records.
+- To avoid the previous noisy scan of all `+0x548` writes (many unrelated objects share this offset), the Ghidra import now filters specifically for `inc dword ptr [...+0x548]` sites. It adds targets `0x184731980`, `0x1800085B0`, and `0x18001EFB0` alongside the two known spatial producers and gates.
+- Script commit: `3156a112a33aaa06ae0ceb679aab73e813f4db17`; workflow commit: `ae97fb153f893f726fbde797a1e700559d8cc8a2`.
+- Current workflow: [Run #30](https://github.com/eslaulau/FM27-Exporter/actions/runs/46239895150), in progress. Package verification is running; scanner/Ghidra are pending.
+- Next: let Run #30 finish; validate pointer provenance for the two extra count writers; trace direct callers/argument origins of `0x184731980`; then map role/duty and tactical setting fields into this coordinator and candidate records. No FMF changes.
