@@ -134,6 +134,31 @@ public class TraceGoalShotDecision extends GhidraScript {
         else summary.println("CREATE_FUNCTION_FAILED\t"+name+"\t"+entry);
         return created;
     }
+    private void dumpEntryBytes(long rva, PrintWriter out) throws Exception {
+        Address entry=currentProgram.getImageBase().add(rva);
+        byte[] bytes=new byte[16];
+        int n=currentProgram.getMemory().getBytes(entry,bytes);
+        StringBuilder hex=new StringBuilder();
+        for(int i=0;i<n;i++) hex.append(String.format("%02X ",bytes[i]&0xff));
+        out.println("\\nENTRY_RVA=0x"+Long.toHexString(rva)+" ADDRESS="+entry+" BYTES="+hex.toString().trim());
+        Address cursor=entry;
+        for(int i=0;i<8 && cursor!=null;i++) {
+            Instruction ins=currentProgram.getListing().getInstructionAt(cursor);
+            if(ins==null) {
+                out.println("NO_INSTRUCTION_AT "+cursor);
+                break;
+            }
+            StringBuilder flows=new StringBuilder();
+            for(Address flow:ins.getFlows()) {
+                if(flows.length()>0) flows.append(",");
+                flows.append(flow);
+            }
+            out.println("INSN "+ins.getAddress()+" LEN="+ins.getLength()+" "+ins+" FLOW="+ins.getFlowType()+" -> "+flows);
+            if(ins.getFlowType().isTerminal()) break;
+            cursor=ins.getMaxAddress().add(1);
+            if(cursor.subtract(entry)>=32) break;
+        }
+    }
     private int timeout(Function f) {
         long n=f.getBody().getNumAddresses();
         if(n>0x20000L) return 55;
@@ -176,6 +201,9 @@ public class TraceGoalShotDecision extends GhidraScript {
         PrintWriter summary=new PrintWriter(new File(outDir,"goal-shot-summary.txt"),"UTF-8");
         PrintWriter refs=new PrintWriter(new File(outDir,"goal-shot-xrefs.txt"),"UTF-8");
         PrintWriter decompOut=new PrintWriter(new File(outDir,"goal-shot-decompilations.txt"),"UTF-8");
+        PrintWriter entryBytes=new PrintWriter(new File(outDir,"goal-shot-entry-bytes.txt"),"UTF-8");
+        dumpEntryBytes(0x4bf9590L,entryBytes);
+        dumpEntryBytes(0x1699d0L,entryBytes);
 
         Map<Long,Set<Long>> callersByTarget=new LinkedHashMap<>();
         Map<Long,String> callerLabels=new LinkedHashMap<>();
@@ -245,6 +273,6 @@ public class TraceGoalShotDecision extends GhidraScript {
         summary.println("INCOMING_CALLERS_CONSIDERED="+Math.min(callerCount,MAX_CALLERS));
         summary.println("DIRECT_CALLEES_CONSIDERED="+Math.min(calleeCount,MAX_CALLEES));
         decomp.dispose();
-        summary.close(); refs.close(); decompOut.close();
+        summary.close(); refs.close(); decompOut.close(); entryBytes.close();
     }
 }
