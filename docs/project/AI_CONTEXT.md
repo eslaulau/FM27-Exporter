@@ -626,3 +626,18 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前活跃 Run 46273433077；workflow commit `0c9095c24cd795d6ea275ae48bb6aeebdb826574`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46273433077)。native package verification 与 direct-call scan 已成功；field-offset scan 正在运行；Ghidra decompile/Artifact pending。该 run 新增 C5350 direct caller target，并扫描 offsets `0x140/0x144/0x1AA0/0x1AA4/0x1AA8/0x1AAC/0x1BB0`，将明确 WRITE 的 current-XY offset candidate functions 送入 Ghidra。
 - 下一步：先核验 Run 46273433077；读取 C5350 callers 与 field-offset references；优先反编译对 `+0x140/+0x144` 有明确 WRITE 的函数，沿其调用链确认 MATCH_PLAYER 对象身份、物理/速度更新和 Unity Transform consumer。不得将 target cache、candidate output、`+0x1BB0` record 误称 current position commit。
 - 无动态比赛实验、无 FMF 修改/生成、无胜率结论。旧 N1/N2/N8 仍不作为新战术父版。
+
+
+## 2026-11-29 最新进度覆盖：Run 46273433077 已完成，宽泛 offset 扫描已废弃
+
+- 已重新读取本文件以及 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、CHAT_HANDOFF；FM27 27.1.1+2511875 / `game_plugin.dll` 为当前分析基线。
+- Run 46273433077 success；Artifact 15315137109；SHA-256 `2284aa0739dd14f95bf7e5fa533ce6b5180ef5ecdcbb5c0c4ec82d2b3ff49929`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46273433077)。
+- C5350 `0x1847C5350` 发现 16 个 incoming direct CALL sites / 9 个 distinct callers：`0x180C5CFF0`、`0x180E0A3B0`、`0x180E0B300`、`0x1828C1020`、`0x1828CBE50`、`0x1828CD300`、`0x1832240A0`、`0x183B2B020`、`0x184C28970`。
+- 重点分流：`0x180E0A3B0/0x180E0B300` runtime match controller/update path；`0x183B2B020` match-clock/state-machine coordinator；`0x1832240A0` phase/event progression；`0x184C28970` context-specific event simulation；`0x180C5CFF0` 带 test-match/setup 特征。不得将它们直接合并为单一 top-level Tick；每条路径的 owner/cadence 尚待确认。
+- 该 run 的 +140/+144 全模块 offset sweep 被证实噪声巨大（+140 11681 refs / 2063 writes / 1098 funcs），first-80 seed 仅按地址排序。已明确废弃该 writer seed 方法，且后续 workflow 删除全局 offset scan；不要再重复。
+- 窄候选 position-field writer 仅用于定向确认：`0x1842D1EE0` @ `0x1842D214A`（16-byte +140 write）、`0x1847CC0C0` @ `0x1847CC183`（16-byte +140 write）、`0x1847CD7D0` @ `0x1847CD9E3`（16-byte +140 write）、`0x184BF1290` @ `0x184BF13B6`（scalar +140 write）、`0x184559D70` @ `0x18455A10B`（dword +144 write）。全部仍是 E1/E2 candidates，未证实写 MATCH_PLAYER live XY。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md`。
+- 已同步更新 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF。
+- 当前唯一活跃 follow-up：Run 46274355467（最新 workflow commit `84c462e7f117a40f7f7ca203a3b8b497716549f7`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46274355467)）。该 workflow 已删除宽泛 offset scan，只追九个 C5350 drivers 的 callers，并定向反编译五个 candidate writers/callers。native package 与 direct-call scan 已成功；Ghidra decompile 正在运行；Artifact pending。前一个 run 46274329112 因同 concurrency group 被后续 commit 正常取消，不使用其结果。
+- 下一步：核验 Run 46274355467，分析九个 drivers 的上游调用者，判断哪个是 runtime owner、哪个是 match/event sub-simulation；同时检查五个 position writer candidate 的对象身份/读写语义。只保留证据相关工作，不再做无差别 field scan。
+- 当前仍未证明最终 live XY/physics/Unity Transform commit，未完成 managed PI/TI serialization → IP/OOP masks 映射；未做动态单变量实验、未生成/修改 FMF、无胜率结论。
