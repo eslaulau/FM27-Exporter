@@ -3855,3 +3855,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Corrected report `FM27_27.1.1_ShotOutcome_Run46233955013_20261129.md` to state this limitation explicitly.
 - The corrected `focusTargets` now includes all six helper RVAs, plus the next targets `0x14220`, `0x15F3C0`, and `0x169150`. Script commit `0c743b6e26854527b53aaa1d6d9583a454e63e4e`; workflow commit `8532efe9e34212b71a14e0b2689eff30863f701c`.
 - Run #18 (`46234414817`) is currently in progress and is the first pass with the corrected caller-import filter. Do not attribute its results to Run 16.
+
+
+## 2026-11-29 — Added direct structure-offset consumer scanner
+
+- Added `scripts/engine_analysis/scan_native_field_offset_refs.py` (commit `aac01fcd3d11444ccd34585d705a4c437aba972c`). It uses PE runtime-function boundaries, a raw little-endian displacement prefilter, and Capstone operand decoding to report confirmed x64 memory operands referencing exact structure offsets.
+- Initial intended target is `0x6D90`, the player-action flag word written by `0x18610A990`; the scanner can accept multiple `--offset` values and records access mode, function RVA, instruction RVA, base/index registers and bytes.
+- This is a new, bounded way to enumerate all code consumers of the flag field, including functions that do not directly call XG helpers. It has been added as a script only; it has not yet been run against the native DLL. Integrate it into the next workflow pass after Run #18 finishes so the current Ghidra job is not cancelled.
+- Run #18 (`46234414817`) remains the first pass with corrected helper `focusTargets` and explicit seeds `0x14220`, `0x15F3C0`, `0x169150`.
