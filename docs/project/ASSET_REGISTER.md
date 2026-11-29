@@ -243,3 +243,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Stream wrapper vtable identity | [FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md](FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md) | Run 46282546960 / Artifact 15318582966; wrapper vtable 0x184C3FDC8; stream transfer slot +0x28 |
 | Vtable slot target decompilation | [Workflow](../../.github/workflows/fm27-stream-wrapper-vtable-decompile.yml) | Active Run 46282925711; reads and decompiles vtable slot targets |
+
+
+## 2026-11-29 — Stream wrapper read implementation
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Stream wrapper vtable implementation | [FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md](FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md) | Run 46282925711 / Artifact 15318941803; wrapper +0x28 = 0x180F3F830 bounded memory read; underlying vtable 0x184CA69A8 |
+| Underlying buffer owner trace | [Workflow](../../.github/workflows/fm27-spatial-record-buffer-source-trace.yml) | Active Run 46283253829; underlying getters +0x08/+0x10 and callers of 0x1807E67C0 |
