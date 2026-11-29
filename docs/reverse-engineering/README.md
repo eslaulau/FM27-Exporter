@@ -17,6 +17,7 @@
 | 战术输入传播 | FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md | 从战术设置进入原生对象的路径 |
 | 输入到行为 | FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md | 将输入路径连接到行为计算 |
 | 参数向量与 slot modifier | FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md | index→MATCH_PLAYER 字段、slot modifier bit→字段改动 |
+| Tactical input → behavior gates | FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md、FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md | IP/OOP phase record、PI manager、role/PI candidate aggregator 和 phase/space gates |
 | 角色职责 | FM27_27.1.1_RoleDutyFieldWriters_Run32_20261129.md、FM27_27.1.1_RoleDutyAndParameterPipeline_Run34_20261129.md | compact ID、写入字段和调用点 |
 | 行为候选/评分 | FM27_27.1.1_ActionContextRoleScoring_Run31_20261129.md、FM27_27.1.1_ActionCandidateScoring_Run23_20261129.md | 候选生成、上下文和评分 |
 | 移动/空间 | FM27_27.1.1_MovementActionChain_Run56_20261128.md、FM27_27.1.1_CandidatePipeline_PressingGeometry_20261128.md | 空间采样、位置和移动行为 |
