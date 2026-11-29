@@ -4315,3 +4315,13 @@ undefined
 - E3：确认 player object 内的 time-indexed position sample → current coordinate fields 写回；尚未证明 Unity Transform/physics/render commit。
 - CD7D0 更新 sample 时调用 `0x184709800`，player loop 后调用多次 `0x1847CE1B0`。新报告：`FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md`。
 - 下一步只追 D3650/CE1B0 及不同 CD7D0 callers，不做新的全模块 offset scan。
+
+
+### 2026-11-29：Run 46274820793 — driver parent tree / phase-bit sample gate
+
+- Run success；Artifact 15315509048；ZIP SHA-256 `5b8a9866797ca63a262c945f4613efea0ce2575687bbdb4383a7832e9fec9ce9`。
+- C5350 driver parents：`180C4A620/180EC4410→180C5CFF0`；`180E5C4C0→1828C1020`；`180C5D6A0→1828CBE50→1828CD300`；`18324F0C0→1832240A0`；`180885130/183B31190→183B2B020`；`1805D6F30/18324ECB0→184C28970`。
+- `180E0A3B0/180E0B300` 当前 bounded graph 无 direct callers，保持 unknown entry status。
+- `0x184709800` 的既有 decomp 显示：按 team `+0x718` 选 IP/OOP record `+0x1278/+0x1350`，读取 bit0，决定调用 `0x1847B9BE0` 时传入 player context `+0x200` 或 alternate vector；在另一路径 bit0 与 related-player geometry 参与 sample/assignment metadata 更新。bit0 UI 语义未知。
+- 报告：`FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md`。
+- 下一步只追 D3650/CE1B0/B9BE0 三个函数，连接 sample preparation、phase-gated helper 与 player position history；不再做全模块 offset scan。
