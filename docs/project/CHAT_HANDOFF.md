@@ -434,3 +434,14 @@
 - 0x1828B51C0 根据 flags 调用 0x1828AB4C0 / 0x1828AB8B0；0x1802B1B00 → 0x1821493B0 → 11-byte buffer 是 structured tactic/config import 候选，但外层格式未证实。
 - 当前 active Run 46288363318：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288363318)，解析 0x181C50090 scoring、IP/OOP scorer 和 parser helpers。
 - 不猜 UI labels；先闭合 scorer 输入/输出和 paired source 的上游 owner，再做 enum/string mapping 与 behavior consumers。
+
+
+## 最新交接：IP/OOP 角色选项算法已区分，正在拆评分特征
+
+- 报告：[FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md](../reverse-engineering/FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md)。
+- Run 46288363318 success / Artifact 15321062849 / SHA-256 `7117f5a6d8729b9779f0090ad3cd8d60338c8c11f11f45b042a6d3ed4db38feb`。
+- IP：0x1828AB4C0 枚举 58 个 allowed option bits，对每个调用 0x181C50090，取最高分写入 +0x40。
+- OOP：0x1828AB8B0 是独立路径，按 11-slot player map，使用 0x181003950(mode=2)比较 suitability 和解决 slot conflicts，最终写 OOP +0x40；不调用 0x181C50090。
+- 0x1828B51C0 通过独立 flags 触发两条路径。0x181C50090 综合 selector rating、0x181003950、player metadata/traits 和 conditional modifiers。
+- 当前 active Run 46288907410：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288907410)，拆 0x181003950、0x181C67680、0x181758940/FE0、0x1818602F0。
+- 下一步明确 scoring inputs/weights 与 UI enum 映射，再追 option bits 的 behavior consumers；无动态实验/胜率结论，无 FMF 修改。
