@@ -3160,3 +3160,48 @@ Run `46213831971` 专项新增了 `0x170A0)、`0x080B40)、`0x080320)、`0x610A9
 2. 它的子函数是否读取 `+0x0C/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24)并输出一个score；
 3. 输出是否 clamp/归一化至0..1，caller阈值和后续消费者是否把它当作 shot-quality / xG value；
 4. `0x080B40)类别 `0x15/0x17/0x0B)的消费者是否回读该字段。
+
+
+## 2026-11-29 — 已破解 XG feature weighted-logistic 评分器主体（Run 46213831971）
+
+### Run / Artifact
+- Run 46213831971 success；Artifact 15291207026，635,678 bytes；SHA-256 40186e6bff7503f427c5ac3f1142c379bef729abc41bac09b8cfdbc4921bc960。
+
+### 关键确认：0x170A0 是评分器，不是 registry list manager
+- 函数：0x170A0，XG_SHOT_DATA_FEATURE_REGISTRY_DISPATCHER。
+- 输入模型 key：MATCH+0xA3A。0x15050 将 (uint *)(param_2+0xA3A) 作为 param_4 传入；评分器读取 *param_4，用于三组有序 model/config 表查找。
+- 另一个模型选择键是 XG_SHOT_DATA+0x34，即 builder 生成的类别码。模型配置会按类别提供 feature-index list、权重数组、bias、scale 和输出尺度/分母。
+- 对命中的配置，评分器执行：
+  z = model_scale × (Σ(feature[index_i] × weight_i) + bias)
+  再用指数近似（多项式 + LUT）执行 sigmoid/logistic 型输出，结构为 output_scale / (exp(z) + denominator_constant)。常量和模型符号方向由配置控制，因此此阶段只声称 weighted-linear + sigmoid-like evaluator，不称为所有模型统一的标准 xG 公式。
+- 最终数值写入 *param_2、XG_SHOT_DATA+0x30、XG_SHOT_DATA+0x2C。
+
+### 7个特征索引→对象偏移
+| index | offset | 当前已知特征 |
+|---:|---:|---|
+|0|+0x18|候选/参考点到攻击锚点的距离派生项|
+|1|+0x1C|通道内对手最大接近/遮挡项|
+|2|+0x0C|通道内有效对手数量归一化|
+|3|+0x10|候选射门方向角度开口（90°差值窗口）|
+|4|+0x14|射手heading与攻击方向对齐（180°差值窗口）|
+|5|+0x20|归一化空间向量分量|
+|6|+0x24|MATCH_BALL未来球样本区间/span派生项|
+
+配置决定每个 category 实际选择哪些 feature 及其系数；不能默认每个 category 使用全部7项。
+
+### 下游消费者
+- 0x0800320 builder 返回后读取 +0x2C，与全局阈值比较，决定将记录放入 MATCH collection category 0x15/0x17。
+- 0x610A990 同样读取 +0x2C，影响 per-player action/event flags。
+- 因而该 score 已参与比赛运行时控制路径，不只是展示缓存；但尚未和官方赛后 xG 导出字段一一对应。
+
+### 对引擎战术的价值
+已确认链：
+role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方向/球样本特征 → 0x170A0 加权 sigmoid score → +0x2C/+0x30 → threshold/action flags。
+
+因此 N8-T01 的 AMR Attack vs Support A/B 是有效的第一项进球向测试，因为职责会改变上游原生候选空间和可能进入XG特征构建器的位置输入。仍未知哪一组更好，必须以比赛 xG/禁区射门/实际进球验证。
+
+### 下一轮只攻剩余数据，不再重复数学主体
+1. 找到 _DAT_18587E3E8 XG registry 的初始化/数据导入者；
+2. 抽取 MATCH+0xA3A model keys、category codes、feature selector lists、weights、bias、scale、output constants；
+3. 映射 +0x2C/+0x30 至官方 FM exporter/比赛统计字段；
+4. 将具体 TI/PI/role/duty 输入逐项映射至7项特征，再迭代 A/B。
