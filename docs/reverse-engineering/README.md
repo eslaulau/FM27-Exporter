@@ -182,3 +182,11 @@
 - Run 46275545632 Artifact 15314929981（SHA-256 093c4d5fd0b88844c7c4d570a08e013249b9bd5abc3774b819a301db78b3ebad）。
 - D3650 是 match-level clock/state updater；CE1B0 是 sample-track object history updater，不能与 MATCH_PLAYER 的 +170/+180 缓冲区混同；CD7D0 的 player position writeback 结论维持。
 - 下一项窄范围任务：反编译/强制识别 184709800 与 1847B9BE0，确认 IP/OOP phase bit0 选定上下文的真实 sample producer。
+
+
+## 2026-11-29：Phase-gated sample synthesis
+
+- 新报告：[FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md](FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md)。
+- Run 46277321661 Artifact 15317081127，SHA-256 ccda6a399d4b6ed75bcc1d1ff0d2e59de126b0fc36981597b701121099bba060。
+- 0x184709800 已定性为 phase-aware time-indexed sample synthesizer；0x1847B9BE0 为二维方向量化 lookup；IP/OOP phase bit0 选择方向参考向量，其 direction code 写入 MATCH_PLAYER 扩展样本记录 +0x16。
+- 下一步追辅助向量写入源并完成 bit0 managed PI/TI mapping；之后继续追 sample 到 runtime movement/Transform consumer。
