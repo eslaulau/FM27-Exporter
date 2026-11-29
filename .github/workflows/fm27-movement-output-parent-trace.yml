@@ -73,6 +73,7 @@ jobs:
             --target 0x180148310 \
             --target 0x184856010 \
             --target 0x18483A490 \
+            --target 0x18483A490 \
             --target 0x184850710 \
             --target 0x1842D7AC0 \
             --target 0x180096E00 \
@@ -82,6 +83,7 @@ jobs:
             --seed-target 0x184865900 \
             --seed-target 0x180148310 \
             --seed-target 0x184856010 \
+            --seed-target 0x18483A490 \
             --seed-target 0x18483A490 \
             --seed-target 0x184850710 \
             --seed-target 0x1842D7AC0 \
