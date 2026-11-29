@@ -4283,7 +4283,7 @@ undefined
 - `0x1847C58C0` decomp 是大型 match context processor，维护/清理 `+0x12EE0..+0x12F20) 附近多个动态数组，处理 match/team/player state 并调用 D6F60。Capstone 扫描未发现 direct caller；可能由 indirect call/vtable/callback 进入，不能据此断言无 caller或顶层 tick。
 - 新扫描 spatial helper：`0x184709800 → 0x1848B2CD0` @ `0x1848B4A13`；`0x1848BC3F0 → 0x1848B68D0` @ `0x1848B6AC4`。多个旧 caller 已在 Run 46268837005 反编译中确认，必须逐 caller追对象和输出，不能统一视为 movement commit。
 - 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md`。
-- Run 46270344994：workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`，active；对 C58C0/B2CD0/B68D0 追加 targets/seeds/decompilation。
+- Run 46270344994 已成功并产出 Artifact 15313513038；C5350→C58C0 direct edge、B2CD0 target-cache writer 结果见本节上方及专项报告。后续由 Run 46273433077 追 C5350 callers 和 live XY WRITE xrefs。
 
 
 ### 2026-11-29：Run 46270344994 — match-state dispatcher 与 target cache
