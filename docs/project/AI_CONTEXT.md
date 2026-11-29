@@ -798,3 +798,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46282925711：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282925711)。新增 Ghidra script `scripts/ghidra/DumpVtableSlotsAndDecompile.java`，读取 vtable 0x184C3FDC8 的 +0x10/+0x18/+0x20/+0x28/+0x30/+0x38/+0x40 目标并反编译。
 - **下一步最高优先级：** 解析 slot +0x28 的 concrete implementation、wrapper 的 underlying stream source、以及 buffer data owner；之后追空间记录非零值是否来自 match setup/tactic config/save data。不要推断 `mkp.` 文件语义。
 - 无具体 formation/role/duty/PI/TI mapping、无动态实验/胜率结论、无 Unity final commit、无 FMF 修改。
+
+
+## 2026-11-29 最新：stream wrapper read implementation 已确认
+
+- Run 46282925711 success；Artifact 15318941803；SHA-256 `6c521005dd77f113348f07b18f8b5397007c715c13f78cb99a0ba6ab82670130`。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md`。
+- wrapper vtable 0x184C3FDC8：+0x10→0x1801EE3E0 cursor getter；+0x18→0x180F3F8A0 seek；+0x20→0x1801EE3F0；+0x28→0x180F3F830 bounded memory read。
+- 0x180F3F830 通过 underlying vtable +0x10 取 buffer length、+0x08 取 base address，按 wrapper+0x20 cursor 拷贝并推进。
+- 0x1807E67C0 创建的 underlying object vtable=0x184CA69A8；object+0x10 接收 descriptor param_3+0x20 的 buffer pointer；object+0x18 接收 descriptor param_3[6] 的 length。具体 descriptor owner 未知。
+- 当前 active Run 46283253829：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283253829)。workflow `.github/workflows/fm27-spatial-record-buffer-source-trace.yml` 解 underlying vtable +0x08/+0x10 getters，并追 0x1807E67C0 direct callers。
+- **下一步最高优先级：** 找出 descriptor param_3 的来源和 buffer owner，判断其字节是否来自 match setup、tactic config、save/load 或其他数据。不要将 `mkp.` 签名直接解释为 tactic 文件。
+- 无具体 formation/role/duty/PI/TI mapping、无动态实验/胜率结论、无 Unity final commit、无 FMF 修改。
