@@ -893,3 +893,16 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46287380710：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287380710)，decompile mutator callers 0x1800982C0、0x181BCA6D0、0x1828AB4C0、0x1834690B0、0x18012D9C0、0x181BCE1A0、0x1828AB8B0 等，并追 pair-list producer。次级 active Run 46285304580：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285304580)，追旧 spatial loader 的 indirect refs。
 - **下一步最高优先级：** 解析 0x184848060/0x1848484F0 的 param_3 pair-list 由谁构造、具体 caller object 身份、selector IDs 从哪里来；然后把 selector/qword bits 逐项映射到 UI enum/display string，再连接 behavior consumers。不要凭位掩码猜 PI/TI 名称。
 - 目前没有完成每个 bit 的 UI PI/TI/role 标签映射；无动态单变量 match intervention、无胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
+
+
+## 2026-11-30 最新：compact role selector → per-slot option scoring 已确认
+
+- 报告：`docs/reverse-engineering/FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md`。
+- Run 46287380710 success；Artifact 15320627192；SHA-256 `3e0478d31450b1cc8656ea9a54799cb219be2863546c068f93bef18954d2c570`。
+- 0x181BCA6D0（IP）与 0x181BCE1A0（OOP）接收 11 个 signed bytes，有效域 -15..+11；两者通过 27-entry lookup at 0x184F1A9FC 将每个 byte 转成 32-bit selector dword，写入各自 0x48-stride records 的 +0x00。
+- IP records base = param_1+0x118；OOP records base = param_1+0x438。IP 后续 per-slot 0x1800982C0；OOP 后续 per-slot 0x18012D9C0。两者按 selector 构建 allowed option-bit set，校验/重建 record +0x40 qword。
+- 0x1828AB4C0 逐 slot 查找 player/role object，通过 virtual method +0x678 获取 scoring context，枚举 selector 允许的 bits，对每个候选调用 0x181C50090，保留最高分并写回 record +0x40。此为 score-based per-slot option selection 的静态证据；具体 bit 语义待映射。
+- 与此前 Run 46284925285 结果连接：team IP/OOP +0x40 carrier → MATCH_PLAYER phase-specific fields → 0x180103A10 → compact role/duty IDs。当前链条已经覆盖 compact selector、slot allowed mask、option scoring、player phase fields；仍须闭合这些 manager object 与 team tactical object 的身份，以及 selector/option bits 到 UI labels 的映射。
+- 当前 active Run 46287888083：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287888083)。workflow `.github/workflows/fm27-role-selector-lookup-callers.yml` 导出 0x184F1A9FC 27-entry lookup table，并反编译 0x181BCA6D0 / 0x181BCE1A0 direct callers，寻找 11-byte input producer。
+- **下一步最高优先级：** 读取 lookup 27 项实际值；追两个 converter 的上游 caller，识别输入 11-byte array 的构造来源；将 selector dword 与已知 compact role/duty enum 对照；再解析 0x181C50090 的评分特征/参数和 option bit 对应的行为消费端。不要先猜 UI role/PI/TI 名称。
+- 无动态单变量 match intervention、无胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
