@@ -95,3 +95,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Movement output upstream caller scan | Report section 10; Artifact 15312612542 / 15312677153 | `0x184865900` directly calls `0x18487FE80`, `0x18485B2B0`, `0x1848E7EF0`; parent decomp retry Run 46267413018 |
 
 | Per-player spatial orchestration caller chain | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 11 节 | Run 46266902145 Artifact 15312612542；`0x184865900 → 0x18487FE80 → 0x1848EFBC0` direct call chain |
+
+| Outer player-state dispatchers | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 12 节 | Run 46267413018 Artifact 15312514063；`0x180148310`、`0x184856010` → `0x184865900` |
