@@ -182,3 +182,18 @@
 - `0x184850710` 遍历 `param_2+0x1B0+index*8` player list，读取/复制每个 player `+0x1BB0) record，再调用 `0x184856010`；E3：另一条 player-list update path。
 - `0x180096E00`、`0x1842D7AC0` 都先调用 `0x18483B820` 和 `0x18483CDD0)（输入包含 player+0x1BB0），再调用 `0x184856010`；之后根据 `+0xB4) 状态码处理 0xD0 records / event state。
 - 当前主链已向上到 player-list batch drivers；下一个最高优先级是 `0x18483B820`、`0x18483CDD0`、`0x184709800`，它们是 +0x1BB0 record 的近端消费者/处理器。Run 46268541425 已在扫描 batch-driver callers。
+
+### Run 46268559972：四条 player-update branch 的上游已定位
+
+- Run 46268559972 success；Artifact 15313810477，SHA-256 `a476c54985cee070ab65c4358adf923e3c8fad35283733baca9eb7edebf5335a`。
+- Direct CALL edges：
+  - `0x18003FEF0 → 0x18483A490` @ `0x18003FFE6`
+  - `0x1847DDD40 → 0x184850710` @ `0x1847DDF0C`
+  - `0x1842D3910 → 0x1842D7AC0` @ `0x1842D558F`
+  - `0x180096270 → 0x180096E00` @ `0x180096520`
+- `0x18003FEF0` 检查 active-player pointer `+0x12E98)、clock/phase，调用 `0x18483A490) 批量处理 player list，再进入 `0x18005DBD0)/`0x180051820)。
+- `0x1847DDD40` 初始化 0xD0-stride batch buffer，遍历 match player list `+0x14648)，调用 `0x184850710)。
+- `0x1842D3910` 重置 match context arrays，构建 player-pair records，调用 `0x1842D7AC0)、`0x1842D7DD0) 和空间/行为 helpers。
+- `0x180096270` 遍历 player list `+0x138)，使用 current XY 与边界阈值，调用 `0x180096E00)。
+- 当前多条 E3 静态 player-update 分支均汇入 `0x184856010)，且多处处理 `+0x1BB0) movement records；不能未经动态证据合并为单一 tick path。
+- Run 46268837005 正在定向反编译 `0x18483B820)、`0x18483CDD0)、`0x184709800)；下一步检查它们对 `+0x1BB0) 的消费与写回。
