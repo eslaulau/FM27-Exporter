@@ -303,3 +303,10 @@
 - 0x184709800 已确认 phase-aware sample synthesizer：CD7D0 player 路径中 param1=MATCH_PLAYER+0x80；扩展样本 buffer param1+0xF0（base +0x170）写入 0x20-byte sample records，含四个 32-bit 分量及 direction metadata。
 - IP/OOP snapshot bit0 在 team phase selector 后选择方向参考向量，调用 B9BE0，返回方向 code 写入 sample record +0x16（E3）。UI PI/TI 语义仍未知。
 - 下一步追 subobject +0x200 auxiliary vector 和 alternate vector 的写入/初始化来源，并映射 bit0 到 managed PI/TI；随后闭合 runtime movement/physics/Transform consumer。无动态 toggle、无胜率结论。
+
+
+### 当前 active：phase direction vector source trace
+
+- Workflow commit 5789053a8530b3d78457407e1fdce999df781c7a；Run 46278083279 queued：https://github.com/eslaulau/FM27-Exporter/actions/runs/46278083279。
+- 只追 phase/direction vector 相关字段 +0x200/+0x280/+0x1A0 和 phase snapshot +0x1278/+0x1350、team phase +0x718；优先反编译 vector writer 与 0x184709800/0x1847B9BE0 的有限 callers。
+- 目标是定位辅助向量及 alternate vector 的真实写入源，不重扫 sample synthesizer 主体。
