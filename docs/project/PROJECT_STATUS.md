@@ -147,3 +147,13 @@
 - `0x180148310` 是外层状态解码/dispatch：先调用 `0x1848EA3A0`，再按状态码与 team/player flags 选择 `0x184865900` 或 `0x18485CA40`；后者调用 `0x184862CB0`。
 - 当前主链：`0x180148310 / 0x184856010 → 0x184865900 → 0x18487FE80 → 0x1848EFBC0 → 0x1800A8F70 + 0x1848B2CD0`。E3 静态链；仍未闭合 live XY writeback / physics / Transform。
 - Run 46267762126 已加入 `0x184856010`、`0x180148310` 作为 targets 与 caller seeds，正在运行。下一步追这两个外层函数的直接 callers，以及 `0x184865900` 返回值/输出参数的下游消费。
+
+### Run 46267855520：phase coordinator 返回码触发下一层 dispatcher
+
+- Run 46267855520 success；Artifact 15313125835，SHA-256 `156b7acf34a277bedc2598b09dea2790d4db4371ccb075b350c7a57ccfc48a35`。
+- `0x184856010 → 0x180148310`：direct CALL sites `0x184859223`、`0x18485A137`。
+- `0x184856010 → 0x184865900`：三个 sites `0x18485628F`、`0x184856BE0)、`0x184859AC5`。
+- 在两个分支中，`0x184856010` 调用 `0x184865900`；若返回值为 2，则写相关 player pointer `param_8[0x13]`、`param_8[0x18]=0xFFFFFFFF)、`MATCH_PLAYER+0x232C=current match clock`，随后调用 `0x180148310` 进入下一层 state dispatch。返回 2 的语义仍未命名，不能称为“移动成功”。
+- `0x180148310` 再按状态码/flags dispatch 到 `0x184865900` 或 `0x18485CA40`。
+- 当前状态机链：`184856010 → 184865900 → 18487FE80 → 1848EFBC0 → 1800A8F70 + 1848B2CD0`；返回码 2 时再走 `184856010 → 180148310 → 184865900/18485CA40`。
+- 下一步把 `0x184856010` 加入 direct-call target/seed，找到更上层 tick/update driver；并追踪返回码 2 与输出缓冲进入 movement/action consumer。
