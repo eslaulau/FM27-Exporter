@@ -262,3 +262,13 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 4. 当前 active Run 46280162500：扫描 +0x153F8 pointer field 和 nested +0x1A0/+0x200/+0x278/+0x27C；筛选 pointer writer、同函数 nested-vector writer，并追 direct callers。
 5. 下一步优先确认 nested context object 的创建/初始化与 vector 写入源；只有对象身份和写入值来源闭合后，才判断其是否受阵型/角色/PI/TI 控制。之后再连接 live movement/physics/Transform 并设计单变量动态实验。
 6. 不重复 46278083279 的全模块字段扫描，不重复 0x184709800/0x1847B9BE0 主体反编译；不生成或修改 FMF，不作胜率结论。
+
+
+## 2026-11-29：nested context spatial reference record initializer
+
+1. Run 46280162500 + 46280772925 已确认 nested context object lifecycle，报告：[FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md](FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md)。
+2. `context+0x153F8` 指向 0x3B0-byte nested object；0x184C045E0 分配并调用 0x184C04C20，0x184BFECC0 负责销毁。
+3. 0x184C04C20 在 nested +0x1A0 调用 0x184C04DA0；0x184C038C0 在 nested +0x1A0 调用 0x184C039C0 处理版本化 stream 路径。
+4. +0x1A0/+0x200 强烈指向 0x60-stride spatial reference records 的相邻槽位；由 0x1847AD440 的 slot indexing 和 0x1847BAC10 的双槽选择支持。记录数量/字段布局等待 initializer/serializer helper。
+5. 当前 active Run 46281074280：只反编译 0x184C04DA0、0x184C04D60、0x184C039C0 和有限 consumers。
+6. helper 完成后，追记录值来源与 owner/context fields，再验证是否连接 formation/role/duty/PI/TI。不得仅凭空间位置/偏移命名战术 UI 选项；不做动态胜率声明，不生成 FMF。
