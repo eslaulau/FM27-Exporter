@@ -236,3 +236,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - CE1B0 首参是独立 sample-track object；其 +0x100/+0xF0 buffer 与 MATCH_PLAYER +0x180/+0x170 不同对象、不同字段空间。CE1B0 维护 track sample history/current sample fields。
 - CD7D0 的 per-player sample→MATCH_PLAYER +0x140..+0x14C 写回仍确认；缺样本路径调用 0x184709800，后者按 IP/OOP phase bit0 选择输入向量并调用 0x1847B9BE0。
 - 下一步只反编译/强制识别 0x184709800 和 0x1847B9BE0，解决 phase-gated sample producer；新 workflow fm27-phase-sample-producer-trace.yml 已提交，run 待核验。
+
+
+## 2026-11-29：phase-gated sample synthesis breakthrough
+
+- Run 46277321661 / Artifact 15317081127 成功；报告：[PhaseGatedSampleSynthesis](../reverse-engineering/FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md)。
+- 0x1847B9BE0 是二维方向查表/量化函数：XY delta→scale/normalize→0x1858B6748 lookup→16-bit direction code；周边角度域按 0x168=360 环绕。
+- 0x184709800 是 phase-aware time-indexed sample synthesizer，向 MATCH_PLAYER 扩展 sample buffer base +0x170 写 0x20-byte records；记录含四个 32-bit 分量和 direction metadata。
+- IP/OOP phase bit0 选择方向参考向量，B9BE0 的返回方向写入 sample record +0x16；已从 phase gate 接到真实样本记录（E3），但 UI PI/TI 名称未知。
+- 下一步追 subobject +0x200 auxiliary vector 与 alternate vector 的 writer/initializer；对照现有 IL2CPP dump 与 fm-ta catalog 映射具体 managed option；再追 sample→runtime movement/physics/Transform，并做单变量动态验证。
