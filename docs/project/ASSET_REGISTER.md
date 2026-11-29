@@ -99,3 +99,12 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Outer player-state dispatchers | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 12 节 | Run 46267413018 Artifact 15312514063；`0x180148310`、`0x184856010` → `0x184865900` |
 
 | Conditional player-state dispatch transition | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 13 节 | Run 46267855520 Artifact 15313125835；`0x184856010 → 0x180148310` on return status 2 |
+
+
+## 2026-11-29 最新增量：phase behavior dispatch
+
+- 新报告：[FM27_27.1.1_PhaseBehaviorDispatcher_Run46267413018_20261129.md](../reverse-engineering/FM27_27.1.1_PhaseBehaviorDispatcher_Run46267413018_20261129.md)。
+- Run 46267413018 Artifact 15312514063：`0x180148310` 依 team context `+0x718` 选择 IP/OOP phase record，bit 0 dispatch 到 `0x184865900` 或 `0x18485CA40`。
+- Run 46267855520 Artifact 15313125835：`0x184856010` 在两个 callsites（`0x184859223`、`0x18485A137`）调用 `0x180148310`；其反编译显示这是更高层 per-player behavior/action coordinator。
+- 当前新工作流 Run 46268142526 正在反编译 `0x184856010` 的直接 callers，Artifact 待生成。后续从该 caller 追 match tick/scheduler，再追 action/movement output 到真实执行端。
+- Run 46267435765 的 address-slot scan 没有 absolute QWORD function-pointer slot 证据；RVA DWORD raw matches 不得视为 indirect dispatch table。
