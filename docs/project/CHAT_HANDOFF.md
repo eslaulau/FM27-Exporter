@@ -68,3 +68,9 @@
 
 - 新增 [TargetCacheVsMovementRecordBoundary](../reverse-engineering/FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)：`0x182B05590` 分别复制 MATCH_PLAYER `+0x1BB0` movement record 与 `+0x1AA0..+0x1AAC` target cache（E3），两者尚无已证实汇合点。
 - 新增 targeted Ghidra helper `scripts/ghidra/DecompileNativeFunctionSeeds.java` 和 workflow `.github/workflows/fm27-target-cache-live-commit.yml`；精确反编译目标和 Artifact 状态见报告。Actions 运行尚未核验。
+
+## 本轮补充（2026-11-29）
+
+- Run #36 再核对 `0x1842D3910`：`0x1842D4C4C` 调用 `0x182AFB290`，调用返回后 caller 在条件分支追加 `+0x12F44` 类型 `0x11` 记录。只确认 caller 上下文，不据此认定 callee 是移动提交函数或事件处理器。
+- 新增 workflow field-offset scan，覆盖 `+0x140/+0x144`、`+0x1AA0..+0x1AAC`、`+0x1BB0`、`+0x1C44/+0x1C64`、`+0x12E98/+0x12E70`。Actions 状态/Artifact 待核验。
+- 下一步先从 current XY 的 WRITE sites 反向追踪；不要仅凭 `0x182AFB290` 的 caller 关系猜测位置提交。
