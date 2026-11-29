@@ -3351,3 +3351,48 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
 - Run #4 artifact 完成后，必须先解读每行槽位 ID、参数值、parser 的类型/转换语义和资源注册方式；之后才能决定这些数据是否与 XG feature selectors/weights 对应。
 
 **当前证据等级：**27 行字段布局与写入公式 = 已确认；每行具体含义与 XG 权重映射 = 未破解。
+
+## 2026-11-29：Run #5 成功，模型 schema 引用路径定位；Run #6 反编译中
+
+### Run #5 — 全原生模块的 XG schema / consumer xref
+
+- Workflow：[Run 46216287887](https://github.com/eslaulau/FM27-Exporter/actions/runs/46216287887)，success。
+- Artifact：`15291264421`，`FM27-XG-Model-Consumers-Trace`，4,760 bytes。
+- SHA-256：`2706f662866f1f28647ed10c8ec80a3ce9637e00faad28947e91f06e413e7c56`。
+- Capstone 扫描完全解码 144,876 个 runtime functions，命中 60 条目标 RIP-relative references，32 个唯一 caller，未跳过超大函数。
+
+#### 27-slot 配置对象的引用边界
+
+- `_DAT_18587E3F0`（RVA `0x587E3F0`）唯一直接 RIP-relative 引用出现在：
+  - `0x4BF94C0`：初始化时读取指针并传给 27-row writer；
+  - `0x4BF9DF0`：对象检查/分配/写回；
+  - `0x177BF3B0`：清理路径读取并置空。
+- 全部 144,876 个 runtime functions 未找到其它直接 RIP-relative 读取。
+- 静态表 A `0x50E0A00` 只有 `0x4BF9AE0` 中的填表引用；表 B 在同一个循环中通过 table-A 地址的偏移访问，故没有独立的 RIP-relative xref。
+- 证据边界：这不等于证明该对象绝对没有被消费（指针可能经间接路径传播），但现有证据不支持把 27 组 pair 当成 `0x170A0` 的实时 logistic 系数。已确认用途仍限于构建 27×12-byte indexed records。
+
+#### 真正的 Expected Goals schema xrefs
+
+- `0x128400` 是六类模型标签与若干特征 key 的共同引用 caller：`obscured_regular`、`obscured_volleys`、`obscured_headers`、`open_goal_regular`、`open_goal_volleys`、`open_goal_header_visible`，以及遮挡距离、射门与球门之间人数、射门位置角度、球员朝向角度等字符串。
+- `0x3ADECD0` 引用 `expected_goals/models`、`version_number`、`coefficients`、`shot_type`、`intercept`。
+- `0x3ADF110` 是第二个 `coefficients` 引用 caller。
+- 这首次将 Expected Goals schema 的数据标签映射到三个原生函数；尚未解码函数具体如何解析/验证字段，也未证明 coefficients 已被传入 `0x170A0`。
+
+#### Provider globals xrefs
+
+- `0x587E3F8` 初始化 `0x4BF95D0`；其他引用 caller `0xF8050/0x42F6660/0x42F72A0/0x4822100/0x49812D0`。
+- `0x586CA08` 初始化 `0x4BF9610`；其他 caller `0x338160/0x41C460/0xF93160`，cleanup `0x4C13790`。
+- `0x587E400` 初始化 `0x4BF9680`；其他 caller `0x455F450`，cleanup `0x4C13880`。
+- `0x5883DF8` 初始化 `0x4BF96C0`；其他 caller `0x14C480`，cleanup `0x177D5390`。
+- `0x5883E00` 初始化 `0x4BF95A0`；其他 caller `0x187AB0`，cleanup `0x4C13800`。
+- `0x587E408` 初始化 `0x4BF9700`；cleanup `0x4C13900`。
+- 以上仍属 provider lifecycle / usage xrefs；provider 的功能身份必须从具体 consumer 反编译确认，不能按注册顺序命名模型内容。
+
+### Run #6 — schema parser / model validator 反编译
+
+- Workflow：[Run 46216620565](https://github.com/eslaulau/FM27-Exporter/actions/runs/46216620565)，当前检查点为 in_progress。
+- 目标：`0x128400`、`0x3ADECD0`、`0x3ADF110`、`0x4BF9590`、`0x4BF94C0`、`0x4BF9DF0`、`0x4BF9AE0`、`0x4BF9B80`、`0x180121A60` 及若干 provider helpers / direct callers。
+- 核心问题是解析 `coefficients` 的函数怎样形成实际索引/权重记录，并如何按六个模型类别分派。Run 完成后先读取 artifact，再决定下一次更窄的追踪。
+- 专题报告：[XG Model Schema References — Run 46216287887](FM27_27.1.1_XGModelSchemaReferences_Run46216287887_20261129.md)。
+
+**阶段结论：** `0x170A0` 的加权评分主体已确认；实际 coefficients 与六类 model configs 仍未取得。27-slot table 不能误称为 weights；下一步以 schema parser 的真实输出结构及 `0x170A0` 对应 provider 消费者为主线。
