@@ -65,3 +65,13 @@
 - 重新检查 Run #36 Artifact 的 `0x1842D3910` 反编译：它在 `0x1842D4C4C` 调用 `0x182AFB290`；返回后 caller 在条件分支中向 `+0x12F44` 的记录数组追加类型 `0x11` 的 0x14-byte 记录。该上下文属于 match tick 的事件/记录生产路径，但不能据此定义 callee 职责或排除运动计算（E2）。
 - 新报告已补充该证据。新增 workflow 已增加 Capstone 窄字段扫描：`+0x140/+0x144`、target cache `+0x1AA0..+0x1AAC`、movement record `+0x1BB0`、候选状态 `+0x1C44/+0x1C64`、match context `+0x12E98/+0x12E70`。
 - Workflow 最新 commit `9302169190ce09cd0658c2997c31f8d722520976`；Actions run / Artifact 当前无法通过已连接 GitHub 工具查询，故待核验。没有声称反编译/字段扫描已执行成功。
+
+## 2026-11-29 增量：Live XY / target-cache field refs（Run 46260000574）
+
+- Run #2 成功：Artifact 15310100270，SHA-256 `5c7529f7226ca08afb1cf85e476be8fdd9472eb444f4f3a23985be4b34caa93a`；engine DLL SHA-256 `4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee`。
+- Capstone 扫描 144,876 个 runtime functions，解码 4,279 个候选函数，确认 15,886 条内存操作数。+0x140/+0x144 引用量巨大且混有栈/初始化误报，不能按偏移命中直接认定 live coordinate writer。
+- 新报告 `FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md`：定向反编译确认 `0x182AFB290` 是结合参数 evaluator index 0x17/0x11/0x43、phase bit 和空间距离对球员筛选/排序的函数，读取 +0x140/+0x144，但不写回坐标（E3）；停止将它当作位置提交候选。
+- 新的高价值候选 `0x184865900` 在同一 RSI 基址上读取 +0x140/+0x144 并写 +0x1AA0/+0x1AA4；需要定向反编译以确定 target-cache 计算/调整语义。
+- +0x1AA0/+0x1AA4 的写入集中于 `0x1848B2CD0` 与 `0x184865900`；+0x1BB0 仍有多个 writer，但必须先确认对象身份，不得与 target cache 自动合并。
+- 扩展 run #3 首次因 shell seed 参数续行错误在 Ghidra 参数解析阶段失败；field scan 已完成并上传部分 Artifact。已修正 workflow：所有 VA seeds 放在同一行，commit `b35f3f751a5537a30ffbc79aadf210b304049fce`，Run 46261766193 正在执行，最终状态待核验。
+- 下一步：读取 Run 46261766193 Artifact，检查 `0x184865900`、`0x1832240A0`、`0x1815B9410`、`0x1817D6260`、`0x1847E44C0`、`0x1828D1650`、`0x18481A6A0`；优先按对象基址排除初始化/栈误报，再从真实 +0x140/+0x144 WRITE site 反向追 Transform/physics commit。
