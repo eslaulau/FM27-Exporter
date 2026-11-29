@@ -284,3 +284,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Team slot +0x40 → role/duty carriers | [FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md](FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md) | Run 46284925285 / Artifact 15319663376; IP +0x1978→player +0x1300; OOP +0x1C98→player +0x13D8; same destinations feed compact role/duty writer |
 | Team slot source writer trace | [Workflow](../../.github/workflows/fm27-team-slot-record-upstream.yml) | Active Run 46285846965; decompile exact table updater candidates |
+
+
+## 2026-11-30 — Team tactical slot mutation and consumption
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Team tactical slot mutation and consumption | [FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md](FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md) | Run 46286369330 / Artifact 15319923280; 11-slot IP/OOP tables, selector +0x00, option carrier +0x40, mutators 0x184848060/0x1848484F0 |
+| Tactical slot mutation manager callers | [Workflow](../../.github/workflows/fm27-tactical-slot-mutation-callers.yml) | Active Run 46287380710; traces manager callers and pair-list input provenance |
