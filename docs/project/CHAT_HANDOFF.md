@@ -24,7 +24,7 @@
 - Run #36 Artifact 已下载并核验 SHA-256 `0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`；新报告 [Run36 参数向量与 slot modifier 映射](../reverse-engineering/FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md)。
 - `0x18003C720` 的 parameter index→MATCH_PLAYER 字段映射已整理；index 语义未确认。
 - `0x1846E4740` 是 Run #7 已确认的 11-slot 方向分布中心/边界 modifier；Run #36 只交叉核对逐位字段改动，控制字来源/UI 映射未知，禁止重扫函数主体。
-- `0x1848334D0` 读取 index `0x42`，写入 `+0x2284` 并参与动态计算；最终足球语义未确认。
+- `0x1848334D0` 是方向分布概率门控更新路径：index `0x42` 写入 `+0x2284`，形成 `+0x2160` 中间值并更新 `+0x21F8`；具体 UI 输入和参数向量来源仍未确认。
 - 已在 Run #36 的既有反编译中找到局部消费者：`+0x2180`→`0x1847AD440` 候选门槛；`+0x228C`→`0x1847AD440/0x184731980/0x1847A5840/0x184780880` 空间/上下文门槛；`+0x123B`→`0x1847A5840/0x184731980/0x1848334D0` 的位置/时间/动态计算条件。Run #36 未提供这些偏移的完整 field xref 清单。
 - `0x184704100` 的 evaluator 在 Run #8 已完整解码：signed-byte vector、index 低 8 位、index 0–14 ×5、context flags/team coefficients/phase 修正、10 组曲线和 related-player blend；index/flags 不是 UI PI/TI ID。Run #36 对 `0x3C`→`+0x22B8` 等映射作交叉核对。
 - 对 index 0x42 的调用 flags 0x8000000 会触发条件性 related-player blend：按 +0x34ED 取得关联 slot，读取该球员 phase record，并用其 +0x11C8 权重混合结果；具体 slot 关系仍未知。
