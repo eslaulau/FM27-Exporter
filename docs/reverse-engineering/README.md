@@ -143,3 +143,11 @@
 - 新报告：[FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md](FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md)。
 - Run 46269675716 确认 `0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。C58C0 未找到 direct caller，可能由间接调度进入；top-level tick 未证明。
 - Run 46270344994 正在进一步追 C58C0/B2CD0/B68D0。
+
+
+## 2026-11-29 补充：match-state dispatcher 与 target cache
+
+- 新报告：[FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md](FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md)。
+- Run 46270344994 确认 `0x1847C5350 → 0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`；C5350 按 match state/mode/clock dispatch，最外层 caller 仍未知。
+- B2CD0 通过 B68D0 构造 candidate vector 并写 `MATCH_PLAYER+0x1AA0..+0x1AAF` target cache；B68D0 读取 current XY `+0x140/+0x144`，但只写 caller output buffer。两者都不是已证实的 live XY commit。
+- Run 46273433077 正在补 C5350 callers 和 `+0x140/+0x144` 明确 WRITE references。
