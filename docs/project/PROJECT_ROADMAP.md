@@ -187,3 +187,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - Run 46269159762 将静态行为更新路径上溯为 `0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
 - `0x1847D6F60` 有 match clock、双队 player list、IP/OOP phase snapshot 和 event/clock gate，属于强 match-level update/scheduler candidate；但其 direct caller 和调度频率未确认。
 - 当前最高优先级：扫描/反编译 `0x1847D6F60` 的 direct caller；并行追 `+0x670/+0x23E0/+0x23E1) 消费者与 B68D0/B2CD0 输出；保持对 current XY/physics/Transform 写回的独立证据要求。
+
+
+## 2026-11-29：match update chain upper node and spatial helper outputs
+
+- Run 46269675716 确认 `0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- `0x1847C58C0` 是大型 match-context processor，但 direct-call scan 没找到其 caller；下一步不是重复 direct scan，而是搜 indirect CALL/JMP、函数指针表、vtable/callback 注册及静态引用。
+- Run 46270344994 正在追 `0x1847C58C0)、`0x1848B2CD0)、`0x1848B68D0) 的 callers/反编译。
+- 并行任务：按 caller 精确追踪 B2CD0/B68D0 输出对象；定位 MATCH_PLAYER `+0x140/+0x144) 写入并跟踪到 physics/Transform；映射 phase masks 到 managed PI/TI serialization。
