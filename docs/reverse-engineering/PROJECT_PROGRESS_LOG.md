@@ -3142,3 +3142,21 @@ RTTI类为 `simatchshared::XG_SHOT_DATA`，0x15050会分配0x38字节实例，�
 
 ### 已可测试项保持不变
 A/B测试：N8 slot7 / IP / AMR / PlaymakingWinger / Support vs Attack；两份FMF D3已通过，唯一差异为职责。游戏内导入和10场pilot仍待用户执行；不因新增XG研究而再增加第二项战术变量。
+
+
+### 0x170A0 / object+0x2C — 新发现的高优先级评分字段边界
+
+在完整核对 `0x15050` 的对象分配、字段初始化和两个上游 caller 后，新增一个更强的定位：
+
+- `0x15050` 创建对象时把0x38-byte payload的 `+0x2C` 所在区域初始化为0；其可见的直接字段写入集中在 `+0x0C/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24/+0x34..+0x37)。
+- 在返回前，builder将 object pointer 传给 `FUN_1800170A0(_DAT_18587e3e8, context, object, uVar19)`。
+- caller `0x0800320) 在 `0x15050` 返回后立即读取 `object+0x2C`，用于是否把记录写入 MATCH 类别 `0x15/0x17) 的阈值判断。
+- caller `0x610A990) 同样在 builder 返回后读取 `object+0x2C`，以它改变 match event/action flags。
+
+因此 `0x170A0) 或它调用的子函数**可能**在0x15050返回前填充 +0x2C（或影响该字段的结果）；它是当前追查最终 xG/shot-quality 输出的首要目标，但在读到它的写入逻辑前，不把 +0x2C 命名为xG probability。
+
+Run `46213831971` 专项新增了 `0x170A0)、`0x080B40)、`0x080320)、`0x610A990) 和 `0x47C9D50)相关管理/调用者，完成后应首先检查：
+1. `0x170A0) 是否直接/间接写第三参数对象 `+0x2C)；
+2. 它的子函数是否读取 `+0x0C/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24)并输出一个score；
+3. 输出是否 clamp/归一化至0..1，caller阈值和后续消费者是否把它当作 shot-quality / xG value；
+4. `0x080B40)类别 `0x15/0x17/0x0B)的消费者是否回读该字段。
