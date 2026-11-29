@@ -641,3 +641,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前唯一活跃 follow-up：Run 46274355467（最新 workflow commit `84c462e7f117a40f7f7ca203a3b8b497716549f7`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46274355467)）。该 workflow 已删除宽泛 offset scan，只追九个 C5350 drivers 的 callers，并定向反编译五个 candidate writers/callers。native package 与 direct-call scan 已成功；Ghidra decompile 正在运行；Artifact pending。前一个 run 46274329112 因同 concurrency group 被后续 commit 正常取消，不使用其结果。
 - 下一步：核验 Run 46274355467，分析九个 drivers 的上游调用者，判断哪个是 runtime owner、哪个是 match/event sub-simulation；同时检查五个 position writer candidate 的对象身份/读写语义。只保留证据相关工作，不再做无差别 field scan。
 - 当前仍未证明最终 live XY/physics/Unity Transform commit，未完成 managed PI/TI serialization → IP/OOP masks 映射；未做动态单变量实验、未生成/修改 FMF、无胜率结论。
+
+
+## 2026-11-29 最新突破：首次确认 MATCH_PLAYER 坐标样本写回（Run 46274355467）
+
+- Run 46274355467 success；Artifact 15315851370；ZIP SHA-256 `d6287144b1de81f7fd96c73821b8c09200dab49db51a7e054b47c557f00015f0`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46274355467)。
+- `0x1847CD7D0` 是首个有对象身份与时钟/样本数据流支持的 MATCH_PLAYER current-coordinate writeback 候选（E3）：从 match context `+0x14ED8/+0x14EE0` 遍历 player pointers；读取 match clock `+0x154EC`；从 player `+0x180 + (clock%4)*0x20` 四槽样本或扩展 buffer `+0x170` 选取对应样本；写入 player `+0x140/+0x144/+0x148/+0x14C`，并更新 `+0x220/+0x228/+0x22A`。
+- C58C0 在 callsite `0x1847C59F1` 先调 `0x1847D3650`，随后在 `0x1847C59F7` 调 `0x1847CD7D0`。CD7D0 的其他 direct callers：`0x180053380` @ `0x1800533C6`、`0x18007EB10` @ `0x18007EBFA`、`0x1800945C0` @ `0x18009466E`、`0x1842D3910` @ `0x1842D3A0A`。
+- CD7D0 条件调用 `0x184709800` 更新 per-player sample/history storage；player loop 后调用多个 `0x1847CE1B0` 同步 team/player-associated sample tracks。D3650 的语义与样本源头尚待反编译。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md`。
+- 重要区分：已确认 player object 内位置样本→`+0x140..+0x14C` 当前坐标字段写回；尚未证明这些字段随后进入 Unity Transform/physics/render final commit。
+- 全模块 +140/+144 offset scan 已废弃；不再重复。位置写回证据来自对象数组、match clock、per-player sample buffer 与具体四分量写指令的闭环。
+- 已同步更新 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF。
+- 当前 Run 46274820793（workflow commit `1add12c87f7cc3a0e85182ac7d2df46a25f55ba1`）正在执行；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46274820793)。该 run 已删除宽泛 field scan，收窄至九个 C5350 driver parents、五个 writer candidates 及战术下游相关节点。
+- 下一步只需定向追 D3650/CE1B0 和 CD7D0 的不同调用上下文；随后回溯样本历史的真正行为生产者。当前仍未证明 Unity Transform/physics/render commit，也未完成 managed PI/TI→IP/OOP mask mapping、动态单变量实验与 E5 胜率验证。未修改/生成 FMF；无胜率结论。
