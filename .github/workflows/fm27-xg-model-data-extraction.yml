@@ -1,0 +1,63 @@
+name: FM27 extract and decode all XG model versions
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-xg-model-data-extraction.yml"
+      - "scripts/engine_analysis/extract_fm27_xg_model_data.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-xg-model-data-extraction
+  cancel-in-progress: true
+jobs:
+  extract-xg-model-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 analysis package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output package.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  package.zip" | sha256sum --check
+          mkdir -p input/shared/data
+          python - <<'PY'
+          import pathlib, zipfile
+          wanted = "shared/data/simatch.fmf"
+          root = pathlib.Path("input").resolve()
+          with zipfile.ZipFile("package.zip") as z:
+              matches = [x for x in z.infolist() if x.filename.replace(chr(92), "/").lstrip("./") == wanted]
+              if len(matches) != 1:
+                  raise SystemExit(f"expected one {wanted}, found {len(matches)}")
+              target = (root / wanted).resolve()
+              if root not in target.parents:
+                  raise SystemExit("unsafe target path")
+              target.parent.mkdir(parents=True, exist_ok=True)
+              with z.open(matches[0]) as src, target.open("wb") as dst:
+                  while chunk := src.read(1024 * 1024):
+                      dst.write(chunk)
+          PY
+          sha256sum input/shared/data/simatch.fmf
+          test -s input/shared/data/simatch.fmf
+      - name: Install Zstandard CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd
+      - name: Decode every expected-goals model file
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_fm27_xg_model_data.py \
+            input/shared/data/simatch.fmf \
+            analysis/xg-model-data/FM27_XG_all_models_verified.json
+      - name: Upload decoded XG model dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-XG-All-17-Model-Versions
+          path: analysis/xg-model-data/FM27_XG_all_models_verified.json
+          if-no-files-found: error
+          retention-days: 30
