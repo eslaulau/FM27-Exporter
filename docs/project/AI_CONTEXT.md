@@ -879,3 +879,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 0x182B57BA0 的 0x48-stride instruction collection / two-byte option pairs / static lookup / per-player helper chain 是 PI/TI 高价值候选，但 category/option → UI mapping 未证实。
 - 当前 active Run 46285846965：https://github.com/eslaulau/FM27-Exporter/actions/runs/46285846965，专门 decompile team table source writers/builders 及其 callers。Run 46285304580 的 loader xrefs 是次优先级分支。
 - 下一步：闭合 +0x1938/+0x1C58 源表 writer 和 0x18484D320/0x184969440 参数来源；解析 0x182B57BA0 的 lookup tables/callers，映射 PI/TI；再跟到 behavior consumers。无动态 match intervention、无胜率结论、无 FMF 修改。
+
+
+## 2026-11-30 最新进展：team IP/OOP tactical slot mutation 已找到
+
+- 报告：`docs/reverse-engineering/FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md`。
+- Run 46286369330 success；Artifact 15319923280；SHA-256 `81c0e32de198b250002f3132839d8933ee4e4b01f9d807a18262102a611e950a`。
+- IP table base team+0x1938；OOP table base team+0x1C58；两者均 11 records，stride 0x48。record +0x00 是 selector/key dword，record +0x40 是 64-bit option/role-duty carrier。
+- 0x184848060 = IP slot mutator，allowed mask 0x3FB7B49A90FDEFF；0x1848484F0 = OOP slot mutator，allowed mask 0x3FFBF81FFFFF。两者 param_3 pair-list 按 0x10 stride：selector dword at +0, qword option mask at +8；匹配 selector 后写 record+0x40。未匹配时按 selector/category fallback rules 生成 bits。每个 slot 按 base+slot*0x48。
+- 0x18484D320 消费 IP table；0x184969440 消费 OOP table，后者按 MATCH_PLAYER+0x23F1 映射当前 player 到 slot，读取 selector/qword。0x180069A30 将 reset、normalization 和 consumers 编排在 tactical refresh path。
+- 0x1800773F0 / 0x18007DBA0 分别对 IP/OOP qword +0x40 执行 constrained bitfield normalization/propagation。
+- 已有 Run 46284925285 的链继续成立：+0x40 qword 经 IP/OOP refresh 写入 MATCH_PLAYER phase-specific fields，再由 0x180103A10 转为 compact role/duty IDs。当前新增了 qword 进入 table 的 pair-list contract；仍需闭合 param_3 pair-list 的 producer 和具体 manager/caller 参数来源。
+- 当前 active Run 46287380710：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287380710)，decompile mutator callers 0x1800982C0、0x181BCA6D0、0x1828AB4C0、0x1834690B0、0x18012D9C0、0x181BCE1A0、0x1828AB8B0 等，并追 pair-list producer。次级 active Run 46285304580：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285304580)，追旧 spatial loader 的 indirect refs。
+- **下一步最高优先级：** 解析 0x184848060/0x1848484F0 的 param_3 pair-list 由谁构造、具体 caller object 身份、selector IDs 从哪里来；然后把 selector/qword bits 逐项映射到 UI enum/display string，再连接 behavior consumers。不要凭位掩码猜 PI/TI 名称。
+- 目前没有完成每个 bit 的 UI PI/TI/role 标签映射；无动态单变量 match intervention、无胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
