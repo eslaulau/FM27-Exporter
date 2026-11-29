@@ -4228,3 +4228,12 @@ undefined
 - E3：行为协调器处于 match-level per-player update pass；尚未证明该函数就是顶层 tick，也未闭合 record 到 physics/Transform。
 - 新报告：`FM27_27.1.1_BehaviorCoordinatorParents_Run46268142526_20261129.md`。
 - 已将 `0x18483A490` 加入 direct-call target/seed，workflow commit `015fbeafd2388306b6779297f6779c271c2bc788`，等待下一轮 callers。
+
+### 2026-11-29：Run 46268142526 player batch drivers
+
+- Run 46268142526 success；Artifact 15313161424，SHA-256 `b093bcfa3cbb02151b3671ae47fa6b150bc1ef244aa66f0f13bec3c1be024240`。
+- `0x184856010` 的 direct callers：`0x180096E00`、`0x1842D7AC0`、`0x18483A490`、`0x184850710`。
+- `0x18483A490` 遍历 match player list，将每名球员 `+0x1BB0) 0xD0 record 复制到 slot buffer，再调用 `0x18483B820`、`0x18483CDD0)、`0x184856010`。
+- `0x184850710` 遍历另一 player list，同样读取/复制 `+0x1BB0) record 并调用 `0x184856010`。
+- `0x180096E00` 与 `0x1842D7AC0` 也先调用 `0x18483B820)/`0x18483CDD0)，再进入 `0x184856010`。
+- 下一步聚焦 +0x1BB0 近端消费者 `0x18483B820)、`0x18483CDD0)、`0x184709800`。
