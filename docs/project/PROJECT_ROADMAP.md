@@ -193,7 +193,7 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 
 - Run 46269675716 确认 `0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
 - `0x1847C58C0` 是大型 match-context processor，但 direct-call scan 没找到其 caller；下一步不是重复 direct scan，而是搜 indirect CALL/JMP、函数指针表、vtable/callback 注册及静态引用。
-- Run 46270344994 正在追 `0x1847C58C0)、`0x1848B2CD0)、`0x1848B68D0) 的 callers/反编译。
+- Run 46270344994 已完成：C5350→C58C0 直接调用已确认；B2CD0→B68D0→+1AA0 target-cache 写入已确认。当前追踪转至 Run 46273433077 的 C5350 caller 与 current XY WRITE sites。
 - 并行任务：按 caller 精确追踪 B2CD0/B68D0 输出对象；定位 MATCH_PLAYER `+0x140/+0x144) 写入并跟踪到 physics/Transform；映射 phase masks 到 managed PI/TI serialization。
 
 
