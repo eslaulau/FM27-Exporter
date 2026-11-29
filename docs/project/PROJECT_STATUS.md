@@ -261,3 +261,14 @@
 - 狭窄代码区 triage 候选：`0x1842D1EE0`、`0x1847CC0C0`、`0x1847CD7D0`、`0x184BF1290`、`0x184559D70`；均未证实为 MATCH_PLAYER live XY writer。
 - 专项报告：`FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md`。
 - 当前 Run 46274355467 将进一步只追上述九个 driver 的 callers，以及五个窄候选 writer 的 callers/decompilation；不再执行宽泛 field-offset scan。
+
+
+### Run 46274355467：首次确认 MATCH_PLAYER 位置样本写回
+
+- Run success；Artifact 15315851370；SHA-256 `d6287144b1de81f7fd96c73821b8c09200dab49db51a7e054b47c557f00015f0`。
+- `0x1847CD7D0` 遍历 match context `+0x14ED8/+0x14EE0` 的 player pointer array，按 match clock `+0x154EC` 从每个 player 的 `+0x180` 四槽环形样本或 `+0x170` 扩展样本缓冲区取值，并写回 player `+0x140/+0x144/+0x148/+0x14C`；同步更新 `+0x220/+0x228/+0x22A` 元数据。
+- 关键 direct CALL：`0x1847C58C0 → 0x1847CD7D0` @ `0x1847C59F7`；前一调用为 `0x1847C58C0 → 0x1847D3650` @ `0x1847C59F1`。CD7D0 另由 `0x1842D3910`、`0x180053380`、`0x18007EB10`、`0x1800945C0` 调用。
+- E3：已确认 match-player 对象内的位置样本→当前坐标字段写回；未证明最终 Unity Transform/physics/render commit。
+- CD7D0 在更新历史样本时调用 `0x184709800`，并在 player loop 后调用多次 `0x1847CE1B0`；样本生产/消费链尚待确认。
+- 新报告：`FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md`。
+- 下一重点只定向反编译 `0x1847D3650`、`0x1847CE1B0`，以及差异化 CD7D0 callers；不再执行全模块 offset scan。
