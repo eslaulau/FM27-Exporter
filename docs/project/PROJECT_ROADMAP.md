@@ -11,7 +11,7 @@
 ## P1 — 战术输入映射
 - [x] 已有角色/职责 compact ID 与主要写入路径研究
 - [ ] PI 具体设置到 native 写入字段/条件分支的映射（Run #36 参数向量目的字段已映射，UI 语义未解）
-- [ ] TI 到 team/player context 字段和消费者的映射（slot-scoped modifier 的上游来源未解）
+- [ ] TI 到 team/player context 字段和消费者的映射（不要将方向分布 slot modifier 等同于 TI）
 - [ ] 角色/职责输入到行为候选生成/评分路径的映射
 - [ ] 参数向量与 team coefficient 来源、语义映射（Run #5 固定偏移扫描未找到可信 MATCH_PLAYER 写入者；改走对象身份/指针追踪）
 
