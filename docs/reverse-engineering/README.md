@@ -240,3 +240,11 @@
 - 新报告：[FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md](FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md)。
 - Run 46281869342 / Artifact 15318263951 确认 0x184C04DA0 仅由 constructor target 调用，0x184C039C0 仅由 stream target 调用；0x184C03540 有 13 个直接调用者。
 - 当前 active：[Run 46282202987](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282202987)，反编译这些 callers，定位 concrete stream owner；不重复 offset scan。
+
+
+## 2026-11-29：Stream caller and binary buffer path
+
+- 新报告：[FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md](FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md)。
+- Run 46282202987 / Artifact 15318781552 decompiled 19 functions; 13 direct callers feed stream wrappers to 0x184C03540.
+- 0x1807E67C0 creates a stream wrapper, checks magic 0x2E706B6D (`mkp.` bytes), then deserializes the nested context object. The file format meaning is not inferred.
+- 当前 active：[Run 46282546960](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282546960)，追 stream factory 和 vtable+0x28 implementation。
