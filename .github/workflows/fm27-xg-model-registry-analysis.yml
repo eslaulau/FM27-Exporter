@@ -54,6 +54,9 @@ jobs:
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/xg-model-registry \
             --target 0x587E3E8:XG_MODEL_REGISTRY_GLOBAL \
+            --target 0x4BF94C0:XG_REGISTRY_SINGLETON_INITIALIZER \
+            --target 0x4C13940:XG_REGISTRY_SINGLETON_RESET_OR_DESTROY \
+            --target 0x4BF8010:XG_REGISTRY_CONFIGURATION_CONTEXT_CALLER \
             --target 0x4C5AD40:XG_MODEL_LOGIT_SIGN_SCALE \
             --target 0x4C58A74:XG_MODEL_EXP_DENOMINATOR_OR_ONE \
             --target 0x4C5ED60:XG_MODEL_SCORE_THRESHOLD_A \

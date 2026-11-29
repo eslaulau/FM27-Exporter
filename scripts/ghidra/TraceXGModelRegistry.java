@@ -124,17 +124,39 @@ public class TraceXGModelRegistry extends GhidraScript {
         DecompInterface d=new DecompInterface();
         d.toggleCCode(true); d.toggleSyntaxTree(true); d.setSimplificationStyle("decompile");
         d.openProgram(currentProgram);
-        long[] seeds={0x15050L,0x170a0L,0x80320L,0x610a990L,0x4c01760L,0x47c9d50L};
-        String[] labels={"XG_FEATURE_BUILDER","XG_LOGISTIC_FEATURE_EVALUATOR","XG_EVENT_RECORD_SETUP",
-            "XG_TO_PLAYER_ACTION_ADAPTER","XG_BLANK_RECORD_CREATOR","XG_COLLECTION_TICK_UPDATE"};
+        long[] seeds={0x4bf94c0L,0x4c13940L,0x4bf8010L,0x15050L,0x170a0L,
+            0x80320L,0x610a990L,0x4c01760L,0x47c9d50L};
+        String[] labels={"XG_REGISTRY_SINGLETON_INITIALIZER","XG_REGISTRY_SINGLETON_RESET_OR_DESTROY",
+            "XG_REGISTRY_CONFIGURATION_CONTEXT_CALLER","XG_FEATURE_BUILDER","XG_LOGISTIC_FEATURE_EVALUATOR",
+            "XG_EVENT_RECORD_SETUP","XG_TO_PLAYER_ACTION_ADAPTER","XG_BLANK_RECORD_CREATOR",
+            "XG_COLLECTION_TICK_UPDATE"};
         int count=0;
         for(int i=0;i<seeds.length;i++) {
             Function f=ensure(seeds[i],labels[i],summary);
             if(f!=null) { decomp(f,labels[i],d,decompOut); count++; }
         }
+        // Decompile direct incoming CALL callers of the registry lifecycle functions first.
+        Set<Long> priorityCallers=new LinkedHashSet<>();
+        for(long seed:new long[]{0x4bf94c0L,0x4c13940L}) {
+            Address target=currentProgram.getImageBase().add(seed);
+            java.util.Iterator<Reference> refs=currentProgram.getReferenceManager().getReferencesTo(target);
+            while(refs.hasNext()) {
+                Reference ref=refs.next();
+                if(ref.getReferenceType().isCall()) {
+                    Function caller=currentProgram.getFunctionManager().getFunctionContaining(ref.getFromAddress());
+                    if(caller!=null) priorityCallers.add(caller.getEntryPoint().subtract(currentProgram.getImageBase()));
+                }
+            }
+        }
+        int priorityCount=0;
+        for(long r:priorityCallers) {
+            if(priorityCount++>=40) break;
+            Function f=ensure(r,"XG_REGISTRY_LIFECYCLE_CALLER_"+Long.toHexString(r),summary);
+            if(f!=null) { decomp(f,"DIRECT_CALLER_OF_REGISTRY_LIFECYCLE",d,decompOut); count++; }
+        }
         int callerCount=0;
         for(long r:callerRvas) {
-            if(callerCount++>=60) break;
+            if(callerCount++>=40) break;
             if(seen.containsKey(r)) continue;
             Function f=ensure(r,"XG_REGISTRY_GLOBAL_OR_MODEL_KEY_CALLER_"+Long.toHexString(r),summary);
             if(f!=null) { decomp(f,"GLOBAL_OR_MODEL_KEY_REFERENCE",d,decompOut); count++; }
