@@ -52,6 +52,11 @@ jobs:
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/shot-outcome \
             --target 0x14220:XG_ACTION_CODE_CONTEXT_DECISION_HELPER \
+            --target 0xCD950:XG_FLAG_GATED_SHOT_ACTION_FACTOR \
+            --target 0xF340:SHOT_ACTION_CONTEXT_PROCESSOR \
+            --target 0x47B8320:SHOT_ACTION_GEOMETRY_RESOLVER \
+            --target 0x4799140:SHOT_ACTION_RESULT_HELPER \
+            --target 0x4C331D0:PLAYER_ACTION_FLAGS_INITIALIZER \
             --target 0x20DC0:XG_ACTION_CODE_TO_SHOT_ACTION_DISPATCHER \
             --target 0x24D50:ACTION_BRANCH_9_HANDLER \
             --target 0x4BE8170:ACTION_BRANCH_A_HANDLER \
@@ -109,10 +114,12 @@ jobs:
             --target 0x47C5350:MATCH_STATE_MACHINE_DISPATCHER \
             --target 0x4D930:SHOT_EVENT_TICK_PHASE_METADATA_WRITER
           cat analysis/shot-outcome/native-target-call-summary.json
+          python -m py_compile scripts/engine_analysis/scan_native_field_offset_refs.py
           python scripts/engine_analysis/scan_native_field_offset_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/shot-outcome/field-offset \
-            --offset 0x6D90
+            --offset 0x6D90 \
+            --offset 0x14EA0
           cat analysis/shot-outcome/field-offset/native-field-offset-summary.json
       - uses: actions/setup-java@v4
         with:
