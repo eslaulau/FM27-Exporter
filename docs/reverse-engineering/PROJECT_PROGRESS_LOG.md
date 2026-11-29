@@ -4510,3 +4510,14 @@ undefined
 - 0x1828AB4C0 按 slot 找候选 player/role object，virtual +0x678 获取评分 context，对允许 bit 调 0x181C50090，取最高分并写入 slot +0x40。
 - 当前 active Run 46287888083：提取 27-entry lookup table 并追两个 11-byte converter 的 direct callers/输入 producer。
 - 不猜 UI label；无动态实验/胜率结论，无 FMF 修改。
+
+
+### 2026-11-30：Run 46287888083 — selector lookup and paired IP/OOP source
+
+- Report：FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md。
+- Artifact 15320661757；SHA-256 `fd338450e54e7f94e250d9f5de7c9a846ce4166e63c19b30fefb2e283affbf5c`。
+- Extracted 27 dwords at VA 0x184F1A9FC; signed input domain -15..+11, lookup index value+15. Exact mapping is in report; values are selector bitfields, not UI labels.
+- 0x180645370 迭代 0x30-stride records; IP input bytes at record+0x10, OOP at +0x1B; calls 0x181BCA6D0 and 0x181BCE1A0 respectively on same local manager object.
+- 0x1802B1B00 uses a type/key-gated structured decode path, 0x1821493B0 populates 11-byte data, then IP converter consumes it. Treat as parser candidate; outer file identity pending.
+- 0x1828B51C0 calls 0x1828AB4C0 / 0x1828AB8B0 under flags; active Run 46288363318 decompiles 0x181C50090 scoring and parser helper.
+- No UI labels, dynamic experiment, win-rate claim or FMF change.
