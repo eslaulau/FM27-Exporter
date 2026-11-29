@@ -4499,3 +4499,14 @@ undefined
 - 0x40 carrier is already connected by Run 46284925285 to MATCH_PLAYER phase snapshots and 0x180103A10 compact role/duty IDs. Still not all caller arguments/UI enum labels closed.
 - Active Run 46287380710: decompile direct callers 0x1800982C0, 0x181BCA6D0, 0x1828AB4C0, 0x1834690B0, 0x18012D9C0, 0x181BCE1A0, 0x1828AB8B0 and exact pair-list source. Secondary Run 46285304580 continues loader indirect xrefs.
 - No runtime intervention, win-rate evidence or FMF changes.
+
+
+### 2026-11-30：Run 46287380710 — selector conversion and option candidate scoring
+
+- Report：FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md。
+- Artifact 15320627192；SHA-256 `3e0478d31450b1cc8656ea9a54799cb219be2863546c068f93bef18954d2c570`。
+- 0x181BCA6D0 IP / 0x181BCE1A0 OOP 接收 11 个 signed bytes，范围 -15..+11，查 0x184F1A9FC + (value+15)*4 得 selector dword，写入 IP base +0x118 + slot*0x48 / OOP base +0x438 + slot*0x48。
+- IP 调 0x1800982C0 per slot；OOP 调 0x18012D9C0 per slot。两个 helper 根据 selector 过滤可用 option bits，规范化 +0x40 carrier。
+- 0x1828AB4C0 按 slot 找候选 player/role object，virtual +0x678 获取评分 context，对允许 bit 调 0x181C50090，取最高分并写入 slot +0x40。
+- 当前 active Run 46287888083：提取 27-entry lookup table 并追两个 11-byte converter 的 direct callers/输入 producer。
+- 不猜 UI label；无动态实验/胜率结论，无 FMF 修改。
