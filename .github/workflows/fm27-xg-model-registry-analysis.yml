@@ -1,0 +1,124 @@
+name: FM27 XG model registry and coefficients trace
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-xg-model-registry-analysis.yml"
+      - "scripts/engine_analysis/scan_native_xg_registry_refs.py"
+      - "scripts/ghidra/TraceXGModelRegistry.java"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-xg-model-registry-analysis
+  cancel-in-progress: true
+jobs:
+  xg-model-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Scan XG registry globals, constants and MATCH model-key field
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_xg_registry_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/xg-model-registry \
+            --target 0x587E3E8:XG_MODEL_REGISTRY_GLOBAL \
+            --target 0x4C5AD40:XG_MODEL_LOGIT_SIGN_SCALE \
+            --target 0x4C58A74:XG_MODEL_EXP_DENOMINATOR_OR_ONE \
+            --target 0x4C5ED60:XG_MODEL_SCORE_THRESHOLD_A \
+            --target 0x4C72E98:XG_MODEL_SCORE_THRESHOLD_B \
+            --target 0x4E227F0:XG_FEATURE_OPPONENT_COUNT_NORMALIZER \
+            --target 0x4C8CA88:XG_FEATURE_BEARING_NORMALIZER \
+            --target 0x4CB3704:XG_FEATURE_HEADING_NORMALIZER \
+            --target 0x4CB3700:XG_FEATURE_DISTANCE_NORMALIZER \
+            --target 0x4CB36C0:XG_FEATURE_ATTACK_ANCHOR_A \
+            --target 0x4CB36BC:XG_FEATURE_ATTACK_ANCHOR_B \
+            --target 0x4C5ECE4:XG_FEATURE_POSITION_NORMALIZER \
+            --target 0x4C5AFDC:XG_FEATURE_CORRIDOR_MARGIN \
+            --target 0x4F937DC:XG_FEATURE_CORRIDOR_BOUNDS_A \
+            --target 0x4F937F0:XG_FEATURE_CORRIDOR_SCALE \
+            --target 0x4F938C8:XG_EVENT_CONTEXT_THRESHOLD_A \
+            --target 0x4F938CC:XG_EVENT_CONTEXT_THRESHOLD_B \
+            --target 0x4F938D0:XG_EVENT_CONTEXT_THRESHOLD_C \
+            --field-offset 0xA3A:MATCH_XG_MODEL_KEY_FIELD_0xA3A
+          cat analysis/xg-model-registry/xg-model-data-summary.json
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+
+      - name: Decompile XG registry initializer and key-field readers/writers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/xg-model-registry-decomp ghidra-project-xg-registry
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-xg-registry" FM27XGRegistry \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript TraceXGModelRegistry.java \
+              "$PWD/analysis/xg-model-registry/xg-model-data-xrefs.tsv" \
+              "$PWD/analysis/xg-model-registry-decomp" \
+            > analysis/xg-model-registry-decomp/ghidra-console.log 2>&1
+          test -s analysis/xg-model-registry-decomp/xg-registry-summary.txt
+          test -s analysis/xg-model-registry-decomp/xg-registry-decompilations.txt
+          cat analysis/xg-model-registry-decomp/xg-registry-summary.txt
+          cat analysis/xg-model-registry-decomp/xg-registry-data-dump.txt
+
+      - name: Upload XG model config/coefficients trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-XG-Model-Registry-Trace
+          path: |
+            analysis/xg-model-registry/
+            analysis/xg-model-registry-decomp/
+          if-no-files-found: warn
+          retention-days: 14
