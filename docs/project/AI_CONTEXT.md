@@ -85,6 +85,7 @@
   - `0x18003C720` 已建立 parameter index → MATCH_PLAYER destination offset 的逐项映射；index 语义仍未命名。
   - `0x1846E4740` 确认读取按 slot 排列的 32-bit control word，并按 bit 修改多个 MATCH_PLAYER 字段；真实调用者、数组构造者和 UI PI/TI 对应关系仍未确认。
   - `0x1848334D0` 明确读取 parameter index `0x42`，写入 `+0x2284` 并参与后续动态计算，若干路径写入 `+0x2160`；最终行为语义未确认。
+  - 对 Run #36 已导出的反编译函数做二次检索，发现 `+0x2180` 被 `0x1847AD440` 用于候选门槛；`+0x228C` 被 `0x1847AD440/0x184731980/0x1847A5840/0x184780880` 用于空间/上下文门槛；`+0x123B` 被 `0x1847A5840/0x184731980/0x1848334D0` 用于位置/时间/动态参数条件。这些是已有反编译中的局部消费者，不是完整字段扫描。
   - 上述三函数主体已从 Run #36 Artifact 提取，不得为同一问题重复扫描函数主体。
 
 ### 已知关键函数/字段（不能无故重复扫描）
@@ -122,7 +123,7 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 1. 读取 docs/project/PROJECT_STATUS.md、PROJECT_ROADMAP.md、ASSET_REGISTER.md 和本文件。
 2. 复用新报告中的 Run #36 parameter index→field map、slot modifier bit map，以及 Run #32–34 角色职责写入证据；只补 `0x1846E4740` 上游构造者/调用者和托管层映射。
 3. 以 fm-ta `catalog.json` 的 PI/TI option ID、phase、native_bit 及已有托管层桥接提取脚本为对照，定位 slot word/phase record 的写入者；不能把 slot word bit 直接等同 catalog native_bit。
-4. 沿已定位字段查找消费者和条件分支；确认上下文、阶段、球员/球队系数等影响因素。优先复用 Run #36 的 `+0x2180/+0x228C/+0x22A0` 等字段 xrefs。
+4. 沿已定位字段查找消费者和条件分支；确认上下文、阶段、球员/球队系数等影响因素。复用 Run #36 已有反编译中对 `+0x2180/+0x228C/+0x123B` 的局部消费者证据；注意 Run #36 的 field-offset-xrefs.tsv 未对这些偏移做全量字段扫描，不能称为完整 xref 清单。
 5. 只在已有证据不足时，设计最小增量 Ghidra/动态 trace；禁止重扫 `0x18003C720`、`0x1848334D0`、`0x1846E4740` 函数主体。
 6. 选一条最短、可证伪的 PI/TI → 引擎计算 → 行为链做单变量验证。
 7. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
