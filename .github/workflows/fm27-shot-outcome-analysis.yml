@@ -54,6 +54,14 @@ jobs:
             --target 0x14220:XG_ACTION_CODE_CONTEXT_DECISION_HELPER \
             --target 0xCD950:XG_FLAG_GATED_SHOT_ACTION_FACTOR \
             --target 0xF340:SHOT_ACTION_CONTEXT_PROCESSOR \
+            --target 0x7E60:SHOT_ACTION_CONTEXT_UPSTREAM_CALLER \
+            --target 0x7760:ACTION_DISPATCH_UPSTREAM_CALLER_A \
+            --target 0x26430:ACTION_DISPATCH_UPSTREAM_CALLER_B \
+            --target 0x474D290:ACTION_CANDIDATE_SCORER_SELECTOR \
+            --target 0x4748AD0:ACTION_CANDIDATE_SCORE_FACTOR_A \
+            --target 0x4740B50:ACTION_CANDIDATE_SCORE_FACTOR_B \
+            --target 0x495B300:ACTION_CANDIDATE_SCORE_FACTOR_C \
+            --target 0xCCB80:ACTION_CANDIDATE_SCORE_FACTOR_D \
             --target 0x47B8320:SHOT_ACTION_GEOMETRY_RESOLVER \
             --target 0x4799140:SHOT_ACTION_RESULT_HELPER \
             --target 0x4C331D0:PLAYER_ACTION_FLAGS_INITIALIZER \
@@ -119,7 +127,9 @@ jobs:
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/shot-outcome/field-offset \
             --offset 0x6D90 \
-            --offset 0x14EA0
+            --offset 0x14EA0 \\
+            --offset 0x540 \\
+            --offset 0x548
           cat analysis/shot-outcome/field-offset/native-field-offset-summary.json
       - uses: actions/setup-java@v4
         with:
