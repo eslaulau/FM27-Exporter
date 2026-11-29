@@ -4194,3 +4194,11 @@ undefined
 - Run 46267435765 地址引用 Artifact 15312623705 没有 absolute QWORD function-pointer slots，只有原始 RVA DWORD 命中和已知 direct CALL；不据此推断存在间接 dispatch table。
 - 已把 `0x180148310` 加入 direct-call scan target/seed。workflow commit `23c36f06dff19e75a911f1a757222d2e3b754c6e`，Run 46267855520 in progress，等待 Artifact。
 - 下一步：定位 `0x180148310` 的 immediate caller，追阶段调度上下文；随后闭合行为输出至 live movement/action consumer，并行映射 managed PI/TI serialization。无动态实验、无 FMF 改动、无胜率结论。
+
+
+### 2026-11-29：0x18485CA40 alternate action-record branch
+
+- 复用 Run 46267413018 Artifact 的已有反编译，无新扫描。
+- `0x18485CA40` 复制 0xD0-byte caller action/state record，调用 `0x184862CB0`，按 IP/OOP snapshot bit 0、match clock、action-record code、time/space threshold 和 `+0x1C64` 状态处理。
+- 一个窄分支将 action-record code 改为 `0x68`，并复制 current position `+0x140..+0x14C` 到 caller-owned record；这仍不是已证实的 physics/Transform commit。
+- code 0x68 与 context `+0x599/+0x58C` 的业务语义待确认。
