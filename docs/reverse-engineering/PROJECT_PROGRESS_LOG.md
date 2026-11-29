@@ -4578,3 +4578,13 @@ undefined
 - 不将 param_1+0x118/+0x438 与 team +0x1938/+0x1C58 仅凭偏移/布局相似而合并。team +0xE0 source/destination semantics 仍需 caller/consumer 验证。
 - Run 46289445355 的 profile producer trace 同轮成功，Artifact 15321028466；已另有报告。+0x340 vtable implementation / 15-byte producer 仍未知。
 - 无动态 match intervention、无胜率结果、无 FMF 修改/生成。
+
+
+### 2026-11-30：Run 46290018548 — suitability profile caller ownership
+
+- Workflow success；Artifact 15321881399；SHA-256 `7a93cf1baf494bcf6eec8858d9a0c24921e6898e05aba98fd45d04d8c3228208`。
+- 报告：`FM27_27.1.1_SuitabilityProfileCallerOwnership_Run46290018548_20261130.md`。
+- 六个 `0x1816A6BF0` direct callers 全部完成定向反编译：`0x1825CC020` @ `0x1825CCD18`；`0x1825FF270` @ `0x1825FF4CA`；`0x182F56BA0` @ `0x182F5737B`；`0x182F57DB0` @ `0x182F58113`；`0x182F5AE90` @ `0x182F5B20D`；`0x183147780` @ `0x183147A69`。
+- 结果：确认六者为 profile-dependent scoring consumers/caller contexts；没有解析 virtual +0x340 的 concrete implementation、15-byte profile constructor/writer 或 virtual +0x40 candidate-rating implementation。该 run 不产生新的 UI/role semantics。
+- 新增下一轮 PI/TI caller trace：更新 `.github/workflows/fm27-instruction-option-tables.yml`，加入 0x182B57BA0 九个 callers、0x181AA0AE0/0x181AA0C00 共享 helper callers、0x18484D320/0x184969440/0x180069A30/0x180103A10 下游 seeds。Commit `e0f74111c2c7605787dec827f10c6e0b97702413`；Run 46290582738 queued。
+- 下一步读取新 Artifact，追 record producer/manager、team +0xE0 bitset consumers、四个 IP/OOP helper writes，并闭合到已知 slot/phase record。不要重复 Run462897 的 table extraction/catalog match。
