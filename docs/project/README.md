@@ -11,7 +11,9 @@
 5. [实验标准](EXPERIMENT_STANDARDS.md)：对照、样本去重和统计要求。
 6. [当前状态](PROJECT_STATUS.md)：已有成果、未知项和风险。
 7. [研究资产登记](ASSET_REGISTER.md)：已有报告、Artifacts、工作流和参数资产的复用索引。
-8. [交接入口](CHAT_HANDOFF.md)：下一位开发者应从哪里继续。
+8. [实验记录模板](EXPERIMENT_TEMPLATE.md)：每次参数/行为实验的统一记录格式。
+9. [战术候选模板](TACTIC_CANDIDATE_TEMPLATE.md)：每个候选战术的版本、证据和测试登记。
+10. [交接入口](CHAT_HANDOFF.md)：下一位开发者应从哪里继续。
 
 ## 研究资料入口
 
