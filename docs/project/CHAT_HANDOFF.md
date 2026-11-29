@@ -92,3 +92,11 @@
 - `0x184865900` 也在同一 player-like 对象上读 `+0x140/+0x144`、写 `+0x1AA0..+0x1AAC`，是复杂 per-player target/spatial candidate function。
 - `0x1828D1650` 写 movement record `+0x1BB0..+0x1BBC`、设 `+0x1C64=0x5858`，随后调用 `0x180045AC0`。这就是当前下一项 immediate consumer。
 - Run 46262462851 已加入 `0x180045AC0` 的 Ghidra 定点反编译，状态执行中。不要把目前的 E3 输入关系误写成 Transform/physics commit。
+
+## Run 46262462851 新增结论：下一轮已锁定四个消费端
+
+- Run 46262462851 success，Artifact 15311310242，SHA-256 `789230f374a30665498f8a1aefd073b329699ebe6608e0c7cf0dc55c0cc84f6a`。
+- `0x180045AC0` 直接不读 `+0x1BB0/+0x1C64/+0x1AA0` 等字段，属于状态/事件更新，不是 movement-record consumer；`0x1828D1650` 的调用关系不证明移动执行。
+- `0x18481A6A0` 的 movement-like record 写入属于 Advanced Shot Zone spatial processing。
+- Run #3 field-xref 多字段交集锁定：`0x180107910`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。
+- Run 46263274771 已排队，专门反编译上述四个函数。下一步追 +1BB0/+1C64 → +1AA0 → physics/Transform，不重复广扫。
