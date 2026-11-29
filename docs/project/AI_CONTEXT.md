@@ -493,3 +493,12 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 其他 caller：`0x180096E00` 与 `0x1842D7AC0` 在行为协调后做 action-record post-processing/copy；`0x184850710` 是另一个 multi-player/related-player coordinator。
 - 已将 `0x18483A490` 加入 direct-call target 与 Ghidra seed，workflow commit `015fbeafd2388306b6779297f6779c271c2bc788`；等待新 run 定位它的 callers。
 - 下一步最高优先级：找 `0x18483A490` 的 immediate callers，判断它是否由 simulation tick/update driver 调度；随后追 0xD0 movement/action record 到真实消费端。禁止重复 Run 46268142526，禁止把 +0x1BB0 误称 live XY，禁止从静态 bit 直接推 PI/TI UI 名称或胜率。
+
+
+### 2026-11-29 当前运行状态：Run 46268559972
+
+- Workflow：`fm27-movement-output-parent-trace.yml`，链接 https://github.com/eslaulau/FM27-Exporter/actions/runs/46268559972。
+- 目标：新增 `0x18483A490` 为 direct-call target 和 Ghidra seed，定位 match-level per-player loop 的直接调用者。
+- 截至本次记录：native package SHA 校验已成功；Capstone direct-call scan 正在执行；Ghidra 反编译与 Artifact 上传待完成。
+- Artifact 尚未生成，不得声称已定位 simulation tick/update driver。
+- 下一轮先核验 Run 46268559972 最终状态和 Artifact，再反编译 immediate callers。不要重复 Run 46268142526。
