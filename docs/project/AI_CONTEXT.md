@@ -561,3 +561,28 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 4. 继续从真实 MATCH_PLAYER `+0x140/+0x144` WRITE sites 追 physics/Transform commit；不得把 `+0x1BB0` record、target cache 或状态码当作 live position。
 5. 对照 fm-ta catalog 与 IL2CPP serialization，逐项映射本分支所用 IP/OOP masks 的 UI PI/TI 名称；不重复已完成的角色/职责目录和编码研究。
 6. 输入→行为→可观测结果链闭合后再做单变量动态比赛实验；E5 独立样本胜率验证仍未开始。旧 N1/N2/N8 不作为战术设计基线，不生成/修改 FMF。
+
+
+## 2026-11-29 最新增量：Run 46269159762 已上溯至 match-level update orchestrator
+
+- Run 46269159762 success；Artifact 15313476742，ZIP SHA-256 `9671615aec45a01bdadc5b2ad9d05005e3966e4c03951d39bf48731465b6e035`；Workflow https://github.com/eslaulau/FM27-Exporter/actions/runs/46269159762。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md`。
+- Capstone direct CALL 确认 `0x1847D6F60 → 0x18003FEF0` @ `0x1847D7B49`；Run 46268559972 已确认 `0x18003FEF0 → 0x18483A490` @ `0x18003FFE6`；Run 46268142526 已确认 `0x18483A490 → 0x184856010` @ `0x18483A81B`。当前静态路径：`0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- `0x1847D6F60` 反编译显示：维护 match clock `+0x154EC)，遍历两队 player collections，按 `+0x23C6/+0x1C64) player state 和 IP/OOP phase snapshots `+0x1278/+0x1350) 建立 player subsets；在 clock/event-gated branch 调用 `0x18003FEF0`，随后调用 `0x1847DA350` 并写 clock `+0x154BC`。E3：match-level update/scheduler candidate。尚未找到 `0x1847D6F60` 自身 direct caller，未证明最外层 simulation tick 或准确 cadence。
+- Run 46268837005 的 phase spatial gate 结论仍有效：`0x18483CDD0` 选择 IP/OOP record 并消费多个 masks，结合 current XY、related-player movement-record fields 和 `0x1848B68D0/0x1848B2CD0` 更新 related context/player flags；详见 `FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md`。不代表 live XY commit。
+- 同步更新 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF；新增 match update orchestrator 报告。
+
+### 当前执行状态：Run 46269675716
+
+- Workflow commit：`7ee953d7ed370cab947d20fe43cf48e90bcdb41f`；Run：https://github.com/eslaulau/FM27-Exporter/actions/runs/46269675716。
+- 本轮最后核验状态为 `in_progress`。已将 `0x1847D6F60` 加入 direct-call target、caller seed 和 Ghidra decompile list，目标是找到它的直接上游并确认是否还有更外层 match scheduler。
+- Artifact 尚未生成；不能声称已定位 top-level tick。
+
+### 下一轮最高优先级
+
+1. 先核验 Run 46269675716 的最终状态与 Artifact；不要重跑 Run 46269159762。
+2. 若找到 `0x1847D6F60` caller，反编译 immediate parent 并确认其是否维护 match clock/phase 或驱动 simulation update；如果无 caller，先检查 target list/scan scope 是否完整，不可直接断言无 caller。
+3. 并行追 `related_context+0x670`、`MATCH_PLAYER+0x23E0/+0x23E1` 的下游读写与 B68D0/B2CD0 输出消费。
+4. 继续从 MATCH_PLAYER `+0x140/+0x144` 的真实 WRITE sites 找 physics/Transform commit；不要将 `+0x1BB0`、target cache 或状态码误作 live position。
+5. 用 fm-ta catalog + IL2CPP dump 精确映射本分支 IP/OOP masks 的 managed PI/TI 来源；不要重做已完成的参数目录/角色职责目录。
+6. 输入→行为→可观测结果链闭合后才设计单变量动态实验；E5 胜率验证未开始。旧 N1/N2/N8 不作为父版，不生成/修改 FMF。
