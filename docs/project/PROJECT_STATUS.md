@@ -235,11 +235,10 @@
 - 新报告：`FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md`。
 - 本轮无动态实验、无 FMF 改动/生成、无胜率结论。
 
-### 当前执行：Run 46270344994
+### Run 46270344994 已完成
 
-- Workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`；[Run 46270344994](https://github.com/eslaulau/FM27-Exporter/actions/runs/46270344994) 正在执行。
-- 新增 direct-call targets/seeds：`0x1847C58C0`、`0x1848B2CD0`、`0x1848B68D0`；Ghidra decompile list 同步新增三者。
-- 目标：确认 `0x1847C58C0` 的直接上游是否存在，并继续取得空间 helper 本体/调用者反编译，推进其输出数据流。
+- Run success；Artifact 15313513038。新增 C5350→C58C0 direct caller，并确认 B2CD0 将 B68D0 输出写入 +1AA0..+1AAF target cache；current XY writer 尚未确认。
+- 专项报告：`FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。后续由 Run 46273433077 继续追 C5350 caller 与 +140/+144 writer。
 
 
 ### Run 46270344994：比赛状态调度器与 target cache 机制补充
