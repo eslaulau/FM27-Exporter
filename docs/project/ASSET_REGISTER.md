@@ -219,3 +219,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Two spatial records and stream fields | [FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md](FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md) | Run 46281472696 / Artifact 15318486534; each 0x60 record contains 6 groups of 3 x 32-bit values at 0x10 stride; nested +0x260 has another 3-value field |
 | Record lifecycle caller graph | [Workflow](../../.github/workflows/fm27-spatial-record-lifecycle-callgraph.yml) | Active Run 46281869342; direct callers of constructor/serializer/setup/stream helpers only |
+
+
+## 2026-11-29 — Spatial record lifecycle caller graph
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Record lifecycle direct call graph | [FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md](FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md) | Run 46281869342 / Artifact 15318263951; 13 callers of 0x184C03540; record init and stream helpers have only their known constructor/serializer direct callers |
+| Stream owner caller decompilation | [Workflow](../../.github/workflows/fm27-spatial-record-stream-caller-decompile.yml) | Active Run 46282202987; decompile 13 context callers and constructor callers |
