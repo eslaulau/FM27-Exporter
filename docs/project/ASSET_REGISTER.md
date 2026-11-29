@@ -108,3 +108,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 - Run 46267855520 Artifact 15313125835：`0x184856010` 在两个 callsites（`0x184859223`、`0x18485A137`）调用 `0x180148310`；其反编译显示这是更高层 per-player behavior/action coordinator。
 - 当前新工作流 Run 46268142526 正在反编译 `0x184856010` 的直接 callers，Artifact 待生成。后续从该 caller 追 match tick/scheduler，再追 action/movement output 到真实执行端。
 - Run 46267435765 的 address-slot scan 没有 absolute QWORD function-pointer slot 证据；RVA DWORD raw matches 不得视为 indirect dispatch table。
+
+
+## 2026-11-29 — Behavior coordinator parent trace
+
+- Report: `docs/reverse-engineering/FM27_27.1.1_BehaviorCoordinatorParents_Run46268142526_20261129.md`.
+- Source Artifact: Run 46268142526 / Artifact 15313161424; ZIP SHA-256 `b093bcfa3cbb02151b3671ae47fa6b150bc1ef244aa66f0f13bec3c1be024240`.
+- New evidence: `0x18483A490` iterates match context `+0x14648` player pointers (count `+0x147F8`), prepares per-player 0xD0 movement/action records and calls `0x184856010`.
+- Current follow-up: Run 46268559972 traces direct callers of `0x18483A490`; currently in progress, no Artifact yet.
