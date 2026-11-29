@@ -75,3 +75,9 @@
 - Run 46263274771 已定性 `0x1848BC3F0`（role/phase → spatial candidate vector）、`0x1848E7EF0`（空间/状态 bool gate）、`0x1848EFBC0`（movement record → caller-owned output buffer）。
 - `0x1848EFBC0` 尚未证明将输出写入 physics/Transform；下一步必须追直接 caller。
 - 新增 `scripts/ghidra/TraceNativeCallGraph.java`，Run 46263959158 已运行以导出直接 caller/callee。
+
+## 2026-11-29 补充：direct caller 追踪工具修正
+
+- Ghidra `-noanalysis` 导入下的 ReferenceManager callgraph 输出为空，不可作为无 caller 的证据。
+- 使用 `scripts/engine_analysis/scan_native_direct_callgraph.py` 从 PE runtime-function 表和 Capstone 指令流导出真实 direct CALL edges。
+- Run 46265851411 已成功完成 field scan 和 direct-call scan，当前反编译 movement output caller seeds。
