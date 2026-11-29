@@ -195,3 +195,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Corrected-VA candidate decompilation | [FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md](FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md) | Run 46278793177 / Artifact 15317725291; SHA-256 7d7c966abfbeacf710098f7d1cf268e103f7103a6beadaf8b8145247d25613e5; 27/29 decompiled; corrected vector owner is nested context object reached via context +0x153F8 |
 | Context vector writer trace | [Workflow](../../.github/workflows/fm27-context-direction-vector-writer-trace.yml) | Active Run 46280162500; scans +0x153F8 with nested +0x1A0/+0x200/+0x278/+0x27C and traces selected writer callers |
+
+
+## 2026-11-29 — Nested context spatial reference lifecycle
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Nested context spatial reference lifecycle | [FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md](FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md) | Runs 46280162500 / 46280772925; Artifacts 15317389095 / 15317647388; constructor at 0x184C045E0, initializer entry 0x184C04C20, nested +0x1A0 helper 0x184C04DA0, stream helper 0x184C039C0 |
+| Spatial record array helper decompilation | [Workflow](../../.github/workflows/fm27-context-spatial-record-array-init.yml) | Active Run 46281074280; exact helpers 0x184C04DA0 / 0x184C04D60 / 0x184C039C0 |
