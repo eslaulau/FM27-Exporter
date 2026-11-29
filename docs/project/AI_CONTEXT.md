@@ -88,6 +88,8 @@
   - 对 Run #36 已导出的反编译函数做二次检索，发现 `+0x2180` 被 `0x1847AD440` 用于候选门槛；`+0x228C` 被 `0x1847AD440/0x184731980/0x1847A5840/0x184780880` 用于空间/上下文门槛；`+0x123B` 被 `0x1847A5840/0x184731980/0x1848334D0` 用于位置/时间/动态参数条件。这些是已有反编译中的局部消费者，不是完整字段扫描。
   - 同一 Artifact 的 `0x184704100` 完整反编译确认：参数向量值是 signed byte；index 取参数低 8 位；index 0–14 先乘 5，其他 index 不做该缩放；第三参数是 context flags，会调用 team coefficient `+0x149E4..+0x14A00` 等计算。故每次参数研究必须记录 index+flags+caller+phase/context，不能把 index 或 flags 当 UI 指令 ID。
   - `0x18003C720` 的 `0x12` 调用实际 index 是低字节 0x12；另有条件性 index `0x3C` 写入 `+0x22B8`。报告已修正并加入 evaluator 机制。
+  - evaluator flags 还会选择 TEAM 系数区：0x149FC/0x149F0/0x149E8/0x149E4/0x149EC/0x14A00/0x149F8，分别参与不同参数修正公式；系数语义未命名。
+  - `0x1848334D0` 以 index 0x42 + flags 0x8000000 调 evaluator；该 flag 在 evaluator 末段可触发 related-player blend：按当前对象 +0x34ED slot index 取另一 MATCH_PLAYER，检查其 phase record bit0，并按相关球员 +0x11C8 权重混合同一 index 的结果。关联 slot 的足球语义未确认。
   - 上述三函数主体已从 Run #36 Artifact 提取，不得为同一问题重复扫描函数主体。
 
 ### 已知关键函数/字段（不能无故重复扫描）
@@ -128,7 +130,7 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 4. 沿已定位字段查找消费者和条件分支；确认上下文、阶段、球员/球队系数等影响因素。复用 Run #36 已有反编译中对 `+0x2180/+0x228C/+0x123B` 的局部消费者证据；注意 Run #36 的 field-offset-xrefs.tsv 未对这些偏移做全量字段扫描，不能称为完整 xref 清单。
 5. 只在已有证据不足时，设计最小增量 Ghidra/动态 trace；禁止重扫 `0x18003C720`、`0x1848334D0`、`0x1846E4740` 函数主体。
 6. 选一条最短、可证伪的 PI/TI → 引擎计算 → 行为链做单变量验证。
-7. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
+7. 对 index 0x42 这条 related-player blend，后续必须固定关联 slot/phase 和 +0x11C8 权重，才能设计可解释的对照实验。\n8. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
 
 不要把 XG 模型、通用 action chain 或数据导出本身当成当前主线；它们只在帮助解释战术输入影响行为和结果时使用。
 
