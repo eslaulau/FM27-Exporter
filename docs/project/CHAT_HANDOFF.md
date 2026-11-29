@@ -163,3 +163,11 @@
 - `0x184856010` 在三处调用 `0x184865900`：`0x18485628F`、`0x184856BE0)、`0x184859AC5`。
 - 当 `0x184865900` 返回 2，phase coordinator 写相关 player pointer、`param_8[0x18]=0xFFFFFFFF)、`MATCH_PLAYER+0x232C) 当前比赛时钟，然后调用 `0x180148310`。返回码含义未确认。
 - 下一步：将 `0x184856010` 加入 direct caller scan target，继续找更上层 update driver；追状态和输出到 movement consumer。
+
+## Run 46268142526：phase coordinator 的四个上游
+
+- Artifact 15313161424，SHA-256 `b093bcfa3cbb02151b3671ae47fa6b150bc1ef244aa66f0f13bec3c1be024240`。
+- `0x184856010` direct callers：`0x180096E00`、`0x1842D7AC0`、`0x18483A490`、`0x184850710`。
+- `0x18483A490` / `0x184850710` 是 player-list batch/update paths；都复制/读取各 player `+0x1BB0) 0xD0 record，再调用 `0x184856010`。
+- `0x180096E00` / `0x1842D7AC0` 将 `player+0x1BB0) 交给 `0x18483B820)、`0x18483CDD0)，随后调用 `0x184856010`。
+- 下一步：定向分析 `0x18483B820`、`0x18483CDD0)、`0x184709800`，这比继续扩展 phase gate 更接近 movement record 的执行/转换边界。
