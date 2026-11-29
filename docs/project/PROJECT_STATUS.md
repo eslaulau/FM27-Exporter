@@ -250,3 +250,14 @@
 - `0x1848B68D0` 读取 player-like current XY `+0x140/+0x144` 作空间比较，最终写 caller-owned 16-byte output buffer；没有证明它直接写 current XY。
 - 新报告：`FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。
 - 当前 Run 46273433077 正在执行：扫描 C5350 direct callers，并扫描 `+0x140/+0x144`、target-cache 与 movement-record 字段引用，准备反编译明确 WRITE 候选。
+
+
+### Run 46273433077：C5350 多入口调用关系已确认
+
+- Run success；Artifact 15315137109；SHA-256 `2284aa0739dd14f95bf7e5fa533ce6b5180ef5ecdcbb5c0c4ec82d2b3ff49929`。
+- `0x1847C5350` 收到 16 个 direct CALL sites，来自 9 个 distinct caller functions：`0x180C5CFF0`、`0x180E0A3B0`、`0x180E0B300`、`0x1828C1020`、`0x1828CBE50`、`0x1828CD300`、`0x1832240A0`、`0x183B2B020`、`0x184C28970`。
+- `0x180E0A3B0/0x180E0B300` 是 runtime match controller/update path；`0x183B2B020` 是基于 match state/clock 的 state-machine coordinator；`0x1832240A0` 是 phase/event progression；`0x184C28970` 是 context-specific match/event simulation。各路径不能未经动态证据合并成一个 Tick。
+- 原始 `+0x140/+0x144` offset sweep 极度嘈杂（+140: 11681 refs / 2063 writes / 1098 funcs），且 first-80 seed 仅按地址排序，已判定不能用于推断 live XY writer。后续工作流移除宽泛 offset sweep，不再重复。
+- 狭窄代码区 triage 候选：`0x1842D1EE0`、`0x1847CC0C0`、`0x1847CD7D0`、`0x184BF1290`、`0x184559D70`；均未证实为 MATCH_PLAYER live XY writer。
+- 专项报告：`FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md`。
+- 当前 Run 46274355467 将进一步只追上述九个 driver 的 callers，以及五个窄候选 writer 的 callers/decompilation；不再执行宽泛 field-offset scan。
