@@ -365,3 +365,13 @@
 - 0x184C03540 有 13 个直接调用者，详见报告；这些 caller 将用于定位 param_2 的 concrete stream object/vtable +0x28 实现。
 - 当前 active Run 46282202987：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282202987)，只反编译 13 个 0x184C03540 callers、2 个 0x184C045E0 callers 和相关 stream/context routines；不做 offset scan。
 - 尚无 formation/role/duty/PI/TI 写入映射；无动态实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-29：stream caller 路径已拆解，下一步锁定 vtable +0x28
+
+- 新报告：[FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md)。
+- Run 46282202987 success / Artifact 15318781552 / SHA-256 `0216d0f34180cf696a48e377c37ee32032240ce6f4071031a689ba00530d0615`；19 个目标函数全部反编译成功。
+- 0x184C03540 的 13 个 callers 都把 stream object/wrapper 传入同一上下文序列化/加载路径。0x1807E67C0 是一条明确的 binary-buffer 路径：创建 stream wrapper，检查 32-bit header `0x2E706B6D`（little-endian bytes `mkp.`），再将 stream object 传给 0x184C03540。暂不推断该格式就是 tactic 文件。
+- 其他 callers 包含 0x180C67B80、0x180E09020、0x180E0B620、0x180E0DFC0、0x1822B7830、0x1822BA360、0x1828188C0、0x1828C2280、0x1828C4D80、0x1828CCDF0、0x1918F2DE0；0x180C5CFF0 单独标记为 test/setup-oriented。
+- 当前 active Run 46282546960：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282546960)，有限反编译 0x181497AD0/AF0、0x180F3F7E0、0x180C08DD0、0x1800C62B0、0x1834C3E60 等 stream factory/wrapper，锁定 vtable slot +0x28 的实现；不做 offset scan。
+- 尚无 stream source → tactic UI 输入映射；无动态实验/胜率结论、无 FMF 修改。
