@@ -507,3 +507,17 @@
 - IP/OOP 分离仍成立：IP 0x1828AB4C0 使用 0x181C50090 给候选 option bits 评分；OOP 0x1828AB8B0 使用 0x181003950 suitability 排序/冲突处理。
 - 下一步：追 15 属性上下文构造/填充和字符串/enum 表；解析虚函数 attribute IDs 与 selector mask bit groups；追 0x1818602F0 lookup population/key source；再连接 option bits 到 behavior consumers/UI labels。无新 active run，作为本次卡顿恢复后的检查点。
 - 尚无具体 UI role/duty/PI/TI label mapping；无动态单变量 match intervention、无胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
+
+
+## 2026-11-30：selector → 15-slot suitability profile 的内部映射已定位
+
+- 新报告：[FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md](../reverse-engineering/FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md)。
+- Run 46288907410 success；Artifact 15321630500；SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+- 0x181758940 将 selector dword 的有效 bits 映射到 15-entry profile index，并从 profile 中选取 rating 最大的索引；0x181758FE0 按 index 读取 profile +0x08..+0x16 的 byte ratings，部分索引有邻接字段阈值修正。
+- 0x181C50090 的 IP score path 已明确：virtual +0x340 获取 profile → 0x181758940 选 index → 0x181758FE0 读 rating → base score，再结合 0x181003950 suitability 与 player/context modifiers。
+- 0x181003950 是 IP/OOP 共用 suitability evaluator；mode 2 通过 virtual +0x40 取得候选特定评分，并加入年龄/球员状态/上下文修正，结果 clamp 到 1..200。OOP 0x1828AB8B0 使用它做候选比较和冲突处理。
+- 0x181C67680 是 IP alternate scoring mode，复用 profile helpers 和 0x181C50090，并组合额外虚函数评分。
+- 0x1818602F0 是 key/value metadata resolver，当前只记录 key 0x61/99 和 metadata ID 分支，不赋予 UI 名称。
+- 注意：+0x00 selector dword 与 +0x40 role/duty qword 是不同字段；不要把 selector 的 bit 直接按 RoleDutyCompactIds.tsv 解码。+0x40 carrier 的精确 role/duty bits 仍由该 TSV 映射。
+- 当前 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 virtual +0x340 profile producer/15-byte profile constructor 与 0x181003950 的 direct callers。
+- 未确认 15 个 profile bytes 的人类可读名称；无 PI/TI UI bit 映射、无动态比赛实验/胜率结论、无 FMF 修改。
