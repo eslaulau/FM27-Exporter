@@ -117,3 +117,15 @@
 - Run 46263959158 Artifact 15311327622 中 `native-function-callgraph.tsv` 只有表头。原因是 Ghidra 项目使用 `-noanalysis`，ReferenceManager call refs 未建立；不可据此声称函数没有 callers。
 - 新增 Capstone direct-call scanner `scripts/engine_analysis/scan_native_direct_callgraph.py`，通过 PE exception-directory runtime boundaries + x64 CALL 指令，导出 direct callers/callees。
 - Run 46265851411 已完成 field scan 与 direct-call scan，Ghidra caller 定向反编译仍在执行。等 Artifact 后，优先追 `0x1848EFBC0` caller 的 `param_5` output buffer。
+
+## Run 46265851411：EFBC0 的直接调用者
+
+- Artifact 15312650831，SHA-256 `16c6bfeb7986a3284bf3f49fb85d32c8e0a8c6a9d94c9f69ab972ae63e87fefc`。
+- `0x1848EFBC0` direct callers：
+  - `0x18485B2B0` @ `0x18485B769`
+  - `0x184862CB0` @ `0x1848631B4`
+  - `0x18487FE80` @ 七处：`0x184880A36`、`0x184880CA1`、`0x184880EC8`、`0x184882EEC`、`0x1848834EC`、`0x1848836DC`、`0x184883BED`
+- `0x18487FE80`：角色/阶段/空间候选 gate，调用 EFBC0 并按 bool 结果接受或 fallback；无 direct CALL caller，需找函数地址引用/间接 dispatch。
+- `0x18485B2B0`：状态/动作记录处理；`0x184862CB0`：时间窗/空间 gate。二者均非位置提交。
+- EFBC0 内部调用 `0x1800A8F70` 和 `0x1848B2CD0`，连接 tactic candidate gate 与 target-cache 计算。
+- Run 46266902145 查 indirect dispatch pointer refs；Run 46266986981 重跑 parent decomp（修复缺少 Java/ghidra 目录问题）。
