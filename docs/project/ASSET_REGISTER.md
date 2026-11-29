@@ -162,3 +162,6 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Asset | Report / Artifact | Result |
 |---|---|---|
 | First object-identified match-player position sample writeback | [FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md](../reverse-engineering/FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md) | Run 46274355467 / Artifact 15315851370; CD7D0 copies clock-indexed player sample into MATCH_PLAYER +140/+144/+148/+14C; Transform commit remains open |
+
+
+| Match-driver parent tree and phase-gated sample consumer | [FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md](../reverse-engineering/FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md) | Run 46274820793 / Artifact 15315509048; parent edges for C5350 drivers; 184709800 phase-record bit0 selects downstream spatial/sample context |
