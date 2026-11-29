@@ -164,7 +164,6 @@ jobs:
               0x1828CBE50 0x1828C1020 0x180C5CFF0 \
               0x1842D1EE0 0x1847CC0C0 0x1847CD7D0 0x184BF1290 0x184559D70 \
               $(cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt | tr '\n' ' ') \
-              $(cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt | tr '\n' ' ') \
               > analysis/movement-output-parent-trace/ghidra-console.log 2>&1
           test -s analysis/movement-output-parent-trace/native-function-decompilations.txt
           cat analysis/movement-output-parent-trace/ghidra-console.log
