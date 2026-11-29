@@ -810,3 +810,19 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46283253829：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283253829)。workflow `.github/workflows/fm27-spatial-record-buffer-source-trace.yml` 解 underlying vtable +0x08/+0x10 getters，并追 0x1807E67C0 direct callers。
 - **下一步最高优先级：** 找出 descriptor param_3 的来源和 buffer owner，判断其字节是否来自 match setup、tactic config、save/load 或其他数据。不要将 `mkp.` 签名直接解释为 tactic 文件。
 - 无具体 formation/role/duty/PI/TI mapping、无动态实验/胜率结论、无 Unity final commit、无 FMF 修改。
+
+
+## 2026-11-29 最新：底层 buffer descriptor 已确认；主线转向 phase snapshot writers
+
+- Run 46283253829 success；Artifact 15319605011；SHA-256 `4a665ff0abe07855526fb7f5ecc2446eb2196a98a40c442ced36456800e5395a`。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md`。
+- underlying vtable 0x184CA69A8：+0x08→0x1807E7E30 返回 object+0x10 buffer pointer；+0x10→0x1807E7E40 返回 object+0x18 length；+0x18→0x1800E85E0 no-op。0x1807E67C0 将 descriptor param_3+0x20 和 param_3[6] 写入这两个字段。direct incoming callgraph empty，可能是 indirect callback/registry；该通用 stream path 暂时封存。
+- **主线重新聚焦战术状态字段**：MATCH_PLAYER+0x1278/IP snapshot 与 +0x1350/OOP snapshot。复用 Run 46278083279 的既有 xref scan，最高信号 writer candidates：
+  - RVA 0x6BB00→VA 0x18006BB00：11 次 +0x1278 writes；
+  - RVA 0x6FFF0→VA 0x18006FFF0：11 次 +0x1350 writes；
+  - RVA 0x72B20→VA 0x180072B20：同时写两个字段；
+  - RVA 0x2AF75C0→VA 0x182AF75C0：动态索引写 +0x1278；
+  - RVA 0x33E5060→VA 0x1833E5060：mask update +0x1278。
+- 当前 active Run 46283638508：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)。workflow `.github/workflows/fm27-ip-oop-phase-snapshot-writer-trace.yml` 反编译这些 writers、phase consumers 和有限 direct callers；不重做 offset scan。
+- **下一步最高优先级：** 确认这些写入是否落在 MATCH_PLAYER 对象，拆解 11-write snapshot initializer 和 dynamic-index bitmask writers，再沿上游找 role/duty/PI/TI 数据来源。不要把 +0x1278/+0x1350 或 bit0 直接映射成 UI 选项。
+- 无具体 formation/role/duty/PI/TI mapping、无动态单变量实验/胜率结论、无 Unity final commit、无 FMF 修改。
