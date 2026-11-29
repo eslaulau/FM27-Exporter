@@ -447,3 +447,13 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - `0x18485CA40` 先复制 caller 提供的 0xD0-byte action/state record，再调用 `0x184862CB0`；按 team `+0x718` 选择 IP/OOP phase snapshot 并检查 bit 0。
 - 它结合 match clock `+0xA3A`、record code `param_7+0x2D`、时间/空间门槛和 player state `+0x1C64`；一个窄分支将 record code 改为 `0x68`，并把 current position `+0x140..+0x14C` 复制到 caller-owned record。另更新 context `+0x599/+0x58C`。
 - E3：bit-set branch 是独立的 action/state record processing 路径，不是空 fallback；但 code 0x68 的 UI 语义及 record 到 physics/Transform commit 尚未确认。
+
+
+### 2026-11-29 增量：Run 46267855520 定位 phase dispatcher 的直接调用者
+
+- Run 46267855520 success；Artifact 15313125835，下载 ZIP SHA-256 `156b7acf34a277bedc2598b09dea2790d4db4371ccb075b350c7a57ccfc48a35`。
+- Capstone direct-call graph 确认 `0x184856010 → 0x180148310` 两个 callsites：`0x184859223`、`0x18485A137`。
+- `0x184856010` 的反编译显示它是更高层 per-player behavior/action coordinator：多处调用 `0x184865900`；在状态/返回值条件满足时调用 `0x180148310`；还直接调用 `0x18485CA40`、`0x184862CB0` 等 role/phase/spatial helpers。读取 match clock `+0x154EC`、player state `+0x1C64`、current XY、phase snapshots 和 caller-owned output structures。
+- E3：phase snapshot dispatcher 已连接到更大的 per-player behavior/action coordinator；该 coordinator 的 match-tick 上游 caller 仍未知，physics/Transform commit 仍未闭合。
+- 已将 `0x184856010` 加入 direct-call scanner target/seed，workflow commit `1f0a7fb158cb3b94b6accf76f240256d647efb2f`；等待下一轮 Actions run/Artifact。
+- 下一步：定位 `0x184856010` 的 direct callers，反编译 immediate caller 并追到 match tick/scheduler；之后继续追 action/output structures 的实际 consumer。不得将它的缺失 caller 结果从旧扫描误读为无 caller。
