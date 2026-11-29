@@ -4102,3 +4102,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - 边界：`+0x1AA0..+0x1AAF` 是目标位置缓存，不是当前坐标或已证实的 Transform；target cache → live movement command/physics/Transform writer 仍未闭合。与 `+0x1BB0` movement record / `0x61660` 链不得未经对象身份核对就合并。
 - 下一步：以 `MATCH_PLAYER+0x1AA0..+0x1AAF` 为锚点，追所有真实读写者和 match selected-player pointer `+0x12E98/+0x12E70` 到运动/physics tick；并行对照 `+0x1BB0` movement record 链，只有指针/字段/callsite 对得上才合并。随后再完成 managed PI/TI enum/serialization 映射。
 undefined
+
+### 2026-11-29 补充：0x182AFB290 caller 上下文与字段扫描
+
+- 重新下载 Run #36 Artifact 15304975261（SHA-256 `0986700e0ac3d20ed2c9e75ab9b7e89a0b98b4fc5133cb348aff7943391f17a4`），复核 `0x1842D3910`：在 callsite `0x1842D4C4C` 调用 `0x182AFB290`；返回后 caller 的条件分支会向 `+0x12F44` 记录数组追加类型 `0x11` 的记录。该 caller 处于 match tick 事件/记录生产上下文，但 callee 职责仍未知（E2）。
+- Run #36 Artifact 未包含 `0x182AFB290` 函数体，因此不能把它定性为位置写回函数，也不能据 caller 后续逻辑排除其内部运动作用。
+- workflow `fm27-target-cache-live-commit.yml` 更新 commit `9302169190ce09cd0658c2997c31f8d722520976`，新增 11 个偏移的 Capstone scan：`0x140,0x144,0x1AA0,0x1AA4,0x1AA8,0x1AAC,0x1BB0,0x1C44,0x1C64,0x12E98,0x12E70`，用于定位 current XY 写入者并区分对象身份。
+- 当前连接的 GitHub 工具未提供 workflow run 列表/dispatch 查询，因此本轮无法验证新增 workflow 是否已运行或 Artifact 是否生成。不得把待核验任务写成成功。
+- 下一步：取得 workflow Artifact 后优先按 `+0x140/+0x144` WRITE sites 反向追 caller；再核对 `+0x1AA0` target cache 与 `+0x1BB0` movement record 的基址对象身份。若 `0x182AFB290` 没有直接相关读写，则停止追这条 branch。
