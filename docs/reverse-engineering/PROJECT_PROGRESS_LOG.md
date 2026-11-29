@@ -4101,3 +4101,4 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - 新报告：[FM27_27.1.1_CandidatePositionToTargetCache_Run56_20261129.md](FM27_27.1.1_CandidatePositionToTargetCache_Run56_20261129.md)。
 - 边界：`+0x1AA0..+0x1AAF` 是目标位置缓存，不是当前坐标或已证实的 Transform；target cache → live movement command/physics/Transform writer 仍未闭合。与 `+0x1BB0` movement record / `0x61660` 链不得未经对象身份核对就合并。
 - 下一步：以 `MATCH_PLAYER+0x1AA0..+0x1AAF` 为锚点，追所有真实读写者和 match selected-player pointer `+0x12E98/+0x12E70` 到运动/physics tick；并行对照 `+0x1BB0` movement record 链，只有指针/字段/callsite 对得上才合并。随后再完成 managed PI/TI enum/serialization 映射。
+undefined
