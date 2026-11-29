@@ -20,6 +20,7 @@
 | 角色职责 | FM27_27.1.1_RoleDutyFieldWriters_Run32_20261129.md、FM27_27.1.1_RoleDutyAndParameterPipeline_Run34_20261129.md | compact ID、写入字段和调用点 |
 | 行为候选/评分 | FM27_27.1.1_ActionContextRoleScoring_Run31_20261129.md、FM27_27.1.1_ActionCandidateScoring_Run23_20261129.md | 候选生成、上下文和评分 |
 | 移动/空间 | FM27_27.1.1_MovementActionChain_Run56_20261128.md、FM27_27.1.1_CandidatePipeline_PressingGeometry_20261128.md | 空间采样、位置和移动行为 |
+| 方向分布/evaluator | FM27_27.1.1_Run_46115767659_CandidateMovementMechanics_20261128.md | Run #7/#8 已确认 11-slot modifier、parameter evaluator、curve table 和 related-player blend |
 | 射门决策 | FM27_27.1.1_ShotActionDecision_Run46234414817_20261129.md、FM27_27.1.1_GoalShotDecision_RegistryAndShotResultGate_20261129.md | 射门选择与结果门控 |
 | XG/结果结构 | FM27_27.1.1_XGExpectedGoalsSchema_Run46216732243_20261129.md | 结果指标结构和统计边界 |
 
