@@ -161,3 +161,13 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - `0x18483A490` 和 `0x184850710` 是 player-list batch/update paths；两者都读取/复制各 player `+0x1BB0) 的 0xD0 record，再调用 `0x184856010`。
 - `0x180096E00`、`0x1842D7AC0` 也把 `player+0x1BB0) 传给 `0x18483B820)、`0x18483CDD0) 后再进入 `0x184856010)。
 - 下一步优先定向反编译 `0x18483B820`、`0x18483CDD0)、`0x184709800`，追 movement record 是否被规范化/转换、写入新状态，是否通向 live XY/physics/Transform。
+
+## Player-update branch 已继续上溯
+
+- 四条 direct-call branches：
+  - `18003FEF0 → 18483A490 → 184856010`
+  - `1847DDD40 → 184850710 → 184856010`
+  - `1842D3910 → 1842D7AC0 → 184856010`
+  - `180096270 → 180096E00 → 184856010`
+- `18003FEF0` 是 match/player update coordinator；`1847DDD40` 是 player-list batch prep；`1842D3910` 是 player-pair/phase interaction manager；`180096270` 是基于 current XY 的 spatial player update coordinator。
+- 下一步先闭合 `+0x1BB0) 近端消费者 `18483B820)、`18483CDD0)、`184709800)，再追四个分支的 callers。
