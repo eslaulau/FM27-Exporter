@@ -16,6 +16,7 @@
 - `0x1848334D0` 读取 index `0x42` 并写入 `+0x2284`，参与动态参数计算；最终行为含义未解。
 - Run #36 已有反编译中，`+0x2180` 进入 `0x1847AD440` 候选门槛，`+0x228C` 进入 `0x1847AD440/0x184731980/0x1847A5840/0x184780880` 空间/上下文门槛，`+0x123B` 进入多个位置/时间与动态参数条件；这只是已导出函数中的局部消费者证据，不是完整字段引用扫描。
 - `0x184704100` evaluator 已解出读取规则：`+0x480[index]` 为 signed byte，index 使用低 8 位，0–14 先乘 5；context flags 决定动态修正并读取 team coefficient block `+0x149E4..+0x14A00`。调用语义必须按 index+flags+caller+phase/context 联合分析。
+- index 0x42 的 evaluator 调用 flags=0x8000000 可触发 related-player blend：根据当前对象 +0x34ED slot index 取关联 MATCH_PLAYER，检查 phase record bit0，再用关联球员 +0x11C8 权重混合同一 index 的 evaluator 结果。该 slot 关系语义仍未确认。
 - `0x18003C720` 中还确认条件性 index `0x3C` 会参与 `+0x22B8` 生成；index `0x12` 的实际参数仍为低字节 0x12。
 - 现有报告覆盖战术输入传播、角色职责、移动/空间候选链、射门决策和 XG 数据结构等子问题。
 
