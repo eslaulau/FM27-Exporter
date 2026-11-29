@@ -391,3 +391,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 3. 0x1828B51C0 根据 flags 调用 0x1828AB4C0 / 0x1828AB8B0；当前需解析 0x181C50090 的打分参数/特征，确定 option scores 如何生成。
 4. 结构化数据路径 0x1802B1B00 → 0x1821493B0 → 11-byte buffer → IP selector converter 是 tactic/config import 候选；先追其 callers/outer container，不凭 tag 猜文件格式。
 5. 当前 active Run 46288363318：decompile scorer + parser helper and direct callgraph。之后映射 selector and option bits 到 UI enums/strings，再追 behavior consumers。
+
+
+## 2026-11-30：Separate IP/OOP role-option scoring algorithms
+
+1. Run 46288363318 确认 IP 0x1828AB4C0 与 OOP 0x1828AB8B0 为两套独立解析算法；报告：[FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md](FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md)。
+2. IP 对 58 个候选 bits 用 0x181C50090 评分并选最大值；OOP 用 0x181003950 比较球员 suitability 并处理 slot conflicts，不调用 IP scorer。
+3. 当前 active Run 46288907410：拆 0x181003950、0x181C67680、0x181758940/FE0、0x1818602F0，并交叉核对 0x180103A10 compact role/duty mapping。
+4. 之后把 score inputs 和 option bits 映射到 verified UI enum/string，再追到 match behavior consumers；不要直接把 scoring weights 当作 UI 指令。
