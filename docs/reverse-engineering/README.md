@@ -340,3 +340,12 @@
 - Run 46288907410 / Artifact 15321630500 拆出 selector mask→15 属性索引→最大属性选择，以及部分属性的关联阈值调整。
 - IP scorer 0x181C50090 综合属性值、0x181003950 suitability、上下文虚函数属性、selector groups 与 rank modifiers；OOP pipeline 仍独立。
 - 具体属性名称、enum/UI labels 和行为消费者尚未映射；下一步追属性上下文构造及 lookup table population。
+
+
+## 2026-11-30：Selector-to-suitability profile
+
+- 新报告：[FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md](FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md)。
+- 0x181758940 将 selector bits 映射到 15-slot profile index 并选最大 rating；0x181758FE0 读取 profile byte rating。
+- 0x181C50090 通过 virtual +0x340 获取 profile，结合 0x181003950 和 player/context modifiers 评分；OOP 也使用 0x181003950 做候选比较。
+- 当前 active：[Run 46289445355](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 profile producer 与 15-byte field source。
+- selector +0x00 与 role/duty carrier +0x40 不可混淆。
