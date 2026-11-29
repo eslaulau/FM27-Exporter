@@ -4066,3 +4066,8 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 1. 以 MATCH_PLAYER 对象身份和指针为锚点，追 `0xF8050` 初始化、`0x185090` 刷新/复制、`0x3C720` evaluator 的同一对象及源对象；不重复 Run #5 固定偏移扫描。
 2. 对照 fm-ta catalog、角色/职责权限/编码和 IL2CPP tactic bridge，确认具体 UI/managed PI/TI/role-duty 输入如何进入参数向量、phase record、team context 和 action candidate producer/scorer。
 3. 复用 Run #23/#26 候选链与 Run #32–36 字段证据，选择最短可证伪输入→行为链，再设计单变量验证。
+
+### 补充：Run #12 参数偏移扫描的对象身份误报
+
+从 Run #12 Artifact 的 match-player-field-xrefs-ghidra.tsv 复核到 RVA 0x4C1A450 对 +0x480/+0x4A0/+0x4C0 有写访问。检查同 Artifact 的完整反编译后，确认 VA 0x184C1A450 的 param_1 是大型聚合容器结构，连续包含多个三指针子容器；+0x480 对应 param_1[0x90]，不是 MATCH_PLAYER 参数向量。
+这再次证明：偏移命中和 MATCH_PLAYER_FIELD 标签不能替代对象身份验证。不得据此把 0x184C1A450 认作 MATCH_PLAYER writer；后续应追真实 MATCH_PLAYER 指针及其源对象。
