@@ -4119,3 +4119,12 @@ undefined
 - `0x184865900` 在 RSI 基址读取 `+0x140/+0x144` 并写 `+0x1AA0/+0x1AA4`，列为下一优先目标；target cache 与 current XY 的数据关系仍需完整反编译。
 - 扩展 run 46261483407 因 seed list shell continuation 被解析为额外参数 `\\` 而失败；field scan 和 Artifact 上传成功。workflow 已修正为单行 seed list，commit `b35f3f751a5537a30ffbc79aadf210b304049fce`，run 46261766193 执行中。
 - 不做动态比赛实验，不做胜率推断；下一步先消费扩展 Artifact。
+
+### 2026-11-29：Run 46261766193 同球员 movement record → target cache
+
+- Run 46261766193 success，Artifact 15310602233，SHA-256 `a2fa4c3d76d2ac1aead184a407f0c8f578fa50024ba4513f0c0c39427bd4d0ae`；game_plugin.dll SHA-256 与 Run #2 相同：`4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee`。
+- `0x184865900` 通过 `param_1[0x50/0x51]` 读取同一对象 current XY `+0x140/+0x144`，通过 `param_1[0x6a8..0x6ab]` 更新 target cache `+0x1AA0..+0x1AAC`；含 phase/role/state/geometry gate 和多个 target candidate branches（E3）。
+- `0x1832240A0` 遍历两队 player list，对符合状态的 player `lVar19` 调 `0x1848B2CD0`，明确传入 `lVar19+0x1BB0`，将返回 16-byte 向量写回 `lVar19+0x1AA0` 并设置 `+0x23E1=1`；后续根据 target-cache 距离选择球员并写 `+0x12E98/+0x12E70`。这是 same-player movement-record → target-cache calculation → match-level selection 的 E3 静态链。
+- `0x1828D1650` 对另一 side 的 active player pointer 写 `+0x1BB0/+0x1BB4/+0x1BB8/+0x1BBC`，设置 `+0x1C64=0x5858`，之后立即调用 `0x180045AC0`；该 helper 已加入下一轮定点反编译。
+- `0x1815B9410` 是大规模初始化/清零管理路径候选，不是 current XY writer；`0x1817D6260` 是 0x280 大小对象构造工厂，也不是 MATCH_PLAYER writer。
+- Run 46262462851（commit `81cb4d71625b938b86e718281e4ab9b2db9fc0e0`）正在运行，目标为 `0x180045AC0` immediate consumer。
