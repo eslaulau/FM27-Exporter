@@ -1,0 +1,131 @@
+name: FM27 tactical role selector lookup and source callers
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-role-selector-lookup-callers.yml"
+      - "scripts/ghidra/CreateAndDecompileNativeSeeds.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-role-selector-lookup-callers
+  cancel-in-progress: true
+
+jobs:
+  trace-role-selector-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Dump role selector lookup table
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pefile==2024.8.26
+          python - <<'PY'
+          import pefile, struct, pathlib
+          p = pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll")
+          pe = pefile.PE(str(p), fast_load=True)
+          va = 0x184F1A9FC
+          rva = va - pe.OPTIONAL_HEADER.ImageBase
+          off = pe.get_offset_from_rva(rva)
+          data = p.read_bytes()[off:off + 27*4]
+          values = struct.unpack("<27I", data)
+          out = ["index\tinput_signed_byte\tlookup_u32_hex\tlookup_u32_dec"]
+          for i,v in enumerate(values):
+              out.append(f"{i}\t{i-15}\t0x{v:08X}\t{v}")
+          pathlib.Path("role-selector-lookup.tsv").write_text("\n".join(out)+"\n")
+          pathlib.Path("role-selector-lookup.bin").write_bytes(data)
+          print("\n".join(out))
+          PY
+      - name: Decompile direct callers of role selector array writers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra-project-role-selector ghidra analysis/role-selector
+          cat > analysis/role-selector/seeds.txt <<'EOF'
+          0x1800975C0
+          0x1802B1B00
+          0x180645370
+          0x1806A93A0
+          0x18126DDE0
+          0x181BCA2A0
+          0x181CD0A10
+          0x18254DF00
+          0x182F60470
+          0x183C17190
+          0x180645370
+          0x1828B51C0
+          0x183468EA0
+          0x181BCFD30
+          0x181BD07E0
+          0x181BCA6D0
+          0x181BCE1A0
+          0x1800982C0
+          0x18012D9C0
+          EOF
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
+            curl --fail --location --retry 4 --retry-all-errors \
+              "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+              --output ghidra.zip
+            unzip -q ghidra.zip -d ghidra
+            GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          fi
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-role-selector" FM27RoleSelector \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeeds.java \
+              "$PWD/analysis/role-selector/native-function-decompilations.txt" \
+              $(cat analysis/role-selector/seeds.txt | tr '\n' ' ') \
+              > analysis/role-selector/ghidra-console.log 2>&1
+          test -s analysis/role-selector/native-function-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|FUNCTION_NOT_FOUND_AFTER_CREATE" \
+            analysis/role-selector/ghidra-console.log
+      - name: Upload role selector lookup and callers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Role-Selector-Lookup-And-Callers
+          path: |
+            role-selector-lookup.tsv
+            role-selector-lookup.bin
+            analysis/role-selector/
+          if-no-files-found: warn
+          retention-days: 14
