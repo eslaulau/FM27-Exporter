@@ -38,3 +38,13 @@
 ## 命名与结论
 
 报告标题应描述研究对象/机制和 run，不用模糊的“最终结论”命名。报告必须区分已确认、推断、未知和下一步。函数地址必须明确 RVA/VA 及其适用 build。
+
+
+## 2026-11-29 Target cache / movement record 边界复核
+
+- 新增报告：[FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md](FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)。
+- Run #56 的 `0x182B05590` 复制例程分别调用 `0x1842D2570(param_1+0x1BB0,param_2+0x1BB0,param_3)`，并独立复制 `+0x1AA0/+0x1AA4/+0x1AA8/+0x1AAC`；只证明两块状态分别维护，不证明彼此转换。
+- Run #36 的 `0x1842D3910` 在 `0x1842D4C4C` 调用 `0x182AFB290`，首参来自 team 集合指针；callee 本体未在旧 Artifact 中导出，不能推断其 target-cache/Transform 语义。
+- 新增 `DecompileNativeFunctionSeeds.java` 与 workflow `fm27-target-cache-live-commit.yml`，只反编译五个函数：`0x182AFB290`、`0x182AFBD40`、`0x1842D58E0`、`0x182B08DF0`、`0x1842D3910`。本轮提交后 Actions 状态和 Artifact 尚未核验。
+- 证据等级：字段复制 E3；tick call relation E2；target cache → current XY/Transform 未确认；胜率效果未验证。
+- 下一步：先核验新增 run；取得 callee 本体后，以对象身份追 `+0x1AA0`、`+0x1BB0` 和 `+0x140/+0x144` 的直接读写，再接 managed PI/TI enum/serialization。
