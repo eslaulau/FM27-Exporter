@@ -206,3 +206,13 @@
 - IP/OOP phase snapshot bit0 与 context/related-player 条件共同选择两个 nested vectors；B9BE0 量化方向并把 code 写入 extended sample record +0x16。UI PI/TI 名称仍未知。
 - 尚无嵌套向量 writer/initializer。当前 active：[Run 46280162500](https://github.com/eslaulau/FM27-Exporter/actions/runs/46280162500)，object-anchored workflow `fm27-context-direction-vector-writer-trace.yml`。
 - 不重复 broad offset scan 或 709800/B9BE0 主体；无动态实验、无胜率结论、无 FMF 修改。
+
+
+## 2026-11-29：Nested context spatial reference record lifecycle
+
+- 新报告：[FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md](FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md)。
+- Runs 46280162500 / 46280772925 成功，Artifacts 15317389095 / 15317647388；对象构造、初始化入口和版本化 stream 路径已定位。
+- 0x184C045E0 分配 0x3B0 nested object 并存入 context+0x153F8；0x184C04C20 调用 0x184C04DA0 初始化 nested +0x1A0 子对象；0x184C038C0 调用 0x184C039C0 处理该子对象的版本化 stream。
+- +0x1A0/+0x200 很可能是 0x60 stride spatial reference records 的相邻槽位；0x1847AD440 与 0x1847BAC10 的消费路径支持此解释。精确布局等待 helper decompile。
+- 当前 active：[Run 46281074280](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281074280)，仅追 0x184C04DA0/0x184C04D60/0x184C039C0。
+- 尚未映射具体 PI/TI 或阵型/角色输入；无动态实验/胜率结论，无 FMF 修改。
