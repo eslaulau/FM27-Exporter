@@ -17,7 +17,9 @@
 
 ## 研究资料入口
 
-- [原生引擎逆向报告](../reverse-engineering/)
+- [原生引擎逆向报告索引](../reverse-engineering/README.md)
+- [实验与统计验证入口](../experiments/README.md)
+- [战术候选与版本验证入口](../tactics/README.md)
 - [持续进度历史日志](../reverse-engineering/PROJECT_PROGRESS_LOG.md)
 - [fm-ta 参数目录和生成器](https://github.com/eslaulau/fm-ta)
 - [fm-ta 总索引](https://github.com/eslaulau/fm-ta/blob/main/00_%E8%B5%84%E6%96%99%E6%80%BB%E7%B4%A2%E5%BC%95%E4%B8%8E%E6%A3%80%E7%B4%A2%E8%A7%84%E8%8C%83.md)
