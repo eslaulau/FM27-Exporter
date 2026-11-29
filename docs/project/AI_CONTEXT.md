@@ -518,3 +518,19 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 最高优先级转向 +0x1BB0 的近端消费者：`0x18483B820)、`0x18483CDD0)、`0x184709800)。这些函数被多个 per-player update path 调用，且在进入 phase-state coordinator 前处理 movement record。
 - Run 46268541425 已加入 `0x18483A490`、`0x184850710`、`0x1842D7AC0)、`0x180096E00` 的 direct callers scan；随后需要将上述三个近端 helper 加入定向反编译和 direct-call graph。
 - 下一步优先看 `0x18483B820)/`0x18483CDD0` 的对象写入、参数来源和 downstream callees，判断是否更新 movement record、目标缓存、速度/加速度或 live XY。不要把 0xD0 record copy 或状态码当成移动提交。
+
+### 2026-11-29 增量：player batch/update drivers 的直接上游
+
+- Run 46268559972 success；Artifact 15313810477，SHA-256 `a476c54985cee070ab65c4358adf923e3c8fad35283733baca9eb7edebf5335a`。
+- Direct CALL edges：
+  - `0x18003FEF0 → 0x18483A490` @ `0x18003FFE6`
+  - `0x1847DDD40 → 0x184850710` @ `0x1847DDF0C`
+  - `0x1842D3910 → 0x1842D7AC0` @ `0x1842D558F`
+  - `0x180096270 → 0x180096E00` @ `0x180096520`
+- `0x18003FEF0)：检查 active player `+0x12E98)、match clock/phase，调用 `0x18483A490) 批量推进 player list，随后 `0x18005DBD0)、`0x180051820)。
+- `0x1847DDD40)：初始化 0xD0-stride buffer，遍历 `+0x14648) player list，调用 `0x184850710)。
+- `0x1842D3910)：重置 match context arrays，构建 player-pair records，调用 `0x1842D7AC0)、`0x1842D7DD0) 和 spatial/behavior helpers。
+- `0x180096270)：遍历 `+0x138) player list，读取 current XY 与边界阈值，调用 `0x180096E00)。
+- 当前四条 E3 静态 player-update branches 都汇入 `0x184856010)，但不能未经动态证据合并成单一 tick path。
+- 新增 workflow `fm27-movement-record-helper-trace.yml`，Run 46268837005 正在定向反编译 `0x18483B820)、`0x18483CDD0)、`0x184709800) 及其 callers；该三函数是 +0x1BB0 record 的近端消费者/处理器。
+- 下一步：读取 Run 46268837005 Artifact，确认 helper 对 `+0x1BB0) 的真实读写和下游 callees；同时继续追 `0x18003FEF0)、`0x1847DDD40)、`0x1842D3910)、`0x180096270) 的更上层 callers。最终目标仍是找到 live XY `+0x140/+0x144` writer 与 physics/Transform commit。
