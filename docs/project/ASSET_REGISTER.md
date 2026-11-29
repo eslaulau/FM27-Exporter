@@ -120,3 +120,12 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Player-list batch/update drivers and movement-record near consumers | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 14 节 | Run 46268142526 Artifact 15313161424；`0x18483A490`、`0x184850710` → `0x184856010)；下一步 `0x18483B820` / `0x18483CDD0` |
 
 | Match/player update branch parent functions | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 15 节 | Run 46268559972 Artifact 15313810477；四条 player-update parent branches 汇入 `0x184856010` |
+
+
+## 2026-11-29 — Movement-record phase/spatial consumer trace
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Movement-record near consumers and phase-gated spatial assignment | [FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md](../reverse-engineering/FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md) | Run 46268837005 Artifact 15312848841; ZIP SHA-256 `546ffeb17730d84b4b0961382c61903da3783c2445567c59d392b3b6dfa99232`; `0x18483CDD0` consumes IP/OOP phase-record masks, current XY and movement-record fields in spatial relationship/assignment logic; no Transform commit proven |
+
+| Follow-up outer update and near-consumer trace | Workflow commit `b8000bb7566f28f054dd919ac88f5891481e29c2`; Run 46269159762 | Active at last check; adds caller/consumer seeds `0x18003FEF0`, `0x18483B820`, `0x18483CDD0`, `0x184709800`; results pending |
