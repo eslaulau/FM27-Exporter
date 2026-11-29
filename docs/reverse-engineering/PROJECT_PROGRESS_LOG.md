@@ -2577,3 +2577,14 @@ Detailed address-level record: [Position cache / candidate handoff report, secti
 纠错：`match_ball_path` 是 `0xBA0690` settings registry initializer 中的配置键，不是球物理计算。`0x3E4E0` 调用 `0x42D5DF0`（ImageBase `0x180000000`），不是 `0x2D5DF0`；后者已从 targets 中删除。`0x42D5DF0` 是通用 match-event subscription dispatcher。
 
 本轮代码改动：位置分析脚本新增 `0x47C5350/0x47C58C0/0x47BA760/0x47BC8A0/0x47BAC10/0x47D3650/0x47C9600` seeds 与 scanner targets；shot trace 移除错误的 `0xBA0690` 和 `0x2D5DF0` targets，并把 `0x42D5DF0` 重命名为 generic subscription dispatcher。
+
+
+## 2026-11-29 — MATCH_BALL 样本进入球员候选可达性公式（Run #46206321495）
+
+新产物 Artifact 15288345940（Position Commit trace）确认：`0x4936080` 候选 builder 在 `0x4937DE4` 调用 `0xC6A70(MATCH_BALL, match_tick)`，随后 `0x4937E32` 调用 `0xC6E50(candidate_player, candidate_context, MATCH_BALL, future_tick)`；若 C6E50 返回 false，候选分支清除 mask bit `0x2000` 并走失败路径。第二次 `0xC6A70` 调用在 `0x4938953`，受 candidate mask `0x400` 分支控制。
+
+`0xC6E50` 比较距离/时间需求与个体可用移动阈值：`required_rate = distance × C_distance / (delta_tick × C_tick)`；distance 由 `0x48A6E20` 读取 MATCH_BALL 的时间样本和球员候选位置，在 side/phase/player relation 上下文筛选后计算二维欧氏距离。allowance 使用 match 配置 `+0x14A60` 的 `+0x0C/+0x34` 字段和 player 派生量；player 派生量来自虚表 `+0x30`（部分对象缓存 `+0x442`）、match 标定值 `+0x14978`、player `+0x56/+0x2C6/+0x2CE`，存于 player `+0x2B4`。delta tick 大于 0 时以 `allowed_rate > required_rate` 返回布尔值。
+
+这建立了一个真实的量化行为机制：ball sample position/time + candidate player position + future tick + player movement capability → candidate accepted/vetoed。它证明球的位置/时间直接参与球员行为门控，但不能单凭这一条得出最佳角色/PI。
+
+本轮新增独立 Ghidra seeds/workflow targets：`0xC6A70`、`0xC6E50`、`0x48A6E20`、`0x47C8120`、`0x47C82C0`，确保参数、caller 和 return consumers 能单独还原；下一轮追 MATCH_BALL 样本更新、接触/碰撞、门将、球门线和比分结果消费者。

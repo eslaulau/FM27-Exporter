@@ -53,6 +53,11 @@ public class TracePlayerPositionCommit extends GhidraScript {
                 targets.put(0x47bac10L,"MATCH_BALL_SAMPLE_ADVANCE_HELPER");
                 targets.put(0x47d3650L,"MATCH_BALL_TICK_PHASE_HELPER");
                 targets.put(0x47c9600L,"MATCH_BALL_TIME_INDEX_SAMPLE_READER");
+        targets.put(0xc6a70L,"MATCH_BALL_SAMPLE_TIME_AVAILABILITY_GATE");
+        targets.put(0xc6e50L,"BALL_TO_PLAYER_CANDIDATE_REACHABILITY_GATE");
+        targets.put(0x48a6e20L,"BALL_SAMPLE_TO_PLAYER_DISTANCE_RESOLVER");
+        targets.put(0x47c8120L,"MATCH_BALL_TIME_INTERPOLATED_SAMPLE_READER");
+        targets.put(0x47c82c0L,"MATCH_BALL_SAMPLE_CURSOR_ADVANCER");
         targets.put(0x497c730L,"POST_ARBITRATION_PLAYER_SPATIAL_CONTEXT_READER");
         targets.put(0x492a2b0L,"PLAYER_CURRENT_POSITION_ROLE_CONTEXT_READER");
         targets.put(0x49263e0L,"PLAYER_POSITION_TIME_PHASE_CONTEXT_READER");
