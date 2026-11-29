@@ -136,6 +136,8 @@
 - 0xA8080 读取 PI bit 0x10，并结合 candidate state、geometry、timing 和 linked-player state 设置行为 gate。
 - 0xA7280 是 Tracking Centre Forward 专用 candidate builder；phase/state/ball timing/space gate 后设置 candidate flag 0x20000000 和 type 0x58。
 - 0x48B68D0 是 role/duty candidate-position builder，仍需按子程序拆解。
+- Run #46228652662 Artifact 二次分析已确认 0x48B68D0 在 callsite 0x1848BA754 直接调用 0xA8F70，提供 &fStack_e8 作为输出 word；成功后 caller 读取 bit 0x4000，据 team/player/phase context 计算一个有符号位置偏移并加到 candidate position。该链已把 role/PI gate 接到 candidate-position calculation（E3 静态机制），但 16-byte position result 到 live position commit 尚未闭合。报告：FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md。
+- 0xA8F70 的 OOP candidate branches 还检查 phase word bit 0x2000/0x4000 与 OOP compact role IDs 0x4D/0x58；0x80 branch 调用 0x36BE0。角色 ID 中文/游戏角色映射仍需对照 fm-ta，不能只凭数字推断。
 - 0xA77D0 的 bit 0x10 只有在已验证分支中对应 PI_TAKE_FEWER_RISKS=4；严禁把 bit 0x10 推广成所有上下文中的同一 UI PI。
 
 **主线尚未闭合：** managed PI/TI enum/serialized option → IP/OOP phase record → 0xA8F70/0xA77D0 等候选门控 → 接受的 candidate/position/action → shot/goal。已有输入/门控不等于证明最终动作或胜率效果。
@@ -177,7 +179,7 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 1. 读取 docs/project/PROJECT_STATUS.md、PROJECT_ROADMAP.md、ASSET_REGISTER.md 和本文件。
 2. 当前主线先读 Run 46228652662：复用 tactic loader、0x103A10、0x72B20、0x3793740 和 0xA8F70/0xA77D0/0xA79A0/0xA7D20/0xA8080 的既有结果；从 managed PI/TI enum/serialization 开始，只追 attacking candidate branches 的 immediate consumers，不重复 30-seed trace。
 3. 对照 fm-ta `catalog.json`、PI 权限/编码、角色职责转换表和 IL2CPP tactic bridge，逐项把已知 UI option/enum value 映射到 IP/OOP phase record/raw tactic word/role-duty compact fields；不能把 accessor ID、context flags 或 slot bit 直接等同 catalog native_bit。
-4. 对每个已映射的 attacking PI/role branch，追输出 candidate flag 到 immediate consumer、accepted candidate/position/action record；优先 inside-forward/wide-forward/forward-run 和 pass/shot-related branches，停止在 defensive-only 或无关分支。
+4. 已确认 0xA8F70 → 0x48B68D0 的 candidate-position consumer 和 output bit 0x4000 偏移。下一步追 0x48B68D0 返回的 16-byte position result 到 live position commit；同时对每个 attacking PI/role branch 追 candidate flag 到 accepted position/action record。优先 inside-forward/wide-forward/forward-run 和 pass/shot-related branches。
 5. 再追 team instruction fields 从 tactic loading 到 native team/player tactical records，确定 attacking decision branches 实际读取哪些值；随后连接 Run #23/#26 已知 candidate scorer/dispatcher 与 shot-quality/official goal resolution。参数向量写入源作为并行子任务，禁止重扫 Run #5 固定偏移全量扫描。
 6. 选一条最短、可证伪的 PI/TI → 引擎计算 → 行为链做单变量验证。
 7. 对 index 0x42 这条 related-player blend，后续必须固定关联 slot/phase 和 +0x11C8 权重，才能设计可解释的对照实验。
