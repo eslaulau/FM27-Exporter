@@ -4136,3 +4136,5 @@ undefined
 - `0x18481A6A0` 写 movement-like record，但 Run #36 call-xrefs 显示两个 caller `0x1847C58C0` 和 `0x1847FD470`，归入 Advanced Shot Zone spatial processing，不泛化为通用移动。
 - 交叉字段候选：`0x180107910` 读取 +0x140/+0x1BB0，写 +0x1AA0 和状态 0x71；`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0` 同时读取 current XY / target cache / movement record / state。
 - workflow commit `6d6c73695311382ae23bb8d1d5b99754a67511cf`，Run 46263274771 已排队。
+
+- 追加限定：`0x180107910` 的既有 caller/callee xrefs 指向 shot-event payload finalizer、shot-event clock/phase normalizer、movement-history sample updater；将其归入 shot-event 路径而非通用移动执行器。
