@@ -24,20 +24,26 @@ jobs:
             "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
             --output package.zip
           echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  package.zip" | sha256sum --check
-          mkdir -p binary
+          mkdir -p game
           python - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile
-          wanted = "fm_Data/Plugins/x86_64/game_plugin.dll"
-          with ZipFile("package.zip") as z:
-              names = z.namelist()
-              matches = [n for n in names if n.replace("\\\\", "/").endswith(wanted)]
-              if len(matches) != 1:
-                  raise SystemExit(f"expected exactly one {wanted}, got {matches}")
-              with z.open(matches[0]) as src, Path("binary/game_plugin.dll").open("wb") as dst:
-                  while chunk := src.read(4 * 1024 * 1024):
-                      dst.write(chunk)
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("package.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024):
+                              dst.write(chunk)
           PY
+          mkdir -p binary
+          cp game/fm_Data/Plugins/x86_64/game_plugin.dll binary/game_plugin.dll
           sha256sum binary/game_plugin.dll
       - name: Read native XG constants by PE RVA
         shell: bash
