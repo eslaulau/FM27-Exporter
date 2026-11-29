@@ -826,3 +826,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46283638508：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)。workflow `.github/workflows/fm27-ip-oop-phase-snapshot-writer-trace.yml` 反编译这些 writers、phase consumers 和有限 direct callers；不重做 offset scan。
 - **下一步最高优先级：** 确认这些写入是否落在 MATCH_PLAYER 对象，拆解 11-write snapshot initializer 和 dynamic-index bitmask writers，再沿上游找 role/duty/PI/TI 数据来源。不要把 +0x1278/+0x1350 或 bit0 直接映射成 UI 选项。
 - 无具体 formation/role/duty/PI/TI mapping、无动态单变量实验/胜率结论、无 Unity final commit、无 FMF 修改。
+
+
+## 2026-11-29 最新：spatial record buffer descriptor path 已确认；direct caller 解释已纠正
+
+- 报告：docs/reverse-engineering/FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md。
+- Run 46283253829 success；Artifact 15319605011；SHA-256 4a665ff0abe07855526fb7f5ecc2446eb2196a98a40c442ced36456800e5395a。
+- Run 46283980630 success；Artifact 15318789736；SHA-256 3e9f167c65496dded62b3a70afeb9f09b993aaf31e09b44062522fe8eaf386c0。
+- **必须更正先前 callgraph 说明：** scan_native_direct_callgraph.py 的 OUT_CALL 是 selected target function 发出的调用；IN_CALL 才是该 target 的 direct caller。Run 46283253829 的 graph 对 0x1807E67C0 有 19 条 OUT_CALL、0 条 IN_CALL，caller-seed file 为 0 bytes。因此此前把 19 个 OUT_CALL 说成 loader callers 是错误的，不能继续沿用。
+- 0x1807E67C0 param_3 descriptor：+0x10 buffer pointer，+0x18 length；param_3[0..7] 是附加 metadata。创建 descriptor object（vtable 0x184CA69A8，object+0x10 pointer、+0x18 length）；0x180F3F7E0 创建 stream wrapper（vtable 0x184C3FDC8，wrapper+0x18 持有 descriptor）；wrapper +0x28 → 0x180F3F830 bounded read。Descriptor vtable +0x08/+0x10 getters 分别返回 object+0x10/+0x18。
+- 0x1807E67C0 检查 little-endian 0x2E706B6D (mkp.) header 后调用 0x184C01BA0 取得 match-context object，再调用 0x184C03540(context,stream,...)；随后进入 0x1807E6610 downstream cache path。mkp. 仅是签名字节，不可直接称为 tactic file。
+- 0x1807E6610 维护 +0x40/+0x48 两个 0x1E10 cache slots，调用 0x1807FAAB0；这不是 descriptor producer。
+- 当前 active Run 46284143210：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284143210)，通过 Ghidra references 找 0x1807E67C0/0x184C03540/0x1807E6610 的 code/data/function-pointer refs；Run 46283638508：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)，追 IP/OOP phase snapshot writers/consumers。
+- **下一步优先级：** 先解析 loader entry 的 code/data xrefs（直接调用扫描无法覆盖 indirect/function-pointer dispatch），找 param_3 descriptor creator 和底层 buffer owner；并行解析 phase snapshot writer，确认 phase bits 的写入来源。随后把真实来源与 spatial record 结构连接起来，再映射 formation/role/duty/PI/TI。
+- 仍无具体 UI PI/TI/role/formation mapping，无动态单变量比赛实验/胜率结论，无 Unity final movement commit，无 FMF 生成/修改。
