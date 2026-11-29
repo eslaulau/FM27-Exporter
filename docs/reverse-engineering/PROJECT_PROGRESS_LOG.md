@@ -3879,3 +3879,15 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 
 - `0x18015F3C0` loads its event-hub object from `MATCH+0x14EA0` (`param_1[0x29D4]`) and passes it into `0x1801691C0`.
 - `0x1801691C0` dereferences `event_hub+0x18`, then calls that object's vtable `+0x38`; other functions query the same interface through vtable `+0x30`. The next pass should scan writes/references to match offset `0x14EA0` to find its constructor/initializer and concrete interface type.
+
+
+## 2026-11-29 — Run 20 finds two direct XG-flag consumers; Run 23 queued
+
+- Run #20 `46234949691` succeeded; artifact `15299785743`, SHA-256 `4605a89f66667bd1f498df01bcdb7a10cfbec469184b3518d4c3d0a6e2793e50`. Report: [FM27_27.1.1_XGFlagConsumers_Run46234949691_20261129.md](FM27_27.1.1_XGFlagConsumers_Run46234949691_20261129.md), commit `a2163e2e8235b750579b3cb5de65ec3d846126e3`.
+- Field scanner found 205 confirmed memory operands referencing `PLAYER_CONTEXT+0x6D90`, across 37 unique functions. Two direct high-bit consumers are confirmed:
+  - `0x180020DC0` maps source bit 31 to action-context bit 45 (`0x200000000000`) and source bit 32 to bit 46 (`0x400000000000`), then prepares the context for `0x18000F340`.
+  - `0x1800CD950` tests mask `0x180000000` and changes its returned output factor `*param_2` (including a branch that doubles the factor). The meaning of that factor is not yet established; recover its callers before labeling it shot success or goal probability.
+- Producer remains `0x18610A990`: T1 sets bit 32; T2/context override sets bits 31+32. This is the first confirmed XG output → player flags → action context and output-factor chain.
+- Added the next pass: explicit seeds `0xCD950`, `0xF340`, `0x47B8320`, `0x4799140`, `0x4C331D0`; expanded the field scanner to `+0x14EA0` to find the event-hub pointer initializer; Ghidra now imports `+0x14EA0` references as well. Scanner commit `aac01fcd3d11444ccd34585d705a4c437aba972c`; Ghidra script commit `21eed730bd6bf417bf90118aa9e52cc8036664bb`; workflow commit `81b16f423f51257bda161a1f47db51a0ae88ab15`.
+- Run #21 and #22 were superseded by the latest caller-filter correction. Run #23 `46235865616` is pending and will be the first run with all new targets included in `focusTargets`.
+- Next: inspect Run #23 artifact; resolve callers of `0x1800CD950` to determine the factor's consumer, trace `0x18000F340` output-context bits 45/46, and identify WRITE sites for match offset `+0x14EA0` to recover the event-hub initializer and vtable `+0x38` implementation. Official scoreboard mutation remains unproven. N1/N2/N8 baseline unchanged.
