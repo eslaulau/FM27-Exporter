@@ -3299,3 +3299,55 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
 - **未取得：** 真实每个category的feature selector/weights/bias/model scale；目前知道加载和注册路径，不知道27项表的语义以及它们是否就是权重配置。
 
 下一轮精确追 `0x4BF9B80` 和表 `0x1850E0A00/0x1850E0ADC`，并追六个注册helper背后的descriptor/provider内容；不重复大函数0x4BF9590的整段反编译。
+
+
+## 2026-11-29：Run #3 完成，确认 XG 注册表 27 行映射结构；Run #4 专项导出进行中
+
+### Run #3 产物与状态
+
+- Workflow：[Run #3 — XG model registry and coefficients trace](https://github.com/eslaulau/FM27-Exporter/actions/runs/46215632172)，Run ID `46215632172`，success。
+- Artifact：`15291971265`，`FM27-XG-Model-Registry-Trace`，490,924 bytes。
+- Artifact SHA-256：`bed03e29c4ffc921e4db259b87d54eb93ec1ee124e8ea05ef2f938b2293f98b3`。
+- 反编译输出：57 个函数；全局 xref 扫描继续得到 1,806 个唯一 caller。该轮脚本的 direct-child 枚举因 Ghidra function body/调用引用恢复方式限制，`REGISTRY_CHILDREN_CONSIDERED=0`，不能认为已经解析了全部注册器 helper。
+- 数据导出只覆盖注册表 singleton/vtable 和几何常量，未导出 `0x1850E0A00` 与 `0x1850E0ADC` 两张行表；因此本轮并未拿到 27 行的原始内容。
+
+### 新确认：27 行是注册映射记录，不是已证实的 27 个权重
+
+`0x4BF9AE0` 的直接反编译：
+
+1. 循环索引 `i=0..26`，共 27 行。
+2. 第一张表基址 `0x1850E0A00`，每行步长 8 bytes：
+   - `tableA[i*8 + 0]`：一个 byte 槽位 ID；
+   - `tableA[i*8 + 4]`：一个 DWORD 参数。
+3. 第二张表基址 `0x1850E0ADC`，每行步长 8 bytes：
+   - `tableB[i*8]`：另一个 DWORD 参数。
+4. 对每行调用 `0x4BF9B80(&out, argA, argB)`。
+5. 将 parser 输出的 8-byte 值和 4-byte 值，分别写到目标对象：
+   - `object + 8 + ID*12`；
+   - `object + 0x10 + ID*12`。
+
+因此当前已确认的是：27 行元数据经 `0x4BF9B80` 转换后写入按 12-byte 槽位组织的注册记录。**尚未确认**每个 ID 的名称、两个 DWORD 参数的语义，以及解析器是否将它们转换为模型特征索引/权重/其他模型元数据；不能把表直接称为 XG 系数表。
+
+### 注册生命周期补充
+
+`0x4BF94C0` 的反编译显示，ready-check 通过后依序：
+- 创建/准备配置对象；
+- 处理上述 27 行；
+- 调用资源加载入口 `0x180121A60(0x1B010001)`；
+- 初始化多个 feature/resource registration helper（`0x4BF95D0`、`0x4BF9610`、`0x4BF9680`、`0x4BF96C0`、`0x4BF95A0`、`0x4BF9700`）。
+
+这说明注册表元数据与资源 ID `0x1B010001` 参与同一初始化链；尚未证明该资源中具体存放了哪一类模型参数。
+
+### Run #4：专门导出静态行表并反编译 parser / resource helpers
+
+- Workflow：[Run #4 — XG model row tables and parser trace](https://github.com/eslaulau/FM27-Exporter/actions/runs/46216040091)。
+- 新脚本：`scripts/ghidra/TraceXGModelTables.java`。
+- 将单独导出：
+  - `0x1850E0A00`，27×8 byte 行表；
+  - `0x1850E0ADC`，对应 27×8 byte 参数表；
+  - ready-check descriptor 常量区 `0x1850E0650`；
+  - feature-set D descriptor `0x184C5A969`；
+  - registry parser `0x4BF9B80`、相关注册 helper，以及资源加载入口 `0x180121A60`。
+- Run #4 artifact 完成后，必须先解读每行槽位 ID、参数值、parser 的类型/转换语义和资源注册方式；之后才能决定这些数据是否与 XG feature selectors/weights 对应。
+
+**当前证据等级：**27 行字段布局与写入公式 = 已确认；每行具体含义与 XG 权重映射 = 未破解。
