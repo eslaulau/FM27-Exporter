@@ -3569,3 +3569,15 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - 所有最近工作流均已完成，当前没有挂起/运行中的 Actions job。
 - 代码脚本、专题报告、进度日志及交接文档已提交到 `eslaulau/FM27-Exporter`。
 - 用户明确禁止单变量战术试验；继续先做机制闭环，之后直接设计一套多位置协同的完整四后卫战术，用完整赛季评价，不安排单项 A/B。
+
+
+## 2026-11-29 — XG shot-model category IDs connected to the native classifier
+
+- New report: [FM27_27.1.1_XGShotModelCategoryIds_Run46217319214_20261129.md](FM27_27.1.1_XGShotModelCategoryIds_Run46217319214_20261129.md).
+- From the `0x128400` validator's direct string comparisons, six model category strings map to numeric nested category IDs:
+  - `open_goal_regular=5`, `open_goal_volleys=6`, `open_goal_header_visible=7`
+  - `obscured_regular=8`, `obscured_volleys=9`, `obscured_headers=10`
+- `0x15050` writes its computed classifier byte to `XG_SHOT_DATA+0x34` and immediately calls `0x170A0`; the evaluator uses that byte as the nested category key. The classifier reads `XG_SHOT_DATA+0x24` (already mapped to fraction of goal visible) and other context/threshold branches.
+- This closes the six named model-label → native category-ID → evaluator-key mapping. It does **not** recover the model-version subkeys, actual numeric coefficients/scales, or official shot/goal outcome consumer.
+- Focused next task: workflow Run `46220486302` traces references and initializer functions for `0x18588FA38/40/48/50`, the four dynamic subkey handles. Do not repeat existing full-module scans.
+- Method constraint remains: no single-variable tactic tests; only one complete coordinated four-defender tactic after the native scoring and goal-result chain is sufficiently established.
