@@ -9,6 +9,7 @@
 | 战术输入传播 | FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md | 先从已确认输入路径追踪具体消费者 |
 | 输入到行为 | FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md | 作为参数与行为连接点，不重复其已覆盖部分 |
 | 参数向量与 slot modifier | FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md | 复用 index→字段映射、slot bit→字段改动；只追上游来源和语义，不重扫函数主体 |
+| Tactical input → behavior gates | FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md、FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md | 复用 IP/OOP phase record、PI manager、role/PI aggregator 与具体 PI gates；只补 UI enum 映射和 candidate→action consumer |
 | 参数字段下游消费者 | 同上报告第 6 节 | 复用已定位的 `+0x2180/+0x228C/+0x123B` 候选/空间门槛；不把局部反编译引用当作完整 field xref |
 | 参数 evaluator 机制 | 同上报告第 3 节 | 复用 signed-byte、index、context flags 与 team coefficient 机制；不要把 index/flags 解释为 UI 指令 ID |
 | Related-player parameter blend | 同上报告第 3.2 节 | index 0x42 + flags 0x8000000 可混合关联 slot 同 index 值；后续实验需固定 slot/phase/weight |
