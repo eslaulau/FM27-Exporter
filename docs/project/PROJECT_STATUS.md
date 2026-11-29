@@ -129,3 +129,12 @@
 - absolute pointer/RVA scan 仅发现三个目标的 RVA_DWORD 编码槽，不能称作函数指针表；直接代码引用已提供明确调用者。
 - Run 46266986981 Ghidra 阶段因重复 `mkdir ghidra` 失败，已修正为 `mkdir -p ghidra`。
 - 修复后 Run 46267413018 已启动，定向反编译 `0x184865900` 与各 parent caller，并继续导出其上游调用者。
+
+### Run 46266902145：direct caller 进一步上溯至 0x184865900
+
+- Run 46266902145 success；Artifact 15312612542，SHA-256 `bf8cc39cd40a5fd8381f0e83e6986d4a09d0f05bd8e727c2c4a7196dd1f79330`。
+- 已确认 `0x184865900 → 0x18487FE80` 两个 direct CALL sites：`0x184866ACA`、`0x18486CEC4`；`0x184865900 → 0x18485B2B0` 两处；另有 `0x184856010`、`0x18487BFE0`、`0x18487F990`、`0x1849812D0` 调用 `0x18485B2B0`；`0x18485CA40 → 0x184862CB0`。
+- `0x184865900` 的既有反编译确认其读取 player current XY `+0x140/+0x144)、更新 target cache `+0x1AA0..+0x1AAC)，并在 phase/role/spatial 分支调用 `0x18487FE80`；失败后继续调用 `0x1848B2CD0` 等 spatial helpers。E3：per-player XY/target-cache + role/phase orchestration → candidate gate。
+- 更正前一轮误判：Run 46265851411 的 direct-call target list 没有包含 `0x18487FE80`，所以不能据该 run 说它无 caller；Run 46266902145 已证实其 caller 是 `0x184865900`。
+- 地址扫描没有发现 absolute QWORD pointer slots；`.xcode` 中的 RVA DWORD 命中仅为原始字节匹配，不作为函数指针表证据。扫描到的 `IMM` 是真实 direct CALL。
+- parent workflow 46266986981 因 fallback 内重复 `mkdir ghidra` 失败；已将 fallback 改为 `mkdir -p ghidra`，并新增 `0x184865900` 作为 target/seed，commit `dfc25d88186d562f86daaa21f8cd6e59f935a8bb`。修复后的 workflow run 待核验。
