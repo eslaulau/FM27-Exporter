@@ -395,3 +395,22 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - Run 46266986981 的 Ghidra 阶段因 workflow 中先 `mkdir -p ghidra`、后又执行 `mkdir ghidra` 导致失败；已修复为 `mkdir -p ghidra`。
 - 修复 workflow commit `693f7cd742643b6388f0295c958bf736b51e9421`；Run 46267413018 已启动。它将定向反编译 `0x184865900`、`0x184856010`、`0x18485CA40`、`0x18487BFE0`、`0x18487F990`、`0x1849812D0` 及 caller seeds，并导出 `0x184865900` 的 direct callers。
 - 下一步读取 Run 46267413018 Artifact，确认 `0x184865900` 是否为 per-player behavior/action coordinator，追踪它调用 gate/output builder 的参数和返回值；随后沿输出 buffer 到真正 action/physics consumer。不要把协调器候选直接命名为移动提交器。
+
+### 2026-11-29 增量：0x184865900 已确认是 EFBC0 上游直接协调者
+
+- Run 46266902145 success；Artifact 15312612542，SHA-256 `bf8cc39cd40a5fd8381f0e83e6986d4a09d0f05bd8e727c2c4a7196dd1f79330`。
+- 已确认 direct CALL：
+  - `0x184865900 → 0x18487FE80`：`0x184866ACA`、`0x18486CEC4`。
+  - `0x184865900 → 0x18485B2B0`：`0x184868BB0`、`0x1848703CF`。
+  - `0x184856010 → 0x18485B2B0`：`0x184856501`。
+  - `0x18487BFE0 → 0x18485B2B0`：`0x18487C8B7`。
+  - `0x18487F990 → 0x18485B2B0`：`0x18487FD03`。
+  - `0x1849812D0 → 0x18485B2B0`：`0x1849829C5`。
+  - `0x18485CA40 → 0x184862CB0`：`0x18485CAB6`。
+- 复用 Run 46266691244 对 `0x184865900` 的 Ghidra decomp：该函数读取 player current XY `+0x140/+0x144)，更新 target cache `+0x1AA0..+0x1AAC)，按 role/phase/spatial 条件调用 `0x18487FE80`；若失败继续进行 related-player/target-cache 分支，并调用 `0x1848B2CD0` 等 helper。它也调用 `0x18485B2B0`。
+- 当前 E3 静态主链：`0x184865900`（per-player XY/target-cache + role/phase orchestration）→ `0x18487FE80`（多分支 candidate gate）→ `0x1848EFBC0`（movement/target-cache candidate evaluation）→ `0x1800A8F70` + `0x1848B2CD0`。仍未证明输出进入 live XY writer / physics / Unity Transform。
+- 更正前一轮误判：Run 46265851411 的 direct-call targets 没包含 `0x18487FE80`，所以当时“0 callers”无效；Run 46266902145 已证明它由 `0x184865900` 直接调用。
+- Run 46266902145 的地址扫描没有发现 absolute QWORD function-pointer slots；`.xcode` 中 RVA DWORD 原始命中不是 pointer-table 证据。扫描出的 `IMM` 项是 direct CALL。
+- 修复 parent trace workflow 的第二次失败原因：fallback 内重复执行 `mkdir ghidra`（目录已存在）；现已改为 `mkdir -p ghidra`。同一轮加入 `0x184865900` 为 target 与 caller seed，commit `dfc25d88186d562f86daaa21f8cd6e59f935a8bb`，新 run 待核验。
+- 地址引用扫描器现已把 RVA DWORD 原始匹配与 absolute QWORD pointer candidate 分开标注，避免误将 code bytes 当函数指针表；相关脚本 commit `5dbe4624822969f39d964257e30b3daf23a9d044`。
+- 下一步：读取新 parent trace Artifact，确定 `0x184865900` 的 direct callers；沿其返回值/输出参数继续追至 action consumer，再闭合 MATCH_PLAYER `+0x140/+0x144` 写回与 physics/Transform。
