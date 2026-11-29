@@ -69,3 +69,9 @@
 - Run 46262462851 已反编译 `0x180045AC0`；该函数不直接读取 `+0x1BB0/+0x1C64/+0x1AA0`，不能当作 movement-record consumer。
 - `0x18481A6A0` 的 +0x1BB0 写入属于 Advanced Shot Zone caller context。
 - 下一轮定点目标：`0x180107910`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`；Run 46263274771 已排队。
+
+## 2026-11-29 补充：movement output builder
+
+- Run 46263274771 已定性 `0x1848BC3F0`（role/phase → spatial candidate vector）、`0x1848E7EF0`（空间/状态 bool gate）、`0x1848EFBC0`（movement record → caller-owned output buffer）。
+- `0x1848EFBC0` 尚未证明将输出写入 physics/Transform；下一步必须追直接 caller。
+- 新增 `scripts/ghidra/TraceNativeCallGraph.java`，Run 46263959158 已运行以导出直接 caller/callee。
