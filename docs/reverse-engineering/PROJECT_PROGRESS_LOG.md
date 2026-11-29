@@ -2642,3 +2642,56 @@ Run `46206989914`（Player Spatial Behavior, Artifact `15288012099`）和其字�
 `0x47BC8A0`（MATCH_BALL sample contact/collision preprocessor）对球时间样本执行逐步位置/速度更新。它读取 world `+0x11ED0` 的碰撞几何记录（stride `0x60`），对法线点积/负向穿入条件进行纠正，按碰撞记录类型调用 `0xD6FE0` / `0xD77F0`，并通过 `0x28BD0` 等几何辅助对新位置/速度作修正。可确认这是 MATCH_BALL 时间样本的环境几何接触/碰撞响应；当前未证明这些碰撞记录包括球员/门将，也未确认 goal-line crossing 或进球比分判定。
 
 原生字符串扫描以前的 `goalkeeper_save`、`goal_line`、`shot_result` 未发现代码引用。新一轮额外扫描明确加入 `GOAL_SCORED/GOAL_EVENT/MATCH_GOAL/SCORE_CHANGE/SCORE_UPDATE/GOALKEEPER_SAVE/GOALKEEPER_CONTACT/BALL_CONTACT/BALL_COLLISION/CROSSBAR/GOALPOST/NET_CONTACT` 等精确键，作为查找线索而非预设语义。
+
+
+## 2026-11-29 — 中断恢复检查点：球员动作应用器与 MATCH_BALL/比分计算链
+
+### 当前项目主线（不可偏离）
+
+查明 FM27 原生比赛引擎中决定球员行为和比赛结果的数值计算链；先闭合 tactic enum → native role/duty/PI inputs → player candidate/decision → action record → actual player position，再闭合 ball state/sample → movement/shot/contact → final goal/score outcome。只有在输入、输出、调用者和消费者都由原生代码证据确认后，才反向设计并做赛季验证战术。当前不交付未经机制验证的战术结论。
+
+### 最新仓库状态
+
+- 当前 main HEAD：`05f519c46fb3ec90260bf947ad31dd404d40f05e`（修复原生球/比分字符串扫描 workflow 的 Bash line continuation）。
+- 上一个机制代码提交：`bf66e3db849df806b514fcba92a4c52d123680b9`（新增 `0x11D910` action-record applier、`0x85E350` action table postprocessor、`0xA32E0` action row finalizer、`0x4814870` role candidate gate 的反编译/调用追踪目标）。
+- 进度日志与本报告是本项目后续迭代的恢复入口。
+
+### 最新已完成的可复用 Actions 产物
+
+| Run | 状态 | Artifact | 已确认内容 |
+|---|---|---|---|
+| `46208350026` | success | `15287574808`（940,447 bytes） | Native ball/string scan，27 个检索词、37 个字符串命中、89 个代码引用；新增 `GOAL_*`、`SCORE_*`、keeper/contact/crossbar/net 等词未出现对应字符串命中。不能据此否定算法存在，接下来从数值字段与结果消费者追踪。 |
+| `46208257598` | success | `15288404077`（1,141,873 bytes） | 候选→动作调用关系、`0x4863C40` 的 action-output dispatcher 和 `.xcode` 函数指针表映射。 |
+| `46208257573` | success | `15288093419`（9,035,052 bytes） | MATCH_PLAYER role/duty 字段写入者/消费者、候选空间行为调用关系。 |
+| `46208257572` | success | `15288648016`（42,350 bytes） | history ring 的直接调用者身份。 |
+
+### 仍在运行的两条关键任务（此检查点时）
+
+- [Run `46208257568`](https://github.com/eslaulau/FM27-Exporter/actions/runs/46208257568)：位置/动作应用链；Ghidra 正在反编译 position writer、tick stage 和 candidate caller graph（已完成 package verification、native CALL scan、Java/Ghidra setup；尚未上传 artifact）。它包含 `0x11D910`、`0x85E350`、`0xA32E0`、`0x4850710` 等新目标。**此任务完成后首先取 artifact，不要重复发起同样的全量任务。**
+- [Run `46208257601`](https://github.com/eslaulau/FM27-Exporter/actions/runs/46208257601)：player sample/accepted-record field source trace；Ghidra 正在反编译 sample field readers 和 action output callers（此检查点时 7/11 steps 已完成）。
+
+### 已确认的核心机制（不要重复研究起点）
+
+1. 战术配置被 `0x103A10` 转为 MATCH_PLAYER 四个 compact IDs：IP role `+0x22D8`、IP duty `+0x22DC`、OOP role `+0x22E0`、OOP duty `+0x22E4`；转换器为 `0x104760`（IP）和 `0x1043B0`（OOP），映射表 `FM27_27.1.1_RoleDutyCompactIds_20261128.tsv`。
+2. `0x492A2B0` 是 360-domain 角色敏感方向候选搜索，两个直接调用点位于 `0xBC560`；`0xBC560` 会在不同标志下重试并将四浮点目标点写入候选输出上下文。
+3. `0x4936080` 通过 `0xC6A70` 确认/推进 MATCH_BALL 时间样本，并通过 `0xC6E50` 对候选球员目标执行距离/时间/个体移动能力可达性门控；false 会拒绝候选并清除状态 bit `0x2000`。距离由 `0x48A6E20` 从 MATCH_BALL 时间样本和候选位置计算。
+4. MATCH_BALL tick 侧：`0x47C5350 → 0x47C58C0 → 0x47BA760`。`0x47BA760` 推进 MATCH_BALL 时间索引样本 ring，并调用 `0x47BC8A0`、`0x47BAC10`。`0x47BC8A0` 处理 MATCH_BALL 的时间样本，并有 world collision geometry 子路径；目前未证明其包含 player/keeper contact 或 goal-line 判定。
+5. `0x48B68D0` 是多个候选/动作阶段共用的空间候选生成/变换器；具体 IP role/duty/OOP role 会选用不同的位移/评分缩放分支。已解得 IP BallPlayingGoalkeeper `0x10` 的一个平面距离偏移常数从 `10.973` 改为 `5.4864`，IP AttackDuty `0x5F` 与它走特殊分支，SupportDuty `0x5E` 选不同系数；OOP SweeperKeeper `0x35` / LineKeeper `0x36` 走不同乘数。常数单位与最终角色效益仍未确认。
+6. `0x4850710` 遍历 player slots，调用 `0x4856010` 与相关候选/空间函数，生成每槽 `0xD0` 字节动作记录，经后处理后复制至 player `+0x1D50`，并调用 `0x11D910(player, match_context, tactic_context, action_record)`。**`0x11D910` 是否写入 root position `+0x140/+0x144` 或 movement cache `+0x150..+0x15F` 是当前最关键未闭合边。**
+7. `0x3E4E0` 是通用 match-clocked spatial sample ring writer；其 `UBALL_KICK_SAMPLE_DATA` 是事件类型，事件 ID 7 通过 `0x42D5DF0` 通用 listener dispatcher 分发。不能仅凭事件名认定这是 ball physics。
+8. `0xBA0690` 的 `match_ball_path` 字符串只是 settings registry initializer 配置键，已撤销其球物理身份；`0x42D5DF0` 是通用 event dispatcher，不是 ball solver；`0x498D400` 是 shot event clock/phase normalizer，不是 xG。
+
+### 工作流卡顿原因与执行纪律
+
+- 修改公共 `DecompileMovementXrefFunctions.java` 会触发多个 workflow 的 `push.paths`，使多个大型 Ghidra 项目同时启动；部分任务在 Ghidra decompilation step 停留较久。这是本轮并发过量的主要风险，不是引擎分析本身卡死。
+- Native string scan 的一次失败是 YAML/Bash continuation 错误：`shot_result` 后缺 `\`，造成下一行 `--term` 被当成 shell 命令。已在 `05f519c` 修复；替代 Run `46208350026` 已 success。
+- 后续修改优先只提交 progress/report 文档，不触发 workflow；分析代码修改应尽量集中到一个明确 target workflow。不要同时更改多个 workflow 共同依赖的 shared Ghidra script 后任由所有工作流全量并发。
+- 不再重新扫描已完成的 role field / sample field / history ring；下载并复用已有 artifacts。只对剩余 unresolved call edges 做窄范围补充。
+
+### 下一步（恢复顺序）
+
+1. 取 Run `46208257568` artifact，检查 `0x11D910` 的完整 decompilation：确认它读取 `player+0x1D50` 哪些字段，是否写 `+0x140/+0x144`、`+0x150..+0x15F`、`+0x80` sample component，或调用其他运动系统。追它所有 caller 和直接 callees。
+2. 若 `0x11D910` 不写根坐标，则从其写入对象/虚表函数继续追，直到找到 MATCH_PLAYER active XY 的实际 writer；沿 `0x2AFB290`、`0x42D3910`、`0x42D58E0` 对齐同一 player pointer 与 tick。
+3. 取 Run `46208257601` artifact，检查哪些 native functions读取/写入 `+0x1BB0` accepted movement record、`+0x1D50` action record 和 `+0x140/+0x144` active coordinates，构建真正的接受→应用→提交链。
+4. MATCH_BALL 线暂不再搜关键词；沿 `0x47BC8A0` / `0x47BAC10` 写入的球样本/状态字段找 consumer、碰撞响应、射门/触球记录、比分状态写入者。用数值字段和 event callback vtable tracing，不依赖名字命中。
+5. 把已确认的 role/duty branch、ball-reachability gate 与 action position commit 完全对齐，再建立可测试的 tactic hypotheses；每条 hypothesis 对应具体 native input、期望行为变量和真实比赛指标。未闭合结果链前不宣称任何角色/PI/TI 组合最佳。
