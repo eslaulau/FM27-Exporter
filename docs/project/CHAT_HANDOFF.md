@@ -260,3 +260,13 @@
 - CE1B0 的首参是 sample-track-like object，使用自身 +100/+F0 buffers、+C0..+CC current sample fields；与 MATCH_PLAYER +170/+180 buffers 不同对象。
 - CD7D0 的 player branch 从 MATCH_PLAYER +170/+180 取样写 +140..+14C；缺样本时调用 184709800。之后 CE1B0 更新多个 team/match sample tracks。
 - 下一项工作：核验 workflow fm27-phase-sample-producer-trace.yml，检查 184709800 和强制识别的 1847B9BE0；禁止重扫 D3650/CD7D0/CE1B0。
+
+
+## Run 46277321661：phase-gated sample synthesis 已闭合到扩展样本记录
+
+- Artifact 15317081127；SHA-256 ccda6a399d4b6ed75bcc1d1ff0d2e59de126b0fc36981597b701121099bba060。
+- 报告：[PhaseGatedSampleSynthesis](../reverse-engineering/FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md)。
+- 0x1847B9BE0 是二维方向查表/量化函数，不是移动执行器。
+- 0x184709800 是 phase-aware sample synthesizer，向 MATCH_PLAYER base +0x170 写 0x20-byte extended sample records。
+- IP/OOP phase bit0 选择方向参考向量；B9BE0 direction code 写入 record +0x16。E3：phase gate 已接入真实时间序列样本记录；UI PI/TI 名称仍未知。
+- 下一步：追 subobject +0x200 auxiliary vector 和 alternate vector 的 writer/initializer；对照现有 IL2CPP dump/fm-ta catalog 映射 bit0 的 managed option；再追 runtime movement/physics/Transform consumer。禁止重扫 709800/B9BE0 主体。
