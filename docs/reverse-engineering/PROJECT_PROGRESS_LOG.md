@@ -3729,3 +3729,14 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Report: [FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md](FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md).
 - Fixed workflow's nonexistent artifact-file check and expanded incoming-caller targets. Commits: `0adf8a08d2f5031979a47132bcee1ce6d94f4cf8` (caller targets), `02a640cea93e37c7d4d898dda4fc7658a0c0a64f` (workflow fix). Corrected runs [46228650545](https://github.com/eslaulau/FM27-Exporter/actions/runs/46228650545) and [46228652662](https://github.com/eslaulau/FM27-Exporter/actions/runs/46228652662) were queued/in progress at this checkpoint; inspect the final run/artifact before further changes.
 - Next: use the corrected incoming-caller decompilation to find who writes IP/OOP snapshots and phase PI arrays; map only instruction bits that reach attacking movement/pass/dribble/shot branches. No isolated one-variable tests and no premature tactic rewrite.
+
+
+## 2026-11-29 — Tactical input → behavior trace Run 46228652662
+
+- Successful workflow: https://github.com/eslaulau/FM27-Exporter/actions/runs/46228652662
+- Artifact ID: `15296504878`; SHA-256: `110f83d3eda6d5e3677041107a050827c3497330e7afb3ab261bb95865c9f540`.
+- Ghidra pass: 30 seed functions, 176 unique direct calls, 64 direct callees; prioritized caller decompilation yielded 3 functions.
+- Confirmed phase-separated tactical snapshot path: `0x103A10` writes IP record `MATCH_PLAYER+0x1278` and OOP record `+0x1350`; compact IP role/duty `+0x22D8/+0x22DC`, OOP role/duty `+0x22E0/+0x22E4`. Converters/ID spaces are separate.
+- Confirmed PI × candidate × spatial gates: `0xA77D0`, `0xA79A0`, `0xA7D20`, `0xA8080`; `0xA8F70` aggregates role/PI candidates. These are conditional gates, not direct universal action mappings.
+- Detailed report: [Tactical input to behavior trace](FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md).
+- Next pass expands the trace to attacking movement, live position-state commit, pressing spatial evaluation, candidate arbitration and shot-quality configuration. Code commit: `00dcb85ee31253d3bec82901bfb7fba89ccd2f51`.
