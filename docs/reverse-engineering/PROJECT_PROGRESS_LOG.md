@@ -3590,3 +3590,13 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Reader is `0x12B080`, which performs four nested lookups and packs their converted low bytes into `param_1[3..0]`.
 - New report: [FM27_27.1.1_XGVersionSubkeyHandles_Run46220486302_20261129.md](FM27_27.1.1_XGVersionSubkeyHandles_Run46220486302_20261129.md).
 - Remaining immediate task: dump the four static source strings, verify byte order, and compare config key against live MATCH `+0xA3A`. The fallback seeds `0x1B010001` and `0x1C000000` are still distinct and must remain so until proven equal.
+
+## 2026-11-29 — version_number subkey names decoded
+
+- Focused Ghidra-only string dump [Run 46221015912](https://github.com/eslaulau/FM27-Exporter/actions/runs/46221015912), artifact `15293354443`, confirmed the four exact fields and byte order:
+  - `version_year` → byte 3; `version_release` → byte 2; `version_major` → byte 1; `version_minor` → byte 0.
+- Packed key formula: `(year<<24) | (release<<16) | (major<<8) | minor`.
+- Validator seed `0x1B010001` is `27.1.0.1`; the MATCH initialization fallback `0x1C000000` is `28.0.0.0`.
+- Previously recovered MATCH writers `0x32240A0` and `0x4C28970` write the 28.0.0.0 fallback when the year byte at `MATCH+0xA3D` is below 28. This is a conditional fallback/floor, not proof that the loaded model config is 28.0.0.0.
+- Subkey path is now decoded; next task is to find the source of the `expected_goals/models` config data and get the actual `version_number` tuple, then extract the matching six model records' selector/weight/scale payloads.
+- Do not repeat the full reference scan or string dump. Keep the next analysis focused on config-provider/resource loading and the live model records; then continue to shot-result/scoreboard consumers.
