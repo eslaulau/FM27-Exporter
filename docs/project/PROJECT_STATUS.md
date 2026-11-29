@@ -418,3 +418,14 @@
 - 0x1807E6610 是下游 cache/asset processing 路径，维护两个 0x1E10 object slots；不等于 descriptor 原始生产者。
 - 当前 active Run 46284143210：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284143210)，通过 Ghidra references 查找 0x1807E67C0/0x184C03540/0x1807E6610 的 code/data/function-pointer xrefs；另有 Run 46283638508 追 IP/OOP phase snapshot writers。
 - 未证明 descriptor/buffer 来自 tactic UI；无 formation/role/duty/PI/TI mapping、动态实验、胜率结论或 FMF 修改。
+
+
+## 2026-11-29：球队 11 槽位数据已连接到球员 IP/OOP 阶段快照
+
+- 报告：[FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md](../reverse-engineering/FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md)。
+- Run 46283638508 success / Artifact 15319063619 / SHA-256 \`b15797188c83dfe4bc704c890637cd861af7b364d9fbbd74054a2414b4f8dff5\`。
+- IP 表：team/tactical object +0x1938，11 records，stride 0x48；record +0x00 dword → MATCH_PLAYER +0x1278/+0x12C0，record +0x40 qword → player +0x12B8/+0x1300。
+- OOP 表：team/tactical object +0x1C58，11 records，stride 0x48；remap +0x1FBC；record +0x00 dword → player +0x1350/+0x1398，record +0x40 qword → player +0x1390/+0x13D8。
+- 0x18006BB00 是 IP bulk propagation，0x18006FFF0 是 OOP bulk propagation；两者共同由 0x184C26A00 refresh orchestrator 调用。0x180072B20 是 per-player refresh，按 player slot +0x23F1 读取对应 team records。
+- 当前 active：Run 46284143210（loader xrefs）；Run 46284925285 / 46284918853（扩展 tactical instruction/role trace，含字段扫描 +0x1938/+0x1C58/+0x22D8..+0x22E4 和已确认 writers/helpers）。
+- 目前只证明 team slot record → phase snapshot 的静态数据流；记录内部具体 role/duty/PI/TI 语义和 UI 上游 writer 仍待证实。无动态实验、胜率结论或 FMF 修改。
