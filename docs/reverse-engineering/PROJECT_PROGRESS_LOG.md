@@ -4431,3 +4431,14 @@ undefined
 - 0x181497AF0 calls vtable slot +0x28 for 1/2/4-byte header reads; 0x184C039C0 uses same slot for spatial record field transfer. Concrete target unresolved.
 - Active Run 46282925711: Ghidra vtable dump/decompile for 0x184C3FDC8 slots +0x10 through +0x40; prioritize +0x28. No offset scan.
 - No tactic UI mapping, no dynamic experiment/win-rate result, no FMF modification.
+
+
+### 2026-11-29：Run 46282925711 — stream wrapper vtable resolved
+
+- Report：FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md。
+- Artifact 15318941803；SHA-256 `6c521005dd77f113348f07b18f8b5397007c715c13f78cb99a0ba6ab82670130`。
+- vtable 0x184C3FDC8: +0x10→0x1801EE3E0 cursor getter; +0x18→0x180F3F8A0 seek; +0x20→0x1801EE3F0 zero; +0x28→0x180F3F830 bounded memory read.
+- 0x180F3F830 obtains underlying length via underlying vtable +0x10, buffer base via +0x08, copies bytes at cursor and advances wrapper+0x20.
+- 0x1807E67C0 underlying object vtable 0x184CA69A8; object+0x10 receives descriptor+0x20 buffer pointer; object+0x18 receives descriptor[6] length.
+- Active Run 46283253829: underlying vtable getter decompile and direct callers of 0x1807E67C0; trace descriptor owner. No offset scan.
+- No tactic input mapping, no dynamic match experiment/win-rate result, no FMF modification.
