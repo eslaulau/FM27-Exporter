@@ -138,6 +138,7 @@
 - 0x48B68D0 是 role/duty candidate-position builder，仍需按子程序拆解。
 - Run #46228652662 Artifact 二次分析已确认 0x48B68D0 在 callsite 0x1848BA754 直接调用 0xA8F70，提供 &fStack_e8 作为输出 word；成功后 caller 读取 bit 0x4000，据 team/player/phase context 计算一个有符号位置偏移并加到 candidate position。该链已把 role/PI gate 接到 candidate-position calculation（E3 静态机制），但 16-byte position result 到 live position commit 尚未闭合。报告：FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md。
 - 0xA8F70 的 OOP candidate branches 还检查 phase word bit 0x2000/0x4000 与 OOP compact role IDs 0x4D/0x58；0x80 branch 调用 0x36BE0。角色 ID 中文/游戏角色映射仍需对照 fm-ta，不能只凭数字推断。
+- 注意 0x4000 同时出现在 OOP phase-record bit gate 与 caller 接收的 candidate output word 中；这是不同数据对象的相同数值，不能混为同一个 PI 字段。
 - 0xA77D0 的 bit 0x10 只有在已验证分支中对应 PI_TAKE_FEWER_RISKS=4；严禁把 bit 0x10 推广成所有上下文中的同一 UI PI。
 
 **主线尚未闭合：** managed PI/TI enum/serialized option → IP/OOP phase record → 0xA8F70/0xA77D0 等候选门控 → 接受的 candidate/position/action → shot/goal。已有输入/门控不等于证明最终动作或胜率效果。
