@@ -136,3 +136,10 @@
 - 新报告：[FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md](FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md)。
 - Run 46269159762 确认 `0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`；上游函数维护 match clock、双队 player list 和 phase/event 状态。
 - `0x1847D6F60` 的 direct caller 未定位，故仅标记为 match-level scheduler candidate，不称顶层 Tick。
+
+
+## 2026-11-29 补充：match update parent and spatial consumers
+
+- 新报告：[FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md](FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md)。
+- Run 46269675716 确认 `0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。C58C0 未找到 direct caller，可能由间接调度进入；top-level tick 未证明。
+- Run 46270344994 正在进一步追 C58C0/B2CD0/B68D0。
