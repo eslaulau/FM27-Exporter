@@ -3915,3 +3915,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Run #23 field scan: `+0x6D90` has 205 refs (150 READ, 55 WRITE); `MATCH+0x14EA0` has 217 refs, all READ, so no event-hub initializer was found. Pause broad event-hub pursuit.
 - **User direction reset (2026-11-29): old tactics are out of scope as design baselines.** Do not continue N1/N2/N8 inheritance, repair, or upgrade. The project must derive a new four-defender tactic from native FM27 engine evidence: tactical formation/IP-OOP role+duty/PI/TI → native action context → candidate generation/scoring/arbitration → actual player action/shot → keeper/ball/result/official goal. Do not alter any FMF tactic until this evidence chain supports the design.
 - Next focused targets: `0x180007E60`; scorer branches `0x184748AD0`, `0x184740B50`, `0x18495B300`, `0x1800CCB80`; direct callers and candidate record writers for `0x18474D290`; upstream action dispatcher callers `0x180007760` and `0x180026430`. Trace record `+0xB4/+0x9C` writers and context `+0x540/+0x548/+0x550` lifecycle. Avoid repeating full module scans.
+
+
+### Run 25 queued: trace candidate producers and scoring branches
+
+- Added focused Ghidra targets for `0x180007E60`, `0x18007760`, `0x18026430`, `0x18474D290`, `0x184748AD0`, `0x184740B50`, `0x18495B300`, and `0x1800CCB80`.
+- Extended the structure-offset scan with `+0x540` and `+0x548` to find candidate-array pointer/count consumers and writers. Existing `+0x6D90` / `+0x14EA0` scans remain; the latter has so far produced reads only.
+- Ghidra script commit: `9657c287849e2182b31f657e2b78f4a45ecd6fc0`; workflow commit: `41cb1b43da3fe61f055ccb43eb23435f7dc34d66`.
+- Run #25 `46236997979` is queued/pending at last check. Run #24 was triggered by the intermediate script-only commit; the workflow concurrency policy will supersede it with #25. Inspect #25 artifact before asserting any new findings.
