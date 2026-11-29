@@ -2848,3 +2848,46 @@ Run [46209300006](https://github.com/eslaulau/FM27-Exporter/actions/runs/4620930
 目前可闭合的跨对象链条：`MATCH_BALL sample ring + flags/time → 0x4943510 (player candidate + side anchor + phase/PI + heading test) → per-player action/movement/shot-space caller result`。它尚未证明射门概率或进球结果；需要继续看 `0x4943510` 的 bool 返回如何改变调用者 candidate flags/score，并将其与此前 `0xC6E50` 距离/时间 reachability gate 对齐。
 
 专用 field scan Run `46209909894` 仍在 Ghidra 阶段；完成后需下载 Artifact 并校验 `+0x2F6/+0x2F7` 的全部 consumers/writers，之后再更新此节的语义边界。
+
+
+## 2026-11-29 — MATCH_BALL → 两球员交互事件 → 玩家/球队表现累计（Artifact 15289986003）
+
+### 直接调用链
+
+`0x1A6E70` 是 player-ball sample interaction orchestrator。其输入包括当前 MATCH_PLAYER（root `+0x280` match、`+0x288` team、`+0x290` opponent team、当前 XY `+0x140/+0x144`）、另一个球员/对侧对象、MATCH_BALL time-sample context 和 candidate/spatial context。其主要调用顺序包含 `0x4943510`（球 future sample 与球员候选/side anchor/PI 的关系 predicate）、`0x47F2120/0x47F33C0`（空间候选辅助）、`0x1A87E0`（球样本/方向关系状态更新）、`0x139230`（player/ball spatial interaction candidate）、`0x1A7980`（双球员/球样本事件统计处理）。
+
+原生 xref 证据：
+- `0x1A6E70 → 0x4943510 / 0x1A87E0 / 0x139230 / 0x1A7980 / 0x47BA760 / 0x4D1F0`。
+- `0x1A6E70` 在 call sites `0x1A7666`、`0x1A77DB` 分别调用 `0x1A87E0`、`0x1A7980`；`0x1A7980` 再在 `0x1A7A54`、`0x1A7C1F` 两处分支调用 `0x1A7FB0`。
+
+### `0x1A87E0`：球样本与球员方向对齐状态
+
+`0x1A87E0` 持续读取 MATCH_BALL sample ring，并与球员当前/预测空间方向计算角差（方向 LUT `0x1858B6748`，360-index domain）。当角差大于 `0x5A`（90°）且 sample-context `+0x2F6==1`，它清除 `+0x2F6`。它还更新 match recent-player/object slots `+0x12EA8/+0x12EB8`，并置 match state byte `+0x15572=1`。这把 `+0x2F6` 的一个消费者条件具体化为 trajectory direction 与当前 player interaction heading 的一致性 gate；不是进球/出界标志。
+
+### `0x1A7980`：双球员事件条件、统计和事件 payload
+
+`0x1A7980` 读取 ball sample context `+0x2F6/+0x2F7/+0x2F9/+0x29C/+0x2A0`，在 sample-active 条件下循环调用 `0x47BA760` 前进球样本。主要分支结合 match sample tick、样本时间、双方球员对象与 match mode（`match+0x1556A != 4` 的常规比赛路径）处理双方 player/team fields。
+
+一个确认的双球员统计路径：
+- 取 match config `match+0x148A0` 与 `+0x148D4` 两个增量；分别增加 `param_7 player+0x21C4` / `param_7 team+0x70C` 与 `param_1 player+0x21C4` / `param_1 team+0x70C`。
+- 记录 match tick `match+0x15494=match+0x154EC`、涉及球队指针 `match+0x15410=param_7+0x288`，并增加 `param_1 player+0x215C`。
+- 通过 `0x1691C0` 派发携带双方 side/phase/player refs 和比赛时间的 event payload；另经 `0x011450` 发出 event code `0x0C`。
+- 写 owner event queue `param_2+0xF00` 中的 0x14-byte event records：type `0x31` 的 subcodes `4`、`5`，以及 type `0x55` 的 packed side/phase/flag codes。`0x1691C0` 做 payload dedup/dispatch；这些都是 interaction/stat events，不是 scoreboard writer 的证据。
+- 后续 `0x1A7FB0` 负责按球未来样本、时间和 player-derived factors 做细分表现评分。
+
+### `0x1A7FB0`：依赖球未来样本的分级表现/交互计算
+
+1. 先基于 sample context `+0x29C/+0x2F7/+0x2F9`、ring terminal byte `*context+0x88`，推进 `0x47BA760` 直到取得有效 future tick/sample 或终止；若有效样本 tick `iVar9`，比较它与 match tick `+0x154EC`，并要求 tick gap 小于 `9` 的分支才令 `bVar5=true`。
+2. 从 sample ring 的 `0x40`-byte records 读取 4-float vector（主要数据位于 record `+0x690..+0x69C`）；比较其中的垂直/相对高度量与 player/team 侧的 match field `match+0x12E14 + side*0x20`。
+3. 生成归一化评分因子：player/context factors 来自 `sample context+0x2A4/+0x2DC/+0x2B4/+0x5A` 的组合；外层比赛配置来自 `match config+0x14A60` 的 `+0x44/+0x54` 两个阈值并做线性归一化/封顶；额外乘 `param_4` 派生量、模式/侧别全局系数以及 `_DAT_184C8D850` 等全局权重。未恢复到属性命名映射前，不擅自把这些字段叫跳跃、弹跳、争顶或预判。
+4. 评分量按全局阈值分支，分别累加：
+   - 高阈值分支：`player+0x21C4 += match+0x148F8`，`player+0x215C++`，对方 team aggregate `+0x708 += match+0x149BC`（clamp 0..10000），经 `0x011450` 发事件码 `0x30B`。
+   - 低/常规分支：`player+0x21C4` 与 `team+0x70C` 按 `match+0x148E4` 或 `+0x148DC` 累加；对方 aggregate `+0x708` 按 `+0x149C4` 累加；事件队列 type `0x31` subcode `0x0B` 或 `3` / `0x20002` 取决于后续状态位。
+   - 中间分支：`player+0x21C4` 与 `team+0x70C` 按 `match+0x148F4` 累加，`player+0x21E8++`，对方 team aggregate `+0x708` 按 `match+0x149C0` 增加；事件 type `0x31` subcode `0x20B`。
+   - 其他边界分支还可发 type `0x31` subcodes `0x201`、`0x301`、`2` 或相邻 event code `0x30B`。事件码语义尚未由 enum/string table 映射。
+
+### 证据边界
+
+`player+0x21C4`、`player+0x215C`、`player+0x21E8`、`team+0x70C` 和 opponent aggregate `team+0x708` 当前应称为 performance/interaction accumulators。虽然它们由比赛事件分支按权重递增，尚无证据表明它们就是正式比分字段或赛季数据中同名统计；不要把 `0x30B` 或 `0x31` 的子码直接命名成进球、争顶成功或抢断。
+
+`0x1A6E70 → 0x1A87E0 → 0x1A7980 → 0x1A7FB0` 现在建立了 ball future sample/方向关系、球员/对侧球员条件、比赛时间窗口与 player/team performance event scoring 之间的原生因果链。下一步需要映射 `+0x21C4/+0x215C/+0x21E8/+0x70C/+0x708` 的实际统计定义，反查它们在 exporter/赛季记录中的映射，并向上追 `0x1A6E70` caller、向下追 `0x011450` event code/score state consumers。
