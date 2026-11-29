@@ -154,3 +154,10 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 2. 从 per-player 0xD0 movement/action record 继续追实际 consumer，确认其是否写入 live XY、physics integration 或 Unity Transform。
 3. 将已知 managed PI/TI enum/serialization 对照 IP/OOP phase record 和候选门控字段；不重复已完成的目录/编码研究。
 4. 只有当输入→行为→可观测结果链闭合后，再进行可追溯的单变量动态比赛实验。
+
+## 下一重点：movement record 的近端消费者
+
+- `0x184856010` 的四个 direct callers 已确认：`0x180096E00`、`0x1842D7AC0`、`0x18483A490`、`0x184850710`。
+- `0x18483A490` 和 `0x184850710` 是 player-list batch/update paths；两者都读取/复制各 player `+0x1BB0) 的 0xD0 record，再调用 `0x184856010`。
+- `0x180096E00`、`0x1842D7AC0` 也把 `player+0x1BB0) 传给 `0x18483B820)、`0x18483CDD0) 后再进入 `0x184856010)。
+- 下一步优先定向反编译 `0x18483B820`、`0x18483CDD0)、`0x184709800`，追 movement record 是否被规范化/转换、写入新状态，是否通向 live XY/physics/Transform。
