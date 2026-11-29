@@ -3759,3 +3759,10 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Run [46229873924](https://github.com/eslaulau/FM27-Exporter/actions/runs/46229873924) failed before Ghidra execution due to literal `\\n` sequences inserted in the Java caller-target array. Only a console-log artifact was uploaded; it contains no reverse-engineering results.
 - Fixed Java source newlines in commit `b8c72d7de6055e2ac732a46f7545841bbe1178e2`; expanded bounded callee capacity to 112 in commit `71cf7fce93a419bed2a2e98ec7dcb8e9b2ce4fa1`.
 - Corrected run [46230030285](https://github.com/eslaulau/FM27-Exporter/actions/runs/46230030285) is queued. Do not interpret the failed run as an engine finding.
+
+
+### Ghidra movement helper retry — corrected status
+
+- Run `46229873924` and run `46230030285` both failed before Ghidra script execution because the Java caller-target array retained literal backslash-n tokens. Run `46230030285` artifact `15297756107` contains only the console log; no reverse-engineering findings.
+- Corrected the source with an explicit split on the literal backslash-n sequence, producing real Java line breaks. Fix commit: `10652bd8fa2be76bfa37dd0279e5209e6e6f68a7`.
+- Third retry [46230174967](https://github.com/eslaulau/FM27-Exporter/actions/runs/46230174967) is queued. Inspect its Ghidra step and artifact before extending conclusions.
