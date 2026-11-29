@@ -3740,3 +3740,15 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Confirmed PI × candidate × spatial gates: `0xA77D0`, `0xA79A0`, `0xA7D20`, `0xA8080`; `0xA8F70` aggregates role/PI candidates. These are conditional gates, not direct universal action mappings.
 - Detailed report: [Tactical input to behavior trace](FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md).
 - Next pass expands the trace to attacking movement, live position-state commit, pressing spatial evaluation, candidate arbitration and shot-quality configuration. Code commit: `00dcb85ee31253d3bec82901bfb7fba89ccd2f51`.
+
+
+## 2026-11-29 — Attacking movement decision trace Run 46229275691
+
+- Successful workflow: https://github.com/eslaulau/FM27-Exporter/actions/runs/46229275691
+- Artifact ID `15296722940`; SHA-256 `67140a2dc98fd54f805a2a304427ebf102752fbe31b8b01bfdf1036a8e107dd4`.
+- Ghidra analyzed 45 seed functions, 290 unique direct calls, 96 direct callees and 9 prioritized incoming callers.
+- Confirmed chain `0x4862CB0 → 0x4863C40 → 0x4911C10`: tracking/forward-run pipeline into phase/flag-gated movement decision and a large spatial/temporal candidate routine. It reads live positions, candidate eligibility `+0x23E0`, time windows, teammate/opponent references and pitch geometry.
+- Correction: `0x2AFB290` is NOT a proven live-coordinate commit. It builds per-player movement context/position-history cache and emits 0x14-byte event records to match output array `+0xF00`; writes match timing `+0x12EC4`. Seed label corrected.
+- Detailed report: [Attacking movement decision trace](FM27_27.1.1_AttackingMovementDecision_Run46229275691_20261129.md).
+- Next helper expansion code commit: `5485526c5bac80fbfe7463a921a99966f479eda5`. It adds candidate selector, target generator, spatial filters, phase/space constraints and position-history helpers for direct decompilation and incoming callers.
+- Remain focused on tactic instruction → candidate/destination → live movement/action → pass/dribble/cross/shot → XG/official goal. Do not generate tactics from unverified assumptions or detour into unrelated defensive-only code.
