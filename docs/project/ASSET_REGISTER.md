@@ -187,3 +187,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Asset | Workflow | Status |
 |---|---|---|
 | Phase-gated direction-reference vector writers | [fm27-phase-direction-vector-source.yml](../../.github/workflows/fm27-phase-direction-vector-source.yml) | Run 46278083279 in progress; narrow offsets +0x200/+0x280/+0x1A0 plus phase refs +0x1278/+0x1350/+0x718 |
+
+
+## 2026-11-29 — Corrected phase direction vector object audit
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Corrected-VA candidate decompilation | [FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md](FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md) | Run 46278793177 / Artifact 15317725291; SHA-256 7d7c966abfbeacf710098f7d1cf268e103f7103a6beadaf8b8145247d25613e5; 27/29 decompiled; corrected vector owner is nested context object reached via context +0x153F8 |
+| Context vector writer trace | [Workflow](../../.github/workflows/fm27-context-direction-vector-writer-trace.yml) | Active Run 46280162500; scans +0x153F8 with nested +0x1A0/+0x200/+0x278/+0x27C and traces selected writer callers |
