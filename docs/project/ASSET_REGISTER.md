@@ -276,3 +276,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | IP/OOP team slot propagation | [FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md](FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md) | Run 46283638508 / Artifact 15319063619; 11-slot tables +0x1938/+0x1C58 feed MATCH_PLAYER phase snapshots |
 | Expanded tactical instruction/role trace | [Workflow](../../.github/workflows/fm27-tactical-instruction-decision-trace.yml) | Runs 46284925285 / 46284918853; added slot writer/refresh/helper seeds and field scan |
+
+
+## 2026-11-29 — Team slot role/duty bitfield bridge
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Team slot +0x40 → role/duty carriers | [FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md](FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md) | Run 46284925285 / Artifact 15319663376; IP +0x1978→player +0x1300; OOP +0x1C98→player +0x13D8; same destinations feed compact role/duty writer |
+| Team slot source writer trace | [Workflow](../../.github/workflows/fm27-team-slot-record-upstream.yml) | Active Run 46285846965; decompile exact table updater candidates |
