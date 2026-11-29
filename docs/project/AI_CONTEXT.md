@@ -948,3 +948,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - **当前检查点：** Run 46288907410 已完成并分析，尚无新 active run。下一步最高优先级是有限定向追踪： (1) 15-byte attribute context 的 constructor/population 与 enum/string metadata；(2) virtual attribute IDs 与 selector mask bits 的 enum mapping；(3) 0x1818602F0 的 +0xA8 lookup population/key source；(4) IP/OOP option bits 的下游 behavior consumers。完成这些映射后才进入单变量动态比赛干预。
 - 禁止重复 broad offset scan；不猜 UI labels；不声称胜率提升；不生成/修改 FMF。
 - 本检查点无动态单变量比赛实验、无 measured win-rate、无 Unity final commit proof。
+
+
+## 2026-11-30 最新：selector → 15-slot suitability profile 内部路径已确认
+
+- 报告：`docs/reverse-engineering/FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md`。
+- Run 46288907410 success；Artifact 15321630500；SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+- 0x181758940 将 selector dword 的有效 bits 映射到 15-entry profile index，并选择 profile byte rating 最大的索引；0x181758FE0 根据 index 读取 profile +0x08..+0x16 的 byte ratings，部分字段有条件邻接值合并/阈值处理。
+- 0x181C50090：player/role vtable +0x340 → profile pointer → 0x181758940 → 0x181758FE0 → base score；可选调用 0x181003950 并结合 player metadata/traits/context adjustments。
+- 0x181003950 是 IP/OOP shared suitability evaluator，mode2 使用 player virtual +0x40 candidate-specific rating，另有 age/player state/competition/context adjustments，结果 1..200。OOP 0x1828AB8B0 用它比较候选；IP 0x181C50090 用作 score component。
+- 0x181C67680 是 IP alternate score path；0x1818602F0 是 metadata key/value resolver。
+- 重要字段边界：selector dword at slot +0x00 → profile category/index；option qword at +0x40 → role/duty bit carrier；compact IDs at MATCH_PLAYER +0x22D8/+0x22DC/+0x22E0/+0x22E4。不得因数值位重叠把 +0x00 selector 按 RoleDutyCompactIds.tsv 解码。
+- 当前 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，workflow `.github/workflows/fm27-suitability-profile-producer-trace.yml` 追 vtable +0x340 profile producer、15-byte profile constructor/field sources，以及 0x181003950 callers。
+- **下一步最高优先级：** 找出 profile 15 个 byte fields 的 producer 和语义；确认 vtable +0x40 candidate rating method的实际类/字段来源；随后把 profile/selector 和 +0x40 option qword 与 UI enum/behavior consumers 连接。
+- 无具体 UI role/PI/TI label mapping、无动态单变量比赛干预/胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
