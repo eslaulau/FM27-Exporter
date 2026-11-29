@@ -138,7 +138,7 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 
 | Match update upper node and spatial consumers | [FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md](../reverse-engineering/FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md) | Run 46269675716 Artifact 15313242806; ZIP SHA-256 `6958c0152b95e585be234398abf9aa59b0916144a21262531d6f87d0813c9658`; chain `0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`; top-level status unproven |
 
-| Match update upper-node / spatial-helper follow-up | Workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`; Run 46270344994 | Active; targets `0x1847C58C0`, `0x1848B2CD0`, `0x1848B68D0) |
+| Match-state dispatcher / target-cache follow-up | [FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md](../reverse-engineering/FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md) | Run 46270344994 / Artifact 15313513038; success; new C5350→C58C0 edge; B2CD0 writes +1AA0..+1AAF target cache, not live XY |
 
 
 ## 2026-11-29 — Match-state dispatcher and target-cache trace
