@@ -76,7 +76,7 @@ jobs:
           python scripts/engine_analysis/scan_native_direct_callgraph.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/team-slot-record-upstream/callgraph \
-            "\${args[@]}" "\${seed_args[@]}" --max-caller-seeds 40
+            "${args[@]}" "${seed_args[@]}" --max-caller-seeds 40
       - name: Decompile exact team slot record source and update helpers
         shell: bash
         run: |
