@@ -586,3 +586,28 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 4. 继续从 MATCH_PLAYER `+0x140/+0x144` 的真实 WRITE sites 找 physics/Transform commit；不要将 `+0x1BB0`、target cache 或状态码误作 live position。
 5. 用 fm-ta catalog + IL2CPP dump 精确映射本分支 IP/OOP masks 的 managed PI/TI 来源；不要重做已完成的参数目录/角色职责目录。
 6. 输入→行为→可观测结果链闭合后才设计单变量动态实验；E5 胜率验证未开始。旧 N1/N2/N8 不作为父版，不生成/修改 FMF。
+
+
+## 2026-11-29 最新增量：Run 46269675716 上溯至大型 match context processor
+
+- Run 46269675716 success；Artifact 15313242806；ZIP SHA-256 `6958c0152b95e585be234398abf9aa59b0916144a21262531d6f87d0813c9658`；Workflow https://github.com/eslaulau/FM27-Exporter/actions/runs/46269675716。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md`。
+- Capstone direct CALL 新确认 `0x1847C58C0 → 0x1847D6F60` @ `0x1847C6227`；此前已确认 `0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。当前已证静态链：`0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- `0x1847C58C0` 是大型 match-context processor，decomp 显示维护/清理/重建 `+0x12EE0..+0x12F20` 附近动态数组，执行多种 match/team/player helpers 并调用 D6F60。当前 native direct-call scan 未发现 C58C0 的直接 caller；不能据此断言它无 caller，可能是 indirect CALL/JMP、virtual dispatch、callback 或超出扫描范围。它是当前 direct-call chain 的最上层已证节点，不是已确认 top-level simulation tick。
+- 本轮加入 B2CD0/B68D0 target scan：`0x184709800 → 0x1848B2CD0` @ `0x1848B4A13`；`0x1848BC3F0 → 0x1848B68D0` @ `0x1848B6AC4`。结合 Run 46268837005，B2CD0/B68D0 由多个 caller 在不同上下文使用，必须按对象身份逐条追踪，不得统称 movement integrator/commit。
+- 无动态比赛实验，无 FMF 修改或生成，无胜率结论。
+- 已同步更新 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF；新增报告。
+
+### 当前执行：Run 46270344994
+
+- Workflow commit：`d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`；[Run 46270344994](https://github.com/eslaulau/FM27-Exporter/actions/runs/46270344994)。
+- 本轮最后核验状态：`in_progress`；已成功触发（push event）。本次把 `0x1847C58C0`、`0x1848B2CD0`、`0x1848B68D0` 加入 direct-call target/seed 和 Ghidra decompile list。Artifact 尚未生成。
+
+### 下一轮最高优先级
+
+1. 首先核验 Run 46270344994 状态与 Artifact；不重复 Run 46269675716。
+2. 若 C58C0 仍无 direct caller，使用 Ghidra reference search / absolute pointer scan / indirect CALL-JMP / vtable / callback 注册点确认其进入方式；direct-call scan 无 caller 不等于无 caller。
+3. 逐 caller 跟踪 B2CD0/B68D0 的输入输出结构和同一对象数据流，判断是否到达 movement command 或位置写回。
+4. 定位 MATCH_PLAYER `+0x140/+0x144` 的真实 WRITE sites，沿调用链追 physics/velocity/Transform；不要把 `+0x1BB0` action record 当成 live XY。
+5. 对照 fm-ta catalog 与 IL2CPP serialization 精确映射 `0x18483CDD0` 消费的 IP/OOP phase masks 到 UI PI/TI；不要仅凭 bitmask 猜名。
+6. 输入→行为→可观测结果链闭合后再开展单变量动态实验，随后 E5 独立样本胜率验证。当前没有足够证据生成/修改 FMF，也没有任何新胜率结论。
