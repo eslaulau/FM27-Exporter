@@ -1,0 +1,111 @@
+name: FM27 goal and shot-zone native decision trace
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-goal-shot-decision-analysis.yml"
+      - "scripts/ghidra/TraceGoalShotDecision.java"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-goal-shot-decision-analysis
+  cancel-in-progress: true
+jobs:
+  goal-shot-decision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Scan exact callers of goal and shot decision targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/goal-shot-callers \
+            --target 0x481A6A0:ADVANCED_SHOT_ZONE_SPATIAL_PROCESSOR \
+            --target 0x4943510:PLAYER_BALL_FUTURE_SAMPLE_SPATIAL_PREDICATE \
+            --target 0x48B68D0:ROLE_DUTY_CANDIDATE_POSITION_BUILDER \
+            --target 0x4850710:PLAYER_ACTION_TABLE_ORCHESTRATOR \
+            --target 0x4863C40:MOVEMENT_ACTION_OUTPUT_DISPATCHER \
+            --target 0x4853D20:PLAYER_CANDIDATE_PIPELINE \
+            --target 0x4C01760:SHOT_EVENT_RECORD_WRITER
+          cat analysis/goal-shot-callers/native-target-call-summary.json
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+
+      - name: Decompile shot-zone pipeline, player-ball gates and callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/goal-shot-decision ghidra-project-goal-shot
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-goal-shot" FM27GoalShot \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript TraceGoalShotDecision.java \
+              "$PWD/analysis/goal-shot-callers/native-target-call-xrefs.tsv" \
+              "$PWD/analysis/goal-shot-decision" \
+            > analysis/goal-shot-decision/ghidra-console.log 2>&1
+          test -s analysis/goal-shot-decision/goal-shot-summary.txt
+          test -s analysis/goal-shot-decision/goal-shot-decompilations.txt
+          cat analysis/goal-shot-decision/goal-shot-summary.txt
+
+      - name: Upload focused goal and shot decision trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Goal-Shot-Decision-Trace
+          path: |
+            analysis/goal-shot-callers/
+            analysis/goal-shot-decision/
+          if-no-files-found: warn
+          retention-days: 14
