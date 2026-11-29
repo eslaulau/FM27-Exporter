@@ -3065,3 +3065,37 @@ N8-T01 A/B两份FMF均完成D3：
 - 游戏内D4导入和D5比赛结果仍待验证。试验方案和构建哈希见 `fm-ta/tactic_development/FM27_EngineDividend_4Back/N8_T01_AMR_PlaymakingWinger_AttackDuty_DESIGN_AND_AUDIT.md`。
 
 本项目下一步仍只盯进球链；先取Run `46212955470` artifact，不重复本轮Ghidra任务。
+
+## 2026-11-29 — RTTI 确认 XG_SHOT_DATA 对象并将它接入 shot-zone tick 数据流
+
+### 新的关键直接证据
+
+Run `46212955470` 的反编译显示 `0x4C01760` 在 `param_6 == 0` 分支分配 `0x38)-byte 对象并写入 vtable `0x4F94388`。独立 RTTI vtable map 将此 vtable 明确标识为 `simatchshared::XG_SHOT_DATA`，有三个 vtable slots：
+- `0x1B6490`
+- `0x28D6F60`
+- `0x28D6FB0`
+
+该对象经 `0x080B40(MATCH+0x14A68, &object, 0x0B, 1)` 加入 MATCH 自有 collection。创建入口 `0x4C01760` 的 caller `0x15F3C0` 直接 CALL sites 为 `0x162AC3`、`0x1630AE)、`0x1644CA`。
+
+同一比赛 tick/shot-zone orchestrator `0x47C58C0` 先调用 `0x481A6A0` advanced shot-zone processor，再调用 `0x47C9D50(MATCH+0x14A68,current_tick)` 更新该 collection。这是目前找到的 XG-named record 与 shot-zone tick 之间最直接连接。
+
+### 证据边界
+
+- **已确认：** RTTI class 名是 `simatchshared::XG_SHOT_DATA`；0x4C01760 分配并初始化0x38字节实例；它被放进MATCH+0x14A68、类别参数0x0B的集合；集合由 shot-zone tick 路径按当前tick更新。
+- **尚未确认：** 0x38 payload 中哪个字段是每次射门的xG数值；是否由vtable methods计算；对象如何关联射门事件/射手/射门位置/属性；最终xG如何被汇总；它是否参与正式scoreboard / goal result。
+- **不能宣称：** xG公式已破解、0x4C01760本身就是射门概率计算或比分写入者。
+
+### Run 46213277521 — 专门破解 XG_SHOT_DATA 的下一轮
+
+已提交独立目标扩展，当前Ghidra阶段：
+- `0x15050` 第二个 XG_SHOT_DATA 对象创建/构建入口；
+- `0x1B6490`、`0x28D6F60`、`0x28D6FB0` 三个RTTI虚表槽；
+- `0x47C9D50` collection tick update；
+- `0x836550)、`0x0974B0` collection remove/clear paths；
+- `0x47C58C0` shot-zone + XG collection tick orchestrator。
+
+Run: https://github.com/eslaulau/FM27-Exporter/actions/runs/46213277521
+
+下一步必须读取该Artifact的0x15050与vtable反编译，恢复0x38 payload的字段读写及collection的消费者。若不能找到xG数值字段和计算器，则继续从调用者/配置参数往下追，不得把RTTI类名等同于已解出的公式。
+
+专题报告：`FM27_27.1.1_ShotZoneSpatialGate_Run_46212070549_20261129.md`。
