@@ -250,3 +250,13 @@
 - `184709800` 读取所选 IP/OOP record bit0，并据此选择 `1847B9BE0` 的 context input；该 phase bit 已证明进入 spatial/sample behavior gate，UI PI/TI 语义未映射。
 - 新报告：`FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md`。
 - 下一步只反编译 `1847D3650/1847CE1B0/1847B9BE0`；不要重复全模块 offset 扫描。
+
+
+## Run 46275545632：sample-track object 与 match-player 样本分支已分离
+
+- Artifact 15314929981；SHA-256 093c4d5fd0b88844c7c4d570a08e013249b9bd5abc3774b819a301db78b3ebad。
+- 报告：[SampleTrackUpdaterAndClockContext](../reverse-engineering/FM27_27.1.1_SampleTrackUpdaterAndClockContext_Run46275545632_20261129.md)。
+- D3650 是 match-clock 状态上下文 updater；不是坐标生成器。
+- CE1B0 的首参是 sample-track-like object，使用自身 +100/+F0 buffers、+C0..+CC current sample fields；与 MATCH_PLAYER +170/+180 buffers 不同对象。
+- CD7D0 的 player branch 从 MATCH_PLAYER +170/+180 取样写 +140..+14C；缺样本时调用 184709800。之后 CE1B0 更新多个 team/match sample tracks。
+- 下一项工作：核验 workflow fm27-phase-sample-producer-trace.yml，检查 184709800 和强制识别的 1847B9BE0；禁止重扫 D3650/CD7D0/CE1B0。
