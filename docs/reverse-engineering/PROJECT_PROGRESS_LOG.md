@@ -4022,3 +4022,14 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Direct consumers: `0x1848B68D0) reads IP duty IDs Attack `0x5F)/Support `0x5E) and IP role IDs such as AdvancedCentreBack `0x12), BallPlayingGoalkeeper `0x10), WideCentreBack `0x2F); `0x1800A79A0) checks IP Stopper duty `0x5C). OOP role `+0x22E0) has a broad consumer set across spatial/defensive functions. The scan found no independent semantic consumer for OOP duty `+0x22E4) beyond its copy path; this is not proof of no effect.
 - Run #33 next targets: `0x180103A10), `0x182B05590), `0x180185090), upstream team/slot functions `0x1842F6660), `0x1842F72A0), `0x1849812D0), and phase refresh helper `0x180072B20). Goal: recover IP/OOP slot record → native converter → MATCH_PLAYER compact field provenance.
 - No FMF modified.
+
+
+## 2026-11-29 — Run #34: role/duty bitfield → compact IDs → live parameter evaluator
+
+- Run #34 `46244083151` succeeded; artifact `15302623617`, SHA-256 `1648536f92f13018001b3d9da3bb8db3366ffb11c79b1a717a8af0d6bf6b3c2b`.
+- Full report: [FM27_27.1.1_RoleDutyAndParameterPipeline_Run34_20261129.md](FM27_27.1.1_RoleDutyAndParameterPipeline_Run34_20261129.md), commit `2807587bc8c39f40287e5f9c72c774c1b688f464`.
+- **Exact four-field writer confirmed:** `0x180103A10` reads IP source bitfield at `+0x1300` and OOP source bitfield at source record `+0x13D8`. IP role mask `0x3FB7B49A90FDEFF` → converter `0x180104760` → MATCH_PLAYER `+0x22D8`; IP duty mask `0x6E00000) plus special branch → `+0x22DC`; OOP role mask `0x3FFBF81FFFFF` → converter `0x1801043B0` → `+0x22E0`; OOP duty mask `0x406E00000` → same OOP converter → `+0x22E4`.
+- Writer call sites establish it is part of slot/phase construction: `0x18484D320`, `0x184969440`, `0x1849812D0`, `0x1842F6660), and `0x1842F72A0`. In particular, `0x18484D320` and `0x184969440` repeat it across multiple player slots; slot records use `0x48)-byte stride.
+- `0x184704100` dynamically evaluates a value from MATCH_PLAYER `+0x480+index` using parameter index, context flags and match/player state. It has many callers including `0x18003C720`, `0x18003AD90`, and `0x1848334D0`.
+- `0x18003AD90` blends current/related-player values using related-player `+0x11C8`, writes live fields around MATCH_PLAYER `+0x21A8..+0x21B8), calls `0x1848334D0` and `0x18003BDB0`, conditionally refreshes via `0x18003C720`, and calls the evaluator for parameter index `0x2B`. This is a high-value player/team context → match-parameter bridge, but not yet a named team-instruction effect.
+- Next: trace serialized tactic/formation/PI sources into bitfields `+0x1300/+0x13D8`; map compact IDs to UI role/duty names; decompile `0x1848334D0` and `0x18003C720` to map `+0x480) vector indices; then trace those named parameters to first behavior consumers. No FMF changed.
