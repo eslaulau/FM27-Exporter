@@ -51,3 +51,11 @@
 - 部分旧 workflow 文件名保留 shot-outcome 等历史命名，需先核实实际任务再迁移；当前不改名，以免破坏 Actions 入口。
 - FM27_Role_PI_Permissions.csv 当前为 0 字节，不是有效权限数据源；权限应引用 fm-ta。后续应将它变成来源说明或安全移除，本次不直接删除。
 - 历史交接文档和进度日志体积较大；新的交接入口保持精简，详细历史继续保留。
+
+
+## 2026-11-29 增量：target cache / movement record 边界
+
+- 新报告：[TargetCacheVsMovementRecordBoundary](../reverse-engineering/FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)。复用 Run #56 反编译确认 `0x182B05590` 在同一 MATCH_PLAYER 复制例程中分别处理 `+0x1BB0) movement record（调用 `0x1842D2570`）与 `+0x1AA0..+0x1AAC` target cache；证据只支持两者是独立字段区，不支持把它们合并成同一运动命令链（E3）。
+- Run #36 的 `0x1842D3910` 在 callsite `0x1842D4C4C` 调用 `0x182AFB290`，首参来自 team 集合指针；已有 Artifact 未含 callee 本体，不能声称它消费 target cache 或写 Transform。
+- 已新增窄范围反编译脚本 `scripts/ghidra/DecompileNativeFunctionSeeds.java` 与 workflow `.github/workflows/fm27-target-cache-live-commit.yml`，目标仅为 `0x182AFB290/0x182AFBD40/0x1842D58E0/0x182B08DF0/0x1842D3910`。本轮尚未核验 Actions run / Artifact，状态为待验证，不得写成成功。
+- 本轮未做新 Ghidra 扫描、未做动态实验、未生成/修改 FMF。
