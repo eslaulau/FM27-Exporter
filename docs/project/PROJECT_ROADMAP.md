@@ -281,3 +281,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 3. 0x184C039C0 经 stream vtable +0x28 处理 +0x1A0 子对象，调用 0x180182AB0 / 0x180182B50；下一步必须查清这些 helper 的字段读写和数据来源。
 4. 当前 active Run 46281472696：反编译 stream helpers 0x180182AB0/0x180182B50 与 match setup helpers 0x184C056A0/0x184C04DE0/0x184C03950/0x184C03CE0。
 5. 先确定空间记录的非零值由序列化、match setup 还是运行时战术输入写入；再映射 formation/role/duty/PI/TI。禁止仅凭位置向量猜测 UI 指令。
+
+
+## 2026-11-29：Spatial record field serialization and source
+
+1. Run 46281472696 已确认两条 0x60-byte records，每条包含六组 3-component values（16-byte stride）；报告：[FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md](FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md)。
+2. record0：0x180182B50；record1：0x184C039C0 内联读取相同 18 个 dwords；额外 vector-like field nested+0x260 由 0x180182AB0 处理；bounds/state 位于 +0x270..+0x284。
+3. 六组数据的语义未知；不得直接命名为球员位置、阵型槽位或 IP/OOP。
+4. 当前 active Run 46281869342：追 constructor/serializer/setup/stream helper 的所有直接调用者，找出 stream 的 concrete source 和 record 值上游。无 offset scan。
+5. 只有在定位非零值的写入源后，才判断 formation/role/duty/PI/TI 是否参与；随后再做单变量动态实验。
