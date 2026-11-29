@@ -3821,3 +3821,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - The push-path workflow is expected to execute from the workflow-file change; its run ID/artifact has not yet been confirmed in this checkpoint. Do not claim new native findings until its artifact is inspected.
 - This is a bounded extension of the existing shot-outcome analysis, not a repeat of XG model extraction. It is designed to resolve the `event_hub+0x18` virtual callback chain and the first callers of XG action-state flags.
 - Next: inspect the new artifact; determine whether `0x42D5DF0` is the `event_hub+0x18` vtable slot `+0x38` implementation or merely an adjacent subscription path; follow its subscribers and `0x6D90` high-bit consumers. Then trace the authoritative goal/score writer. No tactical edits; N1/N2/N8 baseline unchanged.
+
+
+### Focused pass refinement — shot action/result helper fan-out
+
+- Extended the same shot-outcome pass with the direct helper targets called by `0x18015F3C0 SHOT_EVENT_ACTION_ORCHESTRATOR`: `0x180168020`, `0x180167D20`, `0x180165CF0`, `0x184C00E20`, `0x184C00E60`, and `0x184C01070`. These are labeled as helper candidates only; none is presumed to write the score.
+- Added those helpers to the caller-import focus so their upstream caller provenance can be inspected together with XG event/action consumers. Script commit: `30b2eb8041a9a3750958478153b10e4ceedabcc9`; workflow commit: `45f168d6a51ff88e5fa1c71768cb659c47ad226d`.
+- Verification note: the commit status endpoint currently returns `pending` with zero check runs/statuses; the new workflow artifact is therefore not yet verified. Do not repeat this analysis pass or infer findings until a real run/artifact is available.
+- Continue to distinguish the event orchestrator's emitted event IDs (e.g. `0x27`, `0x24`, `0x25`) from score mutation. Next evidence must show a helper/subscriber writing authoritative team score or invoking the goal-line/keeper outcome path.
