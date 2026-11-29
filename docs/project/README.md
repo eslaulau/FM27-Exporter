@@ -10,7 +10,8 @@
 4. [证据标准](EVIDENCE_STANDARDS.md)：E0–E5 结论等级。
 5. [实验标准](EXPERIMENT_STANDARDS.md)：对照、样本去重和统计要求。
 6. [当前状态](PROJECT_STATUS.md)：已有成果、未知项和风险。
-7. [交接入口](CHAT_HANDOFF.md)：下一位开发者应从哪里继续。
+7. [研究资产登记](ASSET_REGISTER.md)：已有报告、Artifacts、工作流和参数资产的复用索引。
+8. [交接入口](CHAT_HANDOFF.md)：下一位开发者应从哪里继续。
 
 ## 研究资料入口
 
