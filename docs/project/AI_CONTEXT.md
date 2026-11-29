@@ -135,13 +135,15 @@
 - 0xA7D20 读取 PI mask 0x60、candidate state 和 spatial/side-anchor 条件；两个 bit 可绕过一个空间拒绝分支，但不等于已证明 cross frequency/target selection。
 - 0xA8080 读取 PI bit 0x10，并结合 candidate state、geometry、timing 和 linked-player state 设置行为 gate。
 - 0xA7280 是 Tracking Centre Forward 专用 candidate builder；phase/state/ball timing/space gate 后设置 candidate flag 0x20000000 和 type 0x58。
-- 0x48B68D0 是 role/duty candidate-position builder，仍需按子程序拆解。
+- 0x48B68D0 是 role/duty candidate-position builder；其输出已通过 0x48B2CD0 连接到 MATCH_PLAYER target cache，不再把它描述为只有单函数/无消费者的孤立位置生成器。
 - Run #46228652662 Artifact 二次分析已确认 0x48B68D0 在 callsite 0x1848BA754 直接调用 0xA8F70，提供 &fStack_e8 作为输出 word；成功后 caller 读取 bit 0x4000，据 team/player/phase context 计算一个有符号位置偏移并加到 candidate position。该链已把 role/PI gate 接到 candidate-position calculation（E3 静态机制），但 16-byte position result 到 live position commit 尚未闭合。报告：FM27_27.1.1_TacticalInputToPositionConsumer_Run46228652662_20261129.md。
 - 0xA8F70 的 OOP candidate branches 还检查 phase word bit 0x2000/0x4000 与 OOP compact role IDs 0x4D/0x58；0x80 branch 调用 0x36BE0。角色 ID 中文/游戏角色映射仍需对照 fm-ta，不能只凭数字推断。
 - 注意 0x4000 同时出现在 OOP phase-record bit gate 与 caller 接收的 candidate output word 中；这是不同数据对象的相同数值，不能混为同一个 PI 字段。
+- Run #56 Artifact 15251543526 二次分析（SHA-256 `4ccf48200a85b8834cabc8e61b910476d39f7005d35fb76bd25f4793bc7f2eae`）已确认：0x48B2CD0 多次调用 0x48B68D0，并写 16-byte 目标向量到 MATCH_PLAYER +0x1AA0..+0x1AAF；0x1832240A0 调用 wrapper 更新该 cache、设置 +0x23E1 并按目标点距离选择球员；0x18492A2B0 读取 +0x1AA0/+0x1AA4 与当前坐标 +0x140/+0x144 的差，按 pitch grid 和 0x1858B6748 方向表生成方向索引；0xA7D20 和 0x184874AC0 也读取 +0x1AA0 参与 PI/phase spatial gate。完整报告：FM27_27.1.1_CandidatePositionToTargetCache_Run56_20261129.md。
+- 这条链证据等级 E3：candidate position → per-player target cache → match-level selection / direction / PI spatial consumers。+0x1AA0..+0x1AAF 是目标位置缓存，不是当前坐标或已证实 Transform；target cache 到 live movement command/physics/Transform writer 仍未闭合。与 +0x1BB0 movement record / 0x61660 链不得未经对象身份核对就合并。
 - 0xA77D0 的 bit 0x10 只有在已验证分支中对应 PI_TAKE_FEWER_RISKS=4；严禁把 bit 0x10 推广成所有上下文中的同一 UI PI。
 
-**主线尚未闭合：** managed PI/TI enum/serialized option → IP/OOP phase record → 0xA8F70/0xA77D0 等候选门控 → 接受的 candidate/position/action → shot/goal。已有输入/门控不等于证明最终动作或胜率效果。
+**主线尚未闭合：** managed PI/TI enum/serialized option → IP/OOP phase record → 0xA8F70/0xA77D0 等候选门控 → accepted candidate position → MATCH_PLAYER target cache（+0x1AA0..+0x1AAF）→ live movement command/physics/Transform → shot/goal。当前已闭合到 target cache 及方向/phase spatial consumers，但未闭合到实际移动提交；已有静态链不等于证明胜率效果。
 
 **历史报告的旧战术父版建议已被用户后续方向覆盖：** Run 46227159290 报告中关于 N1 active parent / N2 successor 的建议不再执行；2026-11-29 用户已要求从引擎证据重新研发四后卫战术，旧 N1/N2/N8 不再作为设计基线。
 
@@ -169,19 +171,19 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 2. TI：球队指令如何写入 team/player context，以及真正的消费者和计算路径。
 3. 角色/职责：compact ID 写入和候选评分链已知，但仍需证明它们如何改变具体候选生成、评分和最终行为。
 4. 参数向量：MATCH_PLAYER `+0x480` 的真实写入来源、各索引的足球/UI语义；TEAM `+0x149E4..+0x14A00` 系数区的初始化/写入来源。evaluator 算法已解码，源数据未解。
-5. 行为因果：将输入变化与跑位、压迫、传球、射门、防守等可观测行为连接起来。
+5. 行为因果：当前已把 candidate position 连到 per-player target cache、match-level player selection、方向索引和 PI/phase spatial gates；仍需追 target cache 到 live movement command/physics/Transform，并将具体 PI/TI 输入变化与跑位、压迫、传球、射门、防守等可观测行为连接起来。
 6. 胜率验证：确保比赛 fixture、存档回档分支和每场实际使用的 tactic version 可追溯，避免重复样本和错误归因。
 
 ## 5. 当前执行优先级
 
-**下一步首选：继续闭合 managed PI/TI/role-duty → IP/OOP phase record → attacking role/PI candidate gate → accepted candidate/action 的因果链。参数向量与 TEAM 系数来源保留为并行子任务，不得抢占战术输入主线。**
+**下一步首选：从已确认的 MATCH_PLAYER target cache（+0x1AA0..+0x1AAF）追到 live movement command/physics/Transform writer；并行完成 managed PI/TI enum/serialization → IP/OOP phase record 的准确映射。只有在这两条输入/行为链可对照后，再连接 Run #23/#26 scorer/dispatcher 和 shot/goal。参数向量与 TEAM 系数来源保留为并行子任务，不得抢占战术输入主线。**
 
 执行顺序：
 1. 读取 docs/project/PROJECT_STATUS.md、PROJECT_ROADMAP.md、ASSET_REGISTER.md 和本文件。
 2. 当前主线先读 Run 46228652662：复用 tactic loader、0x103A10、0x72B20、0x3793740 和 0xA8F70/0xA77D0/0xA79A0/0xA7D20/0xA8080 的既有结果；从 managed PI/TI enum/serialization 开始，只追 attacking candidate branches 的 immediate consumers，不重复 30-seed trace。
 3. 对照 fm-ta `catalog.json`、PI 权限/编码、角色职责转换表和 IL2CPP tactic bridge，逐项把已知 UI option/enum value 映射到 IP/OOP phase record/raw tactic word/role-duty compact fields；不能把 accessor ID、context flags 或 slot bit 直接等同 catalog native_bit。
-4. 已确认 0xA8F70 → 0x48B68D0 的 candidate-position consumer 和 output bit 0x4000 偏移。下一步追 0x48B68D0 返回的 16-byte position result 到 live position commit；同时对每个 attacking PI/role branch 追 candidate flag 到 accepted position/action record。优先 inside-forward/wide-forward/forward-run 和 pass/shot-related branches。
-5. 再追 team instruction fields 从 tactic loading 到 native team/player tactical records，确定 attacking decision branches 实际读取哪些值；随后连接 Run #23/#26 已知 candidate scorer/dispatcher 与 shot-quality/official goal resolution。参数向量写入源作为并行子任务，禁止重扫 Run #5 固定偏移全量扫描。
+4. 已确认 0xA8F70 → 0x48B68D0 → 0x48B2CD0 → MATCH_PLAYER +0x1AA0..+0x1AAF target cache，并确认 0x1832240A0、0x18492A2B0、0xA7D20、0x184874AC0 消费该 cache。下一步追 target cache 和 match selected-player pointers +0x12E98/+0x12E70 到 live movement command/physics/Transform writer；同时对照 +0x1BB0 movement record / 0x61660 链，但只有对象身份、字段和 callsite 证据一致时才合并。
+5. 并行用 IL2CPP dump + fm-ta catalog 解 managed PI/TI enum/serialization 到 IP/OOP phase record/raw tactic word/role-duty compact fields；再把已确认的 attacking PI/role gates 连接 Run #23/#26 candidate scorer/dispatcher 与 shot-quality/official goal resolution。参数向量写入源作为并行子任务，禁止重扫 Run #5 固定偏移全量扫描。
 6. 选一条最短、可证伪的 PI/TI → 引擎计算 → 行为链做单变量验证。
 7. 对 index 0x42 这条 related-player blend，后续必须固定关联 slot/phase 和 +0x11C8 权重，才能设计可解释的对照实验。
 8. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
@@ -256,6 +258,14 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 不要猜测，也不要重新发明项目方向。先回到仓库读取上述文档和历史报告；如果关键资源找不到，明确说明缺失项和已经检查过的位置，再决定补救。
 
 ---
+
+
+### 2026-11-29 本轮会话增量（target cache 消费链）
+
+- 复用 Run #56 Artifact 15251543526，未启动新 Ghidra scan；新增报告 `FM27_27.1.1_CandidatePositionToTargetCache_Run56_20261129.md`。
+- 已确认 `0x48B2CD0` 调用 `0x48B68D0` 并写入 `MATCH_PLAYER+0x1AA0..+0x1AAF`；`0x1832240A0` 做 per-player target selection；`0x18492A2B0` 将目标点转为方向索引；`0xA7D20/0x184874AC0` 使用目标点进行 PI/phase spatial gate。
+- 本轮没有进行动态比赛实验、没有修改引擎代码或用户 FMF。下一步以 +0x1AA0..+0x1AAF 和 +0x12E98/+0x12E70 为锚点追到实际运动/physics/Transform 提交，同时完成 managed PI/TI 映射。
+- 同步更新 PROJECT_STATUS、PROJECT_ROADMAP、CHAT_HANDOFF、ASSET_REGISTER、逆向报告索引和 PROJECT_PROGRESS_LOG。
 
 ## 10. 近期项目治理变更
 
