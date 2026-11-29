@@ -110,3 +110,14 @@
 - Run 46263959158 的 Ghidra decompilation 成功，但 `native-function-callgraph.tsv` 只有表头。由于导入采用 `-noanalysis`，ReferenceManager 没有可用的已分析 call references；空文件不是“没有 caller”的证据。
 - 新增 `scripts/engine_analysis/scan_native_direct_callgraph.py`：读取 PE exception directory 的 runtime-function 边界，使用 Capstone 解码真实 x64 direct CALL 指令，导出目标函数的直接 callers/callees；不臆测 indirect calls。
 - workflow commit `7e0c4bc2e986e2fd11fdbf8ba1353cb42953297f`；Run 46265851411：field scan 与 direct-call scan 已成功，Ghidra 定向反编译仍在运行。caller 数量及调用点待 Artifact 核验。
+
+### Run 46265851411：movement output builder 的直接调用者已定位
+
+- Run 46265851411 success；Artifact 15312650831，SHA-256 `16c6bfeb7986a3284bf3f49fb85d32c8e0a8c6a9d94c9f69ab972ae63e87fefc`。
+- Capstone 真实 direct CALL 图确认 `0x1848EFBC0` 有 3 个 caller、9 个 callsites：`0x18485B2B0`（1）、`0x184862CB0`（1）、`0x18487FE80`（7）。
+- `0x18487FE80` 是角色/阶段/空间候选门控器：检查 +0x1C64 与 role/phase 状态，在多个分支调用 EFBC0，按布尔结果选择接受/备选路径；检查 flags `0x111248`/`0x208924`。未发现 current XY 写回。当前 direct CALL scan 没有找到它的直接 caller。
+- `0x18485B2B0` 属于 0xD0 状态/动作记录处理路径，EFBC0 是特定阶段/时间/空间条件下的 gate；失败后按类型分派到多个 action handlers。
+- `0x184862CB0` 属于比赛时间窗/空间条件 gate，失败时走 fallback。
+- EFBC0 自身直接调用 `0x1800A8F70` 两次、`0x1848B2CD0` 一次；说明 tactic candidate aggregation 和 target-cache calculation 进入同一高层行为 gate。仍未证明 physics/Transform commit。
+- Run 46266725903 的 Capstone direct caller scan 成功，但 Ghidra decomp step 因脚本在 `set -e` 下对不存在的 ghidra 目录执行 `find` 而失败；不是引擎/反编译错误。已修复：加入 Java 21 setup 与 `mkdir -p ghidra`。修复后的 Run 46266986981 已排队。
+- 新增函数地址/间接 dispatch 引用扫描器 `scripts/engine_analysis/scan_native_function_address_refs.py`；Run 46266902145 正在扫描 `0x18487FE80`、`0x18485B2B0`、`0x184862CB0` 的 absolute VA/RVA pointer slots 和 RIP-relative code refs。
