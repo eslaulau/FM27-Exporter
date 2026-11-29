@@ -116,3 +116,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 - Source Artifact: Run 46268142526 / Artifact 15313161424; ZIP SHA-256 `b093bcfa3cbb02151b3671ae47fa6b150bc1ef244aa66f0f13bec3c1be024240`.
 - New evidence: `0x18483A490` iterates match context `+0x14648` player pointers (count `+0x147F8`), prepares per-player 0xD0 movement/action records and calls `0x184856010`.
 - Current follow-up: Run 46268559972 traces direct callers of `0x18483A490`; currently in progress, no Artifact yet.
+
+| Player-list batch/update drivers and movement-record near consumers | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 14 节 | Run 46268142526 Artifact 15313161424；`0x18483A490`、`0x184850710` → `0x184856010)；下一步 `0x18483B820` / `0x18483CDD0` |
