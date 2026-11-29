@@ -4211,3 +4211,10 @@ undefined
 - `0x184856010` 是更高层 per-player behavior/action coordinator，多处调用 `0x184865900`，并按状态/返回值条件调用 phase dispatcher `0x180148310`；还使用 `+0x154EC` match clock、`+0x1C64` player state、phase snapshots 和 caller-owned output。
 - E3：phase dispatcher 接入 per-player behavior/action coordinator；其上游 tick/scheduler caller 尚未定位。
 - Workflow commit `1f0a7fb158cb3b94b6accf76f240256d647efb2f` 将 `0x184856010` 加入 direct-call target/seed，下一轮查它的 callers。
+
+### 2026-11-29：Run 46267855520 conditional phase dispatch
+
+- Run 46267855520 success；Artifact 15313125835，SHA-256 `156b7acf34a277bedc2598b09dea2790d4db4371ccb075b350c7a57ccfc48a35`。
+- `0x184856010 → 0x180148310` 在两个 sites；`0x184856010 → 0x184865900` 在三个 sites。
+- `0x184865900` 返回 2 时，`0x184856010` 更新 related player pointer、状态槽与 match clock，再进入 `0x180148310` dispatcher。
+- 状态码 2 语义未确认；不能等同移动成功或 Transform commit。
