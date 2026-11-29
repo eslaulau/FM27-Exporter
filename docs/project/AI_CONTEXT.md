@@ -655,3 +655,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 已同步更新 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF。
 - 当前 Run 46274820793（workflow commit `1add12c87f7cc3a0e85182ac7d2df46a25f55ba1`）正在执行；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46274820793)。该 run 已删除宽泛 field scan，收窄至九个 C5350 driver parents、五个 writer candidates 及战术下游相关节点。
 - 下一步只需定向追 D3650/CE1B0 和 CD7D0 的不同调用上下文；随后回溯样本历史的真正行为生产者。当前仍未证明 Unity Transform/physics/render commit，也未完成 managed PI/TI→IP/OOP mask mapping、动态单变量实验与 E5 胜率验证。未修改/生成 FMF；无胜率结论。
+
+
+## 2026-11-29 最新增量：Run 46274820793 已完成；下一轮仅追三个样本函数
+
+- Run 46274820793 success；Artifact 15315509048；SHA-256 `5b8a9866797ca63a262c945f4613efea0ce2575687bbdb4383a7832e9fec9ce9`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46274820793)。
+- C5350 driver parent edges 已确认：`0x180C4A620/0x180EC4410 → 0x180C5CFF0`；`0x180E5C4C0 → 0x1828C1020`；`0x180C5D6A0 → 0x1828CBE50 → 0x1828CD300`；`0x18324F0C0 → 0x1832240A0`；`0x180885130/0x183B31190 → 0x183B2B020`；`0x1805D6F30/0x18324ECB0 → 0x184C28970`。runtime controller `0x180E0A3B0/0x180E0B300` 在 bounded graph 无 direct caller，不认定 top-level Tick。
+- 对既有 `0x184709800` decomp 的新定向复核：在特定状态分支，按 team `+0x718` 选择 IP/OOP phase snapshot `MATCH_PLAYER+0x1278/+0x1350`，读取 bit 0，并据此选择传给 `0x1847B9BE0` 的上下文向量（player context `+0x200` 或 alternate vector）；后续还有 bit0 与 related-player geometry 联合改变 sample/assignment metadata 的分支。已证明 phase record bit 进入 spatial/sample behavior path；bit0 对应的 UI PI/TI 名称仍未知。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md`。
+- 已同步 PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、PROJECT_PROGRESS_LOG、逆向 README、CHAT_HANDOFF。
+- 当前唯一 active follow-up：Run 46275545632，workflow commit `1d8b6227433f2d9192a232e0c01b334d94af1f81`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46275545632)。此 workflow 已收敛到五个直接相关函数：`0x1847C58C0`、`0x1847D3650`、`0x1847CD7D0`、`0x1847CE1B0`、`0x1847B9BE0`；只反编译这五个及其有限 direct callers，不再扫描其他 offset 或重做大范围 movement caller 列表。
+- 下一步：核验 Run 46275545632；从 D3650 追样本准备，从 CE1B0 追后置 sample-track 更新，从 B9BE0 追 phase-bit 选定上下文的实际空间/行为作用。将结果接回已确认链 `IP/OOP snapshot → 184709800 phase bit → sample/history → 1847CD7D0 → MATCH_PLAYER+0x140..+0x14C`。
+- 仍未证明 Unity Transform/physics/render 最终提交；bit0 UI 语义和其余 phase masks 未映射；动态单变量实验/E5 独立样本胜率验证未开始。未生成/修改 FMF，无胜率结论。
