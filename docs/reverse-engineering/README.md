@@ -85,7 +85,7 @@
 ## 2026-11-29 补充：movement output direct callers
 
 - Run 46265851411 确认 `0x1848EFBC0` 的直接调用者是 `0x18485B2B0`、`0x184862CB0`、`0x18487FE80`。
-- `0x18487FE80` 是 role/phase/spatial candidate gate，七处调用 EFBC0；未发现 direct CALL caller，现转向函数地址引用/indirect dispatch。
+- `0x18487FE80` 是 role/phase/spatial candidate gate，七处调用 EFBC0；Run 46266902145 已确认 `0x184865900` 在两处直接调用它。
 - 详见报告第 10 节。
 
 ## 2026-11-29 补充：movement output upstream coordinator
