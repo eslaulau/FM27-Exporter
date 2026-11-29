@@ -63,3 +63,9 @@
 - Run 46261766193 Artifact 15310602233 已确认 `0x1832240A0` 将同一球员 `+0x1BB0` 作为参数传给 `0x1848B2CD0`，并将返回的 target vector 写回同一球员 `+0x1AA0..+0x1AAF`，再更新 match-context selected-player pointers。
 - `0x1828D1650` 写 `+0x1BB0..+0x1BBC` 并设置 `+0x1C64=0x5858` 后调用 `0x180045AC0`；后者已加入下一轮定点反编译。
 - 当前证据证明 movement record → target-cache calculation 的输入关系（E3），不证明物理/Transform commit。
+
+## 2026-11-29 补充：movement-record consumer 候选收敛
+
+- Run 46262462851 已反编译 `0x180045AC0`；该函数不直接读取 `+0x1BB0/+0x1C64/+0x1AA0`，不能当作 movement-record consumer。
+- `0x18481A6A0` 的 +0x1BB0 写入属于 Advanced Shot Zone caller context。
+- 下一轮定点目标：`0x180107910`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`；Run 46263274771 已排队。
