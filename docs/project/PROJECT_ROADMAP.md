@@ -41,7 +41,7 @@
 ## 当前下一步
 
 1. 已完成：Run #36 Artifact 交叉核对并整理 index→字段、slot modifier bit→字段及局部消费者；Run #7/#8/#12 的 evaluator、11-slot modifier 和曲线表属于历史已完成研究，不得包装成新发现。
-2. 当前执行：已确认 `0xA8F70` 在 `0x48B68D0` 中的直接调用，输出 bit `0x4000` 进入 candidate position offset。下一步追 `0x48B68D0` 返回的 16-byte position result 到 live position commit；并用 IL2CPP dump + fm-ta catalog 映射 managed PI/TI enum/serialization 到 phase record。
-3. 将 live position commit 与 Run #23/#26 的 action candidate context（+0x540/+0x548，stride 0xD0）、scorer `0x18474D290`、dispatcher `0x180007760`、spatial coordinator `0x184731980` 对齐；把 phase/role/PI gates 连接到最终动作，不重扫候选链。
+2. 当前执行：Run #56 Artifact 二次分析已确认 `0x48B68D0 → 0x48B2CD0 → MATCH_PLAYER+0x1AA0..+0x1AAF target cache`；`0x1832240A0` 以目标点选择球员，`0x18492A2B0` 将目标-当前坐标转换为方向索引，`0xA7D20/0x874AC0` 将目标点用于 PI/phase spatial gate。下一步追 target cache → live movement command/physics/Transform writer，并对照 IL2CPP dump + fm-ta catalog 映射 managed PI/TI enum/serialization 到 phase record。
+3. 将 target cache 的下游位置/速度提交与 Run #23/#26 的 action candidate context（+0x540/+0x548，stride 0xD0）、scorer `0x18474D290`、dispatcher `0x180007760`、spatial coordinator `0x184731980` 对齐；只有对象身份、字段和调用路径吻合时才合并两条候选/运动链。
 4. 选择一条最短的 PI/TI → 行为分支链，做最小控制变量验证。
 5. 修正 fixture、存档回档分支和实际 tactic version 的可追溯性，再开展胜率比较。
