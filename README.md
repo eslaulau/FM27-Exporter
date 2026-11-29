@@ -8,6 +8,7 @@
 
 **新开发任务必须先读：[项目文档总入口](docs/project/README.md)。**
 
+- [AI_CONTEXT 长期协作记忆（新对话必读）](docs/project/AI_CONTEXT.md)
 - [项目章程](docs/project/PROJECT_CHARTER.md)
 - [项目架构与仓库边界](docs/project/ARCHITECTURE.md)
 - [研发路线图](docs/project/PROJECT_ROADMAP.md)
