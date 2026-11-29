@@ -10,12 +10,16 @@
 - fm-ta 已维护角色/职责、PI/TI、原生权限和编码资料，并提供离线原生 FMF 生成器。
 - Run #32–34 已研究角色职责字段写入和 compact ID 转换。
 - Run #36 已有成功 Artifact：Run ID 46246494004，Artifact ID 15304975261，名称 Run36_FM27_TacticalTrace.zip。
+- 2026-11-29 已下载并核验 Run #36 Artifact（SHA-256 `0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`），新增报告 [Run36 参数向量与 slot modifier 映射](../reverse-engineering/FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md)。
+- `0x18003C720` 的参数 index→MATCH_PLAYER 字段偏移映射已整理；参数 index 的 UI/足球语义仍未解。
+- `0x1846E4740` 的按 slot 32-bit 控制字→MATCH_PLAYER 字段改动已整理；控制字来源、调用者、PI/TI 映射未解。
+- `0x1848334D0` 读取 index `0x42` 并写入 `+0x2284`，参与动态参数计算；最终行为含义未解。
 - 现有报告覆盖战术输入传播、角色职责、移动/空间候选链、射门决策和 XG 数据结构等子问题。
 
 ## 尚未完成的关键链路
 
-- PI 具体 UI 设置到 native 字段/分支的精确映射。
-- TI 到 team/player context 的写入路径和真实消费者。
+- PI 具体 UI 设置到 native 字段/分支的精确映射；Run #36 的参数向量目的字段已映射，但 index 的 UI 语义未映射。
+- TI 到 team/player context 的写入路径和真实消费者；slot modifier 控制字的上游来源仍未知。
 - 角色/职责到行为候选生成与评分的完整语义链。
 - MATCH_PLAYER+0x480 参数向量与 team coefficient 的来源和语义。
 - 行为变化与独立比赛样本赛果改善之间的因果验证。
