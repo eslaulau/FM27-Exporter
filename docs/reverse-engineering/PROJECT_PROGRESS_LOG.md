@@ -3099,3 +3099,46 @@ Run: https://github.com/eslaulau/FM27-Exporter/actions/runs/46213277521
 下一步必须读取该Artifact的0x15050与vtable反编译，恢复0x38 payload的字段读写及collection的消费者。若不能找到xG数值字段和计算器，则继续从调用者/配置参数往下追，不得把RTTI类名等同于已解出的公式。
 
 专题报告：`FM27_27.1.1_ShotZoneSpatialGate_Run_46212070549_20261129.md`。
+
+
+## 2026-11-29 — XG_SHOT_DATA builder已恢复一组真实射门几何/遮挡特征（Run 46213277521）
+
+### Run / Artifact
+- Run `46213277521` success；Artifact `15290458340`，617,295 bytes，SHA-256 `bc3faa39366b53d9523c96bfaaeb89c48dfdb321453504cfd5b9cbf9d80c76b3`。
+- 25 seed functions、52 incoming callers、48 direct callees完成反编译。
+
+### 重要结论：真正计算特征的是 0x15050，不是XG_SHOT_DATA的虚表方法
+
+RTTI类为 `simatchshared::XG_SHOT_DATA`，0x15050会分配0x38字节实例，结合比赛/球样本、候选/当前球员、攻击方向锚点和双方球员位置写入特征：
+
+- `obj+0x0C)：落入候选射门通道/投影区域且通过状态过滤的对手数量，经全局常量归一化。
+- `obj+0x10)：候选位置到攻击方向锚点的方向差，按 `max(0,90°-bearing_error)` 并经全局常量归一化。
+- `obj+0x14)：球员 `MATCH_PLAYER+0x228` heading 与攻击方向差，按 `max(0,180°-heading_error)` 归一化。
+- `obj+0x18)：由候选/参考点到攻击锚点的距离和未知全局尺度形成的夹限数值。
+- `obj+0x1C)：每名合格对手的接近/遮挡因子计算后取最大值；单人项包括相对距离归一化并平方。
+- `obj+0x20)：四分量空间向量中的一项除以全局常量。
+- `obj+0x24)：根据收集到的区间对计算 `1 - sum(interval spans)/(sample-defined span)`；无可用区间时一条分支写1，另一个无效分支写0。其具体语义仍待消费者解码。
+- `obj+0x34)：由MATCH_BALL样本类别与 `obj+0x24` 阈值产生的离散分类码。
+- `obj+0x35/+0x36/+0x37)：侧别、球员/比赛记录关联状态、一个锚点Y/球员字段条件标志。
+
+这确认 XG_SHOT_DATA 不是空壳类：`0x15050` 将射门方向开口、球员朝向、进攻通道中的防守者数量和相对接近度、球样本区间等空间特征写入记录。**仍未发现这些特征被组合成最终 xG 概率的公式**；不能把任一偏移当作xG数值。
+
+### 调用/存储链
+- `0x0800320` 两次调用 `0x15050`，将结果用 `0x080B40` 加入 `MATCH+0x14A68` 的类别 `0x15) 和 `0x17)。
+- `0x610A990` 调用 `0x15050`（side/mode参数为1），读取对象 `+0x2C) 做阈值分支，随后初始化0xD0字节 player action/event record。
+- `0x4C01760` 是另一个只初始化对象的 creator，加入同一 MATCH collection 的类别 `0x0B)；不要把它与0x15050的完整特征 builder 混淆。
+- `0x47C58C0` shot-zone tick流程在 `0x481A6A0` 后调用 `0x47C9D50(MATCH+0x14A68,current_tick)`。
+- 三个XG vtable方法中，`0x28D6F60) 是0x38-byte clone/copy，`0x28D6FB0) 固定返回2，`0x1B6490) 只作flag辅助；不是 xG数值公式。
+
+### 当前证据等级
+- **已确认：** XG_SHOT_DATA中包含由几何、heading、对手遮挡、球未来样本区间构成的多个特征。
+- **推测：** 这组字段构成射门质量/xG模型输入；字段与射门评价直接相关，但最终消费路径尚未看到。
+- **未破解：** 字段尺度/单位、object+0x2C 的准确作用、特征组合公式、概率校准、官方xG导出对应和最终进球判定。
+
+### Run 46213831971 — 当前在跑的精准消费追踪
+新任务已加入 `0x170A0)（XG feature registry dispatch）、`0x80B40)（MATCH category insert）、`0x80320)、`0x610A990)、`0x47C9D50)、`0x47CAC90)、`0x47CA550)、`0x47CFD80) 等目标，追踪上述对象的注册、存储、tick更新和实际消费者。
+- Run: https://github.com/eslaulau/FM27-Exporter/actions/runs/46213831971
+- 该任务在进度记录时刚进入 package verification；不得提前声称成功。完成后先取Artifact，不做重复扫描。
+
+### 已可测试项保持不变
+A/B测试：N8 slot7 / IP / AMR / PlaymakingWinger / Support vs Attack；两份FMF D3已通过，唯一差异为职责。游戏内导入和10场pilot仍待用户执行；不因新增XG研究而再增加第二项战术变量。
