@@ -16,7 +16,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
     private static final long EXCEPTION_RVA=0x18176000L;
     private static final long EXCEPTION_SIZE=0x1A8710L;
     private static final long MAX_BODY=0x30000L;
-    private static final int MAX_CALLERS=80;
+    private static final int MAX_CALLERS=140;
     private static final int MAX_CALLEES=96;
 
     private final NavigableMap<Long,long[]> ranges=new TreeMap<>();
@@ -27,6 +27,18 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
 
     {
         targets.put(0x14220L,"XG_ACTION_CODE_CONTEXT_DECISION_HELPER");
+        targets.put(0x20dc0L,"XG_ACTION_CODE_TO_SHOT_ACTION_DISPATCHER");
+        targets.put(0x24d50L,"ACTION_BRANCH_9_HANDLER");
+        targets.put(0x4be8170L,"ACTION_BRANCH_A_HANDLER");
+        targets.put(0x4be7000L,"ACTION_BRANCH_BC_HANDLER");
+        targets.put(0x4bea010L,"ACTION_BRANCH_D_HANDLER");
+        targets.put(0x4be8b30L,"ACTION_BRANCH_E_HANDLER");
+        targets.put(0x4be9c00L,"ACTION_BRANCH_F_HANDLER");
+        targets.put(0x46dfe50L,"ACTION_BRANCH_G_HANDLER");
+        targets.put(0x46e03a0L,"ACTION_BRANCH_H_HANDLER");
+        targets.put(0x248f0L,"SHOT_TARGET_GEOMETRY_HELPER");
+        targets.put(0x47b9680L,"SHOT_TARGET_PROBABILITY_HELPER");
+        targets.put(0x4986090L,"SHOT_DIRECTION_ANGLE_HELPER");
         targets.put(0x15f3c0L,"SHOT_ACTION_EVENT_ORCHESTRATOR");
         targets.put(0x169150L,"SHOT_ACTION_TIMED_EVENT_WRITER");
         targets.put(0x15050L,"XG_SHOT_DATA_OBJECT_BUILDER");
@@ -261,7 +273,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
             summary.println("SCANNER_CALL_XREFS_MISSING="+tsv.getAbsolutePath());
             return;
         }
-        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L,0x1691c0L,0x80320L,0x610a990L,0x80b40L,0x14220L,0x15f3c0L,0x169150L,0x170a0L,0x15050L,0x168020L,0x167d20L,0x165cf0L,0x4c00e20L,0x4c00e60L,0x4c01070L));
+        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L,0x1691c0L,0x80320L,0x610a990L,0x80b40L,0x14220L,0x15f3c0L,0x169150L,0x20dc0L,0x24d50L,0x4be8170L,0x4be7000L,0x4bea010L,0x4be8b30L,0x4be9c00L,0x46dfe50L,0x46e03a0L,0x248f0L,0x47b9680L,0x4986090L,0x170a0L,0x15050L,0x168020L,0x167d20L,0x165cf0L,0x4c00e20L,0x4c00e60L,0x4c01070L));
         int accepted=0;
         try(BufferedReader br=new BufferedReader(new FileReader(tsv))) {
             String line=br.readLine(); // header
@@ -293,6 +305,40 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
             }
         }
         summary.println("SCANNER_CALLERS_IMPORTED="+accepted);
+    }
+
+    private void collectFieldOffsetCallers(File outDir,PrintWriter summary) throws Exception {
+        File tsv=new File(new File(outDir,"field-offset"),"native-field-offset-xrefs.tsv");
+        if(!tsv.isFile()) {
+            summary.println("FIELD_OFFSET_XREFS_MISSING="+tsv.getAbsolutePath());
+            return;
+        }
+        Set<Long> imported=new HashSet<>();
+        int accepted=0;
+        try(BufferedReader br=new BufferedReader(new FileReader(tsv))) {
+            String line=br.readLine(); // header
+            while((line=br.readLine())!=null) {
+                String[] c=line.split("\\t");
+                if(c.length<5 || !"0x6D90".equalsIgnoreCase(c[0])) continue;
+                long caller;
+                try { caller=Long.decode(c[2]); }
+                catch(Exception ex) { continue; }
+                if(!imported.add(caller) || callers.containsKey(caller)) continue;
+                long[] rg=rangeContaining(caller);
+                if(rg==null || rg[0]!=caller) {
+                    summary.println("FIELD_OFFSET_CALLER_NO_EXACT_PDATA\\tRVA=0x"+Long.toHexString(caller));
+                    continue;
+                }
+                Function cf=ensureFunction(caller,"FIELD_6D90_CALLER_"+Long.toHexString(caller),summary);
+                if(cf!=null) {
+                    callers.put(caller,cf);
+                    summary.println("FIELD_OFFSET_CALLER_IMPORTED\\tOFFSET=0x6D90\\tCALLER=0x"+
+                        Long.toHexString(caller)+"\\tACCESS="+c[1]+"\\tSITE="+c[4]);
+                    accepted++;
+                }
+            }
+        }
+        summary.println("FIELD_OFFSET_CALLERS_IMPORTED="+accepted);
     }
 
     @Override protected void run() throws Exception {
@@ -354,6 +400,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
             }
 
             collectScannerCallers(out,summary);
+            collectFieldOffsetCallers(out,summary);
 
             int callerCount=0;
             List<Map.Entry<Long,Function>> callerSnapshot=new ArrayList<>(callers.entrySet());
