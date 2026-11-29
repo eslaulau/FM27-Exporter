@@ -667,3 +667,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前唯一 active follow-up：Run 46275545632，workflow commit `1d8b6227433f2d9192a232e0c01b334d94af1f81`；[Run](https://github.com/eslaulau/FM27-Exporter/actions/runs/46275545632)。此 workflow 已收敛到五个直接相关函数：`0x1847C58C0`、`0x1847D3650`、`0x1847CD7D0`、`0x1847CE1B0`、`0x1847B9BE0`；只反编译这五个及其有限 direct callers，不再扫描其他 offset 或重做大范围 movement caller 列表。
 - 下一步：核验 Run 46275545632；从 D3650 追样本准备，从 CE1B0 追后置 sample-track 更新，从 B9BE0 追 phase-bit 选定上下文的实际空间/行为作用。将结果接回已确认链 `IP/OOP snapshot → 184709800 phase bit → sample/history → 1847CD7D0 → MATCH_PLAYER+0x140..+0x14C`。
 - 仍未证明 Unity Transform/physics/render 最终提交；bit0 UI 语义和其余 phase masks 未映射；动态单变量实验/E5 独立样本胜率验证未开始。未生成/修改 FMF，无胜率结论。
+
+
+## 2026-11-29 最新增量：Run 46275545632 已核验；样本轨迹对象边界已纠正
+
+- Run 46275545632 success；Artifact 15314929981；ZIP SHA-256 093c4d5fd0b88844c7c4d570a08e013249b9bd5abc3774b819a301db78b3ebad；Workflow https://github.com/eslaulau/FM27-Exporter/actions/runs/46275545632。本轮已实际下载并核验 SHA-256。
+- 新报告：docs/reverse-engineering/FM27_27.1.1_SampleTrackUpdaterAndClockContext_Run46275545632_20261129.md。
+- 0x1847C58C0 在 0x1847C59EC 先调用 0x1847D3650，随后在 0x1847C59F7 调用 0x1847CD7D0。
+- 修正 D3650 语义：0x1847D3650 是 match-clock 驱动的比赛级状态/计时上下文更新器，读 clock +0x154EC、clock-keyed table +0x15250 和状态/RNG 字段，周期性更新 +0x129A0/+0x129A4 等标量；不是 per-player coordinate sample producer。字段足球语义未命名。
+- 关键对象边界修正：0x1847CE1B0 的首参是 sample-track-like 对象，不是 MATCH_PLAYER。CD7D0 以 team/match track 对象指针（例如 context+0x153F0/+0x15350/+0x15358/+0x15360/+0x15368 派生对象的 +0x80）调用 CE1B0。CE1B0 使用自身 +0x100 四槽样本、+0xF0 扩展 buffer、+0x180/+0x188/+0x194 索引状态，将样本回填到 track 对象 +0xC0..+0xCC 和 +0x1A8/+0x1AA/+0x1A0；缺失样本时调用 0x184709800。这些偏移不可与 MATCH_PLAYER +0x180/+0x170 混同。
+- CD7D0 对 MATCH_PLAYER 的独立路径仍然成立：player array context+0x14EE0，每个 player 从 +0x180 ring 或 +0x170 extended buffer 读取样本，写 +0x140/+0x144/+0x148/+0x14C 并维护 +0x220/+0x228/+0x22A。缺失样本时通过 0x184709800；随后另行更新多个 sample-track objects。
+- 0x1847B9BE0 在本 Artifact 仍为 Ghidra FUNCTION_NOT_FOUND，但 Capstone direct-call graph 有 156 个调用点。不得据此推断语义或称其不存在。
+- 已新增定向 workflow .github/workflows/fm27-phase-sample-producer-trace.yml 和 Ghidra helper scripts/ghidra/CreateAndDecompileNativeSeeds.java：只追 0x184709800/0x1847B9BE0 及有限 direct callers，并在 Ghidra 未识别函数时尝试 disassemble/createFunction。Workflow 已提交，Actions run 待核验。
+- 当前下一步唯一最高优先级：核验 phase-sample-producer workflow；反编译 0x184709800 与强制创建的 0x1847B9BE0，追清 phase bit0 选择的向量如何产生 player/track sample。不要重复 D3650、CD7D0、CE1B0 主体反编译。
+- 仍未证明 MATCH_PLAYER +0x140..+0x14C 到 Unity Transform/physics/render 的最终提交；phase bit0 UI PI/TI 名称未知；未进行动态单变量实验或 E5 胜率验证；未生成/修改 FMF，无胜率结论。
