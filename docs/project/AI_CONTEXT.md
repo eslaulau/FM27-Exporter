@@ -116,6 +116,32 @@
   - 已知链不等于战术输入链：角色/职责/PI/TI 如何进入 producer/scorer 的输入仍未解决。不要重复 candidate context 初始化、scorer/producer 已完成的扫描；下一步只连接战术输入到这些消费者。
 - **Run #36 新报告是交叉核对与映射整理，不是首次发现**：它补充 0x18003C720 的 index→字段写回、Run #36 反编译中局部下游字段消费者，并把 Run #7/#8/#12 的结论集中起来。报告 FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md 已注明历史来源。
 
+### 战术输入 → phase record → 行为候选门控（Run 46227159290 / 46228652662）
+
+这是当前主研发主线，优先级高于单独追参数向量写入源。完整报告：
+- [TacticalInputPropagation Run 46227159290](../reverse-engineering/FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md)，Artifact ID 15295699129，SHA-256 ce76f7a70872f68c308cf85f12fc54d3cf6cf072f92c0aaa4ce871747b2bc862。Workflow failure 是 post-analysis 文件名 mismatch，Ghidra 输出和 Artifact 有效，不要为相同工作重跑。
+- [TacticalInputToBehavior Run 46228652662](../reverse-engineering/FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md)，Artifact ID 15296504878，SHA-256 110f83d3eda6d5e3677041107a050827c3497330e7afb3ab261bb95865c9f540；workflow/artifact 成功。
+
+**已确认的输入链：**
+- tactic manager/loader：0x2F5BBA0、0xE9AC40、0x1BE6060、0x2B57BA0、0x1028A40。
+- 0x103A10 将两套独立 IP/OOP tactical snapshots 写入 MATCH_PLAYER：IP record +0x1278，raw tactic word +0x12B8，compact role/duty +0x22D8/+0x22DC；OOP record +0x1350，raw word +0x1390，compact role/duty +0x22E0/+0x22E4。IP/OOP 使用不同 converter/ID namespace。
+- 0x72B20 根据 OOP slot +0x23F1 和 team tactical state 选择/刷新 phase-specific record。
+- 0x3793740 是 player-instructions manager 路径，会构建/比较结构化记录；目前没有证明每个命名 PI 到某个行为的 1:1 映射。
+
+**已确认的 PI/role 行为门控：**
+- 0xA8F70 是 role/PI candidate aggregator，调用 0x4813B90 common validator，读取 team +0x718 选择的当前 phase record（+0x1278 或 +0x1350），使用 mask 0x111248 和 0x208924；special branches 包括 candidate type 0x80 → 0x36BE0（Half Back / dropping-DM gate）及 0x2000/0x4000 role-specific paths。
+- 0xA77D0 读取 phase PI bit 0x10、candidate state +0x23D1、teammate/context 和 geometry；会清除 +0x23EF 或设置 candidate flag 0x100，后续分支可加 0x2。
+- 0xA79A0 读取 phase PI bit 0x10、candidate score/distance-like values 和 IP duty +0x22DC；Stopper duty 0x5C 有额外阈值条件。
+- 0xA7D20 读取 PI mask 0x60、candidate state 和 spatial/side-anchor 条件；两个 bit 可绕过一个空间拒绝分支，但不等于已证明 cross frequency/target selection。
+- 0xA8080 读取 PI bit 0x10，并结合 candidate state、geometry、timing 和 linked-player state 设置行为 gate。
+- 0xA7280 是 Tracking Centre Forward 专用 candidate builder；phase/state/ball timing/space gate 后设置 candidate flag 0x20000000 和 type 0x58。
+- 0x48B68D0 是 role/duty candidate-position builder，仍需按子程序拆解。
+- 0xA77D0 的 bit 0x10 只有在已验证分支中对应 PI_TAKE_FEWER_RISKS=4；严禁把 bit 0x10 推广成所有上下文中的同一 UI PI。
+
+**主线尚未闭合：** managed PI/TI enum/serialized option → IP/OOP phase record → 0xA8F70/0xA77D0 等候选门控 → 接受的 candidate/position/action → shot/goal。已有输入/门控不等于证明最终动作或胜率效果。
+
+**历史报告的旧战术父版建议已被用户后续方向覆盖：** Run 46227159290 报告中关于 N1 active parent / N2 successor 的建议不再执行；2026-11-29 用户已要求从引擎证据重新研发四后卫战术，旧 N1/N2/N8 不再作为设计基线。
+
 ### 已知关键函数/字段（不能无故重复扫描）
 
 - `0x180103A10`：角色/职责 compact field writer。
@@ -145,14 +171,14 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 
 ## 5. 当前执行优先级
 
-**下一步首选：解决 MATCH_PLAYER 参数向量与 TEAM 系数的真实输入来源，并把战术 UI/managed snapshot/PI-TI phase record 接到 native consumer。不要继续把 `0x1846E4740` 当作尚未研究的函数。**
+**下一步首选：继续闭合 managed PI/TI/role-duty → IP/OOP phase record → attacking role/PI candidate gate → accepted candidate/action 的因果链。参数向量与 TEAM 系数来源保留为并行子任务，不得抢占战术输入主线。**
 
 执行顺序：
 1. 读取 docs/project/PROJECT_STATUS.md、PROJECT_ROADMAP.md、ASSET_REGISTER.md 和本文件。
-2. 复用 Run #7/#8/#12/Run #5/Run #32–36 产物；不重复方向参数函数、evaluator、曲线表、slot modifier 或固定偏移全量扫描。以 MATCH_PLAYER 指针身份为锚点，追 `0xF8050` 初始化、`0x185090` 刷新/复制、`0x3C720` evaluator 的同一对象和上游源对象。
-3. 对照 fm-ta `catalog.json`、角色/职责快照权限/编码和 IL2CPP tactic bridge 方法，定位具体 UI/managed option 如何进入 MATCH_PLAYER 参数向量、PI phase record、team context 或 action context；不能把 accessor ID、context flags、slot word bit 直接等同 catalog native_bit。
-4. 沿已定位字段查找消费者和条件分支；确认上下文、阶段、球员/球队系数等影响因素。复用 Run #36 已有反编译中对 `+0x2180/+0x228C/+0x123B` 的局部消费者证据；注意 Run #36 的 field-offset-xrefs.tsv 未对这些偏移做全量字段扫描，不能称为完整 xref 清单。
-5. 只在已有证据不足时，设计最小增量 Ghidra/动态 trace；禁止重扫 `0x18003C720`、`0x1848334D0`、`0x1846E4740`、`0x184704100` 函数主体或重复 Run #5 参数字节全量扫描。
+2. 当前主线先读 Run 46228652662：复用 tactic loader、0x103A10、0x72B20、0x3793740 和 0xA8F70/0xA77D0/0xA79A0/0xA7D20/0xA8080 的既有结果；从 managed PI/TI enum/serialization 开始，只追 attacking candidate branches 的 immediate consumers，不重复 30-seed trace。
+3. 对照 fm-ta `catalog.json`、PI 权限/编码、角色职责转换表和 IL2CPP tactic bridge，逐项把已知 UI option/enum value 映射到 IP/OOP phase record/raw tactic word/role-duty compact fields；不能把 accessor ID、context flags 或 slot bit 直接等同 catalog native_bit。
+4. 对每个已映射的 attacking PI/role branch，追输出 candidate flag 到 immediate consumer、accepted candidate/position/action record；优先 inside-forward/wide-forward/forward-run 和 pass/shot-related branches，停止在 defensive-only 或无关分支。
+5. 再追 team instruction fields 从 tactic loading 到 native team/player tactical records，确定 attacking decision branches 实际读取哪些值；随后连接 Run #23/#26 已知 candidate scorer/dispatcher 与 shot-quality/official goal resolution。参数向量写入源作为并行子任务，禁止重扫 Run #5 固定偏移全量扫描。
 6. 选一条最短、可证伪的 PI/TI → 引擎计算 → 行为链做单变量验证。
 7. 对 index 0x42 这条 related-player blend，后续必须固定关联 slot/phase 和 +0x11C8 权重，才能设计可解释的对照实验。
 8. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
