@@ -1,0 +1,85 @@
+name: FM27 XG model parameter consumers and schema references
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-xg-model-consumers-analysis.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-xg-model-consumers-analysis
+  cancel-in-progress: true
+jobs:
+  xg-model-consumers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan consumers of XG registry tables, globals and model schema keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_xg_registry_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/xg-model-consumers \
+            --target 0x587E3E8:XG_MODEL_REGISTRY_GLOBAL \
+            --target 0x587E3F0:XG_MODEL_27_SLOT_CONFIG_GLOBAL \
+            --target 0x587E3F8:XG_REGISTERED_PROVIDER_A_GLOBAL \
+            --target 0x586CA08:XG_REGISTERED_PROVIDER_B_GLOBAL \
+            --target 0x587E400:XG_REGISTERED_PROVIDER_C_GLOBAL \
+            --target 0x5883DF8:XG_REGISTERED_PROVIDER_D_GLOBAL \
+            --target 0x5883E00:XG_REGISTERED_PROVIDER_E_GLOBAL \
+            --target 0x587E408:XG_REGISTERED_FINALIZER_GLOBAL \
+            --target 0x50E0A00:XG_MODEL_ROW_TABLE_A \
+            --target 0x50E0ADC:XG_MODEL_ROW_TABLE_B \
+            --target 0x50E0650:XG_SCHEMA_OBSCURED_REGULAR \
+            --target 0x50E0660:XG_SCHEMA_OBSCURED_VOLLEYS \
+            --target 0x50E0670:XG_SCHEMA_OBSCURED_HEADERS \
+            --target 0x50E0680:XG_SCHEMA_OPEN_GOAL_REGULAR \
+            --target 0x50E06A0:XG_SCHEMA_OPEN_GOAL_VOLLEYS \
+            --target 0x50E06C0:XG_SCHEMA_OPEN_GOAL_HEADER_VISIBLE \
+            --target 0x50E0730:XG_SCHEMA_EXPECTED_GOALS_MODELS \
+            --target 0x50E0746:XG_SCHEMA_VERSION_NUMBER \
+            --target 0x50E0755:XG_SCHEMA_COEFFICIENTS \
+            --target 0x50E0762:XG_SCHEMA_SHOT_TYPE \
+            --target 0x50E076C:XG_SCHEMA_INTERCEPT \
+            --target 0x50E0776:XG_SCHEMA_NORMALISED_DISTANCE_OCCLUDER \
+            --target 0x50E07A6:XG_SCHEMA_NORMALISED_PLAYERS_BETWEEN             --target 0x50E07CF:XG_SCHEMA_TRANSFORMED_SHOT_ANGLE \
+            --target 0x50E0806:XG_SCHEMA_TRANSFORMED_FACING_ANGLE
+          cat analysis/xg-model-consumers/xg-model-data-summary.json
+      - name: Upload XG model consumers and schema references
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-XG-Model-Consumers-Trace
+          path: analysis/xg-model-consumers/
+          if-no-files-found: warn
+          retention-days: 14
