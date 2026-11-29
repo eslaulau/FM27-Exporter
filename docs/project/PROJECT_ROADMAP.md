@@ -68,3 +68,13 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 2. `0x184865900` 同一 RSI 基址读 `+0x140/+0x144`、写 `+0x1AA0/+0x1AA4`，优先反编译以明确 target-cache 的计算和消费者。
 3. 扫描到的 `+0x140/+0x144` WRITE 数量很多，栈与初始化噪声明显；下一轮以对象身份筛选，不能继续扩大偏移全扫。
 4. Run 46261766193 已修复 Ghidra seed 参数行并正在执行；完成后先读 Artifact，再决定是否需要新的扫描。
+
+## Run 46261766193：target-cache / movement-record 输入关系已确认
+
+本轮新证据已将研究推进到 E3：
+- `0x1832240A0` 调用 `0x1848B2CD0` 时，当前球员的 `+0x1BB0` 地址作为参数传入；返回 16-byte 向量写回同一球员 `+0x1AA0..+0x1AAF`，然后 match context 按目标距离选择球员。
+- `0x184865900` 同一对象基址读取 current XY 并更新 target-cache vector，复杂分支还将关联球员的 movement record 传入 target-cache helper。
+- `0x1828D1650` 写 `+0x1BB0..+0x1BBC`、设 `+0x1C64=0x5858` 后立即调用 `0x180045AC0`。
+- 这证明 movement record 是 target-cache 计算输入之一，但不证明 target-cache / movement record 已提交到物理位置。
+
+当前执行：Run 46262462851 已将 `0x180045AC0` 加入定点反编译，状态执行中。下一步优先检查它对 `+0x1BB0` 和 `+0x1C64` 的读取及下游调用，闭合动作执行/物理位置提交。
