@@ -220,3 +220,13 @@
 - B2CD0 调 B68D0 生成候选位置并写 `+0x1AA0..+0x1AAF` target cache；B68D0 读取 current XY `+0x140/+0x144`，输出写 caller buffer。没有证明 live XY 写回。
 - 新报告：`FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。
 - 当前 Run 46273433077 正在扫描 C5350 callers 与 `+0x140/+0x144` 等字段引用；完成后优先反编译明确 WRITE 的函数，并确认对象身份和最终 consumer。
+
+
+## Run 46273433077：C5350 多入口与坐标字段候选
+
+- Artifact 15315137109；SHA-256 `2284aa0739dd14f95bf7e5fa533ce6b5180ef5ecdcbb5c0c4ec82d2b3ff49929`。
+- C5350 有 16 个 direct CALL sites / 9 个 callers：`180C5CFF0`、`180E0A3B0`、`180E0B300`、`1828C1020`、`1828CBE50`、`1828CD300`、`1832240A0`、`183B2B020`、`184C28970`。重要分支为 runtime controller、state-machine coordinator、phase/event progression 和 context-specific event simulation。
+- 不得将多个调用上下文直接合并成单一 Tick。
+- +140/+144 全局 offset sweep 误报严重，first-80 seed 按地址排序，已废弃；下一 workflow 已移除宽扫描。
+- 当前 Run 46274355467：只追九个 driver 的 callers，以及五个候选写入函数 `1842D1EE0/1847CC0C0/1847CD7D0/184BF1290/184559D70`；目标是对象身份与真实 live XY commit，不做无关扫描。
+- 新报告：`FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md`。
