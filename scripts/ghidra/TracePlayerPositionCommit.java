@@ -285,14 +285,12 @@ public class TracePlayerPositionCommit extends GhidraScript {
         try(PrintWriter summary=new PrintWriter(new File(out,"player-position-commit-summary.txt"),"UTF-8");
             PrintWriter refs=new PrintWriter(new File(out,"player-position-commit-xrefs.txt"),"UTF-8");
             PrintWriter dec=new PrintWriter(new File(out,"player-position-commit-decompilations.txt"),"UTF-8");
-            PrintWriter asm=new PrintWriter(new File(out,"player-position-commit-address-resolution.txt"),"UTF-8")) {
+            PrintWriter asm=new PrintWriter(new File(out,"player-position-commit-address-resolution.txt"),"UTF-8"),
             PrintWriter constants=new PrintWriter(new File(out,"attack-role-spatial-constants.txt"),"UTF-8")) {
             dumpConstant(0x184F6CB54L,"ATTACK_DUTY_SPECIAL_SCALE",constants);
             dumpConstant(0x184E51DC0L,"SUPPORT_DUTY_COEFFICIENT_TABLE",constants);
             dumpConstant(0x184CA58E0L,"FREE_ROLE_DIRECTION_SCORE_COEFFICIENT",constants);
             dumpConstant(0x184C609A4L,"DEFAULT_DIRECTION_SCORE_COEFFICIENT",constants);
-            dumpConstant(0x184F945F0L,"GOALKEEPER_ROLE_SCALE",constants);
-            dumpConstant(0x184F84EECL,"NO_NON_NONSENSE_GOALKEEPER_SCALE",constants);
             loadRanges();
             summary.println("RUNTIME_FUNCTION_RANGES="+ranges.size());
             DecompInterface d=new DecompInterface();
