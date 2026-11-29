@@ -10,8 +10,8 @@
 
 ## P1 — 战术输入映射
 - [x] 已有角色/职责 compact ID 与主要写入路径研究
-- [ ] PI 具体设置到 native 写入字段/条件分支的映射
-- [ ] TI 到 team/player context 字段和消费者的映射
+- [ ] PI 具体设置到 native 写入字段/条件分支的映射（Run #36 参数向量目的字段已映射，UI 语义未解）
+- [ ] TI 到 team/player context 字段和消费者的映射（slot-scoped modifier 的上游来源未解）
 - [ ] 角色/职责输入到行为候选生成/评分路径的映射
 - [ ] 参数向量与 team coefficient 来源、语义映射
 
@@ -38,8 +38,8 @@
 
 ## 当前下一步
 
-1. 复用 Run #36 Artifact 与 Run #32–34 报告，不重复全量扫描。
-2. 对照 fm-ta 的原生 PI/TI 编码资料，定位实际输入写入者与消费者；先解决 UI 参数对应哪条 native path。
-3. 解码参数向量 evaluator 的输入来源和上下文，不把 accessor ID 误当成指令编号。
+1. 已完成：下载 Run #36 Artifact 并建立参数向量 index→字段、slot modifier bit→字段映射报告；复用 Run #32–34 结果，不重复全量扫描。
+2. 当前执行：定位 `0x1846E4740` 的调用者及其 slot-word 数组构造者，再对照 fm-ta catalog 与 IL2CPP bridge 方法；解决具体 UI PI/TI 选项如何进入该控制字/phase record。
+3. 沿已映射的 `+0x2180/+0x228C/+0x22A0` 等字段查找已知消费者，逐步解码 evaluator index 的来源与语义；不把 accessor ID 当成指令编号。
 4. 选择一条最短的 PI/TI → 行为分支链，做最小控制变量验证。
 5. 修正 fixture、存档回档分支和实际 tactic version 的可追溯性，再开展胜率比较。
