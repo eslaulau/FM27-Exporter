@@ -4284,3 +4284,13 @@ undefined
 - 新扫描 spatial helper：`0x184709800 → 0x1848B2CD0` @ `0x1848B4A13`；`0x1848BC3F0 → 0x1848B68D0` @ `0x1848B6AC4`。多个旧 caller 已在 Run 46268837005 反编译中确认，必须逐 caller追对象和输出，不能统一视为 movement commit。
 - 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md`。
 - Run 46270344994：workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`，active；对 C58C0/B2CD0/B68D0 追加 targets/seeds/decompilation。
+
+
+### 2026-11-29：Run 46270344994 — match-state dispatcher 与 target cache
+
+- Run success；Artifact 15313513038；ZIP SHA-256 `3fed8abbe47249d50efcf563e7b60d4a93d42851c84d73c2d8737369084d2807`。
+- 新 direct CALL：`0x1847C5350 → 0x1847C58C0` @ `0x1847C5450`；由此扩展静态链为 `C5350 → C58C0 → D6F60 → 03FEF0 → 83A490 → 856010`（完整地址见专项报告）。
+- C5350 根据 match state/mode、clock 和 state bytes 选择 handler；mode/state 1 调用 C58C0，随后更新 state 并遍历 callback/interface collection。E3：match-state dispatcher/scheduler candidate；caller/Tick 未确认。
+- B2CD0 的缓存命中分支可直接返回 MATCH_PLAYER `+0x1AA0..+0x1AAF`；刷新分支调用 B68D0 并写入该 cache，应用约束/平滑，设置 `+0x23E1`。B68D0 读取 `+0x140/+0x144` 作为空间输入并写 caller output buffer；未证明 live XY 写回。
+- 报告：`FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。
+- Run 46273433077（commit `0c9095c24cd795d6ea275ae48bb6aeebdb826574`）正在扫描 C5350 callers 与 live XY/target-cache/movement-record field xrefs；重点是明确 WRITE sites。
