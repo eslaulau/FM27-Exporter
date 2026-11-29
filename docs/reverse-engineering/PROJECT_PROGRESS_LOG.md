@@ -3626,3 +3626,35 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - This explains the seeded validator key `0x1B010001` as bytes `[1,0,1,27]` (year=27, release=1, major=0, minor=1), but does **not** prove the live parsed config version or MATCH `+0xA3A` value equals that seed. MATCH fallback `0x1C000000` remains distinct.
 - Do not launch another broad scan. Next core task is to verify the actual model version value and connect it to the live MATCH key, then extract only the six category records' selectors/weights/scales/bias from the existing three maps. After that, trace the XG score consumer into shot outcome and official goal/score. No unrelated scans and no single-variable tactic tests.
 - New handoff/report update is committed with this checkpoint.
+
+
+## 2026-11-29 — XG evaluator parameters and feature geometry recovered; registry/shot-result trace queued
+
+### New evidence from existing successful artifacts
+
+- Run `46217319214` artifact `15292256650` decompiles `0x184BF94C0` (registry initializer). It allocates the global `_DAT_18587E3E8` as a 0x50-byte object and calls `0x184BF9590(global)`.
+- `0x184BF9590` is recorded as a 5-byte function/thunk. Its decompiler output is the same `expected_goals/models` parser body as `0x180128400`, which writes the three model maps at registry offsets `+0x08/+0x10`, `+0x20/+0x28`, and `+0x38/+0x40`. This strongly indicates the registry initializer passes the same global object into the validator/parser; the exact 5-byte branch target is being verified in the new focused run.
+- `0x180015050` passes `_DAT_18587E3E8` to `0x1800170A0`. Therefore the registry global created by `0x184BF94C0` is the object consumed by the live XG evaluator, subject only to closing the 5-byte thunk target.
+- The `0x128400` parser's per-category parameter record initializes output scale at `+0x04 = 1.0f`, encoded input scale at `+0x08 = 1.0f`, then stores normalized intercept at `+0x0C`. The evaluator XORs the input-scale bits with `0x80000000`, producing effective input scale `-1.0f`; output scale remains `1.0f`. The effective model is standard logistic: `1 / (1 + exp(-(weighted_sum + intercept)))`. This resolves the earlier uncertainty about category-specific scale values: these fields are initialized to fixed defaults, not loaded as per-category JSB fields.
+- The feature builder `0x15050` further resolves the normalized geometry:
+  - `XG_SHOT_DATA+0x18`: `clamp(1 - shot_distance/60, 0, 1)`, goal proximity.
+  - `+0x10`: centrality/opening factor derived from `1 - shot_angle/90`, clamped at zero.
+  - `+0x14`: player-facing alignment derived from `1 - facing_angle/180`.
+  - `+0x0C`: players between shot and goal, normalized by 22.
+  - `+0x1C`: maximum normalized proximity factor for players intersecting the shot-to-goal corridor; closer occluders increase this penalty feature.
+  - `+0x24`: visible fraction of goal; unobstructed/no-sample branch writes 1.0.
+  - `+0x20`: normalized ball-height feature, used especially by volley/header categories.
+- The six named native model categories remain IDs 5–10 as recorded above. The packaged `open_goal_headers` versus validator `open_goal_header_visible` discrepancy remains unresolved.
+- Existing run `46213277521` confirms `0x080320` reads `XG_SHOT_DATA+0x2C`, inserts a typed XG record of category `0x15`, and uses thresholds 0.15 and 0.95 for subsequent record/event branches. `0x610A990` also reads `+0x2C` for player-action flags. These are confirmed XG consumers, not proof of the official goal/score writer.
+
+### New focused workflow
+
+- Commit `b4b34dc708cdb0400a9e07c9415bb2209099eecc` adds targets to `TraceGoalShotDecision.java`: `0x128400`, `0x4BF94C0`, `0x4BF9590`, `0x4BFD4F0`, `0x4BFD670`, `0x4BFD3C0`, and `0x1699D0`.
+- Run `46223656271` is queued/in progress at this checkpoint. It is intended to verify the registry thunk and map insertion helpers, and decompile the shot-result threshold helper called by `0x4C01B70`. Check its artifact before launching another analysis.
+
+### Current conclusions and next steps
+
+- Confirmed: XG registry global creation; evaluator consumes that global; fixed scale defaults and standard logistic form; seven feature construction formulas; XG score is consumed by event/action classification.
+- Pending direct closure: exact `0x4BF9590` jump destination; helper-C map record field layout; live MATCH model key versus packaged model-version floor selection; `open_goal_headers` alias.
+- Still unclosed: native shot outcome → ball/keeper interaction → official goal/score writer. Do not equate XG score thresholds, event categories, or interaction/statistics accumulators with a goal or scoreboard update.
+- Tactical constraint remains: no single-variable A/B or pilot testing. Once the shot-result/goal chain and attack candidate mapping are sufficiently established, synthesize one integrated four-defender tactic using coordinated role/duty/PI/TI changes and evaluate the complete season.
