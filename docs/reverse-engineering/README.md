@@ -296,3 +296,12 @@
 - IP table qword lane +0x1978 → MATCH_PLAYER +0x1300; OOP +0x1C98 → +0x13D8. These same phase-specific fields are role/duty bitfield carriers processed by the already-known 0x180103A10 converter writer.
 - Current active source-writer trace: [Run 46285846965](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285846965).
 - Separate 0x182B57BA0 instruction collection path now identified for PI/TI tracing; option-pair semantics remain unresolved.
+
+
+## 2026-11-30：Tactical slot record mutation chain
+
+- 新报告：[FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md](FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md)。
+- Run 46286369330 / Artifact 15319923280 确认 11-slot IP/OOP table 的 +0x00 selector 与 +0x40 option qword 契约，stride 0x48。
+- 0x184848060/0x1848484F0 负责 per-slot 更新；0x18484D320/0x184969440 分别消费 IP/OOP 表；0x180069A30 编排刷新；0x1800773F0/0x18007DBA0 做 bitfield normalization。
+- 当前 active：[Run 46287380710](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287380710)，追 mutator manager callers 与 pair-list param_3 来源。
+- 当前阶段已经进入 tactical table mutation，不再重复空间记录的基础扫描；尚未完成 UI enum/PI/TI 字符串映射和动态结果验证。
