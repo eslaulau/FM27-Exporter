@@ -48,3 +48,5 @@
 - 新增 `DecompileNativeFunctionSeeds.java` 与 workflow `fm27-target-cache-live-commit.yml`，只反编译五个函数：`0x182AFB290`、`0x182AFBD40`、`0x1842D58E0`、`0x182B08DF0`、`0x1842D3910`。本轮提交后 Actions 状态和 Artifact 尚未核验。
 - 证据等级：字段复制 E3；tick call relation E2；target cache → current XY/Transform 未确认；胜率效果未验证。
 - 下一步：先核验新增 run；取得 callee 本体后，以对象身份追 `+0x1AA0`、`+0x1BB0` 和 `+0x140/+0x144` 的直接读写，再接 managed PI/TI enum/serialization。
+
+- Target cache / movement record：见 [边界复核报告](FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)。Run #36 进一步确认 `0x1842D3910` 在调用 `0x182AFB290` 后可能写入类型 `0x11` 的 match record；callee 本体未知。新增 workflow 已加入 `+0x140/+0x144` 等 11 个字段偏移的定向引用扫描，run / Artifact 待核验。
