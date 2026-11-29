@@ -3961,3 +3961,16 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Script commit: `3156a112a33aaa06ae0ceb679aab73e813f4db17`; workflow commit: `ae97fb153f893f726fbde797a1e700559d8cc8a2`.
 - Current workflow: [Run #30](https://github.com/eslaulau/FM27-Exporter/actions/runs/46239895150), in progress. Package verification is running; scanner/Ghidra are pending.
 - Next: let Run #30 finish; validate pointer provenance for the two extra count writers; trace direct callers/argument origins of `0x184731980`; then map role/duty and tactical setting fields into this coordinator and candidate records. No FMF changes.
+
+
+## 2026-11-29 — Run #30 completed: two more candidate producers proven in the shared action buffer
+
+- Run #30 `46239895150` completed successfully; artifact `15301623170`, SHA-256 `70a434b15d92373b055ddeec8df335b64dab850bdcbad8c5cee59fb5ce5bca17`.
+- Full report: [FM27_27.1.1_CandidateAppendProducers_Run30_20261129.md](FM27_27.1.1_CandidateAppendProducers_Run30_20261129.md); report commit `b984522f236618b52d8b04036867cb1fe1abe12d`.
+- **Major resolution:** `0x1800085B0` and `0x18001EFB0` are not offset-collision false positives. Both append full `0xD0)-byte records to the same player-action candidate buffer used by the known producers/scorer: context `+0x540` pointer, `+0x548` count, `+0x54C` capacity metadata; record stride `0xD0`.
+- `0x1800085B0` is called three times by coordinator `0x184731980`; it writes candidate action code `0x29` in one branch and has another branch that builds a temporary candidate, calls `0x184744090`, copies the accepted record into the shared buffer and increments the same count.
+- `0x18001EFB0` is called twice by `0x184731980`; it builds a direction/position candidate using the 360-direction lookup table `0x1858B6748`, clamps/adjusts the target using player, opponent, phase and field context, writes action code `0xA6`, then appends the same `0xD0)-byte record.
+- Coordinator `0x184731980` now has four confirmed candidate producer families under one action search: `0x18473A8E0`, `0x1847A3040`, `0x1800085B0`, `0x18001EFB0`. It subsequently calls the candidate dispatcher/scorer `0x180007760` and action-context path `0x180007E60`.
+- Run metrics: 144,876 runtime function ranges; 77 targets; 330 decoded candidate functions; 641 confirmed call/jump sites; 85 static pointer hits.
+- **Still unknown:** UI/action semantics of codes `0x29` and `0xA6`; precise mapping from formation/IP-OOP role+duty/PI/TI to coordinator and producer inputs; which selected candidates execute as actual actions; official goal/score writer. No FMF was changed.
+- Next: trace coordinator's direct caller `0x18002DCE0` and its arguments; follow action codes `0x29` and `0xA6` through scorer/dispatcher to execution; map the proven native compact role/duty fields and phase PI pointers into these branches. Avoid broad offset scans and do not design a tactic before this input→candidate→action chain is mapped.
