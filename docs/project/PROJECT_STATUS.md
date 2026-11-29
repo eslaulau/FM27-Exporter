@@ -115,7 +115,7 @@
 
 - Run 46265851411 success；Artifact 15312650831，SHA-256 `16c6bfeb7986a3284bf3f49fb85d32c8e0a8c6a9d94c9f69ab972ae63e87fefc`。
 - Capstone 真实 direct CALL 图确认 `0x1848EFBC0` 有 3 个 caller、9 个 callsites：`0x18485B2B0`（1）、`0x184862CB0`（1）、`0x18487FE80`（7）。
-- `0x18487FE80` 是角色/阶段/空间候选门控器：检查 +0x1C64 与 role/phase 状态，在多个分支调用 EFBC0，按布尔结果选择接受/备选路径；检查 flags `0x111248`/`0x208924`。未发现 current XY 写回。当前 direct CALL scan 没有找到它的直接 caller。
+- `0x18487FE80` 是角色/阶段/空间候选门控器：检查 +0x1C64 与 role/phase 状态，在多个分支调用 EFBC0，按布尔结果选择接受/备选路径；检查 flags `0x111248`/`0x208924`。未发现 current XY 写回。后续 Run 46266902145 确认 `0x184865900` 在 `0x184866ACA`、`0x18486CEC4` 两处直接调用它。
 - `0x18485B2B0` 属于 0xD0 状态/动作记录处理路径，EFBC0 是特定阶段/时间/空间条件下的 gate；失败后按类型分派到多个 action handlers。
 - `0x184862CB0` 属于比赛时间窗/空间条件 gate，失败时走 fallback。
 - EFBC0 自身直接调用 `0x1800A8F70` 两次、`0x1848B2CD0` 一次；说明 tactic candidate aggregation 和 target-cache calculation 进入同一高层行为 gate。仍未证明 physics/Transform commit。
