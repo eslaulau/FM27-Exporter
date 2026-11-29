@@ -4442,3 +4442,13 @@ undefined
 - 0x1807E67C0 underlying object vtable 0x184CA69A8; object+0x10 receives descriptor+0x20 buffer pointer; object+0x18 receives descriptor[6] length.
 - Active Run 46283253829: underlying vtable getter decompile and direct callers of 0x1807E67C0; trace descriptor owner. No offset scan.
 - No tactic input mapping, no dynamic match experiment/win-rate result, no FMF modification.
+
+
+### 2026-11-29：Run 46283253829 — underlying memory buffer descriptor
+
+- Report：FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md。
+- Artifact 15319605011；SHA-256 `4a665ff0abe07855526fb7f5ecc2446eb2196a98a40c442ced36456800e5395a`。
+- underlying vtable 0x184CA69A8：slot +0x08→0x1807E7E30 returns object+0x10 buffer base; slot +0x10→0x1807E7E40 returns object+0x18 length; slot +0x18→0x1800E85E0 no-op.
+- 0x1807E67C0 stores descriptor param_3+0x20 and param_3[6] into these fields. Direct incoming callgraph empty; likely indirect registration/callback. Park this generic stream path pending later xref.
+- Re-prioritized tactical state: active Run 46283638508 decompiles existing scan's +0x1278/+0x1350 writers: 0x18006BB00, 0x18006FFF0, 0x180072B20, 0x182AF75C0, 0x1833E5060 and consumers/callers. No offset scan.
+- No UI PI/TI mapping, no dynamic experiment/win-rate result, no FMF modification.
