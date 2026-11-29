@@ -4336,3 +4336,13 @@ undefined
 - CD7D0 对 MATCH_PLAYER 的位置样本写回仍为 E3：从 player +0x180/+0x170 取样，写 +0x140..+0x14C；缺失样本时调用 0x184709800。之后 CD7D0 另更新多个 team/match track objects。
 - B9BE0 在 Ghidra 仍未识别为函数体，但 direct-call graph 记录 156 callers；新增 forced-create/decompile helper 与窄 workflow，目标 0x184709800/0x1847B9BE0。等待 Actions 核验。
 - 下一步只追 phase-gated sample producer；不重复 D3650/CD7D0/CE1B0 主体，不做全模块 offset sweep。
+
+
+### 2026-11-29：Run 46277321661 — phase-gated sample synthesis
+
+- Run success；Artifact 15317081127；ZIP SHA-256 ccda6a399d4b6ed75bcc1d1ff0d2e59de126b0fc36981597b701121099bba060。
+- 报告：FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md。
+- 强制创建成功识别 0x1847B9BE0（196 bytes）：输入两点 XY，按轴缩放/归一化后查 0x1858B6748 二维表返回 16-bit direction code；外围角度域 0x168=360。
+- 0x184709800 是 phase-aware sample synthesizer。CD7D0 路径首参为 MATCH_PLAYER+0x80；向 param1+0xF0（MATCH_PLAYER base +0x170）扩展 buffer 写入 0x20-byte records，包含四个 32-bit 分量、float、16-bit metadata 和 packed flags。
+- IP/OOP snapshot bit0 经 team +0x718 选相应 +0x1278/+0x1350 phase record，选择方向参考向量；B9BE0 结果写入 sample record +0x16。E3：phase bit0→direction vector choice→direction metadata→time-indexed sample。
+- 不把 B9BE0 定义为 movement integrator；不为 bit0 猜测 UI 指令名。下一步追 auxiliary vector +0x200 与 alternate vector 的 writers/initializers，并映射 managed option；然后找 runtime consumer 与做动态单变量测试。
