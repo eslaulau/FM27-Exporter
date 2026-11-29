@@ -235,3 +235,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Spatial record stream caller audit | [FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md](FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md) | Run 46282202987 / Artifact 15318781552; 13 callers of 0x184C03540 decompiled; one binary buffer path checks `mkp.` header |
 | Stream wrapper/vtable decompilation | [Workflow](../../.github/workflows/fm27-spatial-record-stream-wrapper-decompile.yml) | Active Run 46282546960; targeted wrapper/factory decompilation |
+
+
+## 2026-11-29 — Stream wrapper vtable
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Stream wrapper vtable identity | [FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md](FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md) | Run 46282546960 / Artifact 15318582966; wrapper vtable 0x184C3FDC8; stream transfer slot +0x28 |
+| Vtable slot target decompilation | [Workflow](../../.github/workflows/fm27-stream-wrapper-vtable-decompile.yml) | Active Run 46282925711; reads and decompiles vtable slot targets |
