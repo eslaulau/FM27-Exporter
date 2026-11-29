@@ -374,3 +374,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 5. 下一步把 pair-list selector/bitmask 映射到可验证的 UI enum/display string，并闭合 +0x40 到 compact role/duty IDs 的参数身份；然后连接具体 behavior consumers。仍禁止凭 bit 名猜 UI PI/TI。
 6. 保持空间记录 loader indirect-xref Run 46285304580 为次优先级，不重复旧扫描。
 7. 只有因果链闭合后才做 runtime 单变量实验，最后才生成/修改 FMF。
+
+
+## 2026-11-30：Role selector conversion and per-slot scoring
+
+1. Run 46287380710 已确认 IP/OOP 11-byte signed inputs（-15..+11）经 lookup 0x184F1A9FC 转为 11 个 slot selector IDs，写入 0x48-stride record +0x00；报告：[FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md](FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md)。
+2. 0x1800982C0 / 0x18012D9C0 根据 selector 过滤/修复 +0x40 option carrier；0x1828AB4C0 对允许的 option bits 调用 0x181C50090 评分，写入最高分 bit。
+3. 当前 active Run 46287888083：导出 lookup table values，追 0x181BCA6D0/0x181BCE1A0 callers，闭合 11-byte input producer。
+4. 下一步把 lookup output/selector 和 option bit 映射到可验证的 UI role/duty/PI/TI enum/string；不要从 signed compact values 猜名字。之后追 behavior consumers 并建立单变量动态实验。
