@@ -4463,3 +4463,15 @@ undefined
 - 0x1807E67C0 检查 mkp. magic 后调用 0x184C03540(match-context object, stream,...). 0x1807E6610 是 downstream cache path，不是原始 descriptor producer。
 - 当前 active Run 46284143210：Ghidra xrefs；Run 46283638508：IP/OOP phase snapshot writers。下一步追 descriptor 创建者和 record nonzero value source。
 - 未证明 tactic UI source、PI/TI mapping、dynamic outcome effect；不生成 FMF。
+
+
+### 2026-11-29：Run 46283638508 — team IP/OOP slot records feed MATCH_PLAYER phase snapshots
+
+- Report：FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md。
+- Artifact 15319063619；SHA-256 \`b15797188c83dfe4bc704c890637cd861af7b364d9fbbd74054a2414b4f8dff5\`。
+- IP team table +0x1938, stride 0x48: dword +0x00 → player +0x1278/+0x12C0; qword +0x40 → player +0x12B8/+0x1300。
+- OOP team table +0x1C58, stride 0x48; remap +0x1FBC: dword +0x00 → player +0x1350/+0x1398; qword +0x40 → player +0x1390/+0x13D8。
+- 0x18006BB00 IP writer; 0x18006FFF0 OOP writer; 0x184C26A00 paired refresh; 0x180072B20 per-player refresh.
+- 这建立了 team slot record → phase-specific MATCH_PLAYER snapshot 的 E3 static bridge；role/duty/PI/TI 语义和上游 UI writer 未确认。
+- Expanded workflow active runs 46284925285/46284918853，新增 writer/refresh/helper seeds 和 team/player field scan。
+- 无 runtime intervention、无单变量实验/胜率结论、无 FMF 修改。
