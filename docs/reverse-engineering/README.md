@@ -314,3 +314,12 @@
 - 0x1800982C0 / 0x18012D9C0 对每个 slot 的 selector 过滤 +0x40 option carrier；0x1828AB4C0 调 0x181C50090 评分候选 bits，写入最高分 option。
 - 当前 active：[Run 46287888083](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287888083)，导出 lookup 表并追输入数组 producer。
 - UI role/duty/PI/TI 映射与动态验证尚未完成。
+
+
+## 2026-11-30：Selector lookup and paired IP/OOP input provenance
+
+- 新报告：[FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md](FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md)。
+- 0x184F1A9FC 的 27-entry selector lookup 已导出，输入为 signed byte -15..+11；精确映射见报告。
+- 0x180645370 的 0x30-stride source record 同时携带 IP 11 bytes (+0x10) 和 OOP 11 bytes (+0x1B)，分别调用两个 phase selector converters。
+- 0x1828B51C0 orchestration 调用 0x1828AB4C0 / 0x1828AB8B0；当前 active：[Run 46288363318](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288363318) 解析底层 scorer 0x181C50090。
+- UI labels/PI/TI semantics 仍待 enum/string mapping 和 behavior consumers 验证。
