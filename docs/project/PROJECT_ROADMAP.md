@@ -324,3 +324,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 2. underlying stream object vtable=0x184CA69A8；对象 +0x10=buffer pointer，+0x18=length；这两个值来自 0x1807E67C0 的 descriptor param_3。
 3. 当前 active Run 46283253829：解 underlying vtable +0x08/+0x10 getters，并找 0x1807E67C0 callers 以追 descriptor owner。
 4. 追到 buffer owner 后，验证数据来源是 match setup、tactic config、save/load 还是其他；不得仅凭 `mkp.` magic 推断格式。
+
+
+## 2026-11-29：Priority shift to IP/OOP phase snapshot writers
+
+1. Run 46283253829 已确认 underlying stream vtable 0x184CA69A8 的 +0x08/+0x10 getter 分别返回 buffer pointer/length；报告：[FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md](FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md)。
+2. 0x1807E67C0 没有 direct incoming callsite，可能由 indirect callback/registry 调用；暂时封存该通用 memory-buffer 路径，不再投入广泛搜索。
+3. 当前主线回到 MATCH_PLAYER+0x1278/+0x1350 phase snapshots，反编译已存在 offset scan 中的高信号 writer candidates。
+4. Active Run 46283638508：0x18006BB00、0x18006FFF0、0x180072B20、0x182AF75C0、0x1833E5060 及 consumers/callers。
+5. 确认 object identity 和输入字段后，映射到 formation/role/duty/PI/TI；不凭 offset 或 bit 名称猜测。
