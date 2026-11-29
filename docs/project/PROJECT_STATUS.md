@@ -310,3 +310,15 @@
 - Workflow commit 5789053a8530b3d78457407e1fdce999df781c7a；Run 46278083279 in progress：https://github.com/eslaulau/FM27-Exporter/actions/runs/46278083279。
 - 只追 phase/direction vector 相关字段 +0x200/+0x280/+0x1A0 和 phase snapshot +0x1278/+0x1350、team phase +0x718；优先反编译 vector writer 与 0x184709800/0x1847B9BE0 的有限 callers。
 - 目标是定位辅助向量及 alternate vector 的真实写入源，不重扫 sample synthesizer 主体。
+
+
+## 2026-11-29：Run 46278793177 完成；方向参考向量对象归属纠正
+
+- Run 46278793177 success；Artifact 15317725291；ZIP SHA-256 `7d7c966abfbeacf710098f7d1cf268e103f7103a6beadaf8b8145247d25613e5`；[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46278793177)。
+- 新报告：[FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md](FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md)。
+- 29 个 corrected-VA seeds 中 27 个完成反编译；0x18297EB80 因指令重叠失败，0x18299E640 超时，均属工具限制，不代表函数不存在。
+- 重要对象身份纠正：0x184709800 中 `param_1` 为 MATCH_PLAYER+0x80 sample subobject；`param_1+0xE0` 提供 context pointer，`param_1+0xE8` 提供 associated player/context object；方向参考向量实际位于 context pointer 所指对象的 `+0x153F8` 嵌套对象中的 `+0x1A0/+0x200)，不是 MATCH_PLAYER 自身的 +0x200。旧“player auxiliary vector”描述由新报告纠正。
+- IP/OOP phase record bit0（由 team +0x718 选择 +0x1278/+0x1350）与 context/related-player 条件共同决定选择嵌套对象 +0x1A0 或 +0x200；所选向量进入 0x1847B9BE0 方向查表，结果进入扩展样本记录 +0x16。UI PI/TI 语义仍未知。
+- 0x1847AD440、0x18481A6A0、0x18003FEF0、0x1800408D0、0x1800644B0 是相关空间/阶段消费者；本轮没有确认嵌套向量的 writer/initializer。0x1817D6260 的 +0x200 写入是新分配对象初始化；0x18018C970 的 +0x200 是结构复制中的单字节状态字段；不能作为向量 writer。
+- 新增 object-anchored workflow `.github/workflows/fm27-context-direction-vector-writer-trace.yml`。当前 active Run 46280162500：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46280162500)。本轮扫描 +0x153F8 context pointer 与嵌套 +0x1A0/+0x200 及边界 +0x278/+0x27C，筛选同函数上下文引用和向量写入，并追候选 writers 的 direct callers。
+- 不重扫 0x184709800/0x1847B9BE0 主体，不重复上一轮全局 offset scan。仍未映射具体 UI PI/TI、未证明 vector 由战术输入写入、未证明 Unity Transform/physics final commit；无动态单变量实验、无胜率结论、未生成/修改 FMF。
