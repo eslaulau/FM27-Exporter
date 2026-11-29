@@ -146,3 +146,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 2. 从 `0x184856010` / `0x180148310` 的状态分支继续追 caller-owned action/movement output 的消费端，直到找到真实位置/动作提交；不得将 target cache 或 0xD0 output record 当成 Transform commit。
 3. 并行对照 fm-ta `catalog.json` 和 IL2CPP bridge method dump，把 managed PI/TI option/enum 映射到 IP/OOP phase record/raw tactic word；不能把 phase record bit 0、evaluator index 或 context flags直接命名为 UI 指令。
 4. 行为链闭合后再设计单变量动态比赛实验；胜率需独立样本，禁止从静态反编译直接推断胜率。
+
+
+## 2026-11-29 当前最高优先级
+
+1. 等待并核验 Run 46268559972 Artifact，反编译 `0x18483A490` 的 direct callers，判断其是否为 simulation tick/update driver。
+2. 从 per-player 0xD0 movement/action record 继续追实际 consumer，确认其是否写入 live XY、physics integration 或 Unity Transform。
+3. 将已知 managed PI/TI enum/serialization 对照 IP/OOP phase record 和候选门控字段；不重复已完成的目录/编码研究。
+4. 只有当输入→行为→可观测结果链闭合后，再进行可追溯的单变量动态比赛实验。
