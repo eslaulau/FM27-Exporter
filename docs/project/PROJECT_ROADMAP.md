@@ -45,3 +45,10 @@
 3. 将 target cache 的下游位置/速度提交与 Run #23/#26 的 action candidate context（+0x540/+0x548，stride 0xD0）、scorer `0x18474D290`、dispatcher `0x180007760`、spatial coordinator `0x184731980` 对齐；只有对象身份、字段和调用路径吻合时才合并两条候选/运动链。
 4. 选择一条最短的 PI/TI → 行为分支链，做最小控制变量验证。
 5. 修正 fixture、存档回档分支和实际 tactic version 的可追溯性，再开展胜率比较。
+
+
+## 2026-11-29 当前执行增量
+
+已复核 `0x182B05590` 对 `MATCH_PLAYER+0x1BB0` 与 `+0x1AA0..+0x1AAC` 的分别复制，确认不能仅凭同对象归属合并 target cache 与 movement record。新报告见 [TargetCacheVsMovementRecordBoundary](FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md)。
+
+新增窄范围 Ghidra helper/workflow，直接反编译 `0x182AFB290`、`0x182AFBD40` 及其 tick 上下文；Actions 运行结果待核验。完成后优先追实际 `+0x140/+0x144` 写回，再并行映射 managed PI/TI enum 到 phase record。禁止重扫 Run #56 主体或把尚未确认的 callee 作用写成事实。
