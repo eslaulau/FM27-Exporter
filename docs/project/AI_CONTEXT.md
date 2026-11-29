@@ -27,6 +27,8 @@
 
 战术研发以 FM27 游戏引擎实际判定为准，不受现实足球阵型合理性的限制。
 
+**2026-11-29 用户方向重申：** 以原生引擎证据从零研发新的四后卫战术；旧 N1/N2/N8 不再作为设计基线，不做继承、修补或升级。证据链未支持前，不修改或生成最终 FMF。
+
 ## 2. 用户明确要求的协作纪律
 
 1. 不要为了附和用户而接受未经验证的说法；必须检查仓库、报告和证据，给出独立判断。
@@ -83,7 +85,7 @@
 - 2026-11-29 本轮已实际下载并分析 Run #36 Artifact，新增报告：
   - `docs/reverse-engineering/FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md`
   - `0x18003C720` 已建立 parameter index → MATCH_PLAYER destination offset 的逐项映射；index 语义仍未命名。
-  - `0x1846E4740` 确认读取按 slot 排列的 32-bit control word，并按 bit 修改多个 MATCH_PLAYER 字段；真实调用者、数组构造者和 UI PI/TI 对应关系仍未确认。
+  - `0x1846E4740` 的 11-slot bitmask modifier 在 Run #7 已确认；Run #36 对其字段改动作交叉核对。控制字来源/UI 映射仍未确认。
   - `0x1848334D0` 明确读取 parameter index `0x42`，写入 `+0x2284` 并参与后续动态计算，若干路径写入 `+0x2160`；最终行为语义未确认。
   - 对 Run #36 已导出的反编译函数做二次检索，发现 `+0x2180` 被 `0x1847AD440` 用于候选门槛；`+0x228C` 被 `0x1847AD440/0x184731980/0x1847A5840/0x184780880` 用于空间/上下文门槛；`+0x123B` 被 `0x1847A5840/0x184731980/0x1848334D0` 用于位置/时间/动态参数条件。这些是已有反编译中的局部消费者，不是完整字段扫描。
   - 同一 Artifact 的 `0x184704100` 完整反编译确认：参数向量值是 signed byte；index 取参数低 8 位；index 0–14 先乘 5，其他 index 不做该缩放；第三参数是 context flags，会调用 team coefficient `+0x149E4..+0x14A00` 等计算。故每次参数研究必须记录 index+flags+caller+phase/context，不能把 index 或 flags 当 UI 指令 ID。
@@ -91,6 +93,27 @@
   - evaluator flags 还会选择 TEAM 系数区：0x149FC/0x149F0/0x149E8/0x149E4/0x149EC/0x14A00/0x149F8，分别参与不同参数修正公式；系数语义未命名。
   - `0x1848334D0` 以 index 0x42 + flags 0x8000000 调 evaluator；该 flag 在 evaluator 末段可触发 related-player blend：按当前对象 +0x34ED slot index 取另一 MATCH_PLAYER，检查其 phase record bit0，并按相关球员 +0x11C8 权重混合同一 index 的结果。关联 slot 的足球语义未确认。
   - 上述三函数主体已从 Run #36 Artifact 提取，不得为同一问题重复扫描函数主体。
+
+### 历史研究基线（必须先复用，不能包装成新发现）
+
+- **Run #7 / Run #8（2026-11-28）** 已经完整研究方向分布与参数 evaluator，详细记录在 [Run #56 CandidateMovementMechanics，Sections 9–11](../reverse-engineering/FM27_27.1.1_Run_46115767659_CandidateMovementMechanics_20261128.md)：
+  - Run #7 Artifact ID 15255297010；Run #8 evaluator Artifact ID 15256007922。
+  - 0x1846E4740 已确认是处理 11 个槽位记录的方向分布中心/边界参数位掩码调节器；会修改 +0x2C4/+0x123B/+0x2180/+0x222C/+0x22B8/+0x2270/+0x1216/+0x22A0/+0x228C 等字段。控制字来源/对应 UI 指令仍未知。函数主体和 11 槽位机制已研究，不要重复反编译。
+  - 0x184704100 已完整解码为参数 evaluator，不是简单 getter：读取 MATCH_PLAYER+0x480+(signed char)ID，参数字节为 signed byte；ID 0–14 先乘 5；第三参数是组合 context flags，影响 TEAM 系数、阶段/时间和球员状态修正。accessor ID/flags 不是 PI/TI enum。
+  - evaluator 有 10 组归一化曲线；Run #12 Artifact ID 15256413119 已导出曲线常量。
+  - flags 0x08000000 可触发 related-player 递归计算/加权混合；通过 team +0x34ED 关联 slot 取另一 MATCH_PLAYER，检查其 phase record bit0，并按该球员 +0x11C8 权重混合。关联 slot 的足球语义仍未知。
+  - 0x48334D0 对 +0x21F8 的概率门控更新、0x47E44C0 的 Shot Zone 专用调用关系也已有报告；尤其 0x47E44C0 由 Advanced Shot Zone 主处理器 0x481A6A0 调用，不要把它误称为通用跑位装载器。
+- **Run #12 / Parameter Source Run #5** 已尝试追 MATCH_PLAYER+0x480..+0x4C4 向量和 TEAM 系数写入源：
+  - Run #12 Artifact ID 15256413119；Run #5 Artifact ID 15257309602。
+  - Run #5 扫描 19,082 个候选函数、47,355 条字段访问、13,146 个访问函数；排除 248 条 RSP 栈误报和 1,293 条 UnwindInfo 识别的 RBP 栈帧误报。
+  - 9 个写入候选反编译后，未证明任何一个是真正 MATCH_PLAYER 参数向量写入者；TEAM +0x149E4..+0x14A00 系数槽位读取存在、直接写入为 0。参数向量/TEAM 系数真实来源仍未找到。
+  - 不要重复 Run #5 的全量固定偏移扫描，也不要把 0x41668D0/0x17D6260/0x29D8F80/0x4089740/0x19FDAE0/0x1C83270/0x1CD9400/0x8224B0/0x1519F00 这些候选直接认作 MATCH_PLAYER 写入者。下一步应以 MATCH_PLAYER 对象身份/指针传递为锚点，沿 0xF8050 初始化、0x185090 参数刷新/复制、0x3C720 evaluator 调用链及其 caller/源对象追踪。
+- **Run #23 / Run #26** 已建立 action candidate 链（详见 progress log 和对应报告）：
+  - player_action_context 候选区 +0x540、count +0x548、stride 0xD0；record action code +0xB4、score +0x9C。
+  - 0x184C331D0 初始化候选区；0x18474D290 评分/选择候选；0x180007760 dispatcher 将选中 record 复制到 active action record +0x470。
+  - 0x184731980 是空间候选协调器，调用 0x18473A8E0 与 0x1847A3040 等 producer。
+  - 已知链不等于战术输入链：角色/职责/PI/TI 如何进入 producer/scorer 的输入仍未解决。不要重复 candidate context 初始化、scorer/producer 已完成的扫描；下一步只连接战术输入到这些消费者。
+- **Run #36 新报告是交叉核对与映射整理，不是首次发现**：它补充 0x18003C720 的 index→字段写回、Run #36 反编译中局部下游字段消费者，并把 Run #7/#8/#12 的结论集中起来。报告 FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md 已注明历史来源。
 
 ### 已知关键函数/字段（不能无故重复扫描）
 
@@ -101,10 +124,10 @@
   - OOP duty 写入 `+0x22E4`。
 - `0x180104760`：IP role/duty compact ID converter。
 - `0x1801043B0`：OOP role/duty compact ID converter。
-- `0x184704100`：参数 evaluator/accessor；读取 MATCH_PLAYER `+0x480+index` 向量，具体 index 语义尚未完全确定。
+- `0x184704100`：已完整解码的参数 evaluator；读取 signed-byte MATCH_PLAYER `+0x480+index`，使用 index+context flags+team coefficients+phase/context 计算，不能把 ID/flags 当 PI/TI。
 - `0x18003C720`：MATCH_PLAYER parameter vector refresh，涉及多个参数索引和字段刷新。
-- `0x1848334D0`：复杂概率/上下文参数 writer，需继续解析输入来源和语义。
-- `0x1846E4740`：team-slot parameter modifier，需继续解析上下文和真实含义。
+- `0x1848334D0`：已知读取 index `0x42` + flags `0x08000000`，写 `+0x2284` 并进入概率/参数计算；related-player blend 机制已知，index 语义和上游向量来源仍未知。
+- `0x1846E4740`：Run #7 已确认的 11-slot direction-distribution parameter bitmask modifier；控制字生产者/UI 映射未知，函数主体不再重扫。
 - `0x18484D320`、`0x184969440`：team-slot role/duty assignment loops。
 - `0x18003AD90`：phase/state refresh，混合关联球员参数并刷新多个字段。
 
@@ -121,16 +144,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 
 ## 5. 当前执行优先级
 
-**下一步首选：追出 Run #36 slot-scoped 32-bit control word（`0x1846E4740`）的构造者/调用者，并与托管层 PI/TI 桥接字段对照；不要重扫该函数主体，也不要再做大而全扫描。**
+**下一步首选：解决 MATCH_PLAYER 参数向量与 TEAM 系数的真实输入来源，并把战术 UI/managed snapshot/PI-TI phase record 接到 native consumer。不要继续把 `0x1846E4740` 当作尚未研究的函数。**
 
 执行顺序：
 1. 读取 docs/project/PROJECT_STATUS.md、PROJECT_ROADMAP.md、ASSET_REGISTER.md 和本文件。
-2. 复用新报告中的 Run #36 parameter index→field map、slot modifier bit map，以及 Run #32–34 角色职责写入证据；只补 `0x1846E4740` 上游构造者/调用者和托管层映射。
-3. 以 fm-ta `catalog.json` 的 PI/TI option ID、phase、native_bit 及已有托管层桥接提取脚本为对照，定位 slot word/phase record 的写入者；不能把 slot word bit 直接等同 catalog native_bit。
+2. 复用 Run #7/#8/#12/Run #5/Run #32–36 产物；不重复方向参数函数、evaluator、曲线表、slot modifier 或固定偏移全量扫描。以 MATCH_PLAYER 指针身份为锚点，追 `0xF8050` 初始化、`0x185090` 刷新/复制、`0x3C720` evaluator 的同一对象和上游源对象。
+3. 对照 fm-ta `catalog.json`、角色/职责快照权限/编码和 IL2CPP tactic bridge 方法，定位具体 UI/managed option 如何进入 MATCH_PLAYER 参数向量、PI phase record、team context 或 action context；不能把 accessor ID、context flags、slot word bit 直接等同 catalog native_bit。
 4. 沿已定位字段查找消费者和条件分支；确认上下文、阶段、球员/球队系数等影响因素。复用 Run #36 已有反编译中对 `+0x2180/+0x228C/+0x123B` 的局部消费者证据；注意 Run #36 的 field-offset-xrefs.tsv 未对这些偏移做全量字段扫描，不能称为完整 xref 清单。
-5. 只在已有证据不足时，设计最小增量 Ghidra/动态 trace；禁止重扫 `0x18003C720`、`0x1848334D0`、`0x1846E4740` 函数主体。
+5. 只在已有证据不足时，设计最小增量 Ghidra/动态 trace；禁止重扫 `0x18003C720`、`0x1848334D0`、`0x1846E4740`、`0x184704100` 函数主体或重复 Run #5 参数字节全量扫描。
 6. 选一条最短、可证伪的 PI/TI → 引擎计算 → 行为链做单变量验证。
-7. 对 index 0x42 这条 related-player blend，后续必须固定关联 slot/phase 和 +0x11C8 权重，才能设计可解释的对照实验。\n8. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
+7. 对 index 0x42 这条 related-player blend，后续必须固定关联 slot/phase 和 +0x11C8 权重，才能设计可解释的对照实验。
+8. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
 
 不要把 XG 模型、通用 action chain 或数据导出本身当成当前主线；它们只在帮助解释战术输入影响行为和结果时使用。
 
@@ -156,6 +180,8 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 
 ## 8. 项目文档入口（每次会话都要检查）
 
+- 历史研发日志（按目标/Run 搜索，不要从头重做）：docs/reverse-engineering/PROJECT_PROGRESS_LOG.md
+- Run #56 历史研究主报告：docs/reverse-engineering/FM27_27.1.1_Run_46115767659_CandidateMovementMechanics_20261128.md
 - 项目文档总入口：docs/project/README.md
 - 当前状态：docs/project/PROJECT_STATUS.md
 - 路线图：docs/project/PROJECT_ROADMAP.md
