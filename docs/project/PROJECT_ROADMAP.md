@@ -195,3 +195,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - `0x1847C58C0` 是大型 match-context processor，但 direct-call scan 没找到其 caller；下一步不是重复 direct scan，而是搜 indirect CALL/JMP、函数指针表、vtable/callback 注册及静态引用。
 - Run 46270344994 正在追 `0x1847C58C0)、`0x1848B2CD0)、`0x1848B68D0) 的 callers/反编译。
 - 并行任务：按 caller 精确追踪 B2CD0/B68D0 输出对象；定位 MATCH_PLAYER `+0x140/+0x144) 写入并跟踪到 physics/Transform；映射 phase masks 到 managed PI/TI serialization。
+
+
+## 2026-11-29：match-state dispatcher 与 target-cache 写入链
+
+- Run 46270344994 找到 `0x1847C5350 → 0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。C5350 按 match mode/state/clock dispatch，是更上游 scheduler candidate；其 caller 仍待定位。
+- `0x1848B2CD0` 通过 `0x1848B68D0` 生成候选位置并写 MATCH_PLAYER `+0x1AA0..+0x1AAF` target cache；`+0x23E1` 标记缓存有效路径。不得把它当 live XY。
+- `0x1848B68D0` 读取 current XY `+0x140/+0x144`，但写入 caller-owned candidate output；live XY commit 仍未闭合。
+- 当前最高优先级：Run 46273433077 扫描 C5350 caller 和 current XY offset xrefs，按明确 WRITE operand 反编译候选函数；然后沿其 callers/callees确认 MATCH_PLAYER 对象身份及物理提交。
+- 继续把具体 managed PI/TI serialization 连接到 phase gates；完成输入→行为→可观测结果链后才开展单变量动态实验。当前无 FMF 修改、无胜率结论。
