@@ -457,3 +457,18 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - E3：phase snapshot dispatcher 已连接到更大的 per-player behavior/action coordinator；该 coordinator 的 match-tick 上游 caller 仍未知，physics/Transform commit 仍未闭合。
 - 已将 `0x184856010` 加入 direct-call scanner target/seed，workflow commit `1f0a7fb158cb3b94b6accf76f240256d647efb2f`；等待下一轮 Actions run/Artifact。
 - 下一步：定位 `0x184856010` 的 direct callers，反编译 immediate caller 并追到 match tick/scheduler；之后继续追 action/output structures 的实际 consumer。不得将它的缺失 caller 结果从旧扫描误读为无 caller。
+
+### 2026-11-29 增量：phase coordinator 的返回状态触发再 dispatch
+
+- Run 46267855520 success；Artifact 15313125835，SHA-256 `156b7acf34a277bedc2598b09dea2790d4db4371ccb075b350c7a57ccfc48a35`。
+- Direct CALL：
+  - `0x184856010 → 0x180148310`：`0x184859223`、`0x18485A137`。
+  - `0x184856010 → 0x184865900`：`0x18485628F`、`0x184856BE0)、`0x184859AC5`。
+  - `0x180148310 → 0x184865900`：`0x18014845C`。
+  - `0x184865900 → 0x18487FE80`：`0x184866ACA`、`0x18486CEC4`。
+  - `0x184865900 → 0x18485B2B0`：`0x184868BB0`、`0x1848703CF`。
+- `0x184856010` 的两个分支先调用 `0x184865900`；当返回值为 2 时，写入 related/active player pointer `param_8[0x13])、`param_8[0x18]=0xFFFFFFFF)、`MATCH_PLAYER+0x232C=current match clock`，随后调用 `0x180148310`。返回码 2 语义未确认，不可标记为“移动成功”。
+- `0x180148310` 是状态解码/再 dispatch：调用 `0x1848EA3A0` 取状态，再按 flags 选择 `0x184865900` 或 `0x18485CA40`；后者调用 `0x184862CB0`。
+- 当前 E3 状态机主链：`0x184856010 → 0x184865900 → 0x18487FE80 → 0x1848EFBC0 → 0x1800A8F70 + 0x1848B2CD0`。若 `0x184865900` 返回 2，则 `0x184856010 → 0x180148310 → 0x184865900/0x18485CA40`。
+- 当前 Run 46267855520 的 target list 未包含 `0x184856010` 本身，因此它的 direct callers 尚未扫描。下一轮必须加入 `0x184856010` 为 target 和 caller seed，找出更上层 tick/update driver，并继续追 `param_8[0x13])、`param_8[0x18])、`+0x232C) 和 0xD0 output buffer。
+- 最终目标不变：证明战术/角色/PI/TI 对 movement/action consumer 的因果影响，找到 MATCH_PLAYER `+0x140/+0x144` live XY 写回、physics integration 或 Unity Transform commit；不把 candidate gate/状态码当作物理移动证据。
