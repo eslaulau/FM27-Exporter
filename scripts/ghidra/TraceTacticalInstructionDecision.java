@@ -72,7 +72,7 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
         seeds.put(0x4862cb0L, "TRACKING_AND_FORWARD_RUN_PIPELINE");
         seeds.put(0x4863c40L, "MOVEMENT_DECISION_STAGE");
         seeds.put(0x4911c10L, "MOVEMENT_POSITION_UPDATE_STAGE");
-        seeds.put(0x2afb290L, "LIVE_PLAYER_POSITION_STATE_COMMIT_CANDIDATE");
+        seeds.put(0x2afb290L, "LIVE_MOVEMENT_CONTEXT_AND_POSITION_CACHE_BUILDER");
         seeds.put(0x47fa990L, "PHASE_AWARE_PRESSING_SPATIAL_EVALUATOR");
         seeds.put(0x4856010L, "ROLE_PI_CANDIDATE_ORCHESTRATOR");
         seeds.put(0x485ca40L, "TRACKING_CENTRE_FORWARD_PIPELINE_CALLER");
@@ -85,6 +85,22 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
         seeds.put(0x4bf9ba0L, "OOP_SCORING_PROVIDER_INITIALIZER");
         seeds.put(0x11fa50L, "OOP_ATTRIBUTE_SCORING_CONFIG_READER");
         seeds.put(0x11e260L, "PITCH_PROXIMITY_SCORING_CONFIG_READER");
+        // Movement decision helpers reached from 0x4911C10 and its caller.
+        seeds.put(0x4915090L, "MOVEMENT_CANDIDATE_SELECTOR");
+        seeds.put(0x48921a0L, "MOVEMENT_SPATIAL_DECISION_HELPER");
+        seeds.put(0x48050d0L, "MOVEMENT_CONTEXT_AND_TARGET_READER");
+        seeds.put(0x4782b90L, "MOVEMENT_STATE_REFRESH_HELPER");
+        seeds.put(0x48a6e20L, "MOVEMENT_TARGET_GENERATOR");
+        seeds.put(0x498c940L, "MOVEMENT_GEOMETRY_FILTER");
+        seeds.put(0x498d300L, "MOVEMENT_GEOMETRY_SELECTOR");
+        seeds.put(0x4943510L, "MOVEMENT_PHASE_CONDITION_HELPER");
+        seeds.put(0x49534d0L, "MOVEMENT_SPACE_CONSTRAINT_HELPER");
+        seeds.put(0x4709800L, "PLAYER_POSITION_HISTORY_READER");
+        // Position-cache / spatial frame helpers reached by the candidate context builder.
+        seeds.put(0x4805260L, "PLAYER_MOVEMENT_CONTEXT_INITIALIZER");
+        seeds.put(0x489dc80L, "PLAYER_SPATIAL_CONTEXT_HELPER");
+        seeds.put(0x491fd30L, "PLAYER_DIRECTION_CONTEXT_HELPER");
+        seeds.put(0x4c27980L, "MATCH_MOVEMENT_EVENT_WRITER");
     }
 
     private final Map<Long,Function> functions = new LinkedHashMap<>();
@@ -349,7 +365,7 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
             0x4c2fd10L,0x4862cb0L,0x4863c40L,0x4911c10L,0x2afb290L,
             0x47fa990L,0x4865900L,0x496f840L,0x4873400L,0x4874ac0L,0x492d060L,
             0x42d64e0L,0x42d64f0L,0x42d6500L,0x42d6510L,
-            0x42d6520L,0x4993230L,0x42d6530L,0x42d6540L,0x42d6550L,
+            0x4915090L,0x48921a0L,0x48050d0L,0x4782b90L,0x48a6e20L,\n            0x498c940L,0x498d300L,0x4943510L,0x49534d0L,0x4709800L,\n            0x4805260L,0x489dc80L,0x491fd30L,0x4c27980L,\n            0x42d6520L,0x4993230L,0x42d6530L,0x42d6540L,0x42d6550L,
             0x42d6560L,0x42d6570L,0x42d6580L,0x42d6590L};
         for(long targetRva:callerTargets) {
             Address target=currentProgram.getImageBase().add(targetRva);
