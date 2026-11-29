@@ -80,6 +80,19 @@ jobs:
             --target 0x1848B2CD0 \
             --target 0x1847C58C0 \
             --target 0x1847C5350 \
+            --target 0x183B2B020 \
+            --target 0x1832240A0 \
+            --target 0x184C28970 \
+            --target 0x180E0A3B0 \
+            --target 0x180E0B300 \
+            --target 0x1828CBE50 \
+            --target 0x1828C1020 \
+            --target 0x180C5CFF0 \
+            --target 0x1842D1EE0 \
+            --target 0x1847CC0C0 \
+            --target 0x1847CD7D0 \
+            --target 0x184BF1290 \
+            --target 0x184559D70 \
             --target 0x18483B820 \
             --target 0x18483CDD0 \
             --target 0x184709800 \
@@ -99,6 +112,19 @@ jobs:
             --seed-target 0x1848B2CD0 \
             --seed-target 0x1847C58C0 \
             --seed-target 0x1847C5350 \
+            --seed-target 0x183B2B020 \
+            --seed-target 0x1832240A0 \
+            --seed-target 0x184C28970 \
+            --seed-target 0x180E0A3B0 \
+            --seed-target 0x180E0B300 \
+            --seed-target 0x1828CBE50 \
+            --seed-target 0x1828C1020 \
+            --seed-target 0x180C5CFF0 \
+            --seed-target 0x1842D1EE0 \
+            --seed-target 0x1847CC0C0 \
+            --seed-target 0x1847CD7D0 \
+            --seed-target 0x184BF1290 \
+            --seed-target 0x184559D70 \
             --seed-target 0x18483B820 \
             --seed-target 0x18483CDD0 \
             --seed-target 0x184709800 \
@@ -108,39 +134,6 @@ jobs:
             --max-caller-seeds 12
           cat analysis/movement-output-parent-trace/native-direct-callgraph.tsv
           cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt
-
-      - name: Scan live-position and target-cache field references
-        shell: bash
-        run: |
-          set -euo pipefail
-          python scripts/engine_analysis/scan_native_field_offset_refs.py \
-            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
-            --out analysis/movement-output-parent-trace/field-offset \
-            --offset 0x140 \
-            --offset 0x144 \
-            --offset 0x1AA0 \
-            --offset 0x1AA4 \
-            --offset 0x1AA8 \
-            --offset 0x1AAC \
-            --offset 0x1BB0
-          cat analysis/movement-output-parent-trace/field-offset/native-field-offset-summary.json
-          python - <<'PY'
-          import csv, pathlib
-          src = pathlib.Path("analysis/movement-output-parent-trace/field-offset/native-field-offset-xrefs.tsv")
-          out = pathlib.Path("analysis/movement-output-parent-trace/field-offset/field-writer-function-seeds.txt")
-          rows = list(csv.DictReader(src.open(encoding="utf-8"), delimiter="\t"))
-          # Prioritize explicit writes to current XY fields; retain read/write
-          # candidates separately from target-cache and movement-record fields.
-          selected = []
-          for row in rows:
-              if row["offset"] in {"0x140", "0x144"} and "WRITE" in row["access"]:
-                  va = int(row["function_rva"], 16) + 0x180000000
-                  if va not in selected:
-                      selected.append(va)
-          out.write_text("".join(f"0x{x:X}\n" for x in selected[:80]), encoding="utf-8")
-          print(f"live_xy_write_function_seeds={len(selected[:80])}")
-          print(out.read_text(encoding="utf-8"))
-          PY
 
       - name: Decompile parent callers and immediate dispatchers
         shell: bash
@@ -167,8 +160,11 @@ jobs:
               "$PWD/analysis/movement-output-parent-trace/native-function-decompilations.txt" \
               0x1848EFBC0 0x18487FE80 0x18485B2B0 0x184862CB0 0x184865900 0x184856010 0x180148310 \
               0x18003FEF0 0x1847D6F60 0x1847C5350 0x1847C58C0 0x1848B2CD0 0x1848B68D0 0x18483B820 0x18483CDD0 0x184709800 \
+              0x183B2B020 0x1832240A0 0x184C28970 0x180E0A3B0 0x180E0B300 \
+              0x1828CBE50 0x1828C1020 0x180C5CFF0 \
+              0x1842D1EE0 0x1847CC0C0 0x1847CD7D0 0x184BF1290 0x184559D70 \
               $(cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt | tr '\n' ' ') \
-              $(cat analysis/movement-output-parent-trace/field-offset/field-writer-function-seeds.txt | tr '\n' ' ') \
+              $(cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt | tr '\n' ' ') \
               > analysis/movement-output-parent-trace/ghidra-console.log 2>&1
           test -s analysis/movement-output-parent-trace/native-function-decompilations.txt
           cat analysis/movement-output-parent-trace/ghidra-console.log
