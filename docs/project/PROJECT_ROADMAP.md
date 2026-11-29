@@ -382,3 +382,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 2. 0x1800982C0 / 0x18012D9C0 根据 selector 过滤/修复 +0x40 option carrier；0x1828AB4C0 对允许的 option bits 调用 0x181C50090 评分，写入最高分 bit。
 3. 当前 active Run 46287888083：导出 lookup table values，追 0x181BCA6D0/0x181BCE1A0 callers，闭合 11-byte input producer。
 4. 下一步把 lookup output/selector 和 option bit 映射到可验证的 UI role/duty/PI/TI enum/string；不要从 signed compact values 猜名字。之后追 behavior consumers 并建立单变量动态实验。
+
+
+## 2026-11-30：paired IP/OOP selector inputs and scoring
+
+1. Run 46287888083 已提取 0x184F1A9FC 27-entry selector lookup；报告：[FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md](FM27_27.1.1_RoleSelectorLookupAndPairedInputProvenance_Run46287888083_20261130.md)。
+2. 0x180645370 的 0x30-stride source record 同时携带 IP bytes +0x10 和 OOP bytes +0x1B，分别交给 0x181BCA6D0 / 0x181BCE1A0。
+3. 0x1828B51C0 根据 flags 调用 0x1828AB4C0 / 0x1828AB8B0；当前需解析 0x181C50090 的打分参数/特征，确定 option scores 如何生成。
+4. 结构化数据路径 0x1802B1B00 → 0x1821493B0 → 11-byte buffer → IP selector converter 是 tactic/config import 候选；先追其 callers/outer container，不凭 tag 猜文件格式。
+5. 当前 active Run 46288363318：decompile scorer + parser helper and direct callgraph。之后映射 selector and option bits 到 UI enums/strings，再追 behavior consumers。
