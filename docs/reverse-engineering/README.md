@@ -349,3 +349,11 @@
 - 0x181C50090 通过 virtual +0x340 获取 profile，结合 0x181003950 和 player/context modifiers 评分；OOP 也使用 0x181003950 做候选比较。
 - 当前 active：[Run 46289445355](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 profile producer 与 15-byte field source。
 - selector +0x00 与 role/duty carrier +0x40 不可混淆。
+
+
+## 2026-11-30：PI/TI option mapping workstream
+
+- Prior evidence locates the collection applier at 0x182B57BA0 and per-player helpers 0x1828BED60 / 0x1828BDF20 / 0x1828BEA20 / 0x1828BD9C0.
+- Active Run 46289739916 extracts static option tables at 0x185055108 and 0x1850554F8 and decompiles application helpers.
+- Parallel active Run 46289445355 traces role suitability profile fields.
+- Do not guess UI labels until instruction/option IDs are mapped to verified strings/enums.
