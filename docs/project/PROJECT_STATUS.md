@@ -173,3 +173,12 @@
 - 证据报告：`FM27_27.1.1_BehaviorCoordinatorParents_Run46268142526_20261129.md`。
 - Run 46268559972 正在追 `0x18483A490` 的直接调用者，以定位更上层 simulation tick/update driver。
 - 未证明 record 已提交至 physics/Transform；PI/TI 的 UI 语义映射及动态胜率实验仍未完成。
+
+### Run 46268142526：0x184856010 的四个直接上游已定位
+
+- Run 46268142526 success；Artifact 15313161424，SHA-256 `b093bcfa3cbb02151b3671ae47fa6b150bc1ef244aa66f0f13bec3c1be024240`。
+- `0x184856010` 的 direct callers：`0x180096E00` @ `0x180096E80`；`0x1842D7AC0` @ `0x1842D7B5B`；`0x18483A490` @ `0x18483A81B`；`0x184850710` @ `0x184851333`。
+- `0x18483A490` 遍历 `match+0x14648+index*8` player list，按 slot index 将每个球员 `+0x1BB0) 的 0xD0 record 复制到 batch output，再调用 `0x18483B820`、`0x18483CDD0)、`0x184856010`；依据输出 `+0xB4) 状态分支。E3：player-list batch coordinator。
+- `0x184850710` 遍历 `param_2+0x1B0+index*8` player list，读取/复制每个 player `+0x1BB0) record，再调用 `0x184856010`；E3：另一条 player-list update path。
+- `0x180096E00`、`0x1842D7AC0` 都先调用 `0x18483B820` 和 `0x18483CDD0)（输入包含 player+0x1BB0），再调用 `0x184856010`；之后根据 `+0xB4) 状态码处理 0xD0 records / event state。
+- 当前主链已向上到 player-list batch drivers；下一个最高优先级是 `0x18483B820`、`0x18483CDD0`、`0x184709800`，它们是 +0x1BB0 record 的近端消费者/处理器。Run 46268541425 已在扫描 batch-driver callers。
