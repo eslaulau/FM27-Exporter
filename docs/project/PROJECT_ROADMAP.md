@@ -40,6 +40,6 @@
 
 1. 已完成：下载 Run #36 Artifact 并建立参数向量 index→字段、slot modifier bit→字段映射报告；复用 Run #32–34 结果，不重复全量扫描。
 2. 当前执行：定位 `0x1846E4740` 的调用者及其 slot-word 数组构造者，再对照 fm-ta catalog 与 IL2CPP bridge 方法；解决具体 UI PI/TI 选项如何进入该控制字/phase record。
-3. 已在 Run #36 反编译中定位 `+0x2180`→`0x1847AD440` 候选门槛、`+0x228C`→`0x1847AD440/0x184731980/0x1847A5840/0x184780880` 空间/上下文门槛、`+0x123B`→多个位置/时间及动态参数条件。`0x184704100` 已确认 signed-byte vector + context-flag evaluator 机制及 team coefficient 读取。下一步只补 index/字段语义和更上游输入，不将局部反编译引用误称为全量 xref。
+3. 已在 Run #36 反编译中定位 `+0x2180`→`0x1847AD440` 候选门槛、`+0x228C`→多个空间/上下文门槛、`+0x123B`→位置/时间及动态参数条件。`0x184704100` 已确认 signed-byte vector + context-flag evaluator 和 team coefficient 读取；index 0x42 + flags 0x8000000 还会在条件满足时按 related-player +0x11C8 权重混合。下一步要恢复 related slot 语义及 evaluator 上游输入，不将局部反编译引用误称为全量 xref。
 4. 选择一条最短的 PI/TI → 行为分支链，做最小控制变量验证。
 5. 修正 fixture、存档回档分支和实际 tactic version 的可追溯性，再开展胜率比较。
