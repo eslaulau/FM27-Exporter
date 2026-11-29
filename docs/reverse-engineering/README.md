@@ -305,3 +305,12 @@
 - 0x184848060/0x1848484F0 负责 per-slot 更新；0x18484D320/0x184969440 分别消费 IP/OOP 表；0x180069A30 编排刷新；0x1800773F0/0x18007DBA0 做 bitfield normalization。
 - 当前 active：[Run 46287380710](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287380710)，追 mutator manager callers 与 pair-list param_3 来源。
 - 当前阶段已经进入 tactical table mutation，不再重复空间记录的基础扫描；尚未完成 UI enum/PI/TI 字符串映射和动态结果验证。
+
+
+## 2026-11-30：Compact role selector and per-slot option scoring
+
+- 新报告：[FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md](FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md)。
+- 0x181BCA6D0 / 0x181BCE1A0 把 11 个 signed bytes（-15..+11）经 0x184F1A9FC lookup 转成 slot selector dwords。
+- 0x1800982C0 / 0x18012D9C0 对每个 slot 的 selector 过滤 +0x40 option carrier；0x1828AB4C0 调 0x181C50090 评分候选 bits，写入最高分 option。
+- 当前 active：[Run 46287888083](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287888083)，导出 lookup 表并追输入数组 producer。
+- UI role/duty/PI/TI 映射与动态验证尚未完成。
