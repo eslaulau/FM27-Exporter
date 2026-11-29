@@ -197,3 +197,20 @@
 - `0x180096270` 遍历 player list `+0x138)，使用 current XY 与边界阈值，调用 `0x180096E00)。
 - 当前多条 E3 静态 player-update 分支均汇入 `0x184856010)，且多处处理 `+0x1BB0) movement records；不能未经动态证据合并为单一 tick path。
 - Run 46268837005 正在定向反编译 `0x18483B820)、`0x18483CDD0)、`0x184709800)；下一步检查它们对 `+0x1BB0) 的消费与写回。
+
+
+### Run 46268837005：movement-record 近端消费者与 phase spatial gate
+
+- Run success；Artifact 15312848841，ZIP SHA-256 `546ffeb17730d84b4b0961382c61903da3783c2445567c59d392b3b6dfa99232`。
+- `0x18483B820` 读取 player-like `+0x1C64`、`+0x1BB8)、current XY，并维护 related-object list；未证明它写 current XY。
+- `0x18483CDD0` 选择 related player 的 IP/OOP snapshot（`+0x1278/+0x1350)），读取 `0x1C/0x10/0x7C/0x60/0x248/0x124/0x6490/0x11248` 等 masks；结合 current XY、related player `+0x1BB0/+0x1BB4)、`0x1848B68D0` candidate position 与 `0x1848B2CD0` target helper，更新 related context `+0x670) 和 player flags `+0x23E0/+0x23E1)。
+- E3：phase-specific tactical state bits 进入 player spatial relationship/assignment gate；具体每个 bit 的 UI 名称、`+0x670) 的业务名、最终 live XY/physics/Transform commit 未确认。
+- `0x184709800` 有大量 direct callers，是共享 sample/position processing helper；必须逐调用点区分对象身份，不能把所有调用都归为一个移动系统。
+- 新报告：`FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md`。
+- 本轮没有动态比赛实验、没有修改或生成 FMF，没有胜率结论。
+
+### 当前执行：Run 46269159762
+
+- Workflow commit `b8000bb7566f28f054dd919ac88f5891481e29c2`；Run 46269159762 正在执行。
+- 新增对 `0x18003FEF0) 的 parent caller scan，并定向反编译 `0x18483B820)、`0x18483CDD0)、`0x184709800) 及外层 update callers。
+- 下一步核验 Artifact，追 `+0x670/+0x23E0/+0x23E1) consumers 和 `0x1848B68D0/0x1848B2CD0) 输出；继续以 MATCH_PLAYER `+0x140/+0x144) 的真实写入为 live position 证据锚点。
