@@ -288,3 +288,11 @@
 - 0x18006BB00 / 0x18006FFF0 are the bulk IP/OOP writers; 0x184C26A00 refreshes both; 0x180072B20 performs per-player refresh.
 - Active expanded tactical trace: [Run 46284925285](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284925285) / [Run 46284918853](https://github.com/eslaulau/FM27-Exporter/actions/runs/46284918853).
 - Specific role/duty/PI/TI field meanings remain open pending the source/converter trace.
+
+
+## 2026-11-29：Team slot role/duty bitfield bridge
+
+- 报告：[FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md](FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md)。
+- IP table qword lane +0x1978 → MATCH_PLAYER +0x1300; OOP +0x1C98 → +0x13D8. These same phase-specific fields are role/duty bitfield carriers processed by the already-known 0x180103A10 converter writer.
+- Current active source-writer trace: [Run 46285846965](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285846965).
+- Separate 0x182B57BA0 instruction collection path now identified for PI/TI tracing; option-pair semantics remain unresolved.
