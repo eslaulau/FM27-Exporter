@@ -116,3 +116,10 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 ## 新增关键节点：`0x184865900` 上游协调函数候选
 
 Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x18485B2B0`、`0x1848E7EF0`，是当前多个 movement-output 相关分支的共同上游入口（E2，尚未确认其语义）。下一步优先反编译该函数，跟踪其参数/返回值如何选择角色/空间 gate 和 movement output path；同时检查 `0x184856010`、`0x18485CA40`、`0x18487BFE0`、`0x18487F990`、`0x1849812D0` 等 parent callers。
+
+## 新的上游节点：0x184865900
+
+- Run 46266902145 已确认 `0x184865900` 直接调用 `0x18487FE80`（两个 callsites），并调用 `0x18485B2B0`（两个 callsites）。
+- 复用既有反编译，`0x184865900` 同时读取 current XY `+0x140/+0x144)、更新 target cache `+0x1AA0..+0x1AAC)，并执行 phase/role/spatial orchestration。
+- 新主链：`0x184865900 → 0x18487FE80 → 0x1848EFBC0 → 0x1800A8F70 / 0x1848B2CD0`。仍未闭合 live XY writeback / physics / Transform。
+- 已将 `0x184865900` 加入 parent caller scan，workflow commit `dfc25d88186d562f86daaa21f8cd6e59f935a8bb`。下一步定向反编译它的 callers，沿其输出与调度链追踪。
