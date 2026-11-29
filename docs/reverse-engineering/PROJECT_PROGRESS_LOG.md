@@ -2152,7 +2152,7 @@ No broad native string sweep or 59 MB history-ring displacement scan should be r
 - Scanner update commit: 9712e40ccee103850fa482d9bc48b330960ba356.
 - Added Ghidra decompilation priority for these fields and the sample/action consumers: fe24e5311210125afa967176f15f5da9988b18da.
 - Added extra exact seeds to TraceSpatialHistoryDataflow.java: 0x4911C10 (action output builder), 0x4865900, 0x4874AC0, 0x48CF7A0, 0x47DC370, 0x47E44C0, 0x4936080, 0x472F270, 0x4917C20 and 0x47BEB40. Commit 415652f49df40f4f83e3fef7051477ad7b5d103b.
-- New workflow [Player Sample Source Field Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147977708), currently queued; workflow commit 9f0e1a5ab6dfccc26a65d2f0c05dfdde0e445803.
+- New workflow [Player Sample Source Field Run #1](https://github.com/eslaulau/FM27-Exporter/actions/runs/46147977708), currently in progress; workflow commit 9f0e1a5ab6dfccc26a65d2f0c05dfdde0e445803.
 
 ### Important current running jobs
 Because shared Ghidra/field scripts trigger multiple path-filtered workflows, these runs are in parallel. Check their exact run IDs before replacing or starting duplicates:
@@ -4350,6 +4350,6 @@ undefined
 
 ### 2026-11-29：active follow-up — phase direction vector source
 
-- Workflow .github/workflows/fm27-phase-direction-vector-source.yml，commit 5789053a8530b3d78457407e1fdce999df781c7a；Run 46278083279 queued。
+- Workflow .github/workflows/fm27-phase-direction-vector-source.yml，commit 5789053a8530b3d78457407e1fdce999df781c7a；Run 46278083279 in progress。
 - 定向扫描字段 +0x200/+0x280/+0x1A0、+0x1278/+0x1350/+0x718；筛选 +0x200/+0x280 writer，phase context refs 优先，最多 32 个 writer seeds；并纳入 0x184709800/0x1847B9BE0 有限 direct callers。
 - 目标：查清 phase bit0 选中的辅助向量与 alternate vector 的写入/初始化来源。待 Artifact 后判断，不提前声称结果。
