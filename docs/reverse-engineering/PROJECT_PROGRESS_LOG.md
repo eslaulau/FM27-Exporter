@@ -3773,3 +3773,12 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Run `46230174967` failed at script compilation, not analysis: six Java `println("\\n...")` output strings were split into literal newlines by the earlier broad replacement. Artifact `15298040178` contains only the Ghidra console log.
 - Fixed the output-string escapes specifically, retaining the corrected caller-target array. Commit: `38a5732c036084af333e653feeadb7075f672f46`.
 - Run [46230482840](https://github.com/eslaulau/FM27-Exporter/actions/runs/46230482840) passed Ghidra download and is executing the decompilation step. Await artifact verification before claiming new findings.
+
+
+### Successful attacking movement helper trace — 2026-11-29
+
+- Run [46230482840](https://github.com/eslaulau/FM27-Exporter/actions/runs/46230482840) succeeded; artifact `15297806813`, SHA-256 `11f02adf2f8e681be1ada72bbcdb00a12915b7ad77a87fcb527c6205730e32e7`.
+- Scope: 59 seed functions, 313 unique direct calls, 112 direct callees, 22 prioritized incoming callers.
+- Confirmed: movement update stage `0x4911C10` is a multi-stage candidate-evaluation path; `0x49534D0` and `0x4943510` select IP/OOP tactical snapshots via team phase state `+0x718` and gate movement by phase, pitch-relative geometry, tactical anchors, player state and role/candidate class. These are spatial feasibility/phase gates; exact UI instruction mapping and direct scoring impact remain unproven.
+- `0x48A6E20` reads movement history and returns a distance-like scalar; it is not the final coordinate writer. `0x2AFB290` remains context/history/event-cache construction. Final live coordinate/state commit remains open.
+- Next: trace the actual candidate commit after `0x4911C10`, map role/duty and PI snapshot fields, then connect forward runs to pass/cross/shot selection and the existing xG/official-goal pipeline. No unrelated scans or speculative tactic recommendations.
