@@ -681,3 +681,16 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 已新增定向 workflow .github/workflows/fm27-phase-sample-producer-trace.yml 和 Ghidra helper scripts/ghidra/CreateAndDecompileNativeSeeds.java：只追 0x184709800/0x1847B9BE0 及有限 direct callers，并在 Ghidra 未识别函数时尝试 disassemble/createFunction。Workflow 已提交，Actions run 待核验。
 - 当前下一步唯一最高优先级：核验 phase-sample-producer workflow；反编译 0x184709800 与强制创建的 0x1847B9BE0，追清 phase bit0 选择的向量如何产生 player/track sample。不要重复 D3650、CD7D0、CE1B0 主体反编译。
 - 仍未证明 MATCH_PLAYER +0x140..+0x14C 到 Unity Transform/physics/render 的最终提交；phase bit0 UI PI/TI 名称未知；未进行动态单变量实验或 E5 胜率验证；未生成/修改 FMF，无胜率结论。
+
+
+## 2026-11-29 最新突破：phase-gated sample synthesis 已接入 MATCH_PLAYER 扩展样本（Run 46277321661）
+
+- Run 46277321661 success；Artifact 15317081127；ZIP SHA-256 ccda6a399d4b6ed75bcc1d1ff0d2e59de126b0fc36981597b701121099bba060；[Workflow](https://github.com/eslaulau/FM27-Exporter/actions/runs/46277321661)。已下载并核验 digest。
+- 新报告：docs/reverse-engineering/FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md。
+- Ghidra forced-create helper 成功在 0x1847B9BE0 建立函数体（196 bytes）。函数签名为 float*、float* 输入，返回 16-bit lookup value；按两点 XY 差值乘轴向尺度，必要时 power-of-two normalize，再从 0x1858B6748 的二维表读取 16-bit direction code。周围逻辑以 0x168=360 环绕，证据支持 360-step heading/direction lookup；它不是运动积分器，也不是 PI/TI accessor。
+- 0x184709800 已完整反编译并定性为 phase-aware time-indexed sample synthesizer/updater。在 CD7D0 调用上下文中首参为 MATCH_PLAYER+0x80；使用 sample state +0x180/+0x184/+0x188/+0x18C，extended buffer pointer +0xF0（即 MATCH_PLAYER base +0x170），更新当前样本字段 +0xA0..+0xBC（即 base +0x120..+0x13C），并在扩展缓冲区写 0x20-byte sample record：四个 32-bit 分量 +0x00..+0x0C、float +0x10、16-bit +0x14/+0x16、byte +0x18、packed metadata +0x19..+0x1F。
+- 在关联对象 mode +0x2CE==4 的分支中，按 team +0x718 选择 IP snapshot +0x1278 或 OOP snapshot +0x1350，读取 bit0；bit0 与 related-context condition 决定传给 0x1847B9BE0 的方向参考向量（player auxiliary vector subobject +0x200 或 alternate preselected local vector）。返回 direction code 写入 sample record +0x16。E3：phase bit0 已连接到方向参考向量选择、方向量化及扩展样本记录的实际写入。
+- 新闭环：IP/OOP phase snapshot bit0 → 0x184709800 vector select → 0x1847B9BE0 2D direction lookup → sample record direction metadata +0x16 → MATCH_PLAYER extended sample buffer +0x170 → 0x1847CD7D0 → MATCH_PLAYER current coordinate +0x140..+0x14C。
+- 不得把 0x1847B9BE0 叫作“移动执行器”；它是二维方向查表/量化 helper。也不能把 phase bit0 命名成 pressing/run wide/hold position 等 UI 指令，UI serialization mapping 未完成。扩展样本 +0x170 writer 已证实；四槽 ring +0x180 的所有写入来源未全部确认。CE1B0 仍是不同 sample-track object updater。
+- **当前最高优先级：** 追踪 player auxiliary vector（0x184709800 首参 subobject +0x200）及 alternate preselected vector 的真实写入/初始化来源；并用现有 IL2CPP dump + fm-ta catalog 将 phase bit0 映射到具体 managed PI/TI option。然后闭合 sample→runtime movement/physics/Transform consumer，最后做单变量动态实验。不要重扫 709800/B9BE0/D3650/CD7D0/CE1B0 主体。
+- 仍无 Unity Transform/physics/render final commit 证据；未做 live toggle、独立比赛样本或胜率验证；未生成/修改 FMF，无胜率结论。
