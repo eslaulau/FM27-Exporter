@@ -2939,3 +2939,43 @@ Run [46209300006](https://github.com/eslaulau/FM27-Exporter/actions/runs/4620930
 4. 将可证实的输入映射为具体 TI/PI/IP role/duty，并继续以短周期 A/B 结果筛选。
 
 **证据等级：** AttackDuty/SupportDuty 两种原生分支已确认；哪种更好尚待 A/B；射门质量和最终进球判定仍未破解。
+
+
+## 2026-11-29 — 交互累计字段生命周期：0x4AB70 清零/按 tick 分桶归一化，0x4F0F0 清理活跃交互态
+
+Run `46211274983` / Artifact `15290315303` 的字段 xref 与 Ghidra decomp 确认：
+
+### 1. `0x4AB70` 的真实 reset/normalization 行为
+
+`0x4AB70`（RVA，函数范围 `0x4AB70–0x4D1E8`）在其 per-interaction processing 中从 `match/player context` 取得一侧 team object，并读取 `team+0x72E` 的有效 player-slot count。它按 team player pointer array `team+0x138 + index*8`，每次 8 名、尾部按余数遍历，将所有有效球员的 root `+0x21C4` 写 0；随后将该 team 的 `+0x70C` 写 0。这个 reset 路径在函数内部是明确的，而不只是字段 scan 命中。
+
+`0x4AB70` 后续会根据对侧/最近球员位置、当前球员 XY、方向 LUT `0x1858B6748`、side anchor `match+0x153F8+0x1A0+side*0x60`、时间 tick、阶段与玩家状态，对 `player+0x21C4` 和 `team+0x70C` 累加配置权重；也会对 opponent `team+0x708` 的值做读取、clamp/增量，并写 interaction event queue type `0x53` 等记录。
+
+当 `FUN_184703F10(player,...)` 返回 false 时，函数记录 `player+0x2314 = match tick`，复制当前 position `+0x140/+0x144` 至 `+0x1AB0`，清 `+0x21A4`，再把 `player+0x21C4` 除以依赖上次 tick `player+0x2318` 的 divisor：
+- 上次 tick 距当前少于/等于 4 ticks：divisor `10`；
+- 上次 tick 距当前约 4–12 ticks：divisor `2`；
+- 上次 tick 更早（超过约 12 ticks）：divisor `3`。
+
+这是按交互最近时间分段的归一化，不等同于比分或直接等同 1–10 球员评分。上述 `+0x21C4/+0x70C` 应继续中性命名为 interaction/performance accumulators，直到找到正式统计 getter/export mapping。
+
+### 2. `0x4F0F0` 是交互生命周期收尾/状态清理，不是直接 counter reset
+
+`0x4F0F0` 在球员状态变化/交互收尾路径中：
+- 先将 match `+0x15572` interaction-active byte 清 0；若 match `+0x15398` 当前交互球员 phase 与 param1 phase 不同，则清该 pointer。
+- 将 team `+0x6E4` 与 player `+0x2318` 设为当前 match tick；增加 team `+0x6F0`、`+0x6EC` 等计数/状态值，并把部分 team event 记入 0x14-byte event queue（类型 `0x14`、`0x39`）。
+- 在 `FUN_1800505B0` 返回 true 时，将 opponent team `+0x708 + match+0x149B0` clamp 到 0..10000。
+- 调用 `0x4D1F0` 更新 event/spatial context；清 `player+0x23DD/+0x23D7` 等活跃状态，并在部分分支推进 match recent-event ring `+0x15450`。
+
+`0x4F0F0` 没有直接把 `player+0x21C4` 清零，故应与 `0x4AB70` 的 per-team accumulator reset 分开看：一个处理交互周期/球队累计与归一化，一个收尾 match interaction-active state、recency 和 queue event。
+
+### 3. `0x78AE0`：side-anchor + ball sample mode 触发的主动交互事件
+
+`0x78AE0` 要求 match `+0x12E80` active interaction pointer、`+0x15118` 状态 bit、recent player `+0x12EA8`、ball sample mode `context+0x2F4`（0x38–0x49 区间）、ball/player 目标距离和时间条件满足后，调用 helper/事件路径。它在对应的两个分支中调用 `0x79980(match_or_player_context, 1, player)`，并按 config `match+0x1489C/+0x14894/+0x14898` 更新 `player+0x21C4`、team `+0x70C`，写事件队列 type `0x34`。这证明 `0x79980` 不是“event code 75 handler”；此处入参实际为 code/selector `1`，原 target label 已纠正为 unresolved generic helper。
+
+### 4. 下一轮必须直接反编译的函数
+
+当前 artifact 中只有这些函数的 callers，而没有这些 target 自己的 body：`0x79980`、`0x11450`、`0x1691C0`、`0x166400`、`0x5D880`、`0x2F300`。这些是解码 event code 与计数 getter/writer 的下一个最小切口。不要再跑大范围 field scan；直接把这些 seed 函数及 `0x4AB70/0x4F0F0/0x78AE0/0x1A7980/0x1A7FB0` 作为 exact Ghidra targets，并导入已有 CALL xrefs 反编译直接 callers。
+
+### 5. 语义边界
+
+本轮证明了 interaction accumulators 的 reset、增加、按时间归一化、team/opponent aggregate 处理与 event queue 记录。它们可能参与每段 match phase 的表现计算，但还没有证明是正式球员评分、官方统计列或 scoreboard。正式比赛 goals/assists、team score 和 detailed stats 目前仍来自 exporter 解析的 match report 数据；需要将这些 accumulator 的读取/导出映射或 score-event writer 找到后才可对齐。
