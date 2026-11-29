@@ -92,3 +92,5 @@
 - `0x18481A6A0` 虽写 +0x1BB0/+0x1C44/+0x1C64，但 Run #36 call-xrefs 显示调用方是 `0x1847C58C0` 与 `0x1847FD470`，属于 Advanced Shot Zone spatial processing；不泛化为通用移动 writer。
 - Run #3 多字段交集锁定四个高价值消费候选：`0x180107910`（读 +0x140/+0x1BB0、写 +0x1AA0、设 +0x1C64=0x71；+0x140 WRITE 是栈临时变量）、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`（均交叉读取 current XY / target cache / movement record / state）。
 - 已扩展 workflow，commit `6d6c73695311382ae23bb8d1d5b99754a67511cf`，Run 46263274771 已创建并排队。下一步只看这四个函数的真实数据流与下游调用，优先确认是否进入速度/加速度积分或 Transform 写回。
+
+补充限定：`0x180107910` 虽然读 +0x140/+0x1BB0、写 +0x1AA0 和状态 0x71，但复用 Run #36/Run #8 call-xrefs 可见它调用 `0x1801691C0`（shot-event payload finalizer）、`0x18498D400`（shot-event clock/phase normalizer）及 `0x184709800`（movement-history sample updater）。因此先归入 shot-event / shot-payload 分支，不作为通用移动执行器；Run 46263274771 将用于确认其具体消费方式。通用移动候选优先剩 `0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。
