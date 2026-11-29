@@ -230,3 +230,13 @@
 - +140/+144 全局 offset sweep 误报严重，first-80 seed 按地址排序，已废弃；下一 workflow 已移除宽扫描。
 - 当前 Run 46274355467：只追九个 driver 的 callers，以及五个候选写入函数 `1842D1EE0/1847CC0C0/1847CD7D0/184BF1290/184559D70`；目标是对象身份与真实 live XY commit，不做无关扫描。
 - 新报告：`FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md`。
+
+
+## Run 46274355467：match-player position writeback 已确认
+
+- Artifact 15315851370；SHA-256 `d6287144b1de81f7fd96c73821b8c09200dab49db51a7e054b47c557f00015f0`。
+- `0x1847CD7D0` 遍历 match context `+0x14ED8/+0x14EE0` 的球员列表，按 clock `+0x154EC` 读取 player `+0x170/+0x180` 样本缓冲区，写回 `+0x140/+0x144/+0x148/+0x14C`。
+- C58C0 在 callsite `0x1847C59F1` 先调 D3650，再在 `0x1847C59F7` 调 CD7D0；CD7D0 另有 `0x1842D3910`、`0x180053380`、`0x18007EB10`、`0x1800945C0` callers。
+- E3：match-player position sample → current coordinate fields writeback 已确认；Unity Transform/physics/render commit 未确认。
+- 下一步只追 D3650/CE1B0 与差异化 callers，不再做全模块 offset scan。
+- 报告：`FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md`。
