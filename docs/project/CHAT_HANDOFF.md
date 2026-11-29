@@ -457,3 +457,14 @@
 - IP 0x1828AB4C0 与 OOP 0x1828AB8B0 的评分/排序路径不同，保持分开。
 - 下一步追 15 属性 context 构造/填充、虚函数 attribute IDs/selector bits 的 enum 对应、lookup population 和 option-bit behavior consumers。不要重复 broad offset scan。
 - 无动态单变量实验/胜率结论，无 Unity final commit，无 FMF 修改。
+
+
+## 最新交接：selector → 15-slot suitability profile 已定位，正在追 profile 来源
+
+- 报告：[FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md](../reverse-engineering/FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md)。
+- Run 46288907410 success / Artifact 15321630500 / SHA-256 `8f2dbfaaee3b6e8f844cd35e35f88a20e8627d8f201f69ae33d48b8dac4b4df8`。
+- 0x181758940 将 selector dword 的 bits 映射到 15-entry profile index，选出最大 rating；0x181758FE0 读取 profile +0x08..+0x16 byte ratings。
+- 0x181C50090 IP scorer 经 virtual +0x340 获取 profile，再调用上述 helper；0x181003950 为 IP/OOP 共用 suitability evaluator，OOP 用它比较候选并处理 slot conflict。
+- +0x00 selector 与 +0x40 role/duty qword 是不同字段；只有 +0x40 carrier 可按 RoleDutyCompactIds.tsv 解码。
+- 当前 active Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 vtable +0x340 profile producer、15-byte profile source 和 shared suitability callers。
+- 下一步确认 profile byte names and vtable +0x40 score inputs，再映射 UI and behavior consumers；无动态实验/胜率结论，无 FMF 修改。
