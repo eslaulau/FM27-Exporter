@@ -2520,7 +2520,7 @@ The native string/RTTI scan is not sufficient to identify the ball integrator. P
 
 - `scripts/ghidra/TraceShotOutcomeMechanics.java` now imports direct caller function RVAs from the Capstone `native-target-call-xrefs.tsv` for targets `0x3E4E0` and `0x42D5DF0`, so Ghidra will decompile callers even when the -noanalysis project has not populated incoming references. Commit `11ddb9fb4947285013d3d9bc685ab1fcaaeb487a`.
 - The generic sampler is relabelled `GENERIC_MATCH_CLOCKED_TIME_POSITION_SAMPLE_WRITER`; `0x42D5DF0` is a candidate event publisher seed, not yet classified. The workflow scan now includes it. Commit `d436a2daef6ed9d8e2a46a0f4598540382a64724`.
-- Workflow: [Shot outcome and ball-kick trace / 46153576348](https://github.com/eslaulau/FM27-Exporter/actions/runs/46153576348), currently running.
+- Workflow: [Shot outcome and ball-kick trace / 46153576348](https://github.com/eslaulau/FM27-Exporter/actions/runs/46153576348), completed successfully (its results are summarized below).
 
 ### Specific questions to resolve from this artifact
 
@@ -2536,9 +2536,9 @@ The native string/RTTI scan is not sufficient to identify the ball integrator. P
 
 新增机器调用证据：0x492A2B0 的两个直接 caller site（0xBEDCB、0xBF14E）都位于 0xBC560–0xC09A5；0x485CA40 在 0x485CAB6 调用 0x4862CB0；0x4862CB0 再调用候选验收器 0x4915090 和 action-output dispatcher 0x4863C40；dispatcher 调用 0x4911C10 构造四浮点动作输出。尚无直接证据证明该输出已提交根 player 当前坐标或 +0x150..+0x15F cache。
 
-球路径字符串 match_ball_path 的 RIP-relative xref 位于 0xBA78FC，所属函数 0xBA0690–0xBAA5D9。该函数是 ball-path 核心候选，现阶段只有字符串引用证据，尚未证明具体物理积分或最终进球判定。
+`match_ball_path` 字符串引用位于注册函数 `0xBA0690`（settings registry initializer），不是球物理计算入口，已从球物理目标中撤销。
 
-0x3E4E0 的反编译确认在 match subscriber 条件满足时直接调用 FUN_1842D5DF0(plVar15,7)，即 DLL RVA 0x2D5DF0；这不是此前 workflow 中的 0x42D5DF0。事件类型 7 与订阅者仍待解码。
+`0x3E4E0` 的实际事件发布调用为 `FUN_1842D5DF0(plVar15,7)`，正确 DLL RVA 是 `0x42D5DF0`。它是通用事件订阅分发器；事件类型 7 的 listener callback 才是后续追踪对象。
 
 本轮已提交下一轮分析改动：位置线新增 0xBC560、0x485CA40、0x4862CB0 seeds 并修复 caller label priority；射门/球线新增 0xBA0690、0x2D5DF0、0x4D930 seeds，修正 XG_SHOT_DATA 误导性标签，并对 0x42D5DF0 明确标为未验证候选。
 
@@ -2559,8 +2559,21 @@ On a conditional branch it publishes `UBALL_KICK_SAMPLE_DATA::EVENT_T`: checks m
 
 New object-identity correction: clone/relocation routine `0x28D3D80` remaps `match+0x153C8` by indexing cloned team player arrays using target object's `+0x2CF` and `+0x23C7`, confirming this is a player/player-derived actor pointer, not ball. Thus `0x19EDD0` is player/actor spatial prediction context, not proof of ball physics.
 
-`0x42DBA60` reads a MATCH_PLAYER-shaped first parameter (`+0x140/+0x144) XY, `+0x280) match, `+0x23C7) side, `+0x2CF) phase, `+0x21C4) stats) and supplies a separate sample-context parameter `param_4` to `0x3E4E0`; ownership of param_4 is unresolved. Targeted upstream trace [46154099511](https://github.com/eslaulau/FM27-Exporter/actions/runs/46154099511) is running.
+`0x42DBA60` reads a MATCH_PLAYER-shaped first parameter (`+0x140/+0x144) XY, `+0x280) match, `+0x23C7) side, `+0x2CF) phase, `+0x21C4) stats) and supplies a separate sample-context parameter `param_4` to `0x3E4E0`; ownership of param_4 is unresolved. Targeted upstream trace [46154099511](https://github.com/eslaulau/FM27-Exporter/actions/runs/46154099511) completed successfully; Artifact `15267111391`.
 
 Movement output edge: [Run 46153936976](https://github.com/eslaulau/FM27-Exporter/actions/runs/46153936976), Artifact `15267101180`, contains `0x4863C40` action-output builder candidate, calling `0x4911C10)/`0x4915090`; one static pointer at `.xcode:0x1825D158` labels it `MOVEMENT_DECISION_ACTION_OUTPUT_DISPATCHER`. Its caller and position-cache receiver remain unresolved.
 
 Detailed address-level record: [Position cache / candidate handoff report, sections 17+](FM27_27.1.1_PositionCache_CandidateHandoff_Run_461494_20261128.md#17-run-46153576348-26-caller-recovery-and-uballkicksample-event).
+
+
+## 2026-11-29 — 新增 MATCH_BALL 时间样本更新入口，撤销配置字符串误判
+
+复核 Run 46153936923 / Artifact 15266717938：`0x47C5350` 在 match phase `+0x1556C == 1` 时进入 `0x47C58C0`。该函数取 `*(match+0x12A40)` 对象，并在 tick/未来样本处理路径中反复调用 `0x47BA760`。该目标方法具有 MATCH_BALL RTTI 引用。
+
+`0x47BA760` 读取/推进 MATCH_BALL 对象内以 `*param_1` 为根的时间索引 ring；记录步长 `0x40`，向量样本通过场地尺度缩放、必要时降尺度、方向 LUT `0x1858B6748` 量化，并计算 3D 向量长度后更新当前样本索引/相对位置。它直接调用 `0x47BC8A0` 与 `0x47BAC10`，现已加入 Ghidra target list。
+
+`0xBC560` 的解码进一步确认：同一分支内两次调用 `0x492A2B0`，两次都输出到保存的临时目标点；第一次失败且球员候选计数 `+0x3C7` 或步长 `+0x1E4C` 未达到 6 会终止该分支；达阈值则以另一标志重试，成功后把四浮点目标写入 `*param_7` 并计算相对当前 XY 的距离/评分。
+
+纠错：`match_ball_path` 是 `0xBA0690` settings registry initializer 中的配置键，不是球物理计算。`0x3E4E0` 调用 `0x42D5DF0`（ImageBase `0x180000000`），不是 `0x2D5DF0`；后者已从 targets 中删除。`0x42D5DF0` 是通用 match-event subscription dispatcher。
+
+本轮代码改动：位置分析脚本新增 `0x47C5350/0x47C58C0/0x47BA760/0x47BC8A0/0x47BAC10/0x47D3650/0x47C9600` seeds 与 scanner targets；shot trace 移除错误的 `0xBA0690` 和 `0x2D5DF0` targets，并把 `0x42D5DF0` 重命名为 generic subscription dispatcher。

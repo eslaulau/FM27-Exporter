@@ -36,9 +36,9 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x4c01a80L,"SHOT_EVENT_PLAYER_LINK_UPDATE");
         targets.put(0x42dae40L,"SHOT_EVENT_CONTEXT_UPSTREAM_CALLER");
         targets.put(0x166400L,"TEAM_STAT_QUEUE_WRITER");
-        targets.put(0x42d2440L,"BALL_KICK_SAMPLE_EVENT_OBJECT_RELEASE_CALLBACK");
+        targets.put(0x42d2440L,"UBALL_SAMPLE_EVENT_RELEASE_CALLBACK_CANDIDATE");
         targets.put(0x3e4e0L,"GENERIC_MATCH_CLOCKED_TIME_POSITION_SAMPLE_WRITER");
-        targets.put(0x42d5df0L,"ALTERNATE_BALL_SAMPLE_EVENT_HELPER_UNVERIFIED");
+        targets.put(0x42d5df0L,"MATCH_EVENT_SUBSCRIPTION_DISPATCHER");
         targets.put(0x19edd0L,"PLAYER_DIRECTIONAL_SPACE_PREDICTOR_B");
         targets.put(0x42dba60L,"PLAYER_SPATIAL_SAMPLE_CONTEXT_CONSUMER");
         targets.put(0x5dbd0L,"MATCH_TICK_PLAYER_SAMPLE_ORCHESTRATOR");
@@ -53,8 +53,6 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x47f1e70L,"PLAYER_TIME_POSITION_SAMPLE_HELPER");
         targets.put(0x47c5350L,"MATCH_STATE_MACHINE_DISPATCHER");
         targets.put(0x42d3910L,"MATCH_PLAYER_MOVEMENT_TICK_DRIVER");
-        targets.put(0xba0690L,"MATCH_BALL_PATH_STRING_REFERENCE_CORE");
-        targets.put(0x2d5df0L,"MATCH_CLOCKED_SAMPLE_EVENT_DISPATCH_HELPER");
         targets.put(0x4d930L,"SHOT_EVENT_TICK_PHASE_METADATA_WRITER");
     }
 
