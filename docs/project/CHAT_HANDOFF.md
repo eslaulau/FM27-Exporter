@@ -330,3 +330,13 @@
 - 0x184C03540 有 13 个 callers（列表见报告）；下一步通过这些 caller 的 decompilation 定位 param_2 stream object 和 vtable +0x28 实现，判断记录值从 match setup/save/config 哪条路径来。
 - 当前 active Run 46282202987：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282202987)，只做有限 caller decompilation，不做 offset scan。
 - 无 UI PI/TI mapping、无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：stream callers 已拆解，正在定位具体 stream vtable
+
+- 报告：[FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md)。
+- Run 46282202987 / Artifact 15318781552 / SHA-256 `0216d0f34180cf696a48e377c37ee32032240ce6f4071031a689ba00530d0615`。
+- 19 个目标函数全部反编译。0x184C03540 的 13 个直接调用者都把 stream object/wrapper 传入同一序列化路径。
+- 0x1807E67C0 创建 stream wrapper，检查 magic 0x2E706B6D（bytes `mkp.`），然后调用 0x184C03540。不要推断 `mkp.` 就是 tactic file。
+- 当前 active Run 46282546960：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282546960)，反编译 stream factories/wrappers，定位 vtable slot +0x28 的具体实现和底层 buffer owner。
+- 下一步追 stream data source，判断空间记录来自 match setup、tactic config、save/load 或其他来源。无 UI mapping、无动态实验/胜率结论，无 FMF 修改。
