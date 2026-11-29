@@ -4,6 +4,7 @@
 
 ## 首先阅读
 
+0. [AI_CONTEXT 长期协作记忆](AI_CONTEXT.md)：新对话/模型切换时必须首先读取，包含项目目标、历史决策、已知技术成果、当前未知项和会话记忆协议。
 1. [项目章程](PROJECT_CHARTER.md)：目标、范围和成功定义。
 2. [架构与仓库边界](ARCHITECTURE.md)：Exporter 与 fm-ta 的职责分工。
 3. [研发路线图](PROJECT_ROADMAP.md)：阶段目标和当前优先级。
