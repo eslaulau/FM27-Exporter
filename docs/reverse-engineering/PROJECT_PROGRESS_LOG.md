@@ -3943,3 +3943,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Still unknown: exact action-code labels; all candidate field semantics; mapping from formation/IP-OOP role+duty/PI/TI to these producer/scorer inputs; final ball/keeper/official-score writer. No FMF changed.
 - Added focused next-pass targets `0x18473A8E0`, `0x1847A3040`, `0x18473C7C0), `0x184744090`; Ghidra now imports only `+0x548) WRITE refs to locate additional candidate appenders without repeating broad flag/event scans. Script commit `374d75063eee37c0538959f1ba32425f8e7887c7`; workflow commit `a1ad09540f2ea995cabea82d93a57cd7b7ce6fa7`.
 - Next: recover upstream callers and parameter provenance for the two producers; inspect eligibility/geometry gates; map action codes to concrete handlers; then connect tactical fields into native candidate creation/scoring.
+
+
+### Additional Run #26 analysis: candidate-generation coordinator
+
+- Inspection of the already-decompiled caller `0x184731980` shows it orchestrates both spatial candidate producers: repeatedly calls `0x18473A8E0` during a distance/geometry search loop and calls `0x1847A3040` on separate context branches.
+- One early `0x1847A3040` path is gated by match/player state flag `param_1+0x2024 & 0x10000`; later branches invoke it again conditionally. The coordinator also reads action-context flags around `+0x6D90/+0x6DB4`.
+- This establishes an upstream spatial candidate search coordinator, not just two unrelated appenders. Report amended: [ActionCandidateProducers Run #26](FM27_27.1.1_ActionCandidateProducers_Run26_20261129.md).
+- Run #28 is already running with producers and their gates as explicit targets. Do not interrupt it; add `0x184731980` and its direct callers in the following pass.
