@@ -352,3 +352,13 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 
 - `0x180107910` 虽读 +0x140/+0x1BB0、写 +0x1AA0 并设 +0x1C64=0x71，但复用 Run #36 / Run #8 call-xrefs 可见其调用 `0x1801691C0`（shot-event payload finalizer）、`0x18498D400`（shot-event clock/phase normalizer）和 `0x184709800`（movement-history sample updater）。因此优先按 shot-event / shot-payload 路径理解，不列为通用移动执行器；Run 46263274771 仍会核实其细节。
 - 通用移动候选优先看 `0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`，并根据反编译中的实际调用上下文再分类。
+
+### 2026-11-29 增量：movement output buffer 边界已定位，caller tracing 进行中
+
+- Run 46263274771 success；Artifact 15310689880，SHA-256 `fb554c1460a27a3baf6c517caaee871d57aa79c2524c337bc484591adafd177b`；报告 `FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md` 第 8 节。
+- `0x1848BC3F0` 是 tactical role/phase gate → spatial candidate vector 路径：调用 `0x1800A8F70` 与 `0x1848B2CD0`，返回 caller-owned 4-float vector；不写 current XY。
+- `0x1848E7EF0` 是基于 current XY、target cache、related-player movement record 和 `+0x1C64` state 的布尔空间/行为门控；不写 current XY。
+- `0x1848EFBC0` 是当前最关键的 output stage：读取 current XY、target cache、movement record 和 state，按条件将选中的 16-byte movement record 复制到 caller-owned `*param_5`，并生成其他 vector outputs；E3。它没有直接写 `+0x140/+0x144`，caller 尚未定位，不能称为物理/Transform commit。
+- `0x180107910` 是 MATCH_PLAYER teardown/unregister 路径，清理 team/player registry、related-player links、active pointers/flags；不是 movement consumer。
+- 新增 `scripts/ghidra/TraceNativeCallGraph.java`，用于导出直接 callers/callees。Workflow commit `6c4818cf44baea29a832b4473802ff1d4c647eb0`，Run 46263959158 正在执行，目标为 `0x1848EFBC0`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848B2CD0`、`0x1800A8F70`、`0x1848B68D0`、`0x1848A6E20`。
+- 下一步：读取 callgraph Artifact，定位 `0x1848EFBC0` 的真实 caller；反编译 caller 并跟踪 `param_5` output buffer 到下一层消费者/物理写回。
