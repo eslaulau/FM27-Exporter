@@ -3719,3 +3719,13 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - `0xA7280` is a phase/time/space-gated Tracking Centre Forward candidate builder; its accepted path writes flag `0x20000000` and candidate type `0x58`.
 - Detailed report: [FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md](FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md).
 - Next: map exact managed PI/TI enum values and serialized fields to these native phase records/masks; then trace only attacking candidate flags to their consumers and resulting positions/actions. Do not restart XG scans, broad engine scans, or isolated one-variable tactic tests. Active tactic parent remains N1; N2 is the integrated successor candidate, N8 is archived.
+
+
+## 2026-11-29 — Tactical snapshot propagation into role/PI behavior gates
+
+- Run [46227159290](https://github.com/eslaulau/FM27-Exporter/actions/runs/46227159290) produced a usable artifact (`15295699129`, 330,682 bytes) despite a workflow post-analysis failure caused only by a nonexistent `native-target-seed-summary.txt` cat command. The Ghidra outputs themselves are valid; do not repeat this pass.
+- Direct `0x103A10` decompilation confirms separate IP/OOP tactic snapshot copies into MATCH_PLAYER: IP phase record `+0x1278`, IP compact role/duty `+0x22D8/+0x22DC); OOP phase record `+0x1350), OOP compact role/duty `+0x22E0/+0x22E4). IP/OOP use different converters and bit masks.
+- `0xA77D0`, `0xA79A0`, `0xA7D20), and `0xA8080` consume phase-selected PI records, candidate state and spatial/time context. `0xA79A0` also reads IP duty `+0x22DC), establishing a PI × duty × candidate-context gate. The `0xA7D20` `0x60` mask is a shared spatial-gate condition, not proof of different Cross Often / Cross Less Often execution frequency.
+- Report: [FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md](FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md).
+- Fixed workflow's nonexistent artifact-file check and expanded incoming-caller targets. Commits: `0adf8a08d2f5031979a47132bcee1ce6d94f4cf8` (caller targets), `02a640cea93e37c7d4d898dda4fc7658a0c0a64f` (workflow fix). Corrected runs [46228650545](https://github.com/eslaulau/FM27-Exporter/actions/runs/46228650545) and [46228652662](https://github.com/eslaulau/FM27-Exporter/actions/runs/46228652662) were queued/in progress at this checkpoint; inspect the final run/artifact before further changes.
+- Next: use the corrected incoming-caller decompilation to find who writes IP/OOP snapshots and phase PI arrays; map only instruction bits that reach attacking movement/pass/dribble/shot branches. No isolated one-variable tests and no premature tactic rewrite.
