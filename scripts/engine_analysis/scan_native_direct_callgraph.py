@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--binary",type=Path,required=True)
     ap.add_argument("--out",type=Path,required=True)
     ap.add_argument("--target",action="append",required=True,help="target VA, repeatable")
+    ap.add_argument("--seed-target",action="append",default=["0x1848EFBC0"],help="target whose direct callers should be decompiled")
     ap.add_argument("--max-caller-seeds",type=int,default=32)
     a=ap.parse_args()
     try:
@@ -101,14 +102,15 @@ def main():
         for d,t,s,o in rows:
             if d=="IN_CALL": callers.setdefault(t,set()).add(o)
         seed=[]
-        primary=0x1848EFBC0
-        for va in sorted(callers.get(primary,set()))[:a.max_caller_seeds]:
-            seed.append(va)
+        seed_targets=[int(x,0) for x in a.seed_target]
+        for primary in seed_targets:
+            for va in sorted(callers.get(primary,set()))[:a.max_caller_seeds]:
+                if va not in seed: seed.append(va)
         (a.out/"movement-output-caller-seeds.txt").write_text("".join(f"0x{x:X}\n" for x in seed),encoding="utf-8")
         print(f"runtime_functions={len(runtime)} decoded_with_e8={decoded} direct_call_edges={len(rows)}")
         for t in sorted(targets):
             print(f"target=0x{t:X} callers={len(callers.get(t,set()))}")
-        print("movement_output_caller_seeds="+",".join(f"0x{x:X}" for x in seed))
+        print("caller_seeds="+",".join(f"0x{x:X}" for x in seed))
       finally: mm.close()
 
 if __name__=="__main__": main()
