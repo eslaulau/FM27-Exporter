@@ -2891,3 +2891,12 @@ Run [46209300006](https://github.com/eslaulau/FM27-Exporter/actions/runs/4620930
 `player+0x21C4`、`player+0x215C`、`player+0x21E8`、`team+0x70C` 和 opponent aggregate `team+0x708` 当前应称为 performance/interaction accumulators。虽然它们由比赛事件分支按权重递增，尚无证据表明它们就是正式比分字段或赛季数据中同名统计；不要把 `0x30B` 或 `0x31` 的子码直接命名成进球、争顶成功或抢断。
 
 `0x1A6E70 → 0x1A87E0 → 0x1A7980 → 0x1A7FB0` 现在建立了 ball future sample/方向关系、球员/对侧球员条件、比赛时间窗口与 player/team performance event scoring 之间的原生因果链。下一步需要映射 `+0x21C4/+0x215C/+0x21E8/+0x70C/+0x708` 的实际统计定义，反查它们在 exporter/赛季记录中的映射，并向上追 `0x1A6E70` caller、向下追 `0x011450` event code/score state consumers。
+
+
+## 2026-11-29 — 建立球员—球交互事件/表现统计字段的独立追踪任务
+
+新建 `scan_native_player_ball_event_fields.py`，将现有 PE/Capstone field scanner 限定到 player/team/match interaction fields：`player+0x21C4/+0x215C/+0x21E8`、`team+0x70C/+0x708`、`match+0x15494/+0x15410/+0x15572/+0x12EA8/+0x12EB8/+0x15398/+0x15118`。
+
+新增独立 workflow `.github/workflows/fm27-player-ball-event-analysis.yml`，追踪 `0x1A6E70/0x1A87E0/0x1A7980/0x1A7FB0`、`0x011450`、`0x1691C0`、`0x166400`、`0x079980`、`0x4D1F0`、`0x4943510`、`0x139230`、`0x13F820`、`0x195AB0`、`0x4C01760` 与 `0x47C58C0` 的 direct callers/static pointers/field consumers。
+
+目的：解出各个 +0x21C4/+0x70C 等累计字段的读取者、清零时点、输出/UI/exporter 对应；解事件码 `0x0C/0x30B/0x31/0x55/0x75` 的 dispatch 和语义；寻找真正 match score/goal result writer。字段名仍保持中性 performance/interaction accumulator，不按外观或事件名称猜测正式统计含义。

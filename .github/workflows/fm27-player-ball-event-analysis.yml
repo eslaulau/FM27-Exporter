@@ -1,0 +1,130 @@
+name: FM27 player ball interaction and event-stat trace
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-player-ball-event-analysis.yml"
+      - "scripts/engine_analysis/scan_native_player_ball_event_fields.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-player-ball-event-analysis
+  cancel-in-progress: true
+jobs:
+  player-ball-event:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Scan player/team interaction and match-recency fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_player_ball_event_fields.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/player-ball-event-fields
+          cat analysis/player-ball-event-fields/match-player-field-scan-summary.json
+          cat analysis/player-ball-event-fields/match-player-field-consumer-functions.tsv
+
+      - name: Scan interaction orchestrator, event dispatch and score-state paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/player-ball-event-callers \
+            --target 0x1A6E70:MATCH_BALL_SAMPLE_INTERACTION_ORCHESTRATOR \
+            --target 0x1A87E0:MATCH_BALL_SAMPLE_INTERACTION_STATE_UPDATER \
+            --target 0x1A7980:MATCH_BALL_SAMPLE_PLAYER_TEAM_EVENT_SCORER \
+            --target 0x1A7FB0:MATCH_BALL_SAMPLE_GRADED_OUTCOME_EVALUATOR \
+            --target 0x011450:MATCH_BALL_SAMPLE_EVENT_DISPATCH             --target 0x1691C0:MATCH_BALL_SAMPLE_EVENT_PAYLOAD_DISPATCH             --target 0x166400:MATCH_BALL_SAMPLE_TEAM_EVENT_QUEUE_WRITER \
+            --target 0x79980:MATCH_BALL_SAMPLE_EVENT_CODE_75_HANDLER \
+            --target 0x4D1F0:MATCH_BALL_SAMPLE_EVENT_CONTEXT_BUILDER \
+            --target 0x4943510:MATCH_BALL_SAMPLE_PLAYER_CANDIDATE_PREDICATE \
+            --target 0x139230:MATCH_BALL_SAMPLE_SPATIAL_CANDIDATE_EVALUATOR \
+            --target 0x13F820:MATCH_BALL_SAMPLE_HISTORY_EVENT_CONSUMER \
+            --target 0x195AB0:MATCH_BALL_SAMPLE_RECENT_PLAYER_EVENT_UPDATER \
+            --target 0x4C01760:SHOT_EVENT_RECORD_WRITER \
+            --target 0x47C58C0:MATCH_BALL_TICK_UPDATE_ROUTINE
+          cat analysis/player-ball-event-callers/native-target-call-summary.json
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+
+      - name: Decompile event-stat consumers and incoming callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/player-ball-event-fields ghidra-project-player-ball-event
+          {
+            head -n 1 analysis/player-ball-event-callers/native-target-call-xrefs.tsv
+            tail -n +2 analysis/player-ball-event-callers/native-target-call-xrefs.tsv
+            tail -n +2 analysis/player-ball-event-fields/match-player-field-xrefs-ghidra.tsv
+          } > analysis/player-ball-event-fields/combined-player-ball-event-xrefs.tsv
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-player-ball-event" FM27PlayerBallEvent \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript DecompileMovementXrefFunctions.java \
+              "$PWD/analysis/player-ball-event-fields/combined-player-ball-event-xrefs.tsv" \
+              "$PWD/analysis/player-ball-event-fields" \
+            > analysis/player-ball-event-fields/ghidra-console.log 2>&1
+          test -s analysis/player-ball-event-fields/native-rtti-caller-summary.txt
+          test -s analysis/player-ball-event-fields/native-rtti-caller-decompilations.txt
+          cat analysis/player-ball-event-fields/native-rtti-caller-summary.txt
+
+      - name: Upload focused player-ball event trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Player-Ball-Event-Trace
+          path: |
+            analysis/player-ball-event-fields/
+            analysis/player-ball-event-callers/
+          if-no-files-found: warn
+          retention-days: 14
