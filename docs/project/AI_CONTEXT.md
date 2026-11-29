@@ -712,3 +712,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 已新增 corrected workflow `.github/workflows/fm27-phase-vector-writer-decompile.yml`，commit 7a0a4e1c3dfe413c0e8e2a348dd8ad2dbb203ce4；使用正确 VA：0x18481A6A0、0x1847AD440、0x1817D6260、0x182A10230、0x180854C90、0x18225F2D0、0x18297EB80、0x181C83270、0x1801948F0、0x18299E640、0x180559860、0x18018C970、0x182302240、0x181CD9400、0x182A94950，以及已知样本调用者。修复 native package extraction loop 后触发新 run。
 - 当前 active：Run 46278793177，workflow `FM27 phase direction vector writer decompile (VA-corrected, extraction-fixed)`，in progress（Ghidra 正在执行 corrected VA seeds）；[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46278793177)。下一步只检查该 run 的 Ghidra 函数创建/反编译结果，并追最强 writer 候选中的实际向量赋值来源。
 - 不重复 Run 46278083279 字段扫描；不重扫 0x184709800/0x1847B9BE0 主体。仍未证明向量受具体 PI/TI 控制、phase bit0 UI 映射未知、无 Unity Transform/physics 最终提交证据、无动态实验或胜率结论、无 FMF 生成/修改。
+
+
+## 2026-11-29 重要对象归属纠正：phase direction vectors 位于 nested context object
+
+- Run 46278793177 success；Artifact 15317725291；ZIP SHA-256 `7d7c966abfbeacf710098f7d1cf268e103f7103a6beadaf8b8145247d25613e5`；[Workflow](https://github.com/eslaulau/FM27-Exporter/actions/runs/46278793177)。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_PhaseDirectionVectorWriterCandidateAudit_Run46278793177_20261129.md`。
+- 29 个 corrected-VA seeds 中 27 个完成反编译；0x18297EB80 因 instruction overlap 失败，0x18299E640 timeout。两项均为 Ghidra 工具限制，不代表函数不存在。
+- **纠正此前 Run 46277321661 段落中的对象标签：** 0x184709800 的 param_1 是 MATCH_PLAYER+0x80 sample subobject；param_1+0xE0 提供 context pointer，param_1+0xE8 提供 associated player/context object。lStack_220=context pointer；lVar18=*(lStack_220+0x153F8) 指向 nested context object。方向参考向量位于该 nested object 的 +0x1A0 和 +0x200，**不是 MATCH_PLAYER/subobject +0x200**。不得再称为 player auxiliary vector。
+- 在 0x184709800 的 mode +0x2CE==4 分支中，按 associated object/team +0x718 选择 IP snapshot +0x1278 或 OOP snapshot +0x1350，读取 bit0；bit0 与 context +0x15560 及 related-player condition 共同决定选择 nested +0x1A0 或 +0x200。selected vector 进入 0x1847B9BE0，方向 code 写 sample record +0x16。UI PI/TI 语义仍未知。
+- 0x1847AD440 消费 nested +0x1A0 vector array（slot stride 0x60）进行空间候选 gate；0x18481A6A0、0x18003FEF0、0x1800408D0、0x1800644B0 也提供相关 consumer context。本轮没有确认 nested vector writer/initializer。
+- 排除两个明显误报：0x1817D6260 的 +0x200 写入来自新分配对象初始化；0x18018C970 的 +0x200 是 clone struct 中的 byte state field。offset 共现不等于对象身份。
+- 新增 object-anchored workflow：`.github/workflows/fm27-context-direction-vector-writer-trace.yml`；当前 active Run 46280162500：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46280162500)。该 run 扫描 context +0x153F8 pointer 与 nested +0x1A0/+0x200/+0x278/+0x27C，筛选 pointer writers 和同函数 nested-vector writers，并追 selected candidates 的 direct callers。
+- **下一步唯一最高优先级：** 核验 Run 46280162500；以 `MATCH_PLAYER+0x80 → +0xE0 context pointer → +0x153F8 nested object` 为对象身份锚点，找到 +0x1A0/+0x200 向量真实 writer/initializer，追赋值源和上游输入。然后验证其是否受 formation/role/duty/PI/TI 控制。不要重扫 709800/B9BE0 主体或做无差别 offset sweep。
+- 仍未完成 managed PI/TI serialization → phase bit mapping；未证明 vectors 由具体战术输入控制；未证明 Unity Transform/physics final commit；无动态单变量实验、无 E5 胜率结论；未生成/修改 FMF。
