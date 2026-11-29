@@ -389,3 +389,14 @@
 - Writers: 0x18006BB00 IP; 0x18006FFF0 OOP; paired refresh 0x184C26A00; per-player refresh 0x180072B20.
 - 当前 active Runs 46284925285/46284918853：扩展 tactical instruction/role trace，新增 writer/helper seeds 和字段扫描。
 - 下一步拆 record +0x00/+0x40 各字段、role/duty compact IDs +0x22D8..+0x22E4、以及上游 tactic manager writers；不要猜 UI 名称。无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：team slot qword 已连到 role/duty compact fields
+
+- 报告：[FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md](FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md)。
+- Run 46284925285 / Artifact 15319663376 / SHA-256 \`9689bf7188a926b9429d9906faaca853e0b3d8da0cd98bf30ace2b839cffadda\`。
+- IP record +0x40（team +0x1978）→ MATCH_PLAYER +0x1300；OOP record +0x40（team +0x1C98）→ MATCH_PLAYER +0x13D8。0x180103A10 已知将这些相位 qword 按 role/duty masks 转成 compact IDs +0x22D8/+0x22DC/+0x22E0/+0x22E4；converter 与 enum mapping 不重复。
+- +0x00 dword 是独立 phase snapshot，bit0 被 0x184709800 用于空间参考向量选择。
+- 0x182B57BA0 另有 0x48-byte instruction records 和 two-byte option pairs，查表后修改 bitset 并调用 per-player helpers；UI PI/TI mapping 未确认。
+- 当前 active Run 46285846965：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285846965)，追 team slot record 的原始 writer 和 caller。
+- 下一步闭合 0x18484D320/0x184969440 的传入参数，解析 0x182B57BA0 lookup tables/调用者；不猜 UI 名称、不做未验证胜率声明。
