@@ -350,3 +350,13 @@
 - 0x181497AF0 与 0x184C039C0 都使用 vtable slot +0x28 传输字节；前者读 header，后者处理空间记录字段。
 - 当前 active Run 46282925711：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282925711)，解 vtable 0x184C3FDC8 slots +0x10..+0x40，优先 +0x28。
 - 不推断 `mkp.` 是战术文件；无 UI PI/TI mapping、无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：stream +0x28 已解析，正在追 buffer owner
+
+- 报告：[FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md](../reverse-engineering/FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md)。
+- Run 46282925711 / Artifact 15318941803 / SHA-256 `6c521005dd77f113348f07b18f8b5397007c715c13f78cb99a0ba6ab82670130`。
+- wrapper vtable 0x184C3FDC8 slot +0x28=0x180F3F830，执行有界内存读取；slot +0x18=0x180F3F8A0 seek。
+- underlying object vtable=0x184CA69A8；对象 +0x10 保存 buffer pointer，+0x18 保存 length，来自 0x1807E67C0 的 descriptor param_3。
+- 当前 active Run 46283253829：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283253829)，解 underlying vtable +0x08/+0x10 并追 0x1807E67C0 的 callers。
+- 下一步定位 descriptor buffer owner，判断数据是否来自战术配置/比赛设置/存档；不推断 `mkp.` 语义。无 UI mapping、无动态实验/胜率结论，无 FMF 修改。
