@@ -93,3 +93,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Movement output direct callers and indirect-dispatch candidates | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 10 节 | Run 46265851411 Artifact 15312650831；三个直接调用者；下一步函数地址引用扫描 Run 46266902145 |
 
 | Movement output upstream caller scan | Report section 10; Artifact 15312612542 / 15312677153 | `0x184865900` directly calls `0x18487FE80`, `0x18485B2B0`, `0x1848E7EF0`; parent decomp retry Run 46267413018 |
+
+| Per-player spatial orchestration caller chain | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 11 节 | Run 46266902145 Artifact 15312612542；`0x184865900 → 0x18487FE80 → 0x1848EFBC0` direct call chain |
