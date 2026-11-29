@@ -227,3 +227,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Record lifecycle direct call graph | [FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md](FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md) | Run 46281869342 / Artifact 15318263951; 13 callers of 0x184C03540; record init and stream helpers have only their known constructor/serializer direct callers |
 | Stream owner caller decompilation | [Workflow](../../.github/workflows/fm27-spatial-record-stream-caller-decompile.yml) | Active Run 46282202987; decompile 13 context callers and constructor callers |
+
+
+## 2026-11-29 — Stream caller and binary buffer path
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Spatial record stream caller audit | [FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md](FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md) | Run 46282202987 / Artifact 15318781552; 13 callers of 0x184C03540 decompiled; one binary buffer path checks `mkp.` header |
+| Stream wrapper/vtable decompilation | [Workflow](../../.github/workflows/fm27-spatial-record-stream-wrapper-decompile.yml) | Active Run 46282546960; targeted wrapper/factory decompilation |
