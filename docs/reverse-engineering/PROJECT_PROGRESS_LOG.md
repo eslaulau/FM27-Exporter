@@ -4557,3 +4557,11 @@ undefined
 - 0x181C67680 alternate IP scoring mode; 0x1818602F0 metadata key/value fallback resolver.
 - Active Run 46289445355: trace profile producer and direct callers to identify 15 profile byte sources/names.
 - Do not decode selector +0x00 using role/duty TSV for +0x40. No UI labels/dynamic experiment/win-rate/FM F changes.
+
+
+### 2026-11-30：PI/TI option applier targeted run launched
+
+- Prior static evidence in Run 46284925285: 0x182B57BA0 processes 0x48-byte instruction records and 2-byte instruction/option pairs; static table lookups at 0x185055108 and 0x1850554F8; per-player helpers 0x1828BED60 / 0x1828BDF20 / 0x1828BEA20 / 0x1828BD9C0.
+- New Run 46289739916: extracts both static lookup tables (33×0x18 and 17×0x18) and decompiles applier, helpers, manager, and behavior-gate candidates.
+- Parallel Run 46289445355 continues suitability-profile producer trace.
+- No UI PI/TI names assigned yet; await table values and exact writes.
