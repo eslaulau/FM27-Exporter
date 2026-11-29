@@ -47,6 +47,12 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x42f72a0L,"PLAYER_PHASE_RECORD_REFRESH");
         targets.put(0x49812d0L,"TEAM_PLAYER_SLOT_POPULATION_LOOP");
         targets.put(0x72b20L,"PLAYER_ROLE_PHASE_REFRESH_HELPER");
+        targets.put(0x3ad90L,"MATCH_PLAYER_PHASE_PARAMETER_REFRESH");
+        targets.put(0x3c720L,"MATCH_PLAYER_PARAMETER_VECTOR_REFRESH");
+        targets.put(0x48334d0L,"MATCH_PLAYER_PROBABILITY_PARAMETER_WRITER");
+        targets.put(0x46e4740L,"TEAM_SLOT_PARAMETER_MODIFIER");
+        targets.put(0x484d320L,"TEAM_SLOT_ROLE_DUTY_ASSIGNMENT_LOOP_A");
+        targets.put(0x4969440L,"TEAM_SLOT_ROLE_DUTY_ASSIGNMENT_LOOP_B");
         targets.put(0x473a8e0L,"SPATIAL_ACTION_CANDIDATE_PRODUCER_A");
         targets.put(0x47a3040L,"SPATIAL_ACTION_CANDIDATE_PRODUCER_B");
         targets.put(0x473c7c0L,"SPATIAL_CANDIDATE_ELIGIBILITY_GATE");
