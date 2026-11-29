@@ -82,6 +82,13 @@ public class TracePlayerPositionCommit extends GhidraScript {
         targets.put(0xa32e0L,"PLAYER_ACTION_TABLE_ROW_FINALIZER");
         targets.put(0x4814870L,"ADVANCED_CENTRE_BACK_PRESSING_CANDIDATE_GATE");
         targets.put(0x4769eb0L,"PLAYER_DIRECTIONAL_SPATIAL_CANDIDATE_GENERATOR");
+        targets.put(0x48ff9a0L,"MOVEMENT_ACTION_BRANCH_A_48FF9A0");
+        targets.put(0x48e6320L,"MOVEMENT_ACTION_BRANCH_B_48E6320");
+        targets.put(0x48930d0L,"MOVEMENT_ACTION_BRANCH_C_48930D0");
+        targets.put(0x48ee030L,"MOVEMENT_ACTION_BRANCH_D_48EE030");
+        targets.put(0xa6ac0L,"MOVEMENT_ACTION_RECORD_EMITTER_A6AC0");
+        targets.put(0x878680L,"MOVEMENT_ACTION_CONTEXT_GATE_878680");
+        targets.put(0x92e000L,"MOVEMENT_ACTION_TIME_CONTEXT_HELPER_92E000");
     }
 
     private void dumpConstant(long va,String label,PrintWriter out) throws Exception {
