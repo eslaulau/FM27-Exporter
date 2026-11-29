@@ -103,3 +103,12 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 - 不再使用 `-noanalysis` 下空的 Ghidra ReferenceManager 输出判断无 caller。
 - 新 Capstone 工具 `scripts/engine_analysis/scan_native_direct_callgraph.py` 以 PE runtime-function 边界解码真实 direct CALL；workflow Run 46265851411 已完成字段扫描和 direct-call scan，正在反编译 `0x1848EFBC0` 的 caller seeds。
 - 下一步读取 Artifact，核实 caller VA/callsite 与参数传递；优先跟踪 `param_5` 输出缓冲区到下游，必要时追 indirect-call dispatch；最终目标仍是 current XY / physics / Unity Transform commit，不是单纯构建调用图。
+
+## 当前最高优先级：上游间接调度与输出参数消费
+
+- Run 46265851411 确认 `0x1848EFBC0` 的三个 direct callers：`0x18485B2B0`、`0x184862CB0`、`0x18487FE80`。
+- `0x18487FE80` 是角色/阶段/空间候选门控器，七个 callsites 将 EFBC0 的布尔返回用于候选接受/回退；它本身没有 direct CALL caller，需检查函数地址引用和间接 dispatch。
+- `0x18485B2B0`、`0x184862CB0` 是状态/动作记录或时间窗/空间 gate，不是物理提交器。
+- EFBC0 内部直接调用 `0x1800A8F70` 和 `0x1848B2CD0`，形成 tactic candidate aggregation + target-cache spatial calculation → high-level gate。
+- Run 46266902145 正在查三个 gate 函数的绝对 VA/RVA 指针槽与 RIP-relative references；Run 46266986981 修复 Ghidra 环境后正在重试 parent decomp。
+- 下一步追 `0x18487FE80` 的 indirect dispatcher/parent function，确认其输出/返回如何进入 action consumer；最终仍要证明 current XY / physics / Transform commit。
