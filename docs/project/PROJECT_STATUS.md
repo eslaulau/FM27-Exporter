@@ -75,3 +75,12 @@
 - +0x1AA0/+0x1AA4 的写入集中于 `0x1848B2CD0` 与 `0x184865900`；+0x1BB0 仍有多个 writer，但必须先确认对象身份，不得与 target cache 自动合并。
 - 扩展 run #3 首次因 shell seed 参数续行错误在 Ghidra 参数解析阶段失败；field scan 已完成并上传部分 Artifact。已修正 workflow：所有 VA seeds 放在同一行，commit `b35f3f751a5537a30ffbc79aadf210b304049fce`，Run 46261766193 正在执行，最终状态待核验。
 - 下一步：读取 Run 46261766193 Artifact，检查 `0x184865900`、`0x1832240A0`、`0x1815B9410`、`0x1817D6260`、`0x1847E44C0`、`0x1828D1650`、`0x18481A6A0`；优先按对象基址排除初始化/栈误报，再从真实 +0x140/+0x144 WRITE site 反向追 Transform/physics commit。
+
+### Run 46261766193 新增闭环：movement record → target-cache calculation
+
+- Run 46261766193 success，Artifact 15310602233，SHA-256 `a2fa4c3d76d2ac1aead184a407f0c8f578fa50024ba4513f0c0c39427bd4d0ae`。
+- `0x184865900` 明确以 `param_1[0x50/0x51]` 读取同一对象 `+0x140/+0x144)，以 `param_1[0x6a8..0x6ab]` 更新 `+0x1AA0..+0x1AAC` target cache；函数是复杂的 per-player target/spatial candidate 计算路径（E3），不是 live XY commit。
+- `0x1832240A0` 对每个满足状态筛选的球员 `lVar19` 调用 `0x1848B2CD0`，明确传入同一球员 `lVar19+0x1BB0`，并将 16-byte 返回向量写回同一球员 `lVar19+0x1AA0`，设置 `+0x23E1=1`；之后按目标距离选择球员并写 match context `+0x12E98/+0x12E70`。E3：已证明 same-player movement record 是 target-cache 计算输入之一，再由 match-level selection 消费；不证明物理/Transform commit。
+- `0x1828D1650` 还确认在 player-like 对象写入 `+0x1BB0..+0x1BBC`，设置 `+0x1C64=0x5858`，之后立即调用 `0x180045AC0`。该函数是当前下一项 immediate consumer。
+- `0x1815B9410` 的 +0x140/+0x144 命中属于未定型的大型管理/清零路径；`0x1817D6260` 是 0x280 对象构造工厂；均不认作 live XY writer。
+- 扩展报告已更新第 6 节。Run 46262462851 已将 `0x180045AC0` 加入定点 Ghidra seed，当前执行中；下一步追它是否消费 +0x1BB0 并推进动作/物理/Transform。
