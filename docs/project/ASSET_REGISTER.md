@@ -203,3 +203,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Nested context spatial reference lifecycle | [FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md](FM27_27.1.1_NestedContextSpatialReferenceLifecycle_Run46280162500_46280772925_20261129.md) | Runs 46280162500 / 46280772925; Artifacts 15317389095 / 15317647388; constructor at 0x184C045E0, initializer entry 0x184C04C20, nested +0x1A0 helper 0x184C04DA0, stream helper 0x184C039C0 |
 | Spatial record array helper decompilation | [Workflow](../../.github/workflows/fm27-context-spatial-record-array-init.yml) | Active Run 46281074280; exact helpers 0x184C04DA0 / 0x184C04D60 / 0x184C039C0 |
+
+
+## 2026-11-29 — Spatial reference record array layout
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Two-record spatial reference subobject | [FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md](FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md) | Run 46281074280 / Artifact 15317727659; 0x184C04DA0 zeroes two 0x60-byte records at nested +0x1A0/+0x200; stream path calls 0x180182AB0 and 0x180182B50 |
+| Record source and stream helper decompilation | [Workflow](../../.github/workflows/fm27-spatial-reference-record-source-decompile.yml) | Active Run 46281472696; exact stream/match setup helpers only |
