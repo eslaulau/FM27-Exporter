@@ -319,6 +319,11 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
         // Decompile a bounded set of direct callers of the PI/role aggregators.
         Map<Address, Function> prioritizedCallers = new LinkedHashMap<>();
         long[] callerTargets={
+            // Tactical source and propagation callers.
+            0x2f5bba0L,0xe9ac40L,0x1be6060L,0x27d160L,0x2b57ba0L,
+            0x1028a40L,0x4bf67e0L,0x103a10L,0x72b20L,0x104760L,0x1043b0L,
+            0x3793740L,0x3795150L,0x323f70L,
+            // Native behavior consumers and candidate arbitration chain.
             0x496f840L,0x4856010L,0x485ca40L,0x4862cb0L,0x4865900L,
             0x4873400L,0x4874ac0L,0x492d060L,0x148310L,
             0x0a8f70L,0x4813b90L,0x036be0L,0x0a79a0L,0x0a7d20L,0x0a82f0L,
