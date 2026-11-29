@@ -4153,3 +4153,11 @@ undefined
 - Run 46263959158 Artifact 15311327622：Ghidra decompilation 成功；ReferenceManager 输出只有表头。根因是 `-noanalysis` 导入，不能把空结果解释为没有 callers。
 - 新增 `scripts/engine_analysis/scan_native_direct_callgraph.py`，解析 PE exception directory runtime functions，Capstone 解码 direct `CALL rel32`，导出 callers/callees 与 `0x1848EFBC0` caller seeds。
 - workflow commit `7e0c4bc2e986e2fd11fdbf8ba1353cb42953297f`；Run 46265851411 的 field scan、direct-call scan 已成功；Ghidra 定向反编译仍进行中。
+
+### 2026-11-29：Run 46265851411 direct callers
+
+- Run 46265851411 success；Artifact 15312650831，SHA-256 `16c6bfeb7986a3284bf3f49fb85d32c8e0a8c6a9d94c9f69ab972ae63e87fefc`。
+- Direct CALL scanner 确认 `0x1848EFBC0` 的 callers 为 `0x18485B2B0`、`0x184862CB0`、`0x18487FE80`；其中最后一个有七处调用。
+- `0x18487FE80` 是角色/阶段/空间 gate，按 EFBC0 的 bool 返回走接受/备选分支；本身无 direct CALL caller。
+- `0x18485B2B0` 为状态/动作记录处理，`0x184862CB0` 为时间窗/空间 gate；均未发现 current XY / Transform commit。
+- 新增函数地址引用扫描器；Run 46266902145 进行间接 dispatch pointer scan。修复 parent trace workflow 的 Ghidra 目录与 Java setup，Run 46266986981 重试中。
