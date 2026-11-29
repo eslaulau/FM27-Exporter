@@ -97,3 +97,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Per-player spatial orchestration caller chain | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 11 节 | Run 46266902145 Artifact 15312612542；`0x184865900 → 0x18487FE80 → 0x1848EFBC0` direct call chain |
 
 | Outer player-state dispatchers | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 12 节 | Run 46267413018 Artifact 15312514063；`0x180148310`、`0x184856010` → `0x184865900` |
+
+| Conditional player-state dispatch transition | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 13 节 | Run 46267855520 Artifact 15313125835；`0x184856010 → 0x180148310` on return status 2 |
