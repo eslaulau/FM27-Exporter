@@ -425,3 +425,15 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - 依据已确认的 0x182B57BA0，启动 Run 46289739916，导出 VA 0x185055108（33×0x18）与 0x1850554F8（17×0x18）两组查表记录，并反编译 per-player application helpers。
 - 与 Run 46289445355（15-byte suitability profile producer）并行推进；一个追 PI/TI 应用映射，一个追角色适配评分输入。
 - 下一步根据静态表的 option index/ID lists 与 helper 写入目标，建立 instruction ID → option ID → player state/behavior gate 的逐项映射，再匹配 UI string/enum。
+
+
+## 2026-11-30 当前研发更新：PI/TI UI option → native applier 已部分闭合
+
+- [x] 原生 33-entry team option lookup 与 catalog 29 个已定义 TI 类别逐项精确匹配。
+- [x] 原生 17-entry player option lookup 与 catalog 17 个 PI 类别逐项精确匹配。
+- [x] `0x182B57BA0` 的 team/per-player record discriminator、pair-list 布局和 IP/OOP PI category routing 已确认。
+- [ ] 反编译 `0x182B57BA0` 的 9 个 direct callers，确认 0x48-stride record producer 与 manager object identity。
+- [ ] 将 team `+0xE0` bitset 追到真实 team tactical consumers。
+- [ ] 将四个 IP/OOP option helpers 的写入与 team slot `+0x1938/+0x1C58`、MATCH_PLAYER phase records 通过同一对象指针闭合。
+- [ ] 将每个 PI/TI option bit 连接到 behavior gate / movement / action candidate consumer，再做单变量实验。
+- 当前 report: [NativeInstructionOptionTablesAndApplier Run 46289739916](../reverse-engineering/FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md)。
