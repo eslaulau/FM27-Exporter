@@ -4264,3 +4264,13 @@ undefined
 - workflow commit `b8000bb7566f28f054dd919ac88f5891481e29c2`；Run 46269159762 在本轮结束时 in progress。
 - 新 target/caller seeds：`0x18003FEF0`、`0x18483B820`、`0x18483CDD0`、`0x184709800`；Ghidra targets 同步包含三个 helper 与 outer caller。
 - 下一轮先检查 run/artifact，不要重跑 Run 46268837005；优先追 `+0x670/+0x23E0/+0x23E1) 的下游消费者及 B68D0/B2CD0 的返回值流向。
+
+
+### 2026-11-29：Run 46269159762 — match update orchestrator parent
+
+- Run success；Artifact 15313476742，ZIP SHA-256 `9671615aec45a01bdadc5b2ad9d05005e3966e4c03951d39bf48731465b6e035`。
+- Capstone direct-call graph 1,252 edges；确认 `0x1847D6F60 → 0x18003FEF0` @ `0x1847D7B49`，并复核 `0x18003FEF0 → 0x18483A490` @ `0x18003FFE6`。
+- `0x1847D6F60` 的反编译显示：match clock `+0x154EC)，两队 player collections 遍历，按 player state `+0x23C6/+0x1C64) 和 phase snapshot `+0x1278/+0x1350) 建立 player subsets；在 clock/event-gated branch 调用 `0x18003FEF0)，随后调用 `0x1847DA350) 并将 clock 写入 `+0x154BC)。
+- E3：这是 match-level update/scheduler candidate，位于 player-list behavior loop 上游；尚未找到它自己的 caller，不能称为顶层 simulation tick。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md`。
+- workflow commit `7ee953d7ed370cab947d20fe43cf48e90bcdb41f` 已将 `0x1847D6F60` 加入 direct-call target/seed 与 Ghidra decompile；run pending at last check。
