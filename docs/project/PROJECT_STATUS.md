@@ -272,3 +272,13 @@
 - CD7D0 在更新历史样本时调用 `0x184709800`，并在 player loop 后调用多次 `0x1847CE1B0`；样本生产/消费链尚待确认。
 - 新报告：`FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md`。
 - 下一重点只定向反编译 `0x1847D3650`、`0x1847CE1B0`，以及差异化 CD7D0 callers；不再执行全模块 offset scan。
+
+
+### Run 46274820793：C5350 多条 driver 的上游父节点已定位
+
+- Run success；Artifact 15315509048；ZIP SHA-256 `5b8a9866797ca63a262c945f4613efea0ce2575687bbdb4383a7832e9fec9ce9`。
+- 新 parent edges：`0x18324F0C0 → 0x1832240A0`；`0x180885130/0x183B31190 → 0x183B2B020`；`0x1805D6F30/0x18324ECB0 → 0x184C28970`；`0x180E5C4C0 → 0x1828C1020`；`0x180C5D6A0 → 0x1828CBE50`；`0x1828CBE50 → 0x1828CD300`；`0x180C4A620/0x180EC4410 → 0x180C5CFF0`。
+- `0x180E0A3B0/0x180E0B300` 在 bounded direct-call graph 中仍无 caller，不能称 proven top-level tick。
+- 复核既有 `0x184709800` 反编译：在特定对象状态分支中按 team `+0x718` 选择 IP/OOP snapshot `+0x1278/+0x1350`，检查所选 record bit 0，并据此选择传入 `0x1847B9BE0` 的上下文缓冲区（player-context `+0x200` 或 alternate vector）；后续还用 IP/OOP bit 0 与 related-player geometry 改变 sample/assignment metadata。UI PI/TI 名称仍未知。
+- 新报告：`FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md`。
+- 下一步只定向反编译 `0x1847D3650`、`0x1847CE1B0`、`0x1847B9BE0`；不重扫旧函数、不做全局 offset scan。
