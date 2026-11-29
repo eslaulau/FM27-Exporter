@@ -166,3 +166,11 @@
 - 新报告：[FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md](FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md)。
 - `0x1847CD7D0` 已确认按 match clock 从 player sample buffer 取样并写回 `MATCH_PLAYER+0x140..+0x14C`；C58C0 在 D3650 之后调用 CD7D0。
 - Transform/physics/render commit 仍未证明；下一步仅追 D3650、CE1B0 与差异化 CD7D0 callers。
+
+
+## 2026-11-29：Match-driver parent tree / phase-gated sample
+
+- 新报告：[FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md](FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md)。
+- C5350 多个 execution context 的 immediate parents 已定位；runtime controller owner 仍有未知 indirect entry。
+- `0x184709800` 根据 IP/OOP snapshot bit0 选择传给 `0x1847B9BE0` 的 context buffer，证明 phase bit 进入 sample/spatial behavior 路径；UI 语义未知。
+- 下一步只定向反编译 D3650、CE1B0、B9BE0。
