@@ -127,8 +127,8 @@ jobs:
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/shot-outcome/field-offset \
             --offset 0x6D90 \
-            --offset 0x14EA0 \\
-            --offset 0x540 \\
+            --offset 0x14EA0 \
+            --offset 0x540 \
             --offset 0x548
           cat analysis/shot-outcome/field-offset/native-field-offset-summary.json
       - uses: actions/setup-java@v4
