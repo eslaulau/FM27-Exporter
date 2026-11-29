@@ -363,3 +363,14 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 4. 当前 active Run 46285846965：反编译 0x181BB07C0、0x180852990、0x184969440、0x18484D320、0x1849812D0 和 0x184848060/0x1848484F0/0x1800773F0/0x18007DBA0，定位 table source writer。
 5. 0x182B57BA0 是独立 instruction-collection applier 候选：0x48-byte records + two-byte option pairs → static lookup tables → bitset + per-player helpers。下一步解析其 callers/lookup tables 和 UI option mapping。
 6. +0x00 dword phase snapshot 与 +0x40 role/duty qword 必须分开。没有 UI name 之前不把 bit0 当 PI/TI；无动态实验和胜率声明。
+
+
+## 2026-11-30：从 tactical slot carrier 追到具体编辑/数据来源
+
+1. Run 46286369330 已确认 IP/OOP 11-slot tables 的记录契约：+0x00 selector dword，+0x40 64-bit option carrier，stride 0x48；报告：[FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md](FM27_27.1.1_TeamTacticalSlotMutationAndConsumption_Run46286369330_20261130.md)。
+2. 0x184848060 / 0x1848484F0 是 slot mutators，param_3 pair list 以 0x10 stride 存 selector dword + qword option mask；匹配 selector 后写入 record+0x40。IP/OOP mask 分离。
+3. 0x18484D320 / 0x184969440 是 IP/OOP consumers；0x180069A30 负责 refresh orchestration。0x1800773F0 / 0x18007DBA0 负责 bitfield normalization。
+4. 当前 active Run 46287380710：追 mutator 的额外 direct manager callers，确定 param_3 的实际构造者、编辑路径和输入对象身份。
+5. 下一步把 pair-list selector/bitmask 映射到可验证的 UI enum/display string，并闭合 +0x40 到 compact role/duty IDs 的参数身份；然后连接具体 behavior consumers。仍禁止凭 bit 名猜 UI PI/TI。
+6. 保持空间记录 loader indirect-xref Run 46285304580 为次优先级，不重复旧扫描。
+7. 只有因果链闭合后才做 runtime 单变量实验，最后才生成/修改 FMF。
