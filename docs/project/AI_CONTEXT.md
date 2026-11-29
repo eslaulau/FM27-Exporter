@@ -919,3 +919,17 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46288363318：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288363318)。workflow `.github/workflows/fm27-role-option-scorer-parser.yml` 定向 decompile scorer、IP/OOP selectors、orchestrator 和 structured parser helper。
 - **下一步最高优先级：** 拆 0x181C50090 的评分特征/参数，理解 0x1828AB4C0/AB8B0 如何将 selector 转成具体 option bit；追 0x180645370 paired record 的外层 owner与 0x1802B1B00 parser caller；随后映射 enum/string/UI labels 和 behavior consumers。
 - 无具体 UI role/duty/PI/TI label mapping，无动态单变量 match intervention、无胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
+
+
+## 2026-11-30 最新：IP/OOP role-option scoring algorithms 已分离
+
+- 报告：`docs/reverse-engineering/FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md`。
+- Run 46288363318 success；Artifact 15321062849；SHA-256 `7117f5a6d8729b9779f0090ad3cd8d60338c8c11f11f45b042a6d3ed4db38feb`。
+- 0x1828B51C0 以 param_4/param_5 分别触发 IP 0x1828AB4C0 和 OOP 0x1828AB8B0；不是同一算法的两个 mask 版本。
+- IP 0x1828AB4C0 枚举 selector 允许的 58 个候选 bits，每个候选调用 0x181C50090(player/role context, selector, candidate qword, ..., mode=2, scoring context)，选择最高分并写入 slot +0x40。
+- 0x181C50090 由 selector-dependent rating lookup (0x181758940/0x181758FE0)、可选 0x181003950 suitability、多个 player metadata/trait fields、selector-mask adjustments 组合评分；param_10 是可选 trace collector。具体虚函数属性名/系数需继续拆。
+- OOP 0x1828AB8B0 不调用 0x181C50090；它读取 11-slot player mapping、用 vtable +0x678 获取 candidate contexts、通过 0x181003950(mode=2)比较 suitability，排序/解决 slot conflict，再生成 OOP +0x40 carrier qwords。
+- 0x1802B1B00 的 type/key-gated structured branch 经 0x1821493B0 构建 11-byte input 并交给 IP converter；raw constants 0x74616354/0x636f6d70/0x70727479/0x4D644454 暂不赋予文本/FourCC 含义，外层格式/文件身份未证实。
+- 当前 active Run 46288907410：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288907410)，workflow `.github/workflows/fm27-role-suitability-score-components.yml` 定向拆 0x181003950、0x181C67680、0x181758940/0x181758FE0、0x1818602F0、0x180103A10。
+- **下一步最高优先级：** 解析 IP scorer 的底层 rating/suitability components 和 OOP ranking shared function；映射 score inputs to exact attribute/enum fields；再把 selector and option bit 对应到 UI names 和 actual behavior consumers。保持 IP/OOP 分开分析。
+- 无具体 UI PI/TI label mapping、无动态单变量比赛干预/胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
