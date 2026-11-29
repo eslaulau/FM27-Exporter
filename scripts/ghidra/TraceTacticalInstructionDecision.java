@@ -27,7 +27,7 @@ import ghidra.program.model.symbol.RefType;
 import ghidra.program.model.symbol.SourceType;
 
 public class TraceTacticalInstructionDecision extends GhidraScript {
-    private static final int MAX_CALLEES = 64;
+    private static final int MAX_CALLEES = 96;
     private static final int MAX_INCOMING = 200;
     private static final long WINDOW = 0x5000L;
     private static final long MAX_DECOMPILE = 0x20000L;
@@ -67,6 +67,24 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
         seeds.put(0x42da430L, "TACTIC_REFRESH_WRITER_B");
         seeds.put(0x42da770L, "TACTIC_REFRESH_WRITER_C");
         seeds.put(0x42dae40L, "TACTIC_REFRESH_WRITER_D");
+        // Confirmed attacking movement and action-selection chain: follow tactic inputs
+        // into live position commits and the match-space decision pipeline.
+        seeds.put(0x4862cb0L, "TRACKING_AND_FORWARD_RUN_PIPELINE");
+        seeds.put(0x4863c40L, "MOVEMENT_DECISION_STAGE");
+        seeds.put(0x4911c10L, "MOVEMENT_POSITION_UPDATE_STAGE");
+        seeds.put(0x2afb290L, "LIVE_PLAYER_POSITION_STATE_COMMIT_CANDIDATE");
+        seeds.put(0x47fa990L, "PHASE_AWARE_PRESSING_SPATIAL_EVALUATOR");
+        seeds.put(0x4856010L, "ROLE_PI_CANDIDATE_ORCHESTRATOR");
+        seeds.put(0x485ca40L, "TRACKING_CENTRE_FORWARD_PIPELINE_CALLER");
+        seeds.put(0x4865900L, "PHASE_CANDIDATE_PROCESSOR");
+        seeds.put(0x4873400L, "OOP_CANDIDATE_FILTER");
+        seeds.put(0x4874ac0L, "PHASE_CANDIDATE_PROCESSOR_CORE");
+        seeds.put(0x496f840L, "ROLE_PI_CANDIDATE_ARBITRATION_CORE");
+        seeds.put(0x492d060L, "SPATIAL_MAP_PROCESSOR");
+        // Shot-quality and outcome path, downstream of tactical action selection.
+        seeds.put(0x4bf9ba0L, "OOP_SCORING_PROVIDER_INITIALIZER");
+        seeds.put(0x11fa50L, "OOP_ATTRIBUTE_SCORING_CONFIG_READER");
+        seeds.put(0x11e260L, "PITCH_PROXIMITY_SCORING_CONFIG_READER");
     }
 
     private final Map<Long,Function> functions = new LinkedHashMap<>();
@@ -328,7 +346,9 @@ public class TraceTacticalInstructionDecision extends GhidraScript {
             0x4873400L,0x4874ac0L,0x492d060L,0x148310L,
             0x0a8f70L,0x4813b90L,0x036be0L,0x0a79a0L,0x0a7d20L,0x0a82f0L,
             0x11fa50L,0x11e260L,0x4c351e0L,0x4c2da40L,0x4c2dab0L,
-            0x4c2fd10L,0x42d64e0L,0x42d64f0L,0x42d6500L,0x42d6510L,
+            0x4c2fd10L,0x4862cb0L,0x4863c40L,0x4911c10L,0x2afb290L,
+            0x47fa990L,0x4865900L,0x496f840L,0x4873400L,0x4874ac0L,0x492d060L,
+            0x42d64e0L,0x42d64f0L,0x42d6500L,0x42d6510L,
             0x42d6520L,0x4993230L,0x42d6530L,0x42d6540L,0x42d6550L,
             0x42d6560L,0x42d6570L,0x42d6580L,0x42d6590L};
         for(long targetRva:callerTargets) {
