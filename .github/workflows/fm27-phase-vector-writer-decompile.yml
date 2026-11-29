@@ -1,0 +1,122 @@
+name: FM27 phase direction vector writer decompile (VA-corrected)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-phase-vector-writer-decompile.yml"
+      - "scripts/ghidra/CreateAndDecompileNativeSeeds.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-phase-vector-writer-decompile
+  cancel-in-progress: true
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              while chunk := src.read(1024 * 1024):
+                                  dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Prepare corrected VA seed list
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/phase-vector-writer-decompile
+          cat > analysis/phase-vector-writer-decompile/seeds.txt <<'EOF'
+          0x18481A6A0
+          0x1847AD440
+          0x1817D6260
+          0x182A10230
+          0x180854C90
+          0x18225F2D0
+          0x18297EB80
+          0x181C83270
+          0x1801948F0
+          0x18299E640
+          0x180559860
+          0x18018C970
+          0x182302240
+          0x181CD9400
+          0x182A94950
+          0x184709800
+          0x1847B9BE0
+          0x18002A760
+          0x18002F5F0
+          0x18002F990
+          0x180030120
+          0x18003FEF0
+          0x1800408D0
+          0x18004E620
+          0x1800552E0
+          0x18005DBD0
+          0x1800644B0
+          0x180079E30
+          0x18007BF10
+          EOF
+      - name: Ghidra decompile corrected native VAs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra-project-phase-vector-corrected ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
+            curl --fail --location --retry 4 --retry-all-errors \
+              "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+              --output ghidra.zip
+            unzip -q ghidra.zip -d ghidra
+            GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          fi
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-phase-vector-corrected" FM27PhaseVectorCorrected \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeeds.java \
+              "$PWD/analysis/phase-vector-writer-decompile/native-function-decompilations.txt" \
+              $(cat analysis/phase-vector-writer-decompile/seeds.txt | tr '\n' ' ') \
+              > analysis/phase-vector-writer-decompile/ghidra-console.log 2>&1
+          test -s analysis/phase-vector-writer-decompile/native-function-decompilations.txt
+          grep -E "DECOMPILED|FUNCTION_NOT_FOUND_AFTER_CREATE" analysis/phase-vector-writer-decompile/ghidra-console.log
+      - name: Upload corrected vector writer decompilations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Phase-Vector-Writer-Decompilations
+          path: analysis/phase-vector-writer-decompile/
+          if-no-files-found: warn
+          retention-days: 14
