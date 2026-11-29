@@ -347,3 +347,8 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - workflow 已扩展上述四个 VA seeds，commit `6d6c73695311382ae23bb8d1d5b99754a67511cf`；Run 46263274771 已完成 Capstone scan，当前在 Ghidra 定向反编译阶段，Artifact 尚未核验。
 - 当前 E3 已确认：同球员 +0x1BB0 作为输入进入 `0x1848B2CD0`，返回向量写回同球员 +0x1AA0，随后用于 match-level selection。仍没有任何已证实的 current XY / Unity Transform commit。
 - 下一步读取 Run 46263274771 Artifact，分析四个候选的参数/对象基址、+0x1BB0/+0x1C64 状态分支、+0x1AA0 消费方式和下游调用；若无 physics/Transform 写回，继续从确切消费端向下追。
+
+### 候选再分类（2026-11-29）
+
+- `0x180107910` 虽读 +0x140/+0x1BB0、写 +0x1AA0 并设 +0x1C64=0x71，但复用 Run #36 / Run #8 call-xrefs 可见其调用 `0x1801691C0`（shot-event payload finalizer）、`0x18498D400`（shot-event clock/phase normalizer）和 `0x184709800`（movement-history sample updater）。因此优先按 shot-event / shot-payload 路径理解，不列为通用移动执行器；Run 46263274771 仍会核实其细节。
+- 通用移动候选优先看 `0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`，并根据反编译中的实际调用上下文再分类。
