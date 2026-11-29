@@ -98,3 +98,9 @@
 - Run 46266902145 确认 `0x184865900` 直接调用 `0x18487FE80` 两次，并调用 `0x18485B2B0` 两次。
 - `0x184865900` 读取 current XY、更新 target cache，按 role/phase/spatial 分支调用候选 gate。
 - 主链继续收敛为 `0x184865900 → 0x18487FE80 → 0x1848EFBC0`；仍需追 caller 的 parent 和最终 live XY/Transform commit。
+
+## 2026-11-29 补充：outer player-state dispatchers
+
+- Run 46267413018 确认 `0x180148310` 与 `0x184856010` 是 `0x184865900` 的直接上游。
+- 当前 tactic/role/phase → spatial candidate 链已上溯至外层状态解码和 match/player phase coordinator。
+- 详见报告第 12 节。
