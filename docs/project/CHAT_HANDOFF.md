@@ -320,3 +320,13 @@
 - 六组数据的语义和 record0/1 的 side/phase 含义未知；不要猜成六名球员或阵型槽位。
 - 当前 active Run 46281869342：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281869342)，追 ctor/serializer/setup/stream helpers 的直接调用者与 concrete stream source，不做新的 offset scan。
 - 下一步找非零值的实际上游写入者，再映射 formation/role/duty/PI/TI。无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：直接调用图已闭合，正在定位 stream owner
+
+- 报告：[FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md)。
+- Run 46281869342 / Artifact 15318263951 / SHA-256 `2b843853dac91f87747e1119d7c3f1c3ba61723f68583f37b638ceaaca4acf94`。
+- 0x184C04DA0 只有 constructor target 0x1977A07B0 直接调用；0x184C039C0 只有 stream target 0x197798300 直接调用；0x184C03540→0x184C038C0→0x184C039C0。
+- 0x184C03540 有 13 个 callers（列表见报告）；下一步通过这些 caller 的 decompilation 定位 param_2 stream object 和 vtable +0x28 实现，判断记录值从 match setup/save/config 哪条路径来。
+- 当前 active Run 46282202987：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282202987)，只做有限 caller decompilation，不做 offset scan。
+- 无 UI PI/TI mapping、无动态实验/胜率结论，无 FMF 修改。
