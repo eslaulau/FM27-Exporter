@@ -4138,3 +4138,12 @@ undefined
 - workflow commit `6d6c73695311382ae23bb8d1d5b99754a67511cf`，Run 46263274771 已排队。
 
 - 追加限定：`0x180107910` 的既有 caller/callee xrefs 指向 shot-event payload finalizer、shot-event clock/phase normalizer、movement-history sample updater；将其归入 shot-event 路径而非通用移动执行器。
+
+### 2026-11-29：Run 46263274771 movement output builder
+
+- Run 46263274771 success；Artifact 15310689880，SHA-256 `fb554c1460a27a3baf6c517caaee871d57aa79c2524c337bc484591adafd177b`。
+- `0x1848BC3F0`：按 role/phase flags 选择空间候选分支，调用 `0x1800A8F70` 和 `0x1848B2CD0`，返回 caller-owned vector。
+- `0x1848E7EF0`：利用 current XY、target cache、related-player movement record 和 state 生成 bool spatial/behavior gate。
+- `0x1848EFBC0`：根据 state/space conditions 将选中的 16-byte `+0x1BB0` movement record 复制到 caller-owned `*param_5` output buffer；未发现 current XY writeback。
+- `0x180107910` 重分类为 MATCH_PLAYER teardown/unregister。
+- 新增 `TraceNativeCallGraph.java`；workflow commit `6c4818cf44baea29a832b4473802ff1d4c647eb0`，Run 46263959158 执行中。
