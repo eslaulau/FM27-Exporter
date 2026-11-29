@@ -334,3 +334,16 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 新增 workflow seed `0x180045AC0`，commit `81cb4d71625b938b86e718281e4ab9b2db9fc0e0`，Run 46262462851 已完成 Capstone scan，当前正在 Ghidra 定向反编译；状态尚未核验完成。
 - 本轮没有动态比赛实验、没有引擎代码修改、没有 FMF 修改/生成、没有胜率结论。
 - 下一步：读取 Run 46262462851 Artifact，确认 `0x180045AC0` 是否读取 `+0x1BB0` / `+0x1C64` 并进入 action execution/physics/Transform；若没有，继续沿其实际 callees 和对象指针追踪。
+
+### 2026-11-29 增量：movement-record consumer 反证与下游候选收敛
+
+- Run 46262462851 success；Artifact 15311310242，SHA-256 `789230f374a30665498f8a1aefd073b329699ebe6608e0c7cf0dc55c0cc84f6a`；workflow commit `81cb4d71625b938b86e718281e4ab9b2db9fc0e0`。
+- `0x180045AC0` 完整反编译后主要更新 +0x1Exx/+0x22xx 状态/计数器，并派发事件码 0x71..0x7B；本函数没有直接读取 +0x1BB0、+0x1C64、+0x140/+0x144 或 +0x1AA0。因此 `0x1828D1650 → 0x180045AC0` 不是已证实的 movement-record consumption。
+- `0x18481A6A0` 写 +0x1BB0..+0x1BBC/+0x1C44/+0x1C64，但复用 Run36 call-xrefs 可确认其 callers 是 `0x1847C58C0` 与 `0x1847FD470`，属于 Advanced Shot Zone spatial processing，不作为通用移动命令 writer。
+- 对 Run3 field-xref 按多字段交集筛选，锁定四个下一优先消费者：
+  - `0x180107910`：读 +0x140/+0x1BB0，写 +0x1AA0，并设置 +0x1C64=0x71；其 +0x140 WRITE 是栈临时值，不是 current XY writer。
+  - `0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`：均交叉读取 current XY / target cache / movement record / state。
+- 已新增报告第 7 节，记录 Run4 的反证与四个候选。
+- workflow 已扩展上述四个 VA seeds，commit `6d6c73695311382ae23bb8d1d5b99754a67511cf`；Run 46263274771 已完成 Capstone scan，当前在 Ghidra 定向反编译阶段，Artifact 尚未核验。
+- 当前 E3 已确认：同球员 +0x1BB0 作为输入进入 `0x1848B2CD0`，返回向量写回同球员 +0x1AA0，随后用于 match-level selection。仍没有任何已证实的 current XY / Unity Transform commit。
+- 下一步读取 Run 46263274771 Artifact，分析四个候选的参数/对象基址、+0x1BB0/+0x1C64 状态分支、+0x1AA0 消费方式和下游调用；若无 physics/Transform 写回，继续从确切消费端向下追。
