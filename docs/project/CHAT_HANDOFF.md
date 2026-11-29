@@ -179,3 +179,13 @@
 - 这些分支都汇入 `0x184856010)，但不能未经动态证据认定同一 tick path。
 - `0x180096270` 明确遍历 player list 并比较 current XY/边界；`0x18483A490` 和 `0x184850710` 处理 player batch records。
 - Run 46268837005 正在分析 `0x18483B820)、`0x18483CDD0)、`0x184709800) 的 movement-record 近端消费。
+
+
+## Run 46268837005：phase-record spatial relationship gate
+
+- Artifact 15312848841，ZIP SHA-256 `546ffeb17730d84b4b0961382c61903da3783c2445567c59d392b3b6dfa99232`。
+- `0x18483CDD0` 根据 team `+0x718` 选择 related player IP/OOP record（`+0x1278/+0x1350)），消费多组 bit masks；结合 current XY、related player `+0x1BB0/+0x1BB4)、`0x1848B68D0` candidate position 与 `0x1848B2CD0` target helper，更新 related context `+0x670) 和 player flags `+0x23E0/+0x23E1)。E3：phase state → spatial relationship/assignment gate；UI 名称与物理移动提交未知。
+- `0x18483B820` 是 related-object/time/space eligibility coordinator；`0x184709800` 是广泛复用的 sample/position helper，必须按 caller/object context 分析。
+- 新报告：`FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md`。
+- Run 46269159762 正在追 `0x18003FEF0` parent caller 与上述 helper consumers；先核验 Artifact。下一重点：`+0x670/+0x23E0/+0x23E1) 下游消费者、B68D0/B2CD0 输出和 current XY writer。
+- 不做 FMF 改动；未运行动态行为/胜率实验。
