@@ -155,3 +155,10 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | C5350 direct callers and position-field triage | [FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md](../reverse-engineering/FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md) | Run 46273433077 / Artifact 15315137109; 16 direct CALL sites across 9 callers; broad offset scan marked noisy and retired |
 | Focused driver-parent / position-writer follow-up | Workflow commit `84c462e7f117a40f7f7ca203a3b8b497716549f7`; Run 46274355467 | Active; only driver callers and five candidate writer functions/callers are targeted; no generic offset sweep |
+
+
+## 2026-11-29 — Match-player position writeback
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| First object-identified match-player position sample writeback | [FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md](../reverse-engineering/FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md) | Run 46274355467 / Artifact 15315851370; CD7D0 copies clock-indexed player sample into MATCH_PLAYER +140/+144/+148/+14C; Transform commit remains open |
