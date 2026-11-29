@@ -77,8 +77,8 @@ public class TraceXGModelSchema extends GhidraScript {
         long[] seeds={
             0x128400L,0x3adecd0L,0x3adf110L,
             0x4bf9590L,0x4bf94c0L,0x4bf9df0L,0x4bf9ae0L,0x4bf9b80L,
-            0x180121a60L,0x4bf98f0L,0x4bf9650L,0x4bfb570L,
-            0x1801877f0L,0x180187ab0L,0x4bf9740L
+            0x121a60L,0x4bf98f0L,0x4bf9650L,0x4bfb570L,
+            0x1877f0L,0x187ab0L,0x4bf9740L
         };
         String[] names={
             "XG_SCHEMA_MODEL_AND_FEATURE_VALIDATOR",
