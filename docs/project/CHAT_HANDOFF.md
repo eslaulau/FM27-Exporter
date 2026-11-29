@@ -340,3 +340,13 @@
 - 0x1807E67C0 创建 stream wrapper，检查 magic 0x2E706B6D（bytes `mkp.`），然后调用 0x184C03540。不要推断 `mkp.` 就是 tactic file。
 - 当前 active Run 46282546960：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282546960)，反编译 stream factories/wrappers，定位 vtable slot +0x28 的具体实现和底层 buffer owner。
 - 下一步追 stream data source，判断空间记录来自 match setup、tactic config、save/load 或其他来源。无 UI mapping、无动态实验/胜率结论，无 FMF 修改。
+
+
+## 最新交接：stream wrapper vtable 已定位，正在解 +0x28
+
+- 报告：[FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md)。
+- Run 46282546960 / Artifact 15318582966 / SHA-256 `a568cd04dc73c797ef06e35490668bcf7920831ae090cbfc8dd1247a406ea277`。
+- 0x180F3F7E0 thunk target 0x189EB8930 初始化 wrapper，vtable = 0x184C3FDC8，保存底层 stream pointer。
+- 0x181497AF0 与 0x184C039C0 都使用 vtable slot +0x28 传输字节；前者读 header，后者处理空间记录字段。
+- 当前 active Run 46282925711：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282925711)，解 vtable 0x184C3FDC8 slots +0x10..+0x40，优先 +0x28。
+- 不推断 `mkp.` 是战术文件；无 UI PI/TI mapping、无动态实验/胜率结论，无 FMF 修改。
