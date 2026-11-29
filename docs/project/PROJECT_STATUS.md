@@ -214,3 +214,13 @@
 - Workflow commit `b8000bb7566f28f054dd919ac88f5891481e29c2`；Run 46269159762 正在执行。
 - 新增对 `0x18003FEF0) 的 parent caller scan，并定向反编译 `0x18483B820)、`0x18483CDD0)、`0x184709800) 及外层 update callers。
 - 下一步核验 Artifact，追 `+0x670/+0x23E0/+0x23E1) consumers 和 `0x1848B68D0/0x1848B2CD0) 输出；继续以 MATCH_PLAYER `+0x140/+0x144) 的真实写入为 live position 证据锚点。
+
+
+### Run 46269159762：行为循环已上溯至比赛更新协调器
+
+- Run success；Artifact 15313476742，ZIP SHA-256 `9671615aec45a01bdadc5b2ad9d05005e3966e4c03951d39bf48731465b6e035`。
+- 新 direct CALL：`0x1847D6F60 → 0x18003FEF0` @ `0x1847D7B49`；既有 `0x18003FEF0 → 0x18483A490` @ `0x18003FFE6`；进而 `0x18483A490 → 0x184856010`。
+- `0x1847D6F60` 维护 match clock `+0x154EC)，遍历两队 player collections，按 `+0x23C6/+0x1C64) 与 IP/OOP phase snapshots 整理 player lists，并在 clock/event gate 分支调用 `0x18003FEF0)，随后继续 `0x1847DA350) 并写回 `+0x154BC)。E3：match-level update/scheduler candidate。
+- 尚未找到 `0x1847D6F60` 的直接 caller，未证明它是最外层 simulation tick 或每帧固定调用；不同 player-update branches 仍须分开。
+- 新报告：`FM27_27.1.1_MatchUpdateOrchestrator_Run46269159762_20261129.md`。
+- 下一步 workflow commit `7ee953d7ed370cab947d20fe43cf48e90bcdb41f` 已把 `0x1847D6F60` 加入 target/seed/decompile list；Actions run 待核验。
