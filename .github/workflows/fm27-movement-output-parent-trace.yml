@@ -128,7 +128,7 @@ jobs:
           import csv, pathlib
           src = pathlib.Path("analysis/movement-output-parent-trace/field-offset/native-field-offset-xrefs.tsv")
           out = pathlib.Path("analysis/movement-output-parent-trace/field-offset/field-writer-function-seeds.txt")
-          rows = list(csv.DictReader(src.open(encoding="utf-8"), delimiter="\\t"))
+          rows = list(csv.DictReader(src.open(encoding="utf-8"), delimiter="\t"))
           # Prioritize explicit writes to current XY fields; retain read/write
           # candidates separately from target-cache and movement-record fields.
           selected = []
@@ -137,7 +137,7 @@ jobs:
                   va = int(row["function_rva"], 16) + 0x180000000
                   if va not in selected:
                       selected.append(va)
-          out.write_text("".join(f"0x{x:X}\\n" for x in selected[:80]), encoding="utf-8")
+          out.write_text("".join(f"0x{x:X}\n" for x in selected[:80]), encoding="utf-8")
           print(f"live_xy_write_function_seeds={len(selected[:80])}")
           print(out.read_text(encoding="utf-8"))
           PY
@@ -166,8 +166,9 @@ jobs:
             -postScript DecompileNativeFunctionSeeds.java \
               "$PWD/analysis/movement-output-parent-trace/native-function-decompilations.txt" \
               0x1848EFBC0 0x18487FE80 0x18485B2B0 0x184862CB0 0x184865900 0x184856010 0x180148310 \
-              0x18003FEF0 0x1847D6F60 0x1847C58C0 0x1848B2CD0 0x1848B68D0 0x18483B820 0x18483CDD0 0x184709800 \
+              0x18003FEF0 0x1847D6F60 0x1847C5350 0x1847C58C0 0x1848B2CD0 0x1848B68D0 0x18483B820 0x18483CDD0 0x184709800 \
               $(cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt | tr '\n' ' ') \
+              $(cat analysis/movement-output-parent-trace/field-offset/field-writer-function-seeds.txt | tr '\n' ' ') \
               > analysis/movement-output-parent-trace/ghidra-console.log 2>&1
           test -s analysis/movement-output-parent-trace/native-function-decompilations.txt
           cat analysis/movement-output-parent-trace/ghidra-console.log
