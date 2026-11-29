@@ -248,3 +248,10 @@
 - Run 46282202987 / Artifact 15318781552 decompiled 19 functions; 13 direct callers feed stream wrappers to 0x184C03540.
 - 0x1807E67C0 creates a stream wrapper, checks magic 0x2E706B6D (`mkp.` bytes), then deserializes the nested context object. The file format meaning is not inferred.
 - 当前 active：[Run 46282546960](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282546960)，追 stream factory 和 vtable+0x28 implementation。
+
+
+## 2026-11-29：Stream wrapper vtable identified
+
+- 新报告：[FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md](FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md)。
+- Run 46282546960 / Artifact 15318582966 confirms stream wrapper vtable 0x184C3FDC8; slot +0x28 is the byte-transfer operation used by both header and spatial record serialization.
+- 当前 active：[Run 46282925711](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282925711)，读取 vtable slots 并反编译 +0x28 concrete target。
