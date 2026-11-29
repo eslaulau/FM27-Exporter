@@ -79,6 +79,13 @@
   - Artifact 名称：Run36_FM27_TacticalTrace.zip
   - Artifact 约 2.53 MB；2026-11-29 核验时未过期。
   - Workflow 页面：https://github.com/eslaulau/FM27-Exporter/actions/runs/46246494004
+  - Artifact 下载后 SHA-256：`0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`。
+- 2026-11-29 本轮已实际下载并分析 Run #36 Artifact，新增报告：
+  - `docs/reverse-engineering/FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md`
+  - `0x18003C720` 已建立 parameter index → MATCH_PLAYER destination offset 的逐项映射；index 语义仍未命名。
+  - `0x1846E4740` 确认读取按 slot 排列的 32-bit control word，并按 bit 修改多个 MATCH_PLAYER 字段；真实调用者、数组构造者和 UI PI/TI 对应关系仍未确认。
+  - `0x1848334D0` 明确读取 parameter index `0x42`，写入 `+0x2284` 并参与后续动态计算，若干路径写入 `+0x2160`；最终行为语义未确认。
+  - 上述三函数主体已从 Run #36 Artifact 提取，不得为同一问题重复扫描函数主体。
 
 ### 已知关键函数/字段（不能无故重复扫描）
 
@@ -109,14 +116,14 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 
 ## 5. 当前执行优先级
 
-**下一步首选：窄范围解决 PI/TI 输入映射，不要再做大而全扫描。**
+**下一步首选：追出 Run #36 slot-scoped 32-bit control word（`0x1846E4740`）的构造者/调用者，并与托管层 PI/TI 桥接字段对照；不要重扫该函数主体，也不要再做大而全扫描。**
 
 执行顺序：
 1. 读取 docs/project/PROJECT_STATUS.md、PROJECT_ROADMAP.md、ASSET_REGISTER.md 和本文件。
-2. 检查 Run #36 Artifact 及 Run #32–34 相关报告的现有反编译、xref、调用点和字段读写。
-3. 以 fm-ta 的参数定义/权限/编码为输入对照，定位 PI/TI 的原生写入端。
-4. 沿已定位字段查找消费者和条件分支；确认上下文、阶段、球员/球队系数等影响因素。
-5. 只在已有证据不足时，设计最小增量 Ghidra/动态 trace。
+2. 复用新报告中的 Run #36 parameter index→field map、slot modifier bit map，以及 Run #32–34 角色职责写入证据；只补 `0x1846E4740` 上游构造者/调用者和托管层映射。
+3. 以 fm-ta `catalog.json` 的 PI/TI option ID、phase、native_bit 及已有托管层桥接提取脚本为对照，定位 slot word/phase record 的写入者；不能把 slot word bit 直接等同 catalog native_bit。
+4. 沿已定位字段查找消费者和条件分支；确认上下文、阶段、球员/球队系数等影响因素。优先复用 Run #36 的 `+0x2180/+0x228C/+0x22A0` 等字段 xrefs。
+5. 只在已有证据不足时，设计最小增量 Ghidra/动态 trace；禁止重扫 `0x18003C720`、`0x1848334D0`、`0x1846E4740` 函数主体。
 6. 选一条最短、可证伪的 PI/TI → 引擎计算 → 行为链做单变量验证。
 7. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
 
