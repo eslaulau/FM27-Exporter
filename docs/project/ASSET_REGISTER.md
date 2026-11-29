@@ -85,3 +85,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Same-player movement record → target cache | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 6 节 | Run 46261766193 Artifact 15310602233；`0x1832240A0` 将同一球员 `+0x1BB0` 传入 `0x1848B2CD0`，返回写回同一球员 `+0x1AA0`；`0x1828D1650` 写 movement record 后调用 `0x180045AC0`，待追 immediate consumer |
 
 | Cross-field movement/target-cache consumers | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 7 节 | Run 46262462851 Artifact 15311310242；`0x180045AC0` 排除为直接 movement-record consumer；下一轮目标 `0x180107910`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0` |
+
+| Movement output builder / caller graph | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 8 节；`scripts/ghidra/TraceNativeCallGraph.java` | Run 46263274771 Artifact 15310689880；`0x1848EFBC0` 将 movement record 复制到 caller-owned output buffer；Run 46263959158 导出 direct callers/callees |
