@@ -268,3 +268,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Buffer descriptor and stream wrapper | [FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md](FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md) | Runs 46283253829 / 46283980630; descriptor pointer/length, wrapper, bounded read, mkp. header and nested context parser established |
 | Loader function-pointer xrefs | [Workflow](../../.github/workflows/fm27-spatial-record-loader-xrefs.yml) | Active Run 46284143210; code/data refs to loader/context parser |
 | IP/OOP phase snapshot writer trace | [Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508) | Active run; targeted phase snapshot writer/consumer branch |
+
+
+## 2026-11-29 — IP/OOP team slot to player snapshot bridge
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| IP/OOP team slot propagation | [FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md](FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md) | Run 46283638508 / Artifact 15319063619; 11-slot tables +0x1938/+0x1C58 feed MATCH_PLAYER phase snapshots |
+| Expanded tactical instruction/role trace | [Workflow](../../.github/workflows/fm27-tactical-instruction-decision-trace.yml) | Runs 46284925285 / 46284918853; added slot writer/refresh/helper seeds and field scan |
