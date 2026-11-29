@@ -3904,3 +3904,14 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 
 - Run `46235865616` (#23) is confirmed `in_progress`; native package, Capstone scan, Java setup and Ghidra download completed; Ghidra decompilation is running. No artifact uploaded yet.
 - This is the first run with the corrected `focusTargets` including `0xCD950`, `0xF340`, `0x47B8320`, `0x4799140`, and `0x4C331D0`, plus both field offsets `0x6D90` and `0x14EA0`.
+
+
+## 2026-11-29 — Run 23 completed: XG flags alter action-candidate ranking; reset tactical design baseline
+
+- Run #23 `46235865616` succeeded; artifact `15300052505`, SHA-256 `348e3ba0c90297c1677ba05162b3a4efd38a228b8c6cdd842cf93ee9e305203f`. Report: [FM27_27.1.1_ActionCandidateScoring_Run23_20261129.md](FM27_27.1.1_ActionCandidateScoring_Run23_20261129.md), report commit `55381bb3466adbc18dfce5916cee1665e3b71224`.
+- Run #23 confirms `0x18474D290` is a candidate-action scorer/selector. It iterates records at `player_action_context+0x540`, count `+0x548`, stride `0xD0`; action code is record `+0xB4`, score `+0x9C`. Codes `0x38–0x49` (`'8'–'I'`) use `0x1800CD950`'s XG-gated factor. That factor contributes to candidate score and selection, not proven goal probability.
+- `0x184C331D0` initializes the same context: `+0x540` points to embedded candidate storage `+0x550`, `+0x548` is initialized, `+0x550` region size `0x6840` is cleared, and `+0x6D90` is initialized. This links candidate records and XG/action flags within one native player-action context.
+- `0x18000F340` has direct callers `0x180007E60` and `0x180020DC0`; it consumes match/player/action context and updates action vector fields. `0x1847B8320` and `0x184799140` process geometry/action-result vectors. Their exact field semantics and official result roles remain pending.
+- Run #23 field scan: `+0x6D90` has 205 refs (150 READ, 55 WRITE); `MATCH+0x14EA0` has 217 refs, all READ, so no event-hub initializer was found. Pause broad event-hub pursuit.
+- **User direction reset (2026-11-29): old tactics are out of scope as design baselines.** Do not continue N1/N2/N8 inheritance, repair, or upgrade. The project must derive a new four-defender tactic from native FM27 engine evidence: tactical formation/IP-OOP role+duty/PI/TI → native action context → candidate generation/scoring/arbitration → actual player action/shot → keeper/ball/result/official goal. Do not alter any FMF tactic until this evidence chain supports the design.
+- Next focused targets: `0x180007E60`; scorer branches `0x184748AD0`, `0x184740B50`, `0x18495B300`, `0x1800CCB80`; direct callers and candidate record writers for `0x18474D290`; upstream action dispatcher callers `0x180007760` and `0x180026430`. Trace record `+0xB4/+0x9C` writers and context `+0x540/+0x548/+0x550` lifecycle. Avoid repeating full module scans.
