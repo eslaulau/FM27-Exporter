@@ -702,3 +702,13 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 本轮只扫描与 phase/direction vector 有关的窄字段：+0x200、+0x280、+0x1A0、+0x1278、+0x1350、+0x718；只反编译 +0x200/+0x280 写入候选、与 phase context 有交集者优先，以及 0x184709800/0x1847B9BE0 的有限直接调用者。不是全模块无差别 offset sweep。
 - 目的：定位 0x184709800 选择的 player auxiliary vector（首参 subobject +0x200）和 alternate vector（match/team context object +0x1A0）的真实 writer/initializer，确认它们是否受角色/PI/TI输入控制。
 - 等待 run 46278083279；完成后优先分析对象身份、写入值来源和上游战术输入，不重复 0x184709800/0x1847B9BE0 主体反编译。
+
+
+## 2026-11-29 最新增量：方向向量 writer 候选筛选完成；VA/RVA 错误已纠正并重跑
+
+- Run 46278083279 success；Artifact 15317270905；ZIP SHA-256 64e208c7403bdbf3851f5833231ad0033cbca26e92875958e851dfdfd6582076。窄字段扫描统计：runtime functions 144,876；candidate functions 5,726；decoded 5,726；confirmed memory operands 23,093。offset refs：+0x200 4,265、+0x280 8,318、+0x1A0 6,190、+0x718 1,820、+0x1278 1,219、+0x1350 1,076。
+- 重要质量纠正：本轮 workflow 将扫描器输出的 function_rva 直接作为 VA 传入 Ghidra，导致 writer seeds 解析到错误地址空间；因此该 run 的 decompilation **不能用于确认向量 writer 语义**。不要引用其 `FUNCTION_NOT_FOUND_AFTER_CREATE` 结果作为函数不存在证据。
+- 根据 TSV 原始访问记录，筛得值得优先验证的 writer/phase-overlap 候选（以下为 RVA，需加 ImageBase 0x180000000 转换为 VA）：RVA 0x481A6A0 写 +0x200 且同函数涉及 +0x1278/+0x1350/+0x718；RVA 0x47AD440 写 +0x1A0 且同函数涉及 phase refs、+0x200/+0x280；RVA 0x17D6260 写 +0x200/+0x280 且涉及 +0x718；RVA 0x2A10230 写 +0x280 且涉及 +0x1278；另有 RVA 0x854C90、0x225F2D0、0x297EB80、0x1C83270、0x1948F0、0x299E640 等候选。字段共现只是候选筛选，不代表语义/数据依赖已证实。
+- 已新增 corrected workflow `.github/workflows/fm27-phase-vector-writer-decompile.yml`，commit 7a0a4e1c3dfe413c0e8e2a348dd8ad2dbb203ce4；使用正确 VA：0x18481A6A0、0x1847AD440、0x1817D6260、0x182A10230、0x180854C90、0x18225F2D0、0x18297EB80、0x181C83270、0x1801948F0、0x18299E640、0x180559860、0x18018C970、0x182302240、0x181CD9400、0x182A94950，以及已知样本调用者。修复 native package extraction loop 后触发新 run。
+- 当前 active：Run 46278793177，workflow `FM27 phase direction vector writer decompile (VA-corrected, extraction-fixed)`，queued；[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46278793177)。下一步只检查该 run 的 Ghidra 函数创建/反编译结果，并追最强 writer 候选中的实际向量赋值来源。
+- 不重复 Run 46278083279 字段扫描；不重扫 0x184709800/0x1847B9BE0 主体。仍未证明向量受具体 PI/TI 控制、phase bit0 UI 映射未知、无 Unity Transform/physics 最终提交证据、无动态实验或胜率结论、无 FMF 生成/修改。
