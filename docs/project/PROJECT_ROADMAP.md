@@ -112,3 +112,7 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 - EFBC0 内部直接调用 `0x1800A8F70` 和 `0x1848B2CD0`，形成 tactic candidate aggregation + target-cache spatial calculation → high-level gate。
 - Run 46266902145 正在查三个 gate 函数的绝对 VA/RVA 指针槽与 RIP-relative references；Run 46266986981 修复 Ghidra 环境后正在重试 parent decomp。
 - 下一步追 `0x18487FE80` 的 indirect dispatcher/parent function，确认其输出/返回如何进入 action consumer；最终仍要证明 current XY / physics / Transform commit。
+
+## 新增关键节点：`0x184865900` 上游协调函数候选
+
+Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x18485B2B0`、`0x1848E7EF0`，是当前多个 movement-output 相关分支的共同上游入口（E2，尚未确认其语义）。下一步优先反编译该函数，跟踪其参数/返回值如何选择角色/空间 gate 和 movement output path；同时检查 `0x184856010`、`0x18485CA40`、`0x18487BFE0`、`0x18487F990`、`0x1849812D0` 等 parent callers。
