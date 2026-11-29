@@ -3863,3 +3863,13 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Initial intended target is `0x6D90`, the player-action flag word written by `0x18610A990`; the scanner can accept multiple `--offset` values and records access mode, function RVA, instruction RVA, base/index registers and bytes.
 - This is a new, bounded way to enumerate all code consumers of the flag field, including functions that do not directly call XG helpers. It has been added as a script only; it has not yet been run against the native DLL. Integrate it into the next workflow pass after Run #18 finishes so the current Ghidra job is not cancelled.
 - Run #18 (`46234414817`) remains the first pass with corrected helper `focusTargets` and explicit seeds `0x14220`, `0x15F3C0`, `0x169150`.
+
+
+## 2026-11-29 — Run 18 closes action-code branch; field-consumer scan added to Run 20
+
+- Run `46234414817` (#18) succeeded; artifact `15298863664`, SHA-256 `45f4ab88cc24319671dd85a7c0675195cfc49860b79f8622b4348f0c0f6bcbc4`. Report: [FM27_27.1.1_ShotActionDecision_Run46234414817_20261129.md](FM27_27.1.1_ShotActionDecision_Run46234414817_20261129.md), commit `143088449d9818659cc88bc0bc5cc1ab20eb4072`.
+- Confirmed `0x180014220` is a context-dependent action-code helper called by `0x180020DC0` and `0x18610A990`. `0x180020DC0` dispatches the returned code; its `case '8'` is a goal-directed shot-target geometry branch using keeper/goal context and `0x1800248F0`/`0x1847B9680` checks. Other codes dispatch to distinct action handlers. Do not assign UI names to all codes yet.
+- Confirmed `0x180159960` invokes `0x18015F3C0` in the normal match-tick path; `0x184BE5E80` invokes it in an alternate mode. `0x180169150` is a thin wrapper into `0x1801691C0`.
+- Added field-offset scanner `scripts/engine_analysis/scan_native_field_offset_refs.py` and wired it into the next workflow. It scans exact `+0x6D90` memory operands, maps them to native functions, and Ghidra imports those field consumers. The same pass seeds the `0x180020DC0` action dispatcher and its branch helpers. Script commit `e6a77a9a4ad99eca113f7f0c715bfa015d239cc2`; workflow commit `bc7095263adbf29c502bbf74b4652bf4f6f23dfc`.
+- Run #19 was superseded/cancelled by run #20. Run `46234949691` (#20) is in progress; native package and Capstone scan completed, and Ghidra decompilation is underway. Its artifact is not yet available.
+- Next: inspect Run 20 field-offset output and imported functions, prioritize readers/writers of bits 31/32 at `+0x6D90`, then trace the shot-target branch into its final shot event and the official scoreboard writer. N1/N2/N8 tactical baseline unchanged.
