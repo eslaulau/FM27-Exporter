@@ -3581,3 +3581,12 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - This closes the six named model-label → native category-ID → evaluator-key mapping. It does **not** recover the model-version subkeys, actual numeric coefficients/scales, or official shot/goal outcome consumer.
 - Focused next task: workflow Run `46220486302` traces references and initializer functions for `0x18588FA38/40/48/50`, the four dynamic subkey handles. Do not repeat existing full-module scans.
 - Method constraint remains: no single-variable tactic tests; only one complete coordinated four-defender tactic after the native scoring and goal-result chain is sufficiently established.
+
+
+## 2026-11-29 — XG version-number subkey writer recovered
+
+- Run [46220486302](https://github.com/eslaulau/FM27-Exporter/actions/runs/46220486302) success; artifact `15294335651`; full-runtime scan decoded 144,876 / 144,876 functions, 16 direct refs, 4 unique owners.
+- Direct writer is `0x1836C7430`. It writes the four handles from calls to `FUN_183585850` using source addresses `0x185090C08`, `0x185090C15`, `0x185090C25`, `0x185090C33`, in order, into globals `0x18588FA38/40/48/50`.
+- Reader is `0x12B080`, which performs four nested lookups and packs their converted low bytes into `param_1[3..0]`.
+- New report: [FM27_27.1.1_XGVersionSubkeyHandles_Run46220486302_20261129.md](FM27_27.1.1_XGVersionSubkeyHandles_Run46220486302_20261129.md).
+- Remaining immediate task: dump the four static source strings, verify byte order, and compare config key against live MATCH `+0xA3A`. The fallback seeds `0x1B010001` and `0x1C000000` are still distinct and must remain so until proven equal.
