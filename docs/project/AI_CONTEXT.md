@@ -386,3 +386,12 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - Run 46266725903 的 Capstone direct-call scan 成功，但 Ghidra step 因缺少 `ghidra/` 目录使 `find` 在 `set -e` 下提前失败；已修正 workflow：commit `6699f6b342aaaed613aa6ca9d79b52e0787cbfbf`，加入 Java 21 setup 与 `mkdir -p ghidra`。修复版 Run 46266986981 queued。
 - 新增 `scripts/engine_analysis/scan_native_function_address_refs.py`（commit `c24fa3ceae99d78ba275e02062ef9804bdddde32`），workflow `.github/workflows/fm27-indirect-movement-dispatch-trace.yml`（commit `a1546b82db5e79d37b42f87907519d99eac094a0`）；Run 46266902145 正在扫描 `0x18487FE80`、`0x18485B2B0`、`0x184862CB0` 的绝对 VA/RVA pointer slots 与 RIP-relative code refs。
 - 下一步：读取 Run 46266902145 的地址引用 Artifact；同时读取 Run 46266986981 的 Ghidra parent decomp Artifact。先确定 `0x18487FE80` 的上游间接调度函数，再跟踪它的返回值/输出缓冲进入 action consumer。最终目标仍是 MATCH_PLAYER `+0x140/+0x144` live XY writer 与 physics/Unity Transform commit。
+
+### 2026-11-29 增量：movement output 上游协调层候选与 parent trace retry
+
+- Run 46266902145 success；Artifact 15312612542，SHA-256 `bf8cc39cd40a5fd8381f0e83e6986d4a09d0f05bd8e727c2c4a7196dd1f79330`。其 code refs 显示 `0x184865900` 直接调用 `0x18487FE80` 两处、`0x18485B2B0` 两处、`0x1848E7EF0` 两处；E2，当前共同上游协调函数候选。
+- `0x18485B2B0` 的其他 direct callers：`0x184856010`、`0x18487BFE0`、`0x18487F990`、`0x1849812D0`；`0x184862CB0` caller 为 `0x18485CA40`。
+- Absolute VA/RVA scan 仅发现三个目标各自的 RVA_DWORD 编码槽（位于 .xcode），不证明是 function-pointer table。直接代码引用已确认 direct callers。
+- Run 46266986981 的 Ghidra 阶段因 workflow 中先 `mkdir -p ghidra`、后又执行 `mkdir ghidra` 导致失败；已修复为 `mkdir -p ghidra`。
+- 修复 workflow commit `693f7cd742643b6388f0295c958bf736b51e9421`；Run 46267413018 已启动。它将定向反编译 `0x184865900`、`0x184856010`、`0x18485CA40`、`0x18487BFE0`、`0x18487F990`、`0x1849812D0` 及 caller seeds，并导出 `0x184865900` 的 direct callers。
+- 下一步读取 Run 46267413018 Artifact，确认 `0x184865900` 是否为 per-player behavior/action coordinator，追踪它调用 gate/output builder 的参数和返回值；随后沿输出 buffer 到真正 action/physics consumer。不要把协调器候选直接命名为移动提交器。
