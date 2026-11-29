@@ -997,3 +997,19 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 Run 46289739916（PI/TI option table/applier）仍 in_progress：33-entry 与 17-entry lookup extraction 已成功，18 个 Ghidra target decompilation 已成功，direct-call graph 步骤正在执行，Artifact 尚未上传。它是下一步最高优先级，因为直接连接 UI PI/TI option → native application/phase records。
 - 下一步：先读取 Run 46289739916 Artifact，分析 33/17 项表、`0x182B57BA0` 及 per-player helpers/callers；以真实对象身份连接 option pair → team/player instruction records → phase/candidate gates。然后再对 Run 46289445355 的六个 callers 做最小定向 vtable trace；不重复 profile/scorer 函数主体。
 - 本轮未做动态比赛干预、未得出胜率结论、未生成或修改 FMF。
+
+
+## 2026-11-30 最新增量：Run 46289739916 完成原生 PI/TI 查表与应用映射
+
+- Run 46289739916 success；Artifact 15321661839，SHA-256 `fe5649ae7e516865d5841d4467e56c02abe96ed7ff0d564442721fcdd3fa8907`；分析包 SHA-256 `99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6`。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md`。
+- DLL 静态表 `0x185055108`（33×0x18）与 `0x1850554F8`（17×0x18）已提取；与 fm-ta `catalog.json` 精确比对：33-entry team table 中 29 个已定义类别全部匹配相同 catalog ID 的 `native_bit` 顺序；17-entry player table 的 17 类全部匹配相同 catalog ID 的 option-ID 顺序。空 team table index 为 0、2、13、14。UI 类别标签和 option label 已可从 catalog 精确回填，不再是未知猜测。
+- 重要编码边界：team table 值是 `native_bit`；player table 值是 catalog PI option ID，不能混用。
+- `0x182B57BA0` 的 Ghidra 反编译与 direct-call graph 确认：遍历 0x48-stride records，以 +0x08 discriminator 区分 team record (0) 和 per-player record (1)。Team records 的 pair-list 位于 +0x28，使用 33-entry table，将选中的 native_bit 从 `param_2+0xE0` context 处理到 `param_1+0xE0` bitset；pair 第二 byte 是 table alternative selector，不是 PI option ID。Per-player records 的 player index 在 +0x01，option pair list 在 +0x10；pair byte0=PI option ID、byte1=PI category index 0..16。
+- Per-player path 根据 player `+0x23F1` slot（可经 context +0x79C remap）选择 11-slot array：PI category 11..14（逼抢、盯人、铲抢、指定盯防）进入 OOP `param_1+0x438`；其他 0..10、15、16 进入 IP `param_1+0x118`。IP helpers 为 `0x1828BEA20` / `0x1828BD9C0`；OOP helpers 为 `0x1828BED60` / `0x1828BDF20`。
+- `0x182B57BA0` 有 9 个 direct callers：`0x1803F6FC0`、`0x182703550`、`0x18270BA80`、`0x18270BBD0`、`0x18270BD10`、`0x182BBECD0`、`0x182BBF7A0`、`0x1842F4B00`、`0x1842F4F90`。这些 caller 的 manager/source object 身份尚待定向反编译。
+- 已确认 `0x182B57BA0` 调用四个 IP/OOP helpers；它们还有 `0x181AA0C00` 或 `0x181AA0AE0` 的其他 direct callers。不要未经对象身份验证合并为同一调用上下文。
+- `0x183793740` PI manager 在当前 direct-CALL graph 中无直接 caller；可能为 virtual/indirect invocation，不代表无使用。
+- 该结果把 UI PI/TI option category → native lookup → team bitset/per-player IP/OOP slot applier 链推进到 E3；仍未证明所有写入与 team +0x1938/+0x1C58 物理对象同一，也未完成各 PI/TI 的最终行为消费者和动态因果实验。
+- 下一步最高优先级：定向反编译 `0x182B57BA0` 的 9 个 direct callers，追 record owner/producer；追 `param_1/param_2+0xE0` team bitset 的下游 consumers；核实四个 helpers 写入的 slot +0x40 carriers 是否与已知 team slot 表及 MATCH_PLAYER phase records 同一对象；再把选项连接到已知 behavior gates。
+- 本轮仍无动态比赛干预/胜率结论、无 FMF 生成或修改。
