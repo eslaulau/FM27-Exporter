@@ -131,3 +131,10 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - `0x180148310` 先调用 `0x1848EA3A0` 解码状态，再 dispatch 到 `0x184865900` 或 `0x18485CA40`；后者调用 `0x184862CB0`。
 - 当前 E3 主链：`180148310 / 184856010 → 184865900 → 18487FE80 → 1848EFBC0 → 1800A8F70 + 1848B2CD0`。
 - Run 46267762126 正在扫描 `0x184856010`、`0x180148310` 的 direct callers 并反编译。
+
+## 新发现：phase coordinator 的状态码触发再 dispatch
+
+- `0x184856010` 在两个分支调用 `0x184865900`；当返回值为 2 时写 player pointer、状态标记与 `MATCH_PLAYER+0x232C) 当前时钟，然后调用 `0x180148310`。
+- `0x180148310` 再按状态码与 flags dispatch 到 `0x184865900` 或 `0x18485CA40`。
+- 这证明 role/phase/spatial candidate 测试进入一个多阶段 player-state dispatcher；返回码 2 语义未确认，不称为移动成功。
+- 下一步扫描 `0x184856010` 的直接 callers，寻找更上层 tick/update driver，并追输出/状态如何进入 movement consumer。
