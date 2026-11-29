@@ -427,3 +427,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - Run 46267762126 已加入 `0x184856010`、`0x180148310` 作为 targets 和 caller seeds，当前执行中，目标是继续定位两个外层函数的 callers。
 - Run 46267435765（修订后的地址引用扫描）success；Artifact 待读取。此前 Run 46266902145 的结果已证实 `0x184865900` direct CALL `0x18487FE80`（两个 callsites）和 `0x18485B2B0`（两个 callsites）；没有 absolute QWORD pointer slots，raw RVA DWORD 不作为指针表证据。
 - 下一步：读取 Run 46267762126 Artifact，继续上溯 `0x184856010` / `0x180148310` 的 callers；检查 `0x184865900` 返回值 2 与 output/state buffers 的下游消费者。最终目标仍是找到 MATCH_PLAYER `+0x140/+0x144` 的真实写回和 physics/Unity Transform commit。
+
+### 2026-11-29 增量：IP/OOP phase snapshot 选择已接到行为协调器
+
+- 复用 Run 46267413018 Artifact 15312514063（`FM27-Movement-Output-Parent-Trace`），未重扫已完成函数；engine package SHA-256 `99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6`，game_plugin.dll SHA-256 `4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee`。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_PhaseBehaviorDispatcher_Run46267413018_20261129.md`。
+- `0x180148310` 调用 `0x1848EA3A0` 取得阶段/状态字节；依据 team context `+0x718` 在 MATCH_PLAYER `+0x1278`（已确认 IP phase record）与 `+0x1350`（已确认 OOP phase record）之间选择记录。
+- 对所选记录测试 bit 0：bit clear 时更新 `+0x20F0` 并调用 `0x184865900`；bit set 时调用 `0x18485CA40`。直接 CALL `0x180148310 → 0x184865900` 位于 `0x18014845C`。后者是已确认的 per-player role/phase/spatial coordinator。
+- 证据等级 E3：IP/OOP snapshot selection 与两条行为分支入口存在静态直接数据流。bit 0 的 managed/UI 语义、状态值含义、两条分支行为差异仍未知；不得将 bit 0 命名为某个 PI/TI。
+- Run 46267435765（Artifact 15312623705）对 `0x18487FE80`、`0x18485B2B0`、`0x184862CB0` 的地址引用扫描，只发现 RVA DWORD 原始命中及已知 direct CALL；没有 absolute QWORD function-pointer slot 证据。不能据此宣称已找到间接调度表。
+- 已将 `0x180148310` 加入 direct-call scanner target/seed，workflow commit `23c36f06dff19e75a911f1a757222d2e3b754c6e`；Run 46267855520 当前 in progress，Artifact 尚未生成。该 run 用于寻找 `0x180148310` 的直接调用者。
+- 下一步最高优先级：先核验 Run 46267855520；反编译它找到的 immediate caller，确认 `0x180148310` 是 match tick、phase scheduler 还是其他协调器；继续追 `0x184865900/0x18485CA40` 的输出到 movement/action consumer。并行映射 managed PI/TI enum/serialization 到 IP/OOP phase record。不得重扫 Run #56、Run #32–36 已完成函数或重新扫描全量固定偏移。
+- 本轮未做动态比赛实验、未修改引擎二进制、未生成/修改 FMF；没有胜率结论。
