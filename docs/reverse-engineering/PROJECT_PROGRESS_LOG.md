@@ -2763,3 +2763,51 @@ Run `46206989914`（Player Spatial Behavior, Artifact `15288012099`）和其字�
 新增独立 workflow `.github/workflows/fm27-action-record-consumer-analysis.yml`，只由该 workflow 和 wrapper 脚本变更触发；不修改共享 Ghidra 脚本、不触发其他多个 Ghidra workflow。目标包括 `0x11D910`、`0x42D7AC0`、`0x4850710`、`0x96E00`、`0x96270`、`0x945C0`、`0x4C80`、`0x2AFB290`、`0x42D3910`。
 
 新 workflow 输出必须回答：哪些函数读/写 `player+0x1D50`；它的 0xD0 record 哪些字段被使用；是否将 action vector 复制/转换到 root `+0x150/+0x158` 或直接传给下一层 movement executor；`0x42D7AC0` 的 accepted record path 和 `0x4850710` phase action-table path 是否最终汇入同一个 movement cache writer。
+
+
+## 2026-11-29 — `+0x1D50` action record 的真实读取分支与球碰撞辅助函数定位
+
+### 专项 workflow
+
+Run [46209300006](https://github.com/eslaulau/FM27-Exporter/actions/runs/46209300006) completed success; Artifact `15288778933` (312,307 bytes)。仅扫描 MATCH_PLAYER root `+0x1D50`，未触发共享 Ghidra 扫描链。文件清单/现场分析在恢复容器 `/mnt/data/fm27-live-review/action-record-consumer-latest/`。
+
+### 1. 已确认 `0x4856010` 是 +0x1D50 action record 的实际消费者
+
+字段扫描的机器指令 xref 中，`0x4858967` 位于函数 `0x4856010`，指令为 `lea rdx,[rsi+0x1D50]`。Ghidra decompile 将 `rsi` 识别为 MATCH_PLAYER root；在该函数内，当 `param_8[0x15]+8 == param_1` 且 `player+0x1C64 == 'n'`（byte `0x6E`）时，执行 `memcpy(param_7, player+0x1D50, 0xD0)`，将已缓存动作记录原样拷入本轮 output record。该条件分支绕过其后常规候选生成流程。
+
+这证明 +0x1D50 是一个可被下一轮 per-player action generator 复用的 0xD0-byte action-state/output cache。它并非纯日志或仅由 `0x11D910` 单向写入的死记录。但 `0x4856010` 将记录复制到 `param_7`，后续由 `0x4850710` 的 action-table/postprocessor 链处理；当前未证明该 0xD0 record 直接写入 `+0x150..+0x15F` 或 `+0x140..+0x14F`。
+
+### 2. `+0x1D50` 的写入、读取、克隆角色分工
+
+- `0x4850710` 每队/阶段遍历 player slots，调用 `0x4856010` 得到 0xD0 action output，经过 `0x85E350` 后复制到 player `+0x1D50`，并经 `0x11D910` 写入 action type `0x6E` 与目标/向量/方向字段。
+- `0x42D7AC0` 从 accepted movement record `+0x1BB0` 构造另一条 per-player action output；满足其条件时同样复制 `0xD0` 到 `player+0x1D50` 并调用 `0x11D910`。它由 `0x42D3910` 调用。
+- `0x2B05590` 在 player/match clone state copy 时调用 `0x42D2570`，把源/目标 player 的 `+0x1D50` 子结构按相同机制复制/重定位；这说明 action state 作为球员状态的一部分参与 clone。
+- field scanner 同时命中若干 `+0x1D50` 位移，但多数属于栈局部变量、allocator 容量/结束指针或其他类型对象（例如 `0xBA0690` 中 `rsp+0x1D50`），不能当成 MATCH_PLAYER action record 读者。当前确认的 player-root 实际 consumer 是 `0x4856010`，clone/copy path 是 `0x2B05590`→`0x42D2570`。
+
+### 3. MATCH_BALL 几何碰撞链的进一步分类
+
+`0x47BC8A0` 读取 `world+0x11ED0` 的 collision proxy/geometry collection；记录以 `0x60` 为步长，包含 geometry instance/part index、边界/法线、四边形顶点与 radius/plane 参数。它先按候选球 sample segment 检查法线平面穿入与边界，再对几何对象的 virtual slot `+0x10` 返回值分支处理。返回类别 2 进入 `0xD6FE0`，类别 3 进入 `0xD77F0`；类别 1 走额外的 sample/segment intersection path。
+
+`0xD6FE0` 使用 geometry record 的 4 个顶点 `+0x90..+0xA8`、face normal/plane，以及球 sample 的 current/previous position/velocity 计算扫掠线段与多边形面的交点/覆盖关系；必要时调用 `0xD77F0` 做后续相交处理。
+
+`0xD77F0` 依据 geometry record 的法线、顶点和 `+0x60` 半径参数解扫掠球体/胶囊式的接触交点；有效接触时调用 `0x184BEB910` 生成修正响应，并向调用者输出接触位置、法线/方向和命中标记。`0x47BC8A0` 再用这些输出修正时间样本的 position/velocity，最后将样本记录写回 0x40-byte ring。
+
+因此当前确认的是 **MATCH_BALL sample → pitch/world collision geometry contact → corrected trajectory sample**。几何代理的具体 RTTI 类型与是否涵盖 goal posts/net/player bodies 尚未完成枚举；不能因此声称已破解门将扑救或进球结果。
+
+`0x47BAC10` 在 `0x47BA760` 完成一个时间批次的样本推进后执行：读取 ball sample ring 及 future sample/tick span，比较球样本相对双方 anchor `match tactical context +0x1A0/+0x200` 的距离/方向，并用方向 LUT `0x1858B6748` 在 0x168=360 index 环内比较角差；更新 sample-context `+0x2F6/+0x2F7` 等预测/阶段状态 flag。其 flag 的语义尚未解码，暂标为 trajectory/anchor postprocessor，不命名成进球/射门判定器。
+
+### 4. 本轮实际推进与剩余缺口
+
+已推进：`+0x1D50` 从单向 action-record writer，推进为 `writer → cached record → 0x4856010 conditional reuse → action-table output` 的闭环；独立证明它不是 active player XY writer。球侧推进为 collision proxy → polygon/swept-volume contact helpers → corrected MATCH_BALL sample ring。
+
+仍未闭合：
+- `0x4856010` 的 `param_7` output 何时在 `0x85E350` 中被改变，哪些 `0xD0` 字段最终成为下一轮动作命令；它与 `0x96270 → 0x4C80` 坐标更新路径是否有关，尚未建立直接 memcpy/call dataflow。
+- `0xD77F0 → 0x184BEB910` 的响应是否覆盖球门柱/门网/球员身体等对象类别；当前只确认通用几何接触响应。
+- MATCH_BALL 的 sample-context flags `+0x2F6/+0x2F7` 后续消费者、球员/门将触球 callback、goal-line crossing 和 team score/stat writer 仍未知。
+
+### 下一步
+
+1. 反编译 `0x85E350`、`0xA32E0`、`0x42D2570`，精确解 action record 的字段复制、类型 `0x6E` 和 `0x1C64=='n'` 条件的输入/输出语义。
+2. 查 `0x4856010` 输出 record 与 `0x96270` / `0x4C80` 的 shared output/table consumer；只在确认字段传递或同一对象指针后合并链路。
+3. 沿 `0x184BEB910` 和 world geometry proxy vtables 分类碰撞对象，优先确认 goal frame/net 与 player/keeper body collider 是否在 `world+0x11ED0` 体系中。
+4. 找 sample flags `+0x2F6/+0x2F7` 和 team score/stat fields 的真实 readers/writers；不用更多关键词扫描替代数据流追踪。
