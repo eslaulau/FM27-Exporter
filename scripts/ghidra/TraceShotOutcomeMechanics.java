@@ -26,6 +26,9 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
     private final LinkedHashSet<Long> callees=new LinkedHashSet<>();
 
     {
+        targets.put(0x14220L,"XG_ACTION_CODE_CONTEXT_DECISION_HELPER");
+        targets.put(0x15f3c0L,"SHOT_ACTION_EVENT_ORCHESTRATOR");
+        targets.put(0x169150L,"SHOT_ACTION_TIMED_EVENT_WRITER");
         targets.put(0x15050L,"XG_SHOT_DATA_OBJECT_BUILDER");
         targets.put(0x170a0L,"XG_SHOT_DATA_FEATURE_REGISTRY_DISPATCHER");
         targets.put(0x80b40L,"MATCH_TYPED_XG_DATA_COLLECTION_INSERT");
@@ -258,7 +261,7 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
             summary.println("SCANNER_CALL_XREFS_MISSING="+tsv.getAbsolutePath());
             return;
         }
-        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L,0x1691c0L,0x80320L,0x610a990L,0x80b40L,0x170a0L,0x15050L));
+        Set<Long> focusTargets=new HashSet<>(Arrays.asList(0x3e4e0L,0x42d5df0L,0x42dba60L,0x1691c0L,0x80320L,0x610a990L,0x80b40L,0x14220L,0x15f3c0L,0x169150L,0x170a0L,0x15050L,0x168020L,0x167d20L,0x165cf0L,0x4c00e20L,0x4c00e60L,0x4c01070L));
         int accepted=0;
         try(BufferedReader br=new BufferedReader(new FileReader(tsv))) {
             String line=br.readLine(); // header
