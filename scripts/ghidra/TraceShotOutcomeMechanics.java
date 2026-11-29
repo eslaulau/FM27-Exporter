@@ -35,6 +35,12 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x47cac90L,"XG_TICK_COLLECTION_PRE_UPDATE");
         targets.put(0x47ca550L,"XG_TICK_COLLECTION_MAINTENANCE");
         targets.put(0x47cfd80L,"XG_TICK_COLLECTION_PER_TICK_PROCESSOR");
+        targets.put(0x168020L,"SHOT_ACTION_EVENT_STATE_HELPER_A");
+        targets.put(0x167d20L,"SHOT_ACTION_EVENT_STATE_HELPER_B");
+        targets.put(0x165cf0L,"SHOT_ACTION_EVENT_STAT_HELPER");
+        targets.put(0x4c00e20L,"SHOT_EVENT_PLAYER_RESULT_HELPER_A");
+        targets.put(0x4c00e60L,"SHOT_EVENT_PLAYER_RESULT_HELPER_B");
+        targets.put(0x4c01070L,"SHOT_EVENT_CONTEXT_RESULT_HELPER");
         targets.put(0x4c01760L,"SHOT_EVENT_RECORD_WRITER");
         targets.put(0x498d400L,"SHOT_EVENT_CLOCK_PHASE_VALUE_NORMALIZER");
         targets.put(0x4d1f0L,"SHOT_EVENT_CONTEXT_BUILDER");
