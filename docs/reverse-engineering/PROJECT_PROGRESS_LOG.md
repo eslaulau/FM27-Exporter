@@ -3923,3 +3923,9 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Extended the structure-offset scan with `+0x540` and `+0x548` to find candidate-array pointer/count consumers and writers. Existing `+0x6D90` / `+0x14EA0` scans remain; the latter has so far produced reads only.
 - Ghidra script commit: `9657c287849e2182b31f657e2b78f4a45ecd6fc0`; workflow commit: `41cb1b43da3fe61f055ccb43eb23435f7dc34d66`.
 - Run #25 `46236997979` is queued/pending at last check. Run #24 was triggered by the intermediate script-only commit; the workflow concurrency policy will supersede it with #25. Inspect #25 artifact before asserting any new findings.
+
+
+### Run 25 shell failure and Run 26 correction
+
+- Run #25 `46236997979` reached the Capstone scan successfully (70 targets, 622 confirmed call/jump sites) but stopped before Ghidra because the newly added offset lines contained doubled shell continuation backslashes. This was a workflow YAML quoting/continuation defect, not a native-analysis or scanner failure.
+- Corrected the continuation characters in workflow commit `7743b41be156768192e45ed54281f61d27095af9`. Run #26 `46237081010` was queued at the last check; inspect its completion/artifact before further changes.
