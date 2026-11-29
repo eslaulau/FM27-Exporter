@@ -4475,3 +4475,14 @@ undefined
 - 这建立了 team slot record → phase-specific MATCH_PLAYER snapshot 的 E3 static bridge；role/duty/PI/TI 语义和上游 UI writer 未确认。
 - Expanded workflow active runs 46284925285/46284918853，新增 writer/refresh/helper seeds 和 team/player field scan。
 - 无 runtime intervention、无单变量实验/胜率结论、无 FMF 修改。
+
+
+### 2026-11-29：Run 46284925285 — team slot qword connects to role/duty carriers
+
+- Report：FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md。
+- Artifact 15319663376；SHA-256 \`9689bf7188a926b9429d9906faaca853e0b3d8da0cd98bf30ace2b839cffadda\`。
+- IP +0x1978 lane copies to MATCH_PLAYER +0x12B8/+0x1300; OOP +0x1C98 lane copies to +0x1390/+0x13D8. The same destinations are used by known role/duty writer 0x180103A10, which masks/converts them to +0x22D8/+0x22DC/+0x22E0/+0x22E4. Converter/enum mappings were already documented in Run34 and compact ID TSV; this is the new source bridge.
+- +0x00 dword remains separate phase snapshot bitfield consumed by 0x184709800.
+- 0x182B57BA0 decomp shows a separate 0x48-stride instruction collection with two-byte option pairs, static lookup tables and per-player application helpers; semantic mapping pending.
+- Active Run 46285846965 traces source-table writer candidates and direct callers; no repeated broad scan.
+- No PI/TI UI pair mapping, no dynamic outcome experiment, no win-rate claim, no FMF modification.
