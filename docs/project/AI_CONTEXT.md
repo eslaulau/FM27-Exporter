@@ -855,3 +855,14 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Runs 46284925285 和 46284918853：workflow .github/workflows/fm27-tactical-instruction-decision-trace.yml 已扩展 snapshot writers、paired refresh、slot helpers、caller context，并新增 scan_native_match_player_fields.py 对 team/player tactical fields 做定向扫描。
 - 不把 +0x00 bit0 直接命名为 UI instruction；不把 +0x40 qword 直接命名为 role/duty，需 converter/field writer 证明。
 - 无动态干预、无单变量比赛实验/胜率结论、无 Unity final commit 证明、无 FMF 生成/修改。
+
+
+## 2026-11-30 持续推进：已触达 tactical instruction/role 原始链
+
+- 高信号报告：docs/reverse-engineering/FM27_27.1.1_IPOOPTeamSlotToMatchPlayerSnapshot_Run46283638508_20261129.md。Run 46283638508 / Artifact 15319063619 / SHA-256 b15797188c83dfe4bc704c890637cd861af7b364d9fbbd74054a2414b4f8dff5。
+- 已确认 11-slot IP/OOP source tables 到 MATCH_PLAYER phase snapshots 的桥：IP table +0x1938, stride 0x48；OOP table +0x1C58, stride 0x48, remap +0x1FBC。Bulk writers 0x18006BB00/0x18006FFF0；paired refresh 0x184C26A00；per-player refresh 0x180072B20。
+- 当前 tactical trace Run 46284925285：https://github.com/eslaulau/FM27-Exporter/actions/runs/46284925285。已完成 focused team/player field scan（scan_native_match_player_fields.py），正在执行 TraceTacticalInstructionDecision.java。扩展 seeds 包含 0x18006BB00、0x18006FFF0、0x184C26A00、0x180069A30、0x180092BB0、0x18492ED70、0x18484EDB0、0x1800C5580、0x1800C1900、0x18006C530、0x180071CE0，以及 tactic/PI manager、role/duty converters 和 behavior gates。
+- duplicate Run 46284918853 已因 concurrency group 被取消；以 Run 46284925285 为有效 run。
+- buffer loader function-pointer xref workflow：Run 46285304580：https://github.com/eslaulau/FM27-Exporter/actions/runs/46285304580，已修复 Ghidra ReferenceIterator traversal；正在分析 0x1807E67C0 / 0x184C03540 / 0x1807E6610 的 code/data refs。此前 Run 46284143210 已被后续修正版 run 取代并取消。
+- 下一步优先级：从 46284925285 产物确认 +0x1938/+0x1C58 记录内部字段、compact role/duty IDs +0x22D8..+0x22E4 的读写者与 converters，并追源表的上游 writer。只把已闭合的数据流映射到 UI PI/TI/角色/职责；不做未经验证的 UI 命名。
+- 未做动态单变量 match intervention；无胜率结论；无 FMF 修改。
