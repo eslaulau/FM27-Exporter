@@ -1,0 +1,55 @@
+name: FM27 dump native XG scaling constants
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-xg-native-constants.yml"
+      - "scripts/engine_analysis/dump_xg_native_constants.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-xg-native-constants
+  cancel-in-progress: true
+jobs:
+  dump-xg-constants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output package.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  package.zip" | sha256sum --check
+          mkdir -p binary
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          wanted = "fm_Data/Plugins/x86_64/game_plugin.dll"
+          with ZipFile("package.zip") as z:
+              names = z.namelist()
+              matches = [n for n in names if n.replace("\\\\", "/").endswith(wanted)]
+              if len(matches) != 1:
+                  raise SystemExit(f"expected exactly one {wanted}, got {matches}")
+              with z.open(matches[0]) as src, Path("binary/game_plugin.dll").open("wb") as dst:
+                  while chunk := src.read(4 * 1024 * 1024):
+                      dst.write(chunk)
+          PY
+          sha256sum binary/game_plugin.dll
+      - name: Read native XG constants by PE RVA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/dump_xg_native_constants.py \
+            binary/game_plugin.dll analysis/xg-native-constants/xg-native-constants.json
+          cat analysis/xg-native-constants/xg-native-constants.json
+      - name: Upload native XG constants
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-XG-Native-Constants
+          path: analysis/xg-native-constants/
+          if-no-files-found: error
+          retention-days: 14
