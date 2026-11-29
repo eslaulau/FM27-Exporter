@@ -4147,3 +4147,9 @@ undefined
 - `0x1848EFBC0`：根据 state/space conditions 将选中的 16-byte `+0x1BB0` movement record 复制到 caller-owned `*param_5` output buffer；未发现 current XY writeback。
 - `0x180107910` 重分类为 MATCH_PLAYER teardown/unregister。
 - 新增 `TraceNativeCallGraph.java`；workflow commit `6c4818cf44baea29a832b4473802ff1d4c647eb0`，Run 46263959158 执行中。
+
+### 2026-11-29：direct-call graph 工具修正
+
+- Run 46263959158 Artifact 15311327622：Ghidra decompilation 成功；ReferenceManager 输出只有表头。根因是 `-noanalysis` 导入，不能把空结果解释为没有 callers。
+- 新增 `scripts/engine_analysis/scan_native_direct_callgraph.py`，解析 PE exception directory runtime functions，Capstone 解码 direct `CALL rel32`，导出 callers/callees 与 `0x1848EFBC0` caller seeds。
+- workflow commit `7e0c4bc2e986e2fd11fdbf8ba1353cb42953297f`；Run 46265851411 的 field scan、direct-call scan 已成功；Ghidra 定向反编译仍进行中。
