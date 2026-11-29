@@ -282,3 +282,14 @@
 - 复核既有 `0x184709800` 反编译：在特定对象状态分支中按 team `+0x718` 选择 IP/OOP snapshot `+0x1278/+0x1350`，检查所选 record bit 0，并据此选择传入 `0x1847B9BE0` 的上下文缓冲区（player-context `+0x200` 或 alternate vector）；后续还用 IP/OOP bit 0 与 related-player geometry 改变 sample/assignment metadata。UI PI/TI 名称仍未知。
 - 新报告：`FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md`。
 - 下一步只定向反编译 `0x1847D3650`、`0x1847CE1B0`、`0x1847B9BE0`；不重扫旧函数、不做全局 offset scan。
+
+
+### Run 46275545632：样本轨迹更新与比赛级状态上下文定性
+
+- Run success；Artifact 15314929981；SHA-256 093c4d5fd0b88844c7c4d570a08e013249b9bd5abc3774b819a301db78b3ebad。
+- 新报告：[SampleTrackUpdaterAndClockContext](../reverse-engineering/FM27_27.1.1_SampleTrackUpdaterAndClockContext_Run46275545632_20261129.md)。
+- D3650 是 match-clock 驱动的比赛级状态/计时上下文更新器，不是坐标样本生成器。
+- CE1B0 操作 team/match sample-track 对象（自身 +0x100/+0xF0 buffers、+0xC0..+0xCC 当前样本字段），不是 MATCH_PLAYER；必须与 CD7D0 的 player +0x170/+0x180 buffers 分开。
+- CD7D0 对 player 坐标写回结论不变；样本缺失时调用 phase-gated helper 0x184709800。
+- 新增下一轮定向 workflow：.github/workflows/fm27-phase-sample-producer-trace.yml，目标仅为 0x184709800/0x1847B9BE0 和有限 callers；状态待核验。
+- 下一步追 phase-bit gate 的实际样本生产者，不重复 D3650/CD7D0/CE1B0 主体扫描。
