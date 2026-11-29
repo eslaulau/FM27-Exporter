@@ -3829,3 +3829,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Added those helpers to the caller-import focus so their upstream caller provenance can be inspected together with XG event/action consumers. Script commit: `30b2eb8041a9a3750958478153b10e4ceedabcc9`; workflow commit: `45f168d6a51ff88e5fa1c71768cb659c47ad226d`.
 - Verification note: the commit status endpoint currently returns `pending` with zero check runs/statuses; the new workflow artifact is therefore not yet verified. Do not repeat this analysis pass or infer findings until a real run/artifact is available.
 - Continue to distinguish the event orchestrator's emitted event IDs (e.g. `0x27`, `0x24`, `0x25`) from score mutation. Next evidence must show a helper/subscriber writing authoritative team score or invoking the goal-line/keeper outcome path.
+
+
+## 2026-11-29 — Caller-import gap corrected; focused workflow run 16 started
+
+- Review found six helper RVAs had been added as Ghidra decompilation seeds but omitted from both the Capstone target list and the Ghidra scanner-caller focus set. This meant their direct caller chains could be missed. Corrected both sides.
+- Script commit: `0b34b2376dde98866afa53562a651435ef2e2bf1`; workflow commit: `37013c6e98f1902d9ea044fabb97870f2155e8b3`.
+- GitHub Actions run `46233955013` (run #16, push event) is now confirmed and started. Current job `shot-outcome` is `in_progress`; checkout has completed and native-package download is next. Artifact not yet available.
+- Next: monitor run 16; after artifact upload inspect `native-target-call-xrefs.tsv`, `shot-outcome-xrefs.txt`, `shot-outcome-decompilations.txt`, and summary. Specifically resolve helper callers, event-hub callback implementation and XG action-flag consumers. Do not claim official goal writer until score mutation is directly demonstrated.
