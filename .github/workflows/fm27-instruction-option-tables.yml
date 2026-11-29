@@ -1,0 +1,165 @@
+name: FM27 player/team instruction option tables and applier
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-instruction-option-tables.yml"
+      - "scripts/ghidra/CreateAndDecompileNativeSeeds.java"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-instruction-option-tables
+  cancel-in-progress: true
+
+jobs:
+  trace-instruction-option-tables:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Extract instruction option lookup tables
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pefile==2024.8.26
+          python - <<'PY'
+          import pathlib, pefile, struct
+          path = pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll")
+          pe = pefile.PE(str(path), fast_load=True)
+          image_base = pe.OPTIONAL_HEADER.ImageBase
+          data = path.read_bytes()
+          specs = [
+              ("instruction_option_table_33", 0x185055108, 33),
+              ("instruction_option_table_17", 0x1850554F8, 17),
+          ]
+          out = []
+          for name, va, count in specs:
+              rva = va - image_base
+              off = pe.get_offset_from_rva(rva)
+              out.append(f"[{name}] VA=0x{va:X} count={count} stride=0x18 file_offset=0x{off:X}")
+              raw = data[off:off + count*0x18]
+              if len(raw) != count*0x18:
+                  raise SystemExit(f"truncated table: {name}")
+              for i in range(count):
+                  q0,q1,q2 = struct.unpack_from("<QQQ", raw, i*0x18)
+                  vals = []
+                  if image_base <= q0 < image_base + 0x8000000 and 0 < q1 <= 256:
+                      try:
+                          arr_off = pe.get_offset_from_rva(q0-image_base)
+                          arr = struct.unpack("<" + "I"*q1, data[arr_off:arr_off+q1*4])
+                          vals = [f"0x{x:X}" for x in arr]
+                      except Exception:
+                          vals = []
+                  out.append(f"{i}\t0x{q0:X}\t0x{q1:X}\t0x{q2:X}\t{','.join(vals)}")
+              out.append("")
+          pathlib.Path("analysis_instruction_option_tables.txt").write_text("\n".join(out)+"\n")
+          print("\n".join(out))
+          PY
+      - name: Decompile instruction applier and per-player helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra-project-instruction-options ghidra analysis/instruction-options
+          cat > analysis/instruction-options/seeds.txt <<'EOF'
+          0x182B57BA0
+          0x1828BED60
+          0x1828BDF20
+          0x1828BEA20
+          0x1828BD9C0
+          0x183793740
+          0x183795150
+          0x181BE6060
+          0x180E9AC40
+          0x182F5BBA0
+          0x184813B90
+          0x1800A8F70
+          0x1800A77D0
+          0x1800A79A0
+          0x1800A7D20
+          0x1800A82F0
+          0x1800A8080
+          0x184856010
+          0x18496F840
+          EOF
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
+            curl --fail --location --retry 4 --retry-all-errors \
+              "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+              --output ghidra.zip
+            unzip -q ghidra.zip -d ghidra
+            GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          fi
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-instruction-options" FM27InstructionOptions \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeeds.java \
+              "$PWD/analysis/instruction-options/native-function-decompilations.txt" \
+              $(cat analysis/instruction-options/seeds.txt | tr '\n' ' ') \
+              > analysis/instruction-options/ghidra-console.log 2>&1
+          test -s analysis/instruction-options/native-function-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|FUNCTION_NOT_FOUND_AFTER_CREATE" \
+            analysis/instruction-options/ghidra-console.log
+      - name: Trace instruction applier callers and helper graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          mkdir -p analysis/instruction-options/callgraph
+          targets=(
+            0x182B57BA0 0x1828BED60 0x1828BDF20 0x1828BEA20
+            0x1828BD9C0 0x183793740 0x183795150 0x181BE6060
+            0x180E9AC40 0x182F5BBA0 0x184813B90 0x1800A8F70
+          )
+          args=()
+          for va in "${targets[@]}"; do args+=(--target "$va"); done
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/instruction-options/callgraph \
+            "${args[@]}" --max-caller-seeds 12
+      - name: Upload instruction option tables and decompilations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Instruction-Option-Tables-And-Applier
+          path: |
+            analysis_instruction_option_tables.txt
+            analysis/instruction-options/
+          if-no-files-found: warn
+          retention-days: 14
