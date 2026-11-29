@@ -299,3 +299,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 3. 0x184C03540 有 13 个 callers；下一步反编译它们，找出传入 param_2 的 stream object 和 vtable +0x28 concrete implementation。
 4. 当前 active Run 46282202987：有限 caller decompilation，不重复 offset scan。
 5. 只有定位 stream data source / nonzero record setter 后，才判断是否连接 match setup 或 tactic inputs。
+
+
+## 2026-11-29：Resolve stream vtable implementation and source buffer
+
+1. Run 46282202987 已反编译 19 个 stream callers/context functions；报告：[FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md](FM27_27.1.1_SpatialRecordStreamCallerAudit_Run46282202987_20261129.md)。
+2. 0x1807E67C0 通过 0x181497AF0 等创建 stream wrapper，检查 0x2E706B6D（bytes `mkp.`），随后调用 0x184C03540。仅记录 binary signature，不将其猜成 tactic 文件格式。
+3. 其他 12 个 callers 提供同一上下文 stream path；0x180C5CFF0 单独作为 test/setup-oriented 路径。
+4. 当前 active Run 46282546960：反编译 stream factories/wrappers，确定 stream vtable slot +0x28 concrete implementation 和底层 buffer owner。
+5. 找到 stream data owner 后，判断 spatial record 值来自 tactic config、match setup、save/load 或其他来源；之后才映射 PI/TI/role/formation。
