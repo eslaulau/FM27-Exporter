@@ -225,3 +225,11 @@
 - 0x184C039C0 processes the subobject through stream helpers 0x180182AB0 and 0x180182B50; values are still zero at constructor time, so actual nonzero source remains open.
 - 当前 active：[Run 46281472696](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281472696)，只反编译 stream 和 match setup helpers。
 - 尚未映射具体阵型/角色/PI/TI；无动态实验/胜率结论。
+
+
+## 2026-11-29：Spatial record stream field layout
+
+- 新报告：[FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md](FM27_27.1.1_SpatialReferenceRecordStreamLayout_Run46281472696_20261129.md)。
+- Run 46281472696 / Artifact 15318486534 确认 record0/record1 各 0x60 bytes；每条有六组 3×32-bit 值，组步长 0x10。额外三分量字段位于 nested+0x260。
+- 0x180182B50 处理 record0；0x184C039C0 处理 record1 和 bounds/state；0x180182AB0 处理 +0x260。字段值的具体含义和来源仍未知。
+- 当前 active：[Run 46281869342](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281869342)，仅追直接调用者与 stream source，不重复 offset scan。
