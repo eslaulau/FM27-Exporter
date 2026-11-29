@@ -476,3 +476,15 @@
 - 既有静态证据：0x182B57BA0 处理 0x48-byte instruction records 与 2-byte instruction/option pairs；表内 ID 列表决定是否允许应用，之后进入 per-player helper。具体 PI/TI UI label 尚未确认。
 - Run 46289445355：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46289445355)，追 15-byte suitability profile producer。
 - 两条工作流分别解决指令 option mapping 与 role scoring inputs，不重复旧扫描。
+
+
+## 2026-11-30 最新接续点：PI/TI lookup 与 applier 已成功
+
+- Run 46289739916 success，Artifact 15321661839，报告：`FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md`。
+- 33-entry team table 对应 catalog 中 29 个 team instruction categories，全部 native_bit arrays exact match；17-entry player table 对应 17 个 PI categories，全部 option-ID arrays exact match。
+- `0x182B57BA0` 处理 0x48-stride records：+0x08=0 team records，+0x08=1 player records。Team pairs +0x28，player pairs +0x10；player pair [option ID, category index]。
+- PI categories 11..14 route to OOP slot array `param_1+0x438`; all other PI categories route to IP `param_1+0x118`。IP helpers `0x1828BEA20/0x1828BD9C0`；OOP helpers `0x1828BED60/0x1828BDF20`。
+- 9 direct callers await source/manager decompilation; team +0xE0 bitset consumers and helper writes to team table/MATCH_PLAYER phase records remain open.
+- Parallel role suitability Run 46289445355 success; report `FM27_27.1.1_SuitabilityProfileProducerTrace_Run46289445355_20261130.md`; +0x340 implementation and profile byte producer unresolved.
+- Next highest priority: trace the 9 callers of `0x182B57BA0` and exact object/record ownership, then verify helper outputs into known phase snapshot/role-duty carriers. Do not repeat completed table extraction, catalog comparison, or scorer decompilation.
+- No dynamic match experiment, no win-rate claim, no FMF changes.
