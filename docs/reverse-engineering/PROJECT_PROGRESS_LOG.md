@@ -4294,3 +4294,14 @@ undefined
 - B2CD0 的缓存命中分支可直接返回 MATCH_PLAYER `+0x1AA0..+0x1AAF`；刷新分支调用 B68D0 并写入该 cache，应用约束/平滑，设置 `+0x23E1`。B68D0 读取 `+0x140/+0x144` 作为空间输入并写 caller output buffer；未证明 live XY 写回。
 - 报告：`FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。
 - Run 46273433077（commit `0c9095c24cd795d6ea275ae48bb6aeebdb826574`）正在扫描 C5350 callers 与 live XY/target-cache/movement-record field xrefs；重点是明确 WRITE sites。
+
+
+### 2026-11-29：Run 46273433077 — C5350 多入口与 current-XY offset 误报排除
+
+- Run success；Artifact 15315137109；ZIP SHA-256 `2284aa0739dd14f95bf7e5fa533ce6b5180ef5ecdcbb5c0c4ec82d2b3ff49929`。
+- `0x1847C5350` 有 16 个 incoming direct CALL sites，9 个 caller functions：`180C5CFF0`、`180E0A3B0`、`180E0B300`、`1828C1020`、`1828CBE50`、`1828CD300`、`1832240A0`、`183B2B020`、`184C28970`（完整 VA 见专项报告）。
+- `180E0A3B0/180E0B300` 显示 runtime match controller/update path；`183B2B020` 是 match clock/state machine coordinator；`1832240A0` 与 `184C28970` 处理 match phase/event progression。它们是多种驱动入口，不是已证明同一个 top-level Tick。
+- 原始 field-offset scan 对 +140 产生 11681 references / 2063 writes / 1098 functions；其中 stack 临时量和无关结构大量混入。first-80 seed 仅按地址排序，方法废弃，不再使用。
+- 狭窄候选写入函数：`1842D1EE0`（16-byte vector @ +140）、`1847CC0C0`（vector @ +140）、`1847CD7D0`（vector @ +140）、`184BF1290`（scalar @ +140）、`184559D70`（dword @ +144）；对象身份未确认。
+- 报告：`FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md`。
+- Run 46274355467 已触发；删除宽泛 offset scan，定向追九个 driver caller 与上述五个 candidate writers/callers。
