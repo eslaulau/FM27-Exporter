@@ -9,6 +9,7 @@ import ghidra.app.decompiler.DecompileResults;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.symbol.Reference;
+import ghidra.program.model.symbol.ReferenceIterator;
 
 public class FindFunctionXrefsAndDecompile extends ghidra.app.script.GhidraScript {
     @Override
@@ -35,7 +36,9 @@ public class FindFunctionXrefsAndDecompile extends ghidra.app.script.GhidraScrip
             for (int i = 2; i < args.length; i++) {
                 monitor.checkCancelled();
                 Address target = toAddr(Long.decode(args[i]));
-                for (Reference ref : currentProgram.getReferenceManager().getReferencesTo(target)) {
+                ReferenceIterator refs = currentProgram.getReferenceManager().getReferencesTo(target);
+                while (refs.hasNext()) {
+                    Reference ref = refs.next();
                     Address from = ref.getFromAddress();
                     Function f = currentProgram.getFunctionManager().getFunctionContaining(from);
                     String fn = f == null ? "" : f.getEntryPoint().toString();
