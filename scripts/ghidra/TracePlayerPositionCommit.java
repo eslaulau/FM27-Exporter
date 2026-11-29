@@ -84,6 +84,22 @@ public class TracePlayerPositionCommit extends GhidraScript {
         targets.put(0x4769eb0L,"PLAYER_DIRECTIONAL_SPATIAL_CANDIDATE_GENERATOR");
     }
 
+    private void dumpConstant(long va,String label,PrintWriter out) throws Exception {
+        Address a=toAddr(va);
+        out.println("\\nCONSTANT "+label+" VA="+a+" RVA=0x"+Long.toHexString(va-currentProgram.getImageBase().getOffset()));
+        for(int i=0;i<4;i++) {
+            Address p=a.add(i*4);
+            int bits=currentProgram.getMemory().getInt(p);
+            out.println("DWORD+"+(i*4)+"=0x"+Integer.toHexString(bits)+
+                " FLOAT="+Float.intBitsToFloat(bits));
+        }
+        ReferenceIterator it=currentProgram.getReferenceManager().getReferencesTo(a);
+        while(it.hasNext()) {
+            Reference ref=it.next();
+            out.println("XREF_FROM="+ref.getFromAddress()+" TYPE="+ref.getReferenceType());
+        }
+    }
+
     private void loadRanges() throws Exception {
         Address base=currentProgram.getImageBase();
         Address table=base.add(EXCEPTION_RVA);
@@ -270,6 +286,13 @@ public class TracePlayerPositionCommit extends GhidraScript {
             PrintWriter refs=new PrintWriter(new File(out,"player-position-commit-xrefs.txt"),"UTF-8");
             PrintWriter dec=new PrintWriter(new File(out,"player-position-commit-decompilations.txt"),"UTF-8");
             PrintWriter asm=new PrintWriter(new File(out,"player-position-commit-address-resolution.txt"),"UTF-8")) {
+            PrintWriter constants=new PrintWriter(new File(out,"attack-role-spatial-constants.txt"),"UTF-8")) {
+            dumpConstant(0x184F6CB54L,"ATTACK_DUTY_SPECIAL_SCALE",constants);
+            dumpConstant(0x184E51DC0L,"SUPPORT_DUTY_COEFFICIENT_TABLE",constants);
+            dumpConstant(0x184CA58E0L,"FREE_ROLE_DIRECTION_SCORE_COEFFICIENT",constants);
+            dumpConstant(0x184C609A4L,"DEFAULT_DIRECTION_SCORE_COEFFICIENT",constants);
+            dumpConstant(0x184F945F0L,"GOALKEEPER_ROLE_SCALE",constants);
+            dumpConstant(0x184F84EECL,"NO_NON_NONSENSE_GOALKEEPER_SCALE",constants);
             loadRanges();
             summary.println("RUNTIME_FUNCTION_RANGES="+ranges.size());
             DecompInterface d=new DecompInterface();
@@ -344,6 +367,8 @@ public class TracePlayerPositionCommit extends GhidraScript {
             summary.println("DIRECT_CALLEES_DECOMPILED="+calleeCount);
             decompDispose:
             d.dispose();
+            constants.flush();
+            constants.close();
         }
     }
 }
