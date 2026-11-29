@@ -764,3 +764,14 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46281869342：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281869342)。workflow `.github/workflows/fm27-spatial-record-lifecycle-callgraph.yml` 只扫描指定 constructor/serializer/setup/stream targets 的 direct callers；不重做 offset scan。
 - **下一步最高优先级：** 定位 stream interface 的 concrete implementation/owner，追 0x184C039C0 的输入数据源；同时检查 0x184C04DA0/0x184C039C0 的其他 direct callers，找出非零记录值由谁写入。只有源头闭合后再映射 formation/role/duty/PI/TI。
 - 无具体 UI 指令映射、无动态单变量实验/胜率结论、无 Unity final commit、无 FMF 生成/修改。
+
+
+## 2026-11-29 最新：spatial record constructor/stream direct callers 已闭合
+
+- Run 46281869342 success；Artifact 15318263951；SHA-256 `2b843853dac91f87747e1119d7c3f1c3ba61723f68583f37b638ceaaca4acf94`。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md`。
+- Direct call graph：0x184C04DA0 唯一直接调用者为 0x1977A07B0（nested object constructor target）；0x184C039C0 唯一直接调用者为 0x197798300（nested stream target）；0x184C03540→0x184C038C0→0x184C039C0。0x180182AB0 和 0x180182B50 仅由 0x184C039C0 调用。
+- 0x184C03540 有 13 个直接调用者（完整列表在报告）。它们是下一步定位 stream owner 的最小 caller 集。
+- 当前 active Run 46282202987：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282202987)。workflow `.github/workflows/fm27-spatial-record-stream-caller-decompile.yml` 反编译这些 callers、0x1828D3D80、0x18454B090 和核心 stream/context functions。
+- **下一步最高优先级：** 从 13 个 callers 找出传给 0x184C03540 的 param_2 stream interface 实例，定位 vtable slot +0x28 的具体实现，判断其输入来自 match setup、tactic configuration、save/load 或其他数据源；再追非零空间记录的写入来源。
+- 无具体 formation/role/duty/PI/TI 映射、无动态单变量实验/胜率结论、无 Unity final commit、无 FMF 生成/修改。
