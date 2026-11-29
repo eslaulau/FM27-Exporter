@@ -255,3 +255,11 @@
 - 新报告：[FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md](FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md)。
 - Run 46282546960 / Artifact 15318582966 confirms stream wrapper vtable 0x184C3FDC8; slot +0x28 is the byte-transfer operation used by both header and spatial record serialization.
 - 当前 active：[Run 46282925711](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282925711)，读取 vtable slots 并反编译 +0x28 concrete target。
+
+
+## 2026-11-29：Stream wrapper read method resolved
+
+- 新报告：[FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md](FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md)。
+- Run 46282925711 / Artifact 15318941803 confirms wrapper vtable +0x28 = 0x180F3F830, a bounded memory-buffer read; wrapper vtable +0x18 is seek.
+- Underlying stream object vtable 0x184CA69A8 stores buffer pointer at +0x10 and length at +0x18; upstream descriptor remains unresolved.
+- 当前 active：[Run 46283253829](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283253829)，追 underlying getters 和 descriptor source callers。
