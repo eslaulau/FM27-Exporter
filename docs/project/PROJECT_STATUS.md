@@ -385,3 +385,13 @@
 - 0x181497AF0 使用该 wrapper 的 vtable slot +0x28 读取 1/2/4-byte header fields；0x184C039C0 使用同一 slot 传输空间记录字段。slot +0x28 是当前具体字节传输入口，但目标函数指针尚未解出。
 - 当前 active Run 46282925711：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282925711)，Ghidra script 读取 vtable 0x184C3FDC8 的多个 slot，优先解 +0x28 并反编译目标；不做 offset scan。
 - 不将 `mkp.` 推断为 tactic 文件；无 UI PI/TI mapping、无动态实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-29：stream wrapper +0x28 已解析为有界内存读取
+
+- 新报告：[FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md](../reverse-engineering/FM27_27.1.1_StreamWrapperVtable_Run46282925711_20261129.md)。
+- Run 46282925711 success / Artifact 15318941803 / SHA-256 `6c521005dd77f113348f07b18f8b5397007c715c13f78cb99a0ba6ab82670130`。
+- vtable 0x184C3FDC8 的 slot +0x28 → 0x180F3F830：从 underlying buffer 按 cursor 复制指定字节、检查长度并推进 cursor；+0x18 → 0x180F3F8A0 为 seek；+0x10 返回 cursor。
+- 0x1807E67C0 创建的 underlying stream object 使用 vtable 0x184CA69A8；object +0x10 接收 descriptor param_3+0x20 的 buffer pointer，object +0x18 接收 param_3[6] 的 length。wrapper 只负责读取这段内存。
+- 当前 active Run 46283253829：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283253829)，解 underlying vtable 0x184CA69A8 的 +0x08/+0x10 getters，并追 0x1807E67C0 的 direct callers，找到 descriptor param_3 的上游 owner；不做 offset scan。
+- 仍未确定 buffer 内容是否为战术输入；无 UI PI/TI mapping、无动态实验/胜率结论、无 FMF 修改。
