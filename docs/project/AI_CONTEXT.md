@@ -787,3 +787,14 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前 active Run 46282546960：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282546960)。workflow `.github/workflows/fm27-spatial-record-stream-wrapper-decompile.yml` 反编译 stream factories/wrappers。
 - **下一步最高优先级：** 从 0x181497AF0 / 0x181497AD0 / 0x180F3F7E0 等确定 stream object vtable，解析 vtable slot +0x28 的 concrete implementation，并追到底层 buffer/data owner；判断 spatial record values 是否来自 tactic config、match setup、save/load 或其他输入。
 - 不推断 `mkp.` 为战术文件；无具体 PI/TI/role/formation mapping、无动态实验/胜率结论、无 Unity final commit、无 FMF 修改。
+
+
+## 2026-11-29 最新：stream wrapper vtable 定位完成，正在解析 slot +0x28
+
+- Run 46282546960 success；Artifact 15318582966；SHA-256 `a568cd04dc73c797ef06e35490668bcf7920831ae090cbfc8dd1247a406ea277`。
+- 报告：`docs/reverse-engineering/FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md`。
+- 0x180F3F7E0 thunk target 0x189EB8930 创建 stream wrapper，vtable 指针为 0x184C3FDC8，底层 stream pointer 存于 wrapper +0x18。
+- 0x181497AF0 与 0x184C039C0 都经 vtable slot +0x28 传输字节；前者用于 header fields，后者用于空间记录数据。slot concrete target 尚未确认。
+- 当前 active Run 46282925711：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282925711)。新增 Ghidra script `scripts/ghidra/DumpVtableSlotsAndDecompile.java`，读取 vtable 0x184C3FDC8 的 +0x10/+0x18/+0x20/+0x28/+0x30/+0x38/+0x40 目标并反编译。
+- **下一步最高优先级：** 解析 slot +0x28 的 concrete implementation、wrapper 的 underlying stream source、以及 buffer data owner；之后追空间记录非零值是否来自 match setup/tactic config/save data。不要推断 `mkp.` 文件语义。
+- 无具体 formation/role/duty/PI/TI mapping、无动态实验/胜率结论、无 Unity final commit、无 FMF 修改。
