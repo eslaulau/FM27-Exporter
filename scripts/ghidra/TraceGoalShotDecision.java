@@ -68,6 +68,13 @@ public class TraceGoalShotDecision extends GhidraScript {
         seeds.put(0x4c0e480L, "SHOT_ZONE_EVENT_DISPATCH_HELPER");
         seeds.put(0x137890L, "SPATIAL_ACTION_RECORD_BUILDER");
         seeds.put(0x1ae980L, "SPATIAL_CONTACT_EVENT_HELPER");
+        seeds.put(0x128400L, "EXPECTED_GOALS_MODEL_VALIDATOR");
+        seeds.put(0x4bf94c0L, "XG_MODEL_REGISTRY_INITIALIZER");
+        seeds.put(0x4bf9590L, "XG_MODEL_REGISTRY_VALIDATOR_THUNK");
+        seeds.put(0x4bfd4f0L, "XG_CATEGORY_COEFFICIENT_MAP_INSERT");
+        seeds.put(0x4bfd670L, "XG_CATEGORY_FEATURE_MAP_INSERT");
+        seeds.put(0x4bfd3c0L, "XG_CATEGORY_PARAMETER_MAP_INSERT");
+        seeds.put(0x1699d0L, "SHOT_RESULT_THRESHOLD_HELPER");
     }
 
     private final Map<Long,Function> functions = new LinkedHashMap<>();
