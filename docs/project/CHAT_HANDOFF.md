@@ -23,6 +23,7 @@
 - `0x18003C720` 的 parameter index→MATCH_PLAYER 字段映射已整理；index 语义未确认。
 - `0x1846E4740` 读取按 slot 排列的 32-bit modifier word，bit 可调整 `+0x2C4/+0x123B/+0x2180/+0x222C/+0x22B8/+0x2270/+0x1216/+0x22A0/+0x228C` 等字段；控制字来源和 UI 映射未确认。
 - `0x1848334D0` 读取 index `0x42`，写入 `+0x2284` 并参与动态计算；最终足球语义未确认。
+- 已在 Run #36 的既有反编译中找到局部消费者：`+0x2180`→`0x1847AD440` 候选门槛；`+0x228C`→`0x1847AD440/0x184731980/0x1847A5840/0x184780880` 空间/上下文门槛；`+0x123B`→`0x1847A5840/0x184731980/0x1848334D0` 的位置/时间/动态计算条件。Run #36 未提供这些偏移的完整 field xref 清单。
 - 重点函数（复用现有报告和 Artifact，不做重复全量扫描）：
   - 0x180103A10：角色/职责 compact field writer；
   - 0x180104760 / 0x1801043B0：IP/OOP role-duty compact ID converter；
@@ -51,4 +52,4 @@
 
 ## 下一项工作
 
-不要重新反编译 `0x18003C720`、`0x1848334D0`、`0x1846E4740`。先查 `0x1846E4740` 的调用者/间接调用注册与 slot-word 数组构造者，再对照 fm-ta `catalog.json` 和 IL2CPP tactic bridge，找出一条具体 PI/TI 选项到原生控制字/phase record 的输入链。之后沿已映射字段查消费者，设计最小单变量行为验证。详见 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md)。
+不要重新反编译 `0x18003C720`、`0x1848334D0`、`0x1846E4740`。先查 `0x1846E4740` 的调用者/间接调用注册与 slot-word 数组构造者，再对照 fm-ta `catalog.json` 和 IL2CPP tactic bridge，找出一条具体 PI/TI 选项到原生控制字/phase record 的输入链。之后优先解释上述已定位消费者中的字段语义/门槛作用，再设计最小单变量行为验证。详见 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md)。
