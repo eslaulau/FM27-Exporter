@@ -85,3 +85,7 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 - `0x18481A6A0` 是 Advanced Shot Zone spatial processor 调用路径中的 movement-like record writer，不作为通用 movement writer。
 - 新优先级：`0x180107910`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。这些函数同时涉及 current XY、target cache、movement record 或状态字段；Run 46263274771 已提交定向反编译。
 - 目标是找出 target cache / movement record 的真实消费端，并验证是否进入速度/加速度积分、physics 或 Unity Transform 写回；不可用字段共现替代因果链。
+
+### 候选再分类
+
+`0x180107910` 通过既有 Run #36/Run #8 call-xrefs 可归入 shot-event / shot-payload 路径（调用 shot-event payload finalizer、clock/phase normalizer 和 movement-history updater），不作为通用移动执行器。Run 46263274771 仍反编译它以确认 shot-event 数据流；通用移动候选优先看 `0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。
