@@ -210,3 +210,13 @@
 - 新报告：`FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md`。
 - 当前 Run 46270344994 active，workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`；目标 C58C0/B2CD0/B68D0。
 - 下一重点：C58C0 的 indirect entry；B2CD0/B68D0 输出数据流；MATCH_PLAYER current XY writer → physics/Transform；phase masks → managed PI/TI serialization。未做 FMF/胜率实验。
+
+
+## Run 46270344994：match-state dispatcher 与 target-cache builder
+
+- Artifact 15313513038，SHA-256 `3fed8abbe47249d50efcf563e7b60d4a93d42851c84d73c2d8737369084d2807`。
+- 新 direct CALL：`0x1847C5350 → 0x1847C58C0` @ `0x1847C5450`；当前静态链：`0x1847C5350 → 0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- C5350 是 match state/mode/clock 驱动的 dispatcher candidate；它自身 caller 和顶层 Tick 仍未知。
+- B2CD0 调 B68D0 生成候选位置并写 `+0x1AA0..+0x1AAF` target cache；B68D0 读取 current XY `+0x140/+0x144`，输出写 caller buffer。没有证明 live XY 写回。
+- 新报告：`FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。
+- 当前 Run 46273433077 正在扫描 C5350 callers 与 `+0x140/+0x144` 等字段引用；完成后优先反编译明确 WRITE 的函数，并确认对象身份和最终 consumer。
