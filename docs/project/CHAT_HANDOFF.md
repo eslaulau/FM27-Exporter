@@ -300,3 +300,13 @@
 - +0x1A0/+0x200 很可能是 0x60 stride spatial reference records 的相邻槽位；0x1847AD440 按 0x60 stride 索引，0x1847BAC10 选择两槽计算方向。
 - 当前 active Run 46281074280：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281074280)。目标是 decompile 0x184C04DA0、0x184C04D60、0x184C039C0，明确记录构造和加载值来源。
 - 不重复全局 offset scan、709800/B9BE0 主体；不映射未证实的 UI PI/TI，不做胜率声明，不生成 FMF。
+
+
+## 最新交接：两条空间参考记录布局已确认，正在追值来源
+
+- 报告：[FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md)。
+- Run 46281074280 / Artifact 15317727659 / SHA-256 `31d6b8a055ef0dc53627b01d305906345259c05e117ca996ff87536b5440f6cd`。
+- 0x184C04DA0(nested+0x1A0) 清零 0xD0 bytes，覆盖两条 0x60-byte records：record0 nested+0x1A0，record1 nested+0x200；+0x270/+0x278 是 bounds-like constants，+0x280 是 -1.0f sentinel pair。
+- 0x184C039C0 通过 stream vtable +0x28 处理该子对象，调用 0x180182AB0(stream,nested+0x260) 与 0x180182B50(nested+0x1A0,stream)。
+- 当前 active Run 46281472696：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281472696)，反编译上述 stream helpers 与 match setup helpers。
+- 下一步只追 record nonzero values 的来源，判断来自 serialized config、match setup 还是 runtime tactic input；不要猜 UI PI/TI。无动态实验/胜率结论，无 FMF 修改。
