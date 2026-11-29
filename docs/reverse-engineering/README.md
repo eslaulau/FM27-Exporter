@@ -263,3 +263,10 @@
 - Run 46282925711 / Artifact 15318941803 confirms wrapper vtable +0x28 = 0x180F3F830, a bounded memory-buffer read; wrapper vtable +0x18 is seek.
 - Underlying stream object vtable 0x184CA69A8 stores buffer pointer at +0x10 and length at +0x18; upstream descriptor remains unresolved.
 - 当前 active：[Run 46283253829](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283253829)，追 underlying getters 和 descriptor source callers。
+
+
+## 2026-11-29：Underlying buffer getters and tactical phase writer pivot
+
+- 新报告：[FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md](FM27_27.1.1_SpatialRecordBufferSourceTrace_Run46283253829_20261129.md)。
+- Run 46283253829 confirms underlying memory-stream vtable 0x184CA69A8: +0x08 returns buffer pointer; +0x10 returns length. 0x1807E67C0 direct incoming callgraph empty; likely indirect dispatch, so this generic buffer path is parked.
+- 当前 active：[Run 46283638508](https://github.com/eslaulau/FM27-Exporter/actions/runs/46283638508)，优先反编译 IP/OOP phase snapshot +0x1278/+0x1350 的高信号 writer candidates。
