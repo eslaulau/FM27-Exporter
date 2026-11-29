@@ -866,3 +866,16 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - buffer loader function-pointer xref workflow：Run 46285304580：https://github.com/eslaulau/FM27-Exporter/actions/runs/46285304580，已修复 Ghidra ReferenceIterator traversal；正在分析 0x1807E67C0 / 0x184C03540 / 0x1807E6610 的 code/data refs。此前 Run 46284143210 已被后续修正版 run 取代并取消。
 - 下一步优先级：从 46284925285 产物确认 +0x1938/+0x1C58 记录内部字段、compact role/duty IDs +0x22D8..+0x22E4 的读写者与 converters，并追源表的上游 writer。只把已闭合的数据流映射到 UI PI/TI/角色/职责；不做未经验证的 UI 命名。
 - 未做动态单变量 match intervention；无胜率结论；无 FMF 修改。
+
+
+## 2026-11-29 新增：team slot +0x40 qword → role/duty compact fields bridge
+
+- 报告：docs/reverse-engineering/FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md。
+- Run 46284925285 success；Artifact 15319663376；SHA-256 9689bf7188a926b9429d9906faaca853e0b3d8da0cd98bf30ace2b839cffadda。
+- IP table record +0x40（team +0x1978 + slot*0x48）经 0x18006BB00/0x180072B20 复制到 MATCH_PLAYER +0x12B8/+0x1300；OOP record +0x40（team +0x1C98 + mapped_slot*0x48）经 0x18006FFF0/0x180072B20 复制到 +0x1390/+0x13D8。
+- 已知 0x180103A10 的 role/duty writer 将相同 phase-specific carrier qwords 转成四个 compact IDs：IP role mask 0x3FB7B49A90FDEFF → 0x180104760 → +0x22D8；IP duty mask 0x6E00000（bit0x22 特殊分支）→ +0x22DC；OOP role mask 0x3FFBF81FFFFF → 0x1801043B0 → +0x22E0；OOP duty mask 0x406E00000 → +0x22E4。Run34 与 RoleDutyCompactIds TSV 已完整记录 enum/compact mapping；不重复该研究。
+- **边界：** 已证明源表 qword 和 role/duty carrier destination 的对象字段连接；0x18484D320/0x184969440 对 0x180103A10 的具体传入指针身份仍要在下一轮 caller decompile 中闭合，不能夸大为全部参数来源已完全闭合。
+- record +0x00 dword 仍是独立 phase snapshot（IP +0x1278 / OOP +0x1350），0x184709800 消费 bit0 选择空间参考向量；不得与 +0x40 role/duty qword 混为一谈。
+- 0x182B57BA0 的 0x48-stride instruction collection / two-byte option pairs / static lookup / per-player helper chain 是 PI/TI 高价值候选，但 category/option → UI mapping 未证实。
+- 当前 active Run 46285846965：https://github.com/eslaulau/FM27-Exporter/actions/runs/46285846965，专门 decompile team table source writers/builders 及其 callers。Run 46285304580 的 loader xrefs 是次优先级分支。
+- 下一步：闭合 +0x1938/+0x1C58 源表 writer 和 0x18484D320/0x184969440 参数来源；解析 0x182B57BA0 的 lookup tables/callers，映射 PI/TI；再跟到 behavior consumers。无动态 match intervention、无胜率结论、无 FMF 修改。
