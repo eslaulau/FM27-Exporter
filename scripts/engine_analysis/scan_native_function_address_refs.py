@@ -65,12 +65,12 @@ def main():
                     for sec in sections:
                         if sec["raw_ptr"] <= pos < sec["raw_ptr"]+sec["raw_size"]:
                             rva=sec["va"]+pos-sec["raw_ptr"]; section=sec["name"]; break
-                    slots.append(dict(target_va=f"0x{target:X}",kind=kind,file_offset=f"0x{pos:X}",
+                    slots.append(dict(target_va=f"0x{target:X}",kind=("ABS_QWORD_POINTER_CANDIDATE" if kind=="ABS_QWORD" else "RAW_RVA_DWORD_MATCH"),file_offset=f"0x{pos:X}",
                                       slot_rva=f"0x{rva:X}" if rva is not None else "",
                                       slot_va=f"0x{image_base+rva:X}" if rva is not None else "",
                                       section=section))
                     pos=mm.find(needle,pos+1)
-        pointer_vas={int(x["slot_va"],16) for x in slots if x["slot_va"]}
+        pointer_vas={int(x["slot_va"],16) for x in slots if x["slot_va"] and x["kind"]=="ABS_QWORD_POINTER_CANDIDATE"}
         runtime=[]
         ex_off=rva_to_raw(ex_rva,headers_size,sections)
         if ex_off is None: raise SystemExit("PE exception directory unavailable")
