@@ -3792,3 +3792,14 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Therefore the effective category formula is `xg = 1 / (1 + exp(-(weighted_sum + normalized_intercept)))`; the native exponential approximation remains the implementation detail. This closes the previously open input/output scale question for records built by this validator.
 - Detailed report: [XG scale initialization and config audit](FM27_27.1.1_XGScaleInitialization_Run46231888967_20261129.md).
 - **Next mainline:** stop further model/config extraction. Trace `XG_SHOT_DATA+0x2C/+0x30` consumers into shot outcome, ball/keeper resolution, and the authoritative match goal/score mutation. Once that chain is closed, map the shot-feature inputs and shot-creation branches back to TI/PI/IP role-duty. No single-variable tests; N1 remains the active four-defender parent, N2 the integrated successor candidate, N8 archived.
+
+
+## 2026-11-29 — XG downstream event consumers and cumulative aggregation
+
+- Reused existing Ghidra artifact `15295092619` (`FM27_XG_ShotResult_Trace.zip`); no repeated archive extraction or broad scan.
+- Confirmed `0x180015050 → 0x1800170A0` builds the XG object and writes the model result to `+0x2C/+0x30`.
+- `0x180080320 MATCH_XG_SHOT_EVENT_AND_RECORD_SETUP` always inserts event type `0x15); XG >= native threshold T1 (`_DAT_184C5ED60`) adds type `0x17); XG >= T2 (`_DAT_184C72E98`) dispatches type `0x2F` through `0x1801691C0`. T1/T2 numeric values and event labels remain unresolved.
+- `0x18610A990 XG_SHOT_DATA_TO_PLAYER_ACTION_ADAPTER` reads `+0x2C` and sets action-context flags at `param_4+0x6D90) when T1/T2 are crossed. This proves XG influences action-state classification, not yet official goal determination.
+- `0x180080B40 MATCH_TYPED_XG_DATA_COLLECTION_INSERT` combines sequential XG values using `new_total = 1 - (1 - previous_total) * (1 - shot_xg)`; it writes the incremental delta to object `+0x30` and updates the match accumulator at `MATCH+0x448`. This is cumulative XG telemetry, not the scoreboard.
+- Detailed report: [XG downstream event consumers and aggregation](FM27_27.1.1_XGShotEventConsumer_20261129.md). Report commit: `c1b05b2ab81b4e5b225ac694ed9ba23afb8fed01`.
+- **Next bounded target:** follow type `0x2F) subscribers and the `0x18610A990` action flags to their first meaningful consumers; locate the authoritative score/goal mutation. Do not treat event telemetry or cumulative XG as official goals. No tactic changes; N1 active parent, N2 integrated successor, N8 archived.
