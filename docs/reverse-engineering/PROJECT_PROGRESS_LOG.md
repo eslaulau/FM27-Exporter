@@ -3974,3 +3974,15 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Run metrics: 144,876 runtime function ranges; 77 targets; 330 decoded candidate functions; 641 confirmed call/jump sites; 85 static pointer hits.
 - **Still unknown:** UI/action semantics of codes `0x29` and `0xA6`; precise mapping from formation/IP-OOP role+duty/PI/TI to coordinator and producer inputs; which selected candidates execute as actual actions; official goal/score writer. No FMF was changed.
 - Next: trace coordinator's direct caller `0x18002DCE0` and its arguments; follow action codes `0x29` and `0xA6` through scorer/dispatcher to execution; map the proven native compact role/duty fields and phase PI pointers into these branches. Avoid broad offset scans and do not design a tactic before this input→candidate→action chain is mapped.
+
+
+### Immediate follow-up: candidate codes now have distinct dispatcher paths; Run #31
+
+- Re-read the recovered dispatcher `0x180007760` against the newly identified candidate codes:
+  - selected code `0xA6` is copied directly from the selected `0xD0)-byte candidate into the action output buffer `param_6`;
+  - selected code `0x29` calls handler `0x18000CAE0);
+  - code families `0x02–0x22` route to `0x180007E60), and `0x38–0x49` route to `0x180020DC0).
+- Added this dispatch evidence to the Run #30 report; follow-up report commit `181332e463ffc32efdfb915f63f2d5688b073444`.
+- Added focused Ghidra targets for coordinator caller `0x18002DCE0), handler `0x18000CAE0), and fallback dispatcher `0x18000D090). Script commit `62ef4e8ab5bf2746ff588edfd01f81b406ae161e`; workflow target-list commit `be87cc5e5347a475d94cbd1059d04cc8a53eecff`.
+- Run #31 `46240706565` is in progress; native package scan, Capstone scan, Java setup and Ghidra download passed; Ghidra decompilation is running. It is using the script targets from commit `62ef4e8`; inspect its artifact before claiming the new caller/handler results.
+- Next: use `0x18002DCE0` argument provenance to identify which parameter is the player-action context and where the role/duty/phase instruction inputs enter; then map `0x18000CAE0` behavior for code `0x29`. The `0xA6` branch already has a direct selected-record → action-output copy path, but its UI meaning remains unknown.
