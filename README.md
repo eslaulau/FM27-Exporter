@@ -17,6 +17,9 @@
 - [研究资产登记](docs/project/ASSET_REGISTER.md)
 - [实验记录模板](docs/project/EXPERIMENT_TEMPLATE.md)
 - [战术候选模板](docs/project/TACTIC_CANDIDATE_TEMPLATE.md)
+- [逆向研究索引](docs/reverse-engineering/README.md)
+- [实验记录入口](docs/experiments/README.md)
+- [战术候选入口](docs/tactics/README.md)
 - [CHAT_HANDOFF 交接入口](docs/project/CHAT_HANDOFF.md)
 
 ## 研发闭环
