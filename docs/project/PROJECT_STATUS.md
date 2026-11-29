@@ -138,3 +138,12 @@
 - 更正前一轮误判：Run 46265851411 的 direct-call target list 没有包含 `0x18487FE80`，所以不能据该 run 说它无 caller；Run 46266902145 已证实其 caller 是 `0x184865900`。
 - 地址扫描没有发现 absolute QWORD pointer slots；`.xcode` 中的 RVA DWORD 命中仅为原始字节匹配，不作为函数指针表证据。扫描到的 `IMM` 是真实 direct CALL。
 - parent workflow 46266986981 因 fallback 内重复 `mkdir ghidra` 失败；已将 fallback 改为 `mkdir -p ghidra`，并新增 `0x184865900` 作为 target/seed，commit `dfc25d88186d562f86daaa21f8cd6e59f935a8bb`。修复后的 workflow run 待核验。
+
+### Run 46267413018：per-player orchestration 的直接上游已找到
+
+- Run 46267413018 success；Artifact 15312514063，SHA-256 `ce0322f44fa7105193ffebc2d7417d3fdd0adba8afa6ab8d63b22da4f0cc0f43`。
+- `0x184865900` 的 direct callers：`0x180148310` @ `0x18014845C`；`0x184856010` @ `0x18485628F`、`0x184856BE0)、`0x184859AC5`。
+- `0x184856010` 是 match/player phase-state coordinator：按 clock、`+0x1C64`、role/phase 与空间条件分支调用 `0x184865900`；对返回值 `2` 更新 active/related player pointer 和状态字段；并调用 `0x18485B2B0` 处理状态/动作记录。
+- `0x180148310` 是外层状态解码/dispatch：先调用 `0x1848EA3A0`，再按状态码与 team/player flags 选择 `0x184865900` 或 `0x18485CA40`；后者调用 `0x184862CB0`。
+- 当前主链：`0x180148310 / 0x184856010 → 0x184865900 → 0x18487FE80 → 0x1848EFBC0 → 0x1800A8F70 + 0x1848B2CD0`。E3 静态链；仍未闭合 live XY writeback / physics / Transform。
+- Run 46267762126 已加入 `0x184856010`、`0x180148310` 作为 targets 与 caller seeds，正在运行。下一步追这两个外层函数的直接 callers，以及 `0x184865900` 返回值/输出参数的下游消费。
