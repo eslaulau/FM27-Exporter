@@ -355,3 +355,13 @@
 - 已知结构为两个固定 0x60-byte spatial records，每条含六个 3-component values；具体六项语义、record0/record1 的 side/phase 含义均未知。不能猜成六个球员位置或两套阵型。
 - 当前 active Run 46281869342：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46281869342)，仅追 0x184C04DA0/0x184C039C0/0x184C03540/0x180182B50 等的直接调用者和 stream source；不重做 offset scan。
 - 仍未找到用户战术输入→记录值的写入链；无 PI/TI/role mapping、无动态实验/胜率结论、无 FMF 修改。
+
+
+## 2026-11-29：记录构造/序列化直接调用链已闭合；正在追 stream owner
+
+- 新报告：[FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md](../reverse-engineering/FM27_27.1.1_SpatialRecordLifecycleCallerGraph_Run46281869342_20261129.md)。
+- Run 46281869342 success / Artifact 15318263951 / SHA-256 `2b843853dac91f87747e1119d7c3f1c3ba61723f68583f37b638ceaaca4acf94`。
+- 0x184C04DA0 的唯一直接调用者是构造 thunk target 0x1977A07B0；0x184C039C0 的唯一直接调用者是 stream thunk target 0x197798300。0x184C03540 调用 0x184C038C0，后者再调用 0x184C039C0；记录 stream helpers 0x180182AB0/0x180182B50 均只由 0x184C039C0 调用。
+- 0x184C03540 有 13 个直接调用者，详见报告；这些 caller 将用于定位 param_2 的 concrete stream object/vtable +0x28 实现。
+- 当前 active Run 46282202987：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46282202987)，只反编译 13 个 0x184C03540 callers、2 个 0x184C045E0 callers 和相关 stream/context routines；不做 offset scan。
+- 尚无 formation/role/duty/PI/TI 写入映射；无动态实验/胜率结论、无 FMF 修改。
