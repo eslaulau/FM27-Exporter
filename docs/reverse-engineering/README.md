@@ -323,3 +323,12 @@
 - 0x180645370 的 0x30-stride source record 同时携带 IP 11 bytes (+0x10) 和 OOP 11 bytes (+0x1B)，分别调用两个 phase selector converters。
 - 0x1828B51C0 orchestration 调用 0x1828AB4C0 / 0x1828AB8B0；当前 active：[Run 46288363318](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288363318) 解析底层 scorer 0x181C50090。
 - UI labels/PI/TI semantics 仍待 enum/string mapping 和 behavior consumers 验证。
+
+
+## 2026-11-30：IP/OOP role-option scoring algorithms
+
+- 新报告：[FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md](FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md)。
+- IP 0x1828AB4C0 对最多 58 个候选 option bits 调 0x181C50090 评分并取最高分。
+- OOP 0x1828AB8B0 是另一套 11-slot candidate/player ranking + conflict resolution 算法，使用 0x181003950，不调用 IP scorer。
+- 当前 active：[Run 46288907410](https://github.com/eslaulau/FM27-Exporter/actions/runs/46288907410)，拆评分 helper 与 compact enum bridge。
+- 不将分数函数直接解释为战术指令；UI labels 和 match behavior consumers 仍待映射。
