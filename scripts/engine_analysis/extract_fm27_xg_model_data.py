@@ -80,14 +80,20 @@ def jsb(data):
 
 def extract(source: Path):
     data=source.read_bytes(); raw_manifest,entries=manifest(data)
-    models={}; meta=[]
+    models={}; meta=[]; configs={}; config_meta=[]
     for m in entries:
         path=m["path"]
         if "/expected_goals/models/" not in path or not path.endswith(".jsb"): continue
         parts=path.split("/")
         if len(parts)!=5: raise ValueError(f"unexpected model path: {path}")
         version,name=parts[3],parts[4]
-        if version=="configs": continue
+        if version=="configs":
+            payload,chunks=member(data,m); obj=jsb(payload)
+            config_name=name.removesuffix(".jsb")
+            configs[config_name]={"path":path,"data":obj}
+            config_meta.append({"path":path,"plain_size":m["plain"],"stored_size":m["stored"],"chunks":chunks,
+                                "decoded_sha256":hashlib.sha256(payload).hexdigest()})
+            continue
         if not VERSION.match(version): raise ValueError(f"invalid model folder: {version}")
         if not name.startswith("coefficient_output_"): continue
         payload,chunks=member(data,m); obj=jsb(payload)
@@ -117,10 +123,11 @@ def extract(source: Path):
         "version_order":versions,
         "model_version_keys":{v:f"0x{((lambda a:(a[0]<<24)|(a[1]<<16)|(a[2]<<8)|a[3])(list(map(int,v.split('_'))))):08X}" for v in versions},
         "models":models,"member_metadata":meta,
+        "configs":configs,"config_file_count":len(configs),"config_member_metadata":config_meta,
         "limitations":[
             "Static archive data does not by itself show runtime selection.",
             "The native validator descriptor open_goal_header_visible differs from packaged filename/shot_type open_goal_headers; aliasing is unresolved.",
-            "Per-category input/output scales are stored separately from these JSB model records and are not recovered here."
+            "Config JSB members are now included verbatim; their runtime interpretation still requires native parser mapping."
         ]
     }
 
