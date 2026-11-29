@@ -3396,3 +3396,30 @@ role/duty/PI → candidate/action position → 0x15050 射门几何/遮挡/方�
 - 专题报告：[XG Model Schema References — Run 46216287887](FM27_27.1.1_XGModelSchemaReferences_Run46216287887_20261129.md)。
 
 **阶段结论：** `0x170A0` 的加权评分主体已确认；实际 coefficients 与六类 model configs 仍未取得。27-slot table 不能误称为 weights；下一步以 schema parser 的真实输出结构及 `0x170A0` 对应 provider 消费者为主线。
+
+## 2026-11-29：Run #7 后的 XG schema 路径纠偏；Run #8 正在追 validator dispatch
+
+### Run #7 — schema key handles / provider consumers（success）
+
+- Workflow：[Run 46216981853](https://github.com/eslaulau/FM27-Exporter/actions/runs/46216981853)，success。
+- Artifact：`15292381828`，`FM27-XG-Schema-Consumers-Trace`，78,430 bytes；SHA-256 `7c3cb8dc2d56cc694b5b6fb39b68ee873648675b78332a3aa7eed80d96bb05be`。
+- 全模块扫描：144,876 runtime functions decoded；116 target RIP-relative refs；32 unique functions。
+- `0x1858DBE18`…`0x1858DBE78` 这 13 个 key handle 的直接读取者是 `0x122B00`，不是 XG validator `0x128400`。`0x3ADF110` 的 descriptor `0x1858DBE10` 内容开头为 `player_ratings_data`、`role_data`、`role_lookup_data`、`start_value`、`role`、`positive_multiplier`、`negative_multiplier`、`expected_score_data`；key 字符串涉及 version/name/firstname/secondname/number/index/ishometeam/job/jobtype/playerstatsscope/onepergender/playerimportance/value/age/values/dbcs/url/fileName/databaseVersion。这是独立的 player-rating/role-data schema 路径，**不是 XG 模型系数解析器**。
+- `0x4BFB570` 初始化的 `0x330` provider schema 则包含比赛表现字段（passes/crosses/tackles/interceptions/clearances/dribbles/distance_run/pressures/sprints）和球员属性字段（acceleration/pace/stamina/strength/dribbling/heading/technique/aggression/anticipation/bravery/concentration/decisions/dirtiness/flair/positioning/vision/work_rate）。它也不属于 XG model coefficients 路径。
+- XG 的正确 schema 入口仍是 `0x3ADECD0` 注册 `expected_goals/models` 与四个 root keys，`0x128400` 读取这些 key 并验证六类模型及 feature names。
+- 专题报告已更正：[Expected-goals schema trace](FM27_27.1.1_XGExpectedGoalsSchema_Run46216732243_20261129.md)；[XG schema references](FM27_27.1.1_XGModelSchemaReferences_Run46216287887_20261129.md)。
+
+### 结构对应与对象身份边界
+
+- `0x128400` 的 `param_1` 通过 sorted container pairs `+0x20/+0x28`、`+0x08/+0x10`、`+0x38/+0x40` 写入 model/category/feature records；`0x170A0` 从相同的三个偏移执行查找。
+- `0x15050` 将全局 `_DAT_18587E3E8` 传给 `0x170A0`。因此 XG validator 和 evaluator 有强结构对应；但是尚未证明 validator 的运行时 `param_1` 就是该 singleton。不要把“相同偏移布局”提升为“同一指针已证实”。
+- 修订报告：[XG schema-to-evaluator link](FM27_27.1.1_XGSchemaToEvaluator_Link_Run46216732243_20261129.md)。
+
+### Run #8 — validator callback/dispatch 与 insert helpers
+
+- Workflow：[Run 46217319214](https://github.com/eslaulau/FM27-Exporter/actions/runs/46217319214)，最近检查点为 in_progress。
+- 新脚本：`scripts/ghidra/TraceXGValidatorDispatch.java`。目标包括 root schema descriptor `0x183ADEC90`、所有 `0x180128400` references、`0x180128400` validator、`0x1803ADECD0` root registration、`0x1804997EC0` descriptor registrar、`0x180122B00`（独立 player-rating branch 对照）、`0x180170A0` evaluator、`0x18015050` feature builder、三个 insert helpers `0x184BFD4F0/0x184BFD670/0x184BFD3C0`。
+- 目标是确认 root descriptor 怎样登记 `0x128400` 回调，运行时传入什么 `param_1`，并恢复三种 map record 的结构。
+- 完成后先取 Artifact；不要重新跑已成功的 Run `46216981853`。
+
+**证据状态：** XG root model validator 与加权 evaluator 的 container-offset 匹配 = 已确认；`param_1` 是否就是 `_DAT_18587E3E8` = 未确认；六类模型实际 coefficients/bias 与 category lookup = 仍待取得。27-slot table、`0x3ADF110` player-rating schema、`0x4BFB570` match-stat schema 均不得当作 XG 权重。
