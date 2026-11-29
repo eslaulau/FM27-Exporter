@@ -220,3 +220,10 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - 主链：`0x1847C5350 → 0x1847C58C0 → 0x1847D3650 → 0x1847CD7D0 → MATCH_PLAYER+0x140..+0x14C`。
 - CD7D0 还由 `0x1842D3910`、`0x180053380`、`0x18007EB10`、`0x1800945C0` 调用；这些状态上下文须分开。
 - 下一步定向追 D3650 样本准备、CE1B0 后置样本同步和差异化 callers，回溯样本的上游行为生产者；禁止重复全模块 offset 扫描。
+
+
+## 2026-11-29：C5350 driver parent tree 与 phase-bit sample gate
+
+- Run 46274820793 已定位各 C5350 driver 的上游父节点：`18324F0C0→1832240A0`；`180885130/183B31190→183B2B020`；`1805D6F30/18324ECB0→184C28970`；`180E5C4C0→1828C1020`；`180C5D6A0→1828CBE50→1828CD300`；test/setup `180C4A620/180EC4410→180C5CFF0`。多个 execution contexts 保持独立；runtime controller 的最外层 owner 未证明。
+- `0x184709800` 直接消费 MATCH_PLAYER IP/OOP snapshot bit 0，按 team phase 选择 `+0x1278/+0x1350`，并改变传给 `0x1847B9BE0` 的上下文 buffer；bit0 的 UI 语义未映射。这已建立 tactical phase bit → spatial/sample context 的实际影响路径。
+- 与 CD7D0 位置写回结合：phase snapshot → sample/spatial helper → per-player time-indexed sample → MATCH_PLAYER +140..+14C。下一步只追 D3650、CE1B0、B9BE0 三个函数。
