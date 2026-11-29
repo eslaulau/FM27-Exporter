@@ -293,3 +293,13 @@
 - CD7D0 对 player 坐标写回结论不变；样本缺失时调用 phase-gated helper 0x184709800。
 - 新增下一轮定向 workflow：.github/workflows/fm27-phase-sample-producer-trace.yml，目标仅为 0x184709800/0x1847B9BE0 和有限 callers；状态待核验。
 - 下一步追 phase-bit gate 的实际样本生产者，不重复 D3650/CD7D0/CE1B0 主体扫描。
+
+
+### Run 46277321661：phase-gated sample synthesis 已接入扩展样本写入
+
+- Run success；Artifact 15317081127；SHA-256 ccda6a399d4b6ed75bcc1d1ff0d2e59de126b0fc36981597b701121099bba060。
+- 新报告：[PhaseGatedSampleSynthesis](../reverse-engineering/FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md)。
+- 0x1847B9BE0 已强制创建并反编译：两点 XY 差值→轴向缩放/归一化→二维表 0x1858B6748→16-bit direction code；调用端按 0x168=360 环绕，支持 360-step heading lookup 定性。
+- 0x184709800 已确认 phase-aware sample synthesizer：CD7D0 player 路径中 param1=MATCH_PLAYER+0x80；扩展样本 buffer param1+0xF0（base +0x170）写入 0x20-byte sample records，含四个 32-bit 分量及 direction metadata。
+- IP/OOP snapshot bit0 在 team phase selector 后选择方向参考向量，调用 B9BE0，返回方向 code 写入 sample record +0x16（E3）。UI PI/TI 语义仍未知。
+- 下一步追 subobject +0x200 auxiliary vector 和 alternate vector 的写入/初始化来源，并映射 bit0 到 managed PI/TI；随后闭合 runtime movement/physics/Transform consumer。无动态 toggle、无胜率结论。
