@@ -147,3 +147,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Match-state dispatcher parent and target-cache builder | [FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md](../reverse-engineering/FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md) | Run 46270344994 / Artifact 15313513038; ZIP SHA-256 `3fed8abbe47249d50efcf563e7b60d4a93d42851c84d73c2d8737369084d2807`; new edge C5350→C58C0; B2CD0 writes +1AA0..+1AAF target cache, not live XY |
 | Follow-up current-position writer and match-state parent scan | Workflow commit `0c9095c24cd795d6ea275ae48bb6aeebdb826574`; Run 46273433077 | Active; adds C5350 as direct-call target and scans offsets +140/+144, +1AA0..+1AAC, +1BB0; explicit WRITE candidates will be decompiled |
+
+
+## 2026-11-29 — C5350 multi-driver and targeted position-writer triage
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| C5350 direct callers and position-field triage | [FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md](../reverse-engineering/FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md) | Run 46273433077 / Artifact 15315137109; 16 direct CALL sites across 9 callers; broad offset scan marked noisy and retired |
+| Focused driver-parent / position-writer follow-up | Workflow commit `84c462e7f117a40f7f7ca203a3b8b497716549f7`; Run 46274355467 | Active; only driver callers and five candidate writer functions/callers are targeted; no generic offset sweep |
