@@ -121,3 +121,11 @@
 - EFBC0 自身直接调用 `0x1800A8F70` 两次、`0x1848B2CD0` 一次；说明 tactic candidate aggregation 和 target-cache calculation 进入同一高层行为 gate。仍未证明 physics/Transform commit。
 - Run 46266725903 的 Capstone direct caller scan 成功，但 Ghidra decomp step 因脚本在 `set -e` 下对不存在的 ghidra 目录执行 `find` 而失败；不是引擎/反编译错误。已修复：加入 Java 21 setup 与 `mkdir -p ghidra`。修复后的 Run 46266986981 已排队。
 - 新增函数地址/间接 dispatch 引用扫描器 `scripts/engine_analysis/scan_native_function_address_refs.py`；Run 46266902145 正在扫描 `0x18487FE80`、`0x18485B2B0`、`0x184862CB0` 的 absolute VA/RVA pointer slots 和 RIP-relative code refs。
+
+### Run 46266902145：movement output 的上游协调层已定位
+
+- Capstone direct-call scan：`0x184865900` 直接调用 `0x18487FE80` 两处、`0x18485B2B0` 两处、`0x1848E7EF0` 两处；E2，当前是共同上游协调函数候选。
+- `0x18485B2B0` 还由 `0x184856010`、`0x18487BFE0`、`0x18487F990`、`0x1849812D0` 调用；`0x184862CB0` 由 `0x18485CA40` 调用。
+- absolute pointer/RVA scan 仅发现三个目标的 RVA_DWORD 编码槽，不能称作函数指针表；直接代码引用已提供明确调用者。
+- Run 46266986981 Ghidra 阶段因重复 `mkdir ghidra` 失败，已修正为 `mkdir -p ghidra`。
+- 修复后 Run 46267413018 已启动，定向反编译 `0x184865900` 与各 parent caller，并继续导出其上游调用者。
