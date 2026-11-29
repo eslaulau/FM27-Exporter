@@ -456,3 +456,16 @@
 - 次级 active Run 46285304580：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46285304580)，继续追 spatial record loader 的 indirect/function-pointer refs。
 - 当前已连接 slot +0x40 carrier → MATCH_PLAYER phase-specific fields → 0x180103A10 compact role/duty IDs；UI 选项文字和 bit 语义仍未逐项确认。
 - 无动态单变量 match intervention、无胜率结论、无 FMF 修改。
+
+
+## 2026-11-30：11-byte role selector → slot option scoring chain 已闭合到评分器入口
+
+- 新报告：[FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md](../reverse-engineering/FM27_27.1.1_RoleSelectorConversionAndPerSlotOptionScoring_Run46287380710_20261130.md)。
+- Run 46287380710 success；Artifact 15320627192；SHA-256 `3e0478d31450b1cc8656ea9a54799cb219be2863546c068f93bef18954d2c570`。
+- IP 0x181BCA6D0 / OOP 0x181BCE1A0 均接收 11-byte signed compact input（有效域 -15..+11），通过 0x184F1A9FC 的 27-entry dword lookup 转成 selector IDs，写入各自 0x48-stride slot record +0x00。
+- IP path 随后 reset/normalize，再调用 0x1800982C0(slot 0..10)；OOP path 调用 0x18012D9C0 per-slot option filter（decomp visible calls 0..9；slot10 handling需核对完整控制流）。
+- 0x1800982C0 / 0x18012D9C0 读取 selector +0x00 和 carrier +0x40，按 selector 过滤允许的 option bits，并在必要时重建/规范化。
+- 0x1828AB4C0 遍历 11 slots，取得 player/role scoring context（virtual +0x678），枚举 selector 允许的候选 bits，调用 0x181C50090 打分，保留最高分并写入 slot +0x40。
+- 这连接了 compact input → selector lookup → per-slot allowed option → scoring → option qword；+0x40 继续连接之前的 MATCH_PLAYER phase propagation 与 0x180103A10 compact role/duty IDs。具体 UI role labels / PI/TI bits 尚未逐项解码。
+- 当前 active Run 46287888083：[Actions](https://github.com/eslaulau/FM27-Exporter/actions/runs/46287888083)，提取 0x184F1A9FC 27-entry lookup values，并追 0x181BCA6D0/0x181BCE1A0 的 direct callers 与输入数组 producer。
+- 无动态单变量比赛实验、无胜率结论、无 FMF 修改。
