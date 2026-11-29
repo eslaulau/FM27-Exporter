@@ -3998,3 +3998,13 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - `0x18000CAE0` is a five-byte leaf/thunk called for action code `0x29`; its decompiler-associated pseudo-body suggests conditional record rewrite and a call to `0x1800A6AC0`, but the thunk destination must be byte-verified before assigning semantics.
 - Run #32 launched from combined commit `56b5eee5b5ee5babacacceba6b517536576bd3f2`; workflow `46242135938` was queued at first check. New targets: `0x1847A5840`, `0x1847AC490`, IP/OOP converters `0x104760/0x1043B0), and `0x1800A6AC0`; field scan expanded to MATCH_PLAYER `+0x22D8/+0x22DC/+0x22E0/+0x22E4`.
 - Next: identify exact writers/phase mapping for the four compact-ID fields; trace role/duty and PI data into `0x1847A5840)/`0x1847AC490); complete category-4 score-factor truth table and its contribution to final candidate score; verify code-29 thunk target. No FMF modified.
+
+
+### Run #31 deeper cross-caller confirmation: IP role factor is multiplied into candidate score +0x9C
+
+- Further inspection of the second direct caller `0x18473C7C0) proves the role-sensitive helper is not merely a side check.
+- At call site `0x184740657), `0x18473C7C0) explicitly sets the seventh stack argument to `4` before calling `0x184748AD0`.
+- The returned factor is multiplied into the candidate's existing score field `+0x9C), rounded, and clamped to at least 1. The adjusted score is compared with current selection threshold `action_context+0x50C` and tie-break byte `+0x52A`; a winning record is copied into active record `+0x470`.
+- Therefore the direct chain is: `MATCH_PLAYER+0x22D8) (IP role compact ID; 9 = Winger) → `0x184748AD0(category=4)` → factor → candidate score `+0x9C` → acceptance/active action selection.
+- Winger ID 9 skips the non-Winger-specific geometry branch; other IP role IDs enter it and may be sent to an alternate factor path when phase/side/position gates pass. Numeric factor by role/context remains to be tabulated.
+- Report addendum commit `2747fb6328d7571ff4050c2ba758ab8968e22d8a`.
