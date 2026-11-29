@@ -4378,3 +4378,14 @@ undefined
 - +0x1A0/+0x200 是 0x60 stride spatial reference records 的相邻记录的强候选解释：0x1847AD440 以 +0x1A0 + slot*0x60 索引；0x1847BAC10 选择 +0x1A0/+0x200 并计算 XY delta/heading。具体记录数量/字段等 helper 完成。
 - 当前 active Run 46281074280，workflow `.github/workflows/fm27-context-spatial-record-array-init.yml`，仅 decompile 0x184C04DA0、0x184C04D60、0x184C039C0 和有限 consumers。
 - 下一步只追空间记录初始化/序列化，不重扫 709800/B9BE0 或 broad offsets。无 PI/TI mapping、无 Unity final commit、无动态实验/胜率、无 FMF 修改。
+
+
+### 2026-11-29：Run 46281074280 — two fixed spatial reference records confirmed
+
+- Report：FM27_27.1.1_SpatialReferenceRecordArrayLayout_Run46281074280_20261129.md。
+- Artifact 15317727659；SHA-256 `31d6b8a055ef0dc53627b01d305906345259c05e117ca996ff87536b5440f6cd`。
+- 0x184C04DA0(param_1=nested+0x1A0) zeroes 0xD0 bytes, then sets relative +0xD0/+0xD8/+0xE0. This covers two 0x60-byte records at nested +0x1A0 and +0x200 plus 0x10 extra bytes; record0 and record1 are fixed adjacent slots.
+- Nested +0x270/+0x278 contain bounds-like constants read by consumers; +0x280 initialized to two -1.0f sentinels. Do not assign UI labels yet.
+- 0x184C039C0 processes nested+0x1A0 through stream vtable +0x28 and calls 0x180182AB0(stream,nested+0x260) plus 0x180182B50(nested+0x1A0,stream). Exact stream helpers are next.
+- Active Run 46281472696: `.github/workflows/fm27-spatial-reference-record-source-decompile.yml`; finite decompilation of stream and match setup helpers.
+- Next: trace nonzero record values into serialization or match setup, then test whether any source is formation/role/PI/TI. No UI mapping, no dynamic match experiment, no win-rate claim, no FMF changes.
