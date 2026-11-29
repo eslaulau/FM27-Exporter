@@ -78,3 +78,10 @@ Run 46260000574 已成功完成 11 个字段偏移的 Capstone 引用扫描，�
 - 这证明 movement record 是 target-cache 计算输入之一，但不证明 target-cache / movement record 已提交到物理位置。
 
 当前执行：Run 46262462851 已将 `0x180045AC0` 加入定点反编译，状态执行中。下一步优先检查它对 `+0x1BB0` 和 `+0x1C64` 的读取及下游调用，闭合动作执行/物理位置提交。
+
+## Run 46262462851：排除伪消费者，下一步追四个交叉字段函数
+
+- `0x180045AC0` 没有直接读取 movement record/state/target cache 字段；其主要作用是更新事件/状态计数器，因此 `0x1828D1650` 对它的调用不是已证实的 movement-record consumer。
+- `0x18481A6A0` 是 Advanced Shot Zone spatial processor 调用路径中的 movement-like record writer，不作为通用 movement writer。
+- 新优先级：`0x180107910`、`0x1848BC3F0`、`0x1848E7EF0`、`0x1848EFBC0`。这些函数同时涉及 current XY、target cache、movement record 或状态字段；Run 46263274771 已提交定向反编译。
+- 目标是找出 target cache / movement record 的真实消费端，并验证是否进入速度/加速度积分、physics 或 Unity Transform 写回；不可用字段共现替代因果链。
