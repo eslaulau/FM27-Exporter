@@ -29,6 +29,14 @@ public class TraceShotOutcomeMechanics extends GhidraScript {
         targets.put(0x14220L,"XG_ACTION_CODE_CONTEXT_DECISION_HELPER");
         targets.put(0xcd950L,"XG_FLAG_GATED_SHOT_ACTION_FACTOR");
         targets.put(0xf340L,"SHOT_ACTION_CONTEXT_PROCESSOR");
+        targets.put(0x7e60L,"SHOT_ACTION_CONTEXT_UPSTREAM_CALLER");
+        targets.put(0x7760L,"ACTION_DISPATCH_UPSTREAM_CALLER_A");
+        targets.put(0x26430L,"ACTION_DISPATCH_UPSTREAM_CALLER_B");
+        targets.put(0x474d290L,"ACTION_CANDIDATE_SCORER_SELECTOR");
+        targets.put(0x4748ad0L,"ACTION_CANDIDATE_SCORE_FACTOR_A");
+        targets.put(0x4740b50L,"ACTION_CANDIDATE_SCORE_FACTOR_B");
+        targets.put(0x495b300L,"ACTION_CANDIDATE_SCORE_FACTOR_C");
+        targets.put(0xccb80L,"ACTION_CANDIDATE_SCORE_FACTOR_D");
         targets.put(0x47b8320L,"SHOT_ACTION_GEOMETRY_RESOLVER");
         targets.put(0x4799140L,"SHOT_ACTION_RESULT_HELPER");
         targets.put(0x4c331d0L,"PLAYER_ACTION_FLAGS_INITIALIZER");
