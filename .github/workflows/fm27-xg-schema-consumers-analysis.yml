@@ -1,0 +1,156 @@
+name: FM27 XG schema keys and provider consumers
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-xg-schema-consumers-analysis.yml"
+      - "scripts/ghidra/TraceXGModelSchemaConsumers.java"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-xg-schema-consumers-analysis
+  cancel-in-progress: true
+jobs:
+  xg-schema-consumers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Scan consumers of schema key handles and provider globals
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_xg_registry_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/xg-schema-consumers \
+            --target 0x5890D70:XG_ROOT_MODEL_PATH_GLOBAL \
+            --target 0x5890D78:XG_ROOT_VERSION_KEY_HANDLE \
+            --target 0x5890D80:XG_ROOT_COEFFICIENTS_KEY_HANDLE \
+            --target 0x5890D88:XG_ROOT_SHOT_TYPE_KEY_HANDLE \
+            --target 0x5890D90:XG_ROOT_INTERCEPT_KEY_HANDLE \
+            --target 0x58DBE10:XG_COEFFICIENT_SCHEMA_DESCRIPTOR_GLOBAL \
+            --target 0x58DBE18:XG_COEFFICIENT_KEY_HANDLE_00 \
+            --target 0x58DBE20:XG_COEFFICIENT_KEY_HANDLE_01 \
+            --target 0x58DBE28:XG_COEFFICIENT_KEY_HANDLE_02 \
+            --target 0x58DBE30:XG_COEFFICIENT_KEY_HANDLE_03 \
+            --target 0x58DBE38:XG_COEFFICIENT_KEY_HANDLE_04 \
+            --target 0x58DBE40:XG_COEFFICIENT_KEY_HANDLE_05 \
+            --target 0x58DBE48:XG_COEFFICIENT_KEY_HANDLE_06 \
+            --target 0x58DBE50:XG_COEFFICIENT_KEY_HANDLE_07 \
+            --target 0x58DBE58:XG_COEFFICIENT_KEY_HANDLE_08 \
+            --target 0x58DBE60:XG_COEFFICIENT_KEY_HANDLE_09 \
+            --target 0x58DBE68:XG_COEFFICIENT_KEY_HANDLE_10 \
+            --target 0x58DBE70:XG_COEFFICIENT_KEY_HANDLE_11 \
+            --target 0x58DBE78:XG_COEFFICIENT_KEY_HANDLE_12 \
+            --target 0x50E0D20:XG_COEFFICIENT_SCHEMA_DESCRIPTOR_DATA \
+            --target 0x4E1C088:XG_COEFFICIENT_FIELD_KEY_01 \
+            --target 0x4C9D8D4:XG_COEFFICIENT_FIELD_KEY_02 \
+            --target 0x50E0D34:XG_COEFFICIENT_FIELD_KEY_03 \
+            --target 0x50E0D3E:XG_COEFFICIENT_FIELD_KEY_04 \
+            --target 0x50E0D4F:XG_COEFFICIENT_FIELD_KEY_05 \
+            --target 0x50E0D5B:XG_COEFFICIENT_FIELD_KEY_06 \
+            --target 0x4C9D8F5:XG_COEFFICIENT_FIELD_KEY_07 \
+            --target 0x4F89993:XG_COEFFICIENT_FIELD_KEY_08 \
+            --target 0x4E168BA:XG_COEFFICIENT_FIELD_KEY_09 \
+            --target 0x50E0D60:XG_COEFFICIENT_FIELD_KEY_10 \
+            --target 0x50E0D74:XG_COEFFICIENT_FIELD_KEY_11 \
+            --target 0x50E0D88:XG_COEFFICIENT_FIELD_KEY_12 \
+            --target 0x587E400:XG_PROVIDER_C_GLOBAL \
+            --target 0x5883DF8:XG_PROVIDER_D_GLOBAL \
+            --target 0x5883E00:XG_PROVIDER_E_GLOBAL \
+            --target 0x50E0FC8:PROVIDER_C_SCHEMA_KEY_00 \
+            --target 0x50E0FD0:PROVIDER_C_SCHEMA_KEY_01 \
+            --target 0x50E0FD5:PROVIDER_C_SCHEMA_KEY_02 \
+            --target 0x50E0FDC:PROVIDER_C_SCHEMA_KEY_03 \
+            --target 0x50E0FE4:PROVIDER_C_SCHEMA_KEY_04 \
+            --target 0x50E0FF4:PROVIDER_C_SCHEMA_KEY_05 \
+            --target 0x50E0FFF:PROVIDER_C_SCHEMA_KEY_06 \
+            --target 0x50E1011:PROVIDER_C_SCHEMA_KEY_07 \
+            --target 0x50E1022:PROVIDER_C_SCHEMA_KEY_08 \
+            --target 0x50E1034:PROVIDER_C_SCHEMA_KEY_09 \
+            --target 0x50E1040:PROVIDER_C_SCHEMA_KEY_10 \
+            --target 0x50E104E:PROVIDER_C_SCHEMA_KEY_11 \
+            --target 0x50E1055:PROVIDER_C_SCHEMA_KEY_12 \
+            --target 0x50E1060:PROVIDER_C_SCHEMA_KEY_13 \
+            --target 0x50E1072:PROVIDER_C_SCHEMA_KEY_14 \
+            --target 0x50E1084:PROVIDER_C_SCHEMA_KEY_15 \
+            --target 0x50E1090:PROVIDER_C_SCHEMA_KEY_16 \
+            --target 0x50E109B:PROVIDER_C_SCHEMA_KEY_17 \
+            --target 0x50E10A4:PROVIDER_C_SCHEMA_KEY_18 \
+            --target 0x50E10B1:PROVIDER_C_SCHEMA_KEY_19 \
+            --target 0x50E10C4:PROVIDER_C_SCHEMA_KEY_20 \
+            --target 0x50E10D8:PROVIDER_C_SCHEMA_KEY_21 \
+            --target 0x50E10ED:PROVIDER_C_SCHEMA_KEY_22
+          cat analysis/xg-schema-consumers/xg-model-data-summary.json
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+      - name: Decompile schema helpers and provider consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/xg-schema-consumers ghidra-project-xg-schema-consumers
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-xg-schema-consumers" FM27XGSchemaConsumers \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript TraceXGModelSchemaConsumers.java "$PWD/analysis/xg-schema-consumers" \
+            > analysis/xg-schema-consumers/ghidra-console.log 2>&1
+          test -s analysis/xg-schema-consumers/xg-schema-consumers-summary.txt
+          test -s analysis/xg-schema-consumers/xg-schema-consumers-data.txt
+          test -s analysis/xg-schema-consumers/xg-schema-consumers-decompilations.txt
+          cat analysis/xg-schema-consumers/xg-schema-consumers-summary.txt
+      - name: Upload schema keys, xrefs and provider decompilations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-XG-Schema-Consumers-Trace
+          path: |
+            analysis/xg-schema-consumers/
+            analysis/xg-schema-consumers/
+            analysis/xg-schema-consumers/
+          if-no-files-found: warn
+          retention-days: 14
