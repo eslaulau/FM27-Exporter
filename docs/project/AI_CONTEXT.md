@@ -481,3 +481,15 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 当前正在：Ghidra 定向反编译；目标包含 `0x184856010`，并将它的 direct callers 自动加入 decomp seeds。
 - 截至本次 AI_CONTEXT 更新，run 仍为 `in_progress`，Artifact 尚未上传。不得声称 caller 已定位。
 - 下一轮先核验该 run 的最终状态与 Artifact；若成功，读取 `0x184856010` 的 direct callers 和反编译结果，沿其上游定位 match tick/scheduler。
+
+
+### 2026-11-29 增量：Run 46268142526 已完成，定位 match-level per-player loop
+
+- Run 46268142526 success；Artifact 15313161424，Artifact ZIP SHA-256 `b093bcfa3cbb02151b3671ae47fa6b150bc1ef244aa66f0f13bec3c1be024240`。Workflow：https://github.com/eslaulau/FM27-Exporter/actions/runs/46268142526。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_BehaviorCoordinatorParents_Run46268142526_20261129.md`。
+- Capstone 确认 `0x184856010` 的四个 direct callers：`0x180096E00`（callsite `0x180096E80`）、`0x1842D7AC0`（`0x1842D7B5B`）、`0x18483A490`（`0x18483A81B`）、`0x184850710`（`0x184851333`）。
+- 最高价值发现：`0x18483A490` 遍历 match context `+0x14648` 的 player pointer array，数量由 `+0x147F8` 控制；对每个符合条件的 player 准备 per-player 0xD0 movement/action record（来源 player `+0x1BB0`），调用 `0x18483B820`、`0x18483CDD0` 后进入 `0x184856010`。循环使用 match clock `+0x154EC)、IP/OOP phase snapshot `+0x1278/+0x1350)、current XY `+0x140/+0x144) 参与条件判断。
+- E3：`0x184856010` 已连接到 match-level per-player update pass，不是孤立的本地 helper。仍未证明 `0x18483A490` 就是顶层 simulation tick，也未证明 0xD0 output 最终进入 physics/Transform。
+- 其他 caller：`0x180096E00` 与 `0x1842D7AC0` 在行为协调后做 action-record post-processing/copy；`0x184850710` 是另一个 multi-player/related-player coordinator。
+- 已将 `0x18483A490` 加入 direct-call target 与 Ghidra seed，workflow commit `015fbeafd2388306b6779297f6779c271c2bc788`；等待新 run 定位它的 callers。
+- 下一步最高优先级：找 `0x18483A490` 的 immediate callers，判断它是否由 simulation tick/update driver 调度；随后追 0xD0 movement/action record 到真实消费端。禁止重复 Run 46268142526，禁止把 +0x1BB0 误称 live XY，禁止从静态 bit 直接推 PI/TI UI 名称或胜率。
