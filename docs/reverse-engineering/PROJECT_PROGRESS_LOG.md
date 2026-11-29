@@ -4521,3 +4521,15 @@ undefined
 - 0x1802B1B00 uses a type/key-gated structured decode path, 0x1821493B0 populates 11-byte data, then IP converter consumes it. Treat as parser candidate; outer file identity pending.
 - 0x1828B51C0 calls 0x1828AB4C0 / 0x1828AB8B0 under flags; active Run 46288363318 decompiles 0x181C50090 scoring and parser helper.
 - No UI labels, dynamic experiment, win-rate claim or FMF change.
+
+
+### 2026-11-30：Run 46288363318 — separate IP/OOP role-option scoring
+
+- Report：FM27_27.1.1_IPOOPRoleOptionScoringAlgorithms_Run46288363318_20261130.md。
+- Artifact 15321062849；SHA-256 `7117f5a6d8729b9779f0090ad3cd8d60338c8c11f11f45b042a6d3ed4db38feb`。
+- 0x1828B51C0 分别触发 IP 0x1828AB4C0 与 OOP 0x1828AB8B0。
+- IP 0x1828AB4C0 根据 selector 构建允许位集合，枚举 58 个候选 bit，调用 0x181C50090 打分并选择最高值写入 +0x40。
+- 0x181C50090 综合 selector-dependent rating lookup、可选 0x181003950 suitability、player metadata/trait flags 和条件修正。
+- OOP 0x1828AB8B0 不调用 0x181C50090；按 11-slot player mapping，使用 0x181003950(mode 2)比较 suitability、解决 slot conflict，再构造 OOP carrier qwords。
+- Active Run 46288907410：分解 0x181003950 / 0x181C67680 / 0x181758940 / 0x181758FE0 / 0x1818602F0，并核对 compact enum bridge。
+- 无 UI labels/PI/TI bit mapping、无动态实验/胜率结论、无 FMF 修改。
