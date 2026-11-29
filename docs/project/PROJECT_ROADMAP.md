@@ -138,3 +138,11 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - `0x180148310` 再按状态码与 flags dispatch 到 `0x184865900` 或 `0x18485CA40`。
 - 这证明 role/phase/spatial candidate 测试进入一个多阶段 player-state dispatcher；返回码 2 语义未确认，不称为移动成功。
 - 下一步扫描 `0x184856010` 的直接 callers，寻找更上层 tick/update driver，并追输出/状态如何进入 movement consumer。
+
+
+## 2026-11-29 当前最高优先级（更新）
+
+1. Run 46268142526 正在定位 `0x184856010` 的 direct callers；核验 Artifact 后反编译 immediate caller，判断是否为 match tick/scheduler。
+2. 从 `0x184856010` / `0x180148310` 的状态分支继续追 caller-owned action/movement output 的消费端，直到找到真实位置/动作提交；不得将 target cache 或 0xD0 output record 当成 Transform commit。
+3. 并行对照 fm-ta `catalog.json` 和 IL2CPP bridge method dump，把 managed PI/TI option/enum 映射到 IP/OOP phase record/raw tactic word；不能把 phase record bit 0、evaluator index 或 context flags直接命名为 UI 指令。
+4. 行为链闭合后再设计单变量动态比赛实验；胜率需独立样本，禁止从静态反编译直接推断胜率。
