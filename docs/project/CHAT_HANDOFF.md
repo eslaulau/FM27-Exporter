@@ -208,8 +208,8 @@
 - `0x1847C58C0` 是大型 match context processor，清理/重建多组动态数组并处理 match/team/player state；direct-call scan 未发现 caller，需查 indirect CALL/JMP、vtable、callback/函数指针引用，不能断言无上游或 top-level tick。
 - B2CD0/B68D0 新证据：`0x184709800 → 0x1848B2CD0` @ `0x1848B4A13`；`0x1848BC3F0 → 0x1848B68D0` @ `0x1848B6AC4`。其余调用点按既有报告保留，逐 caller追踪。
 - 新报告：`FM27_27.1.1_MatchUpdateParentAndSpatialConsumers_Run46269675716_20261129.md`。
-- 当前 Run 46270344994 active，workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`；目标 C58C0/B2CD0/B68D0。
-- 下一重点：C58C0 的 indirect entry；B2CD0/B68D0 输出数据流；MATCH_PLAYER current XY writer → physics/Transform；phase masks → managed PI/TI serialization。未做 FMF/胜率实验。
+- Run 46270344994 已完成（Artifact 15313513038）；新报告 `FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。
+- 当前活跃 Run 46273433077：追 C5350 direct caller，并扫描 MATCH_PLAYER `+0x140/+0x144` 明确 WRITE sites；目标缓存 `+0x1AA0..+0x1AAF` 已与 current XY 区分。无 FMF/胜率实验。
 
 
 ## Run 46270344994：match-state dispatcher 与 target-cache builder
