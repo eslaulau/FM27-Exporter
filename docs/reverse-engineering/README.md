@@ -1,0 +1,35 @@
+# 原生比赛引擎逆向研究索引
+
+本目录保存 FM27 原生引擎的函数级报告、字段追踪、运行时数据和历史分析。它是证据档案，不是每次开发都要从头执行的扫描任务清单。
+
+## 开始研究前
+
+1. 阅读 [项目章程](../project/PROJECT_CHARTER.md) 和 [证据标准](../project/EVIDENCE_STANDARDS.md)。
+2. 查看 [当前项目状态](../project/PROJECT_STATUS.md) 与 [研究资产登记](../project/ASSET_REGISTER.md)。
+3. 查看 [CHAT_HANDOFF](../project/CHAT_HANDOFF.md) 中的已知函数、Artifact 和未解决问题。
+4. 搜索本目录是否已有目标函数、字段、调用者、消费者和反编译结果。
+5. 只有现有静态/动态证据无法回答明确问题时，才设计增量扫描。
+
+## 研究主题入口
+
+| 主题 | 代表报告 | 研究目标 |
+|---|---|---|
+| 战术输入传播 | FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md | 从战术设置进入原生对象的路径 |
+| 输入到行为 | FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md | 将输入路径连接到行为计算 |
+| 角色职责 | FM27_27.1.1_RoleDutyFieldWriters_Run32_20261129.md、FM27_27.1.1_RoleDutyAndParameterPipeline_Run34_20261129.md | compact ID、写入字段和调用点 |
+| 行为候选/评分 | FM27_27.1.1_ActionContextRoleScoring_Run31_20261129.md、FM27_27.1.1_ActionCandidateScoring_Run23_20261129.md | 候选生成、上下文和评分 |
+| 移动/空间 | FM27_27.1.1_MovementActionChain_Run56_20261128.md、FM27_27.1.1_CandidatePipeline_PressingGeometry_20261128.md | 空间采样、位置和移动行为 |
+| 射门决策 | FM27_27.1.1_ShotActionDecision_Run46234414817_20261129.md、FM27_27.1.1_GoalShotDecision_RegistryAndShotResultGate_20261129.md | 射门选择与结果门控 |
+| XG/结果结构 | FM27_27.1.1_XGExpectedGoalsSchema_Run46216732243_20261129.md | 结果指标结构和统计边界 |
+
+以上是入口示例，不代表每条链已经完整或达到 E5。
+
+## 历史日志与原始产物
+
+- PROJECT_PROGRESS_LOG.md：持续历史日志，保留原始记录，不作为简洁交接入口。
+- FM27_27.1.1_CHAT_HANDOFF_20261129.md：历史交接快照；当前交接以 docs/project/CHAT_HANDOFF.md 为准。
+- Ghidra 脚本、workflow Artifacts 和反编译文件按原始 run 保留。新增报告必须登记 build、模块 hash、run ID、Artifact 和证据等级。
+
+## 命名与结论
+
+报告标题应描述研究对象/机制和 run，不用模糊的“最终结论”命名。报告必须区分已确认、推断、未知和下一步。函数地址必须明确 RVA/VA 及其适用 build。
