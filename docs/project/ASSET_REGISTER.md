@@ -118,3 +118,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 - Current follow-up: Run 46268559972 traces direct callers of `0x18483A490`; currently in progress, no Artifact yet.
 
 | Player-list batch/update drivers and movement-record near consumers | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 14 节 | Run 46268142526 Artifact 15313161424；`0x18483A490`、`0x184850710` → `0x184856010)；下一步 `0x18483B820` / `0x18483CDD0` |
+
+| Match/player update branch parent functions | [Live XY / Target Cache Field References](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) 第 15 节 | Run 46268559972 Artifact 15313810477；四条 player-update parent branches 汇入 `0x184856010` |
