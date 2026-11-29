@@ -8,6 +8,7 @@
 |---|---|---|
 | 战术输入传播 | FM27_27.1.1_TacticalInputPropagation_Run46227159290_20261129.md | 先从已确认输入路径追踪具体消费者 |
 | 输入到行为 | FM27_27.1.1_TacticalInputToBehavior_Run46228652662_20261129.md | 作为参数与行为连接点，不重复其已覆盖部分 |
+| 参数向量与 slot modifier | FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md | 复用 index→字段映射、slot bit→字段改动；只追上游来源和语义，不重扫函数主体 |
 | 角色职责写入 | FM27_27.1.1_RoleDutyFieldWriters_Run32_20261129.md | 复用 writer 地址、字段偏移与调用点 |
 | 角色职责流水线 | FM27_27.1.1_RoleDutyAndParameterPipeline_Run34_20261129.md | 复用 IP/OOP compact ID 转换与字段写入结论 |
 | 角色职责 compact ID | FM27_27.1.1_RoleDutyCompactIds_20261128.tsv | 直接作为已有映射表，不重新提取 |
@@ -25,6 +26,8 @@
 - 工作流文件路径：.github/workflows/fm27-shot-outcome-analysis.yml（文件名沿用历史命名，实际显示名称已改为 tactical input and match parameter trace）。
 - 触发 commit：5ec958a0f05085152b0e0322ab57b860b5137b6d。
 - Artifact：Run36_FM27_TacticalTrace.zip，Artifact ID 15304975261。
+- Artifact 下载后 SHA-256：`0986700e0ac3d20ed2c9e75ab9b7e89b0a98b4fc5133cb348aff7943391f17a4`。
+- 新增静态映射报告：`FM27_27.1.1_Run36_ParameterVectorAndSlotModifier_Map_20261129.md`。
 - 目标包括 MATCH_PLAYER phase/vector refresh、probability parameter writer、team slot parameter modifier 和 role-duty assignment loops。
 - 后续分析必须先检查此 Artifact 中现有反编译、xref 和字段引用，再决定是否需要新的窄范围 trace。
 
