@@ -171,3 +171,12 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
   - `180096270 → 180096E00 → 184856010`
 - `18003FEF0` 是 match/player update coordinator；`1847DDD40` 是 player-list batch prep；`1842D3910` 是 player-pair/phase interaction manager；`180096270` 是基于 current XY 的 spatial player update coordinator。
 - 下一步先闭合 `+0x1BB0) 近端消费者 `18483B820)、`18483CDD0)、`184709800)，再追四个分支的 callers。
+
+
+## 2026-11-29 执行优先级更新
+
+- Run 46268837005 已将 `0x18483CDD0` 定性为 phase-record-driven spatial relationship/assignment gate：它消费 IP/OOP snapshot masks、current XY、related-player movement-record fields，并更新 related context/player flags（E3）。这是输入→行为候选/空间关系的一条新闭合支线，不等于 live movement commit。
+- 继续 P2：追 `related_context+0x670` 与 `+0x23E0/+0x23E1` 的下游消费者，确认是否形成实际盯防/关联球员选择或仅临时状态；追 `0x1848B68D0/0x1848B2CD0` 输出是否流入移动命令。
+- 继续 P1：对照现有 fm-ta catalog / IL2CPP serialization，给 `0x18483CDD0` 使用的确切 IP/OOP record masks 赋予 UI PI/TI 名称；不得仅凭位值猜测。
+- Run 46269159762 正在补充 `0x18003FEF0` 的上游 callers 和三个 near-consumer 函数，结果待 Artifact 核验。
+- P3/P4 仍未开始：尚无输入变化→可观测行为→比赛结果的 E4 因果实验，也没有 E5 胜率验证；不生成 FMF。
