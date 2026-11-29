@@ -3803,3 +3803,11 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - `0x180080B40 MATCH_TYPED_XG_DATA_COLLECTION_INSERT` combines sequential XG values using `new_total = 1 - (1 - previous_total) * (1 - shot_xg)`; it writes the incremental delta to object `+0x30` and updates the match accumulator at `MATCH+0x448`. This is cumulative XG telemetry, not the scoreboard.
 - Detailed report: [XG downstream event consumers and aggregation](FM27_27.1.1_XGShotEventConsumer_20261129.md). Report commit: `c1b05b2ab81b4e5b225ac694ed9ba23afb8fed01`.
 - **Next bounded target:** follow type `0x2F) subscribers and the `0x18610A990` action flags to their first meaningful consumers; locate the authoritative score/goal mutation. Do not treat event telemetry or cumulative XG as official goals. No tactic changes; N1 active parent, N2 integrated successor, N8 archived.
+
+
+### Follow-on: event queue/callback layer
+
+- The same artifact decompiles `0x1801691C0` as an event queue layer: it deduplicates matching event identity records within a ±20-engine-time-unit window, appends a 0x28-byte event record, resolves player references, then invokes a virtual callback at `event_hub+0x18` vtable slot `+0x38` for accepted event kinds.
+- It does not contain an authoritative scoreboard write. The callback implementation and the XG-generated type `0x2F` subscriber are still unresolved.
+- `0x18015F3C0 SHOT_EVENT_ACTION_ORCHESTRATOR` is a second high-priority producer with multiple calls to the same dispatcher; it is not yet proven to be the goal writer.
+- Next: resolve the event-hub vtable slot `+0x38`, trace the `0x2F) subscriber and compare it with the `0x18015F3C0` event producer. Keep score mutation as the final proof target.
