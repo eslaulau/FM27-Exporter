@@ -53,6 +53,15 @@ jobs:
           python scripts/engine_analysis/scan_native_target_callers.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/goal-shot-callers \
+            --target 0x15050:XG_SHOT_DATA_OBJECT_BUILDER \
+            --target 0x170A0:XG_SHOT_DATA_FEATURE_REGISTRY_DISPATCHER \
+            --target 0x80B40:MATCH_TYPED_XG_DATA_COLLECTION_INSERT \
+            --target 0x80320:MATCH_XG_SHOT_EVENT_AND_RECORD_SETUP \
+            --target 0x610A990:XG_SHOT_DATA_TO_PLAYER_ACTION_ADAPTER \
+            --target 0x47C9D50:XG_SHOT_DATA_TICK_COLLECTION_UPDATE \
+            --target 0x47CAC90:XG_TICK_COLLECTION_PRE_UPDATE \
+            --target 0x47CA550:XG_TICK_COLLECTION_MAINTENANCE \
+            --target 0x47CFD80:XG_TICK_COLLECTION_PER_TICK_PROCESSOR \
             --target 0x481A6A0:ADVANCED_SHOT_ZONE_SPATIAL_PROCESSOR \
             --target 0x481FCC0:SHOT_ZONE_CANDIDATE_DECISION_HELPER \
             --target 0x49534D0:SHOT_ZONE_CANDIDATE_VALIDATOR \
@@ -63,15 +72,14 @@ jobs:
             --target 0x4853D20:PLAYER_CANDIDATE_PIPELINE \
             --target 0x47FD470:SHOT_ZONE_SECONDARY_PROCESSOR_CALLER \
             --target 0x47C58C0:SHOT_ZONE_AND_XG_DATA_TICK_ORCHESTRATOR \
-            --target 0x47C9D50:XG_SHOT_DATA_TICK_COLLECTION_UPDATE \
             --target 0x15F3C0:SHOT_EVENT_ACTION_ORCHESTRATOR \
-            --target 0x15050:XG_SHOT_DATA_OBJECT_BUILDER \
             --target 0x1B6490:XG_SHOT_DATA_VTABLE_SLOT_0 \
             --target 0x28D6F60:XG_SHOT_DATA_VTABLE_SLOT_1 \
             --target 0x28D6FB0:XG_SHOT_DATA_VTABLE_SLOT_2 \
             --target 0x836550:XG_SHOT_DATA_COLLECTION_REMOVE \
             --target 0x974B0:XG_SHOT_DATA_COLLECTION_CLEAR_TYPE \
             --target 0x4C01760:XG_SHOT_DATA_OBJECT_CREATOR \
+            --target 0x1691C0:XG_SHOT_EVENT_PAYLOAD_DISPATCH \
             --target 0x4C01A80:SHOT_EVENT_PLAYER_STATE_HELPER \
             --target 0x4C01AC0:SHOT_EVENT_CONTEXT_HELPER \
             --target 0x4C01B70:SHOT_ZONE_RESULT_BRANCH_HELPER \

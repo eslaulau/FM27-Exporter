@@ -30,11 +30,20 @@ import ghidra.program.model.symbol.SourceType;
 public class TraceGoalShotDecision extends GhidraScript {
     private static final long WINDOW = 0x18000L;
     private static final long MAX_BODY = 0x60000L;
-    private static final int MAX_CALLERS = 52;
-    private static final int MAX_CALLEES = 48;
+    private static final int MAX_CALLERS = 60;
+    private static final int MAX_CALLEES = 56;
 
     private final Map<Long,String> seeds = new LinkedHashMap<>();
     {
+        seeds.put(0x15050L, "XG_SHOT_DATA_OBJECT_BUILDER");
+        seeds.put(0x170a0L, "XG_SHOT_DATA_FEATURE_REGISTRY_DISPATCHER");
+        seeds.put(0x80b40L, "MATCH_TYPED_XG_DATA_COLLECTION_INSERT");
+        seeds.put(0x80320L, "MATCH_XG_SHOT_EVENT_AND_RECORD_SETUP");
+        seeds.put(0x610a990L, "XG_SHOT_DATA_TO_PLAYER_ACTION_ADAPTER");
+        seeds.put(0x47c9d50L, "XG_SHOT_DATA_TICK_COLLECTION_UPDATE");
+        seeds.put(0x47cac90L, "XG_TICK_COLLECTION_PRE_UPDATE");
+        seeds.put(0x47ca550L, "XG_TICK_COLLECTION_MAINTENANCE");
+        seeds.put(0x47cfd80L, "XG_TICK_COLLECTION_PER_TICK_PROCESSOR");
         seeds.put(0x481a6a0L, "ADVANCED_SHOT_ZONE_SPATIAL_PROCESSOR");
         seeds.put(0x481fcc0L, "SHOT_ZONE_CANDIDATE_DECISION_HELPER");
         seeds.put(0x49534d0L, "SHOT_ZONE_CANDIDATE_VALIDATOR");
@@ -45,15 +54,14 @@ public class TraceGoalShotDecision extends GhidraScript {
         seeds.put(0x4853d20L, "PLAYER_CANDIDATE_PIPELINE");
         seeds.put(0x47fd470L, "SHOT_ZONE_SECONDARY_PROCESSOR_CALLER");
         seeds.put(0x47c58c0L, "SHOT_ZONE_AND_XG_DATA_TICK_ORCHESTRATOR");
-        seeds.put(0x47c9d50L, "XG_SHOT_DATA_TICK_COLLECTION_UPDATE");
         seeds.put(0x15f3c0L, "SHOT_EVENT_ACTION_ORCHESTRATOR");
-        seeds.put(0x15050L, "XG_SHOT_DATA_OBJECT_BUILDER");
         seeds.put(0x1b6490L, "XG_SHOT_DATA_VTABLE_SLOT_0");
         seeds.put(0x28d6f60L, "XG_SHOT_DATA_VTABLE_SLOT_1");
         seeds.put(0x28d6fb0L, "XG_SHOT_DATA_VTABLE_SLOT_2");
         seeds.put(0x836550L, "XG_SHOT_DATA_COLLECTION_REMOVE");
         seeds.put(0x974b0L, "XG_SHOT_DATA_COLLECTION_CLEAR_TYPE");
         seeds.put(0x4c01760L, "XG_SHOT_DATA_OBJECT_CREATOR");
+        seeds.put(0x1691c0L, "XG_SHOT_EVENT_PAYLOAD_DISPATCH");
         seeds.put(0x4c01a80L, "SHOT_EVENT_PLAYER_STATE_HELPER");
         seeds.put(0x4c01ac0L, "SHOT_EVENT_CONTEXT_HELPER");
         seeds.put(0x4c01b70L, "SHOT_ZONE_RESULT_BRANCH_HELPER");
@@ -197,7 +205,7 @@ public class TraceGoalShotDecision extends GhidraScript {
 
         // Prioritize shot-zone predicate callers, then other attack/movement callers.
         Set<Long> callerRvas=new LinkedHashSet<>();
-        for(long target:new long[]{0x15050L,0x1b6490L,0x28d6f60L,0x28d6fb0L,0x47c9d50L,0x836550L,0x974b0L,0x4c01760L,0x481a6a0L,0x481fcc0L,0x49534d0L,0x4c01b70L,0x4c0e480L,0x4943510L,0x48b68d0L,0x4863c40L,0x4850710L,0x4853d20L}) {
+        for(long target:new long[]{0x170a0L,0x80b40L,0x15050L,0x80320L,0x610a990L,0x47c9d50L,0x47cac90L,0x47ca550L,0x47cfd80L,0x1b6490L,0x28d6f60L,0x28d6fb0L,0x836550L,0x974b0L,0x4c01760L,0x481a6a0L,0x481fcc0L,0x49534d0L,0x4c01b70L,0x4c0e480L,0x4943510L,0x48b68d0L,0x4863c40L,0x4850710L,0x4853d20L}) {
             Set<Long> set=callersByTarget.get(target);
             if(set!=null) for(long r:set) callerRvas.add(r);
         }
@@ -215,7 +223,7 @@ public class TraceGoalShotDecision extends GhidraScript {
 
         // Decompile direct callees of the three central target functions.
         Set<Long> calleeRvas=new LinkedHashSet<>();
-        for(long target:new long[]{0x481a6a0L,0x481fcc0L,0x49534d0L,0x4943510L,0x48b68d0L,0x4c01760L,0x15f3c0L,0x15050L,0x47c9d50L}) {
+        for(long target:new long[]{0x15050L,0x170a0L,0x80b40L,0x80320L,0x610a990L,0x47c9d50L,0x47cac90L,0x47ca550L,0x47cfd80L,0x481a6a0L,0x481fcc0L,0x49534d0L,0x4943510L,0x48b68d0L,0x4c01760L,0x15f3c0L,0x1691c0L}) {
             Function f=seedFunctions.get(target);
             if(f!=null) calleeRvas.addAll(dumpCalls(f,refs));
         }
