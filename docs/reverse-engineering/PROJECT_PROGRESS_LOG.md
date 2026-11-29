@@ -3766,3 +3766,10 @@ Corrections: `+0x20` is normalised ball height, not a spatial vector; `+0x24` is
 - Run `46229873924` and run `46230030285` both failed before Ghidra script execution because the Java caller-target array retained literal backslash-n tokens. Run `46230030285` artifact `15297756107` contains only the console log; no reverse-engineering findings.
 - Corrected the source with an explicit split on the literal backslash-n sequence, producing real Java line breaks. Fix commit: `10652bd8fa2be76bfa37dd0279e5209e6e6f68a7`.
 - Third retry [46230174967](https://github.com/eslaulau/FM27-Exporter/actions/runs/46230174967) is queued. Inspect its Ghidra step and artifact before extending conclusions.
+
+
+### Ghidra helper trace — fourth retry
+
+- Run `46230174967` failed at script compilation, not analysis: six Java `println("\\n...")` output strings were split into literal newlines by the earlier broad replacement. Artifact `15298040178` contains only the Ghidra console log.
+- Fixed the output-string escapes specifically, retaining the corrected caller-target array. Commit: `38a5732c036084af333e653feeadb7075f672f46`.
+- Run [46230482840](https://github.com/eslaulau/FM27-Exporter/actions/runs/46230482840) passed Ghidra download and is executing the decompilation step. Await artifact verification before claiming new findings.
