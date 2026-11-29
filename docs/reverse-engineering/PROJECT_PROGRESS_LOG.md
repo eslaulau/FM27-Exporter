@@ -3016,3 +3016,52 @@ Run `46211274983` / Artifact `15290315303` 的字段 xref 与 Ghidra decomp 确�
 ### 执行纪律
 
 接下来只保留会改变己方进球机会、射门选择/质量或正式进球的分支。暂不追踪 performance/interaction accumulators 的生命周期、一般事件队列、纯防守/逼抢或环境碰撞。它们若没有直接连接射门/进球，停止投入。
+
+
+## 2026-11-29 — Run 46212070549：射门区域候选开始接入 MATCH_BALL 未来轨迹门控
+
+### 本轮已完成证据（不是最终射门概率公式）
+
+- Run `46212070549` success；Artifact `15290059063`，413,904 bytes；SHA-256 `5be54444e4e6d56c95f775b805245eec0809c6f74fb20ed7de2bfb96dd32ddae`。
+- 7个seed，75个native候选函数解码、161个确认CALL/JMP站点、7个静态指针命中。
+- `0x481A6A0`（body 21,842 bytes）5次直接调用 `0x4943510`，sites：`0x481BFB1/0x481C526/0x481DA80/0x481EC73/0x481F986`。
+- `0x481A6A0` 有两个高层caller：`0x47C58C0`（site `0x47C6EA6`）及 `0x47FD470`（site `0x47FD743`）。
+- 在 shot-zone candidate 分支中，`0x4943510` 的 false 返回会进入当前candidate跳过/拒绝分支；另有分支把它纳入组合gate后才复制0xD0记录并进入下游动作/事件helper。因此该predicate是候选筛选，不是纯诊断查询。
+
+### `0x4943510` 当前可确认的计算输入
+
+- MATCH_BALL future sample：`sample+0x2F6` 激活时，通过 `0x47BA760` 推进样本ring，直至flag清除或 `+0x2F9` / ring `+0x88` 终止。
+- 选择match tactical context `+0x153F8` 中两侧anchor（首记录 `+0x1A0`，side stride `0x60`）。
+- 比较 player/reference point（sample-context `+0x2E/+0x174`）到对应side-anchor的距离；reference point 超过 radius `fVar20` 时reject。
+- 读取未来球样本向量（record around `+0x690`）；若未来球点到同一anchor的距离比 player/reference point 更远，则reject。
+- 其他分支读取 MATCH_PLAYER 当前XY `+0x140/+0x144)、heading `+0x228)、phase PI `+0x1278/+0x1350)、状态 `+0x23D6)、future sample mode/time，并通过 360-angle LUT `0x1858B6748` 做方向差/时间窗口gate。
+- final bool 由 player `+0x23C0)、player state `+0x1E40)、sample mode/time、caller scalar 和全局阈值组合而来。常量数值/单位及所有branch完整truth-table尚未恢复。
+
+这比“球轨迹与射门空间有关”的泛泛结论更具体：引擎在shot-zone候选阶段确实使用player位置、heading、phase PI、未来球样本和side-anchor关系进行时空筛选。但尚未证明所有候选都是射门动作，也没有xG公式或最终进球概率。
+
+### Shot/event writer 的上游切口
+
+- `0x4C01760` 当前分析body显示对player `+0x21C4` / team `+0x70C` 加config-driven increment，写player state bit `+0x23D4 & 0x08`，并关联 `0x4D1F0`、`0x4C01A80`、`0x4C01AC0`、match event queue及 `0x1691C0` event payload dispatch。
+- 它的三个直接CALL site均位于 `0x15F3C0`：`0x162AC3`、`0x1630AE`、`0x1644CA`。
+- 这些目前只能称为表现累计/event records；尚无正式goal/score writer证据，不能将其称为比分写入者。
+
+### 下一轮更窄的原生分析
+
+已更新专用脚本与独立workflow，commit `19e66e8d5f4deb79e1827411e8355a85952b9aa6`；新Run `46212955470` 当时为 in_progress：
+- `0x15F3C0` shot/event record upstream caller；
+- `0x47FD470` second shot-zone caller；
+- `0x481FCC0` / `0x49534D0` candidate decision/validator；
+- `0x4C01A80` / `0x4C01AC0` / `0x4C01B70` / `0x4C0E480` downstream helpers；
+- `0x137890` / `0x1AE980` spatial/action branch helpers。
+目标是确认实际shot attempt创建、球路/门将/结果事件边界和goal commit；不依靠名字推断。
+
+### 已交付的第一项可测试结果
+
+N8-T01 A/B两份FMF均完成D3：
+- A Support：Run `46212585424` / Artifact `15290262538` / FMF SHA-256 `2fba1eab5016e2e325a29fa291401b193687c9be221ef5b2496784371a105044`。
+- B Attack：Run `46212566424` / Artifact `15290645468` / FMF SHA-256 `2fbb3d4f0026454c4060f5b6c79d1f5ebc9b9d6e26fc43f0517488c69a1d4d46`。
+- A/B 逐字段差异只有slot 7 / IP / AMR / PlaymakingWinger duty：Support `0x400000` vs Attack `0x800000`；其他21个phase、PI、29组TI、mental 4、IP/OOP位置和style一致。两份D3八项独立回读均PASS。
+- 共同carrier为已验证V0.9 native carrier；它只负责格式兼容，不改变N8战术配方。
+- 游戏内D4导入和D5比赛结果仍待验证。试验方案和构建哈希见 `fm-ta/tactic_development/FM27_EngineDividend_4Back/N8_T01_AMR_PlaymakingWinger_AttackDuty_DESIGN_AND_AUDIT.md`。
+
+本项目下一步仍只盯进球链；先取Run `46212955470` artifact，不重复本轮Ghidra任务。
