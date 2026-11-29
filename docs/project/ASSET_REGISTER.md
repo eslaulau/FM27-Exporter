@@ -323,3 +323,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Asset | Report / Artifact | Result |
 |---|---|---|
 | Role suitability score components | [FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md](FM27_27.1.1_RoleSuitabilityScoreComponents_Run46288907410_20261130.md) | Run 46288907410 / Artifact 15321630500; selector→attribute max, linked attribute adjustment, IP score composition, separate comparator and context rank fallback |
+
+
+## 2026-11-30 — Role suitability rating profile
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Selector and 15-slot suitability profile | [FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md](FM27_27.1.1_RoleSuitabilityRatingProfileAndScoreComponents_Run46288907410_20261130.md) | Run 46288907410 / Artifact 15321630500; 0x181758940 maps selector bits to profile index, 0x181758FE0 reads profile bytes |
+| Suitability profile producer trace | [Workflow](../../.github/workflows/fm27-suitability-profile-producer-trace.yml) | Active Run 46289445355; traces vtable +0x340 producer and profile consumers |
