@@ -353,3 +353,13 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 4. 0x180072B20 按 player slot +0x23F1 单人刷新同一数据，说明不是只在序列化加载时填充。
 5. 当前 active Runs 46284925285 / 46284918853：扩展 tactical decision trace，包含 slot writers、role/duty converter、slot helpers 和 team/player field scan。
 6. 下一步解析 +0x48 record 字段布局、+0x22D8..+0x22E4 compact role/duty IDs 的写入源及 converters，再映射具体 UI PI/TI；禁止按偏移或名字猜测。
+
+
+## 2026-11-29：team slot qword → role/duty compact fields; PI/TI collection path isolated
+
+1. 报告：[FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md](FM27_27.1.1_TeamSlotRoleDutyBitfieldBridge_Run46284925285_20261129.md)。
+2. IP record +0x40（team +0x1978 + slot*0x48）复制到 MATCH_PLAYER +0x1300；OOP record +0x40（team +0x1C98 + mapped_slot*0x48）复制到 +0x13D8。
+3. 0x180103A10/0x180104760/0x1801043B0 已在 Run34 完整研究；当前 run 把这些 role/duty carriers 与 11-slot table 的 +0x40 lane 连接起来。不要重复 compact converter/enum mapping。
+4. 当前 active Run 46285846965：反编译 0x181BB07C0、0x180852990、0x184969440、0x18484D320、0x1849812D0 和 0x184848060/0x1848484F0/0x1800773F0/0x18007DBA0，定位 table source writer。
+5. 0x182B57BA0 是独立 instruction-collection applier 候选：0x48-byte records + two-byte option pairs → static lookup tables → bitset + per-player helpers。下一步解析其 callers/lookup tables 和 UI option mapping。
+6. +0x00 dword phase snapshot 与 +0x40 role/duty qword 必须分开。没有 UI name 之前不把 bit0 当 PI/TI；无动态实验和胜率声明。
