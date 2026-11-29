@@ -122,3 +122,10 @@
 - Run 46268559972 找到四个 batch/update drivers 的直接上游：`0x18003FEF0`、`0x1847DDD40`、`0x1842D3910`、`0x180096270`。
 - 四条静态分支均进入 `0x184856010)，但尚无动态证据证明它们属于同一 tick execution。
 - 详见报告第 15 节。
+
+
+## 2026-11-29 补充：movement-record phase spatial consumers
+
+- 新报告：[FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md](FM27_27.1.1_MovementRecordPhaseSpatialConsumers_Run46268837005_20261129.md)。
+- Run 46268837005 Artifact 15312848841：`0x18483CDD0` 选择 IP/OOP phase record 并消费多组 bit masks，与 current XY、related-player movement-record fields、candidate-position/target helpers 一起决定 spatial relationship/assignment 状态。
+- E3 机制证据，不是已命名的具体 PI/TI 效果，也不是 live XY/Transform commit；无动态胜率实验。
