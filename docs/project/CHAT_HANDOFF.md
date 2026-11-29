@@ -147,3 +147,11 @@
 - `0x184865900` 读取 current XY、更新 target cache，并调用 `0x18487FE80` 做 role/phase/spatial candidate gate。当前链为 `184865900 → 18487FE80 → 1848EFBC0 → 1800A8F70/1848B2CD0`。
 - 之前“18487FE80 没有 direct caller”的判断作废：之前扫描 target list 未包含它。RVA DWORD 原始匹配也不是函数指针表证据。
 - parent workflow 已修复重复 mkdir，并将 `0x184865900` 加入 target/seed；commit `dfc25d88186d562f86daaa21f8cd6e59f935a8bb`。
+
+## Run 46267413018：已追到两个外层 player-state dispatcher
+
+- Artifact 15312514063，SHA-256 `ce0322f44fa7105193ffebc2d7417d3fdd0adba8afa6ab8d63b22da4f0cc0f43`。
+- `0x184865900` 的 direct callers：`0x180148310` @ `0x18014845C`；`0x184856010` @ `0x18485628F`、`0x184856BE0)、`0x184859AC5`。
+- `0x184856010`：按 clock、phase、role 和空间状态调用 `0x184865900`，对返回值 2 更新 active/related player pointers；并有 `0x18485B2B0` action-record 分支。
+- `0x180148310`：调用 `0x1848EA3A0` 取状态码，按 flags dispatch 到 `0x184865900` 或 `0x18485CA40`；后者调用 `0x184862CB0`。
+- Run 46267762126 正在继续追这两个函数的 callers。
