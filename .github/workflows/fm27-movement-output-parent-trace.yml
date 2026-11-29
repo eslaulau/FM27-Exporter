@@ -64,43 +64,17 @@ jobs:
           python scripts/engine_analysis/scan_native_direct_callgraph.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/movement-output-parent-trace \
-            --target 0x1847C5350 \
-            --target 0x180C5CFF0 \
-            --target 0x180E0A3B0 \
-            --target 0x180E0B300 \
-            --target 0x1828C1020 \
-            --target 0x1828CBE50 \
-            --target 0x1828CD300 \
-            --target 0x1832240A0 \
-            --target 0x183B2B020 \
-            --target 0x184C28970 \
-            --target 0x1842D1EE0 \
-            --target 0x1847CC0C0 \
+            --target 0x1847C58C0 \
+            --target 0x1847D3650 \
             --target 0x1847CD7D0 \
-            --target 0x184BF1290 \
-            --target 0x184559D70 \
-            --target 0x18483CDD0 \
-            --target 0x184856010 \
-            --target 0x184865900 \
-            --seed-target 0x1847C5350 \
-            --seed-target 0x180C5CFF0 \
-            --seed-target 0x180E0A3B0 \
-            --seed-target 0x180E0B300 \
-            --seed-target 0x1828C1020 \
-            --seed-target 0x1828CBE50 \
-            --seed-target 0x1828CD300 \
-            --seed-target 0x1832240A0 \
-            --seed-target 0x183B2B020 \
-            --seed-target 0x184C28970 \
-            --seed-target 0x1842D1EE0 \
-            --seed-target 0x1847CC0C0 \
+            --target 0x1847CE1B0 \
+            --target 0x1847B9BE0 \
+            --seed-target 0x1847C58C0 \
+            --seed-target 0x1847D3650 \
             --seed-target 0x1847CD7D0 \
-            --seed-target 0x184BF1290 \
-            --seed-target 0x184559D70 \
-            --seed-target 0x18483CDD0 \
-            --seed-target 0x184856010 \
-            --seed-target 0x184865900 \
-            --max-caller-seeds 6
+            --seed-target 0x1847CE1B0 \
+            --seed-target 0x1847B9BE0 \
+            --max-caller-seeds 8
           cat analysis/movement-output-parent-trace/native-direct-callgraph.tsv
           cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt
 
@@ -127,10 +101,7 @@ jobs:
             -scriptPath scripts/ghidra \
             -postScript DecompileNativeFunctionSeeds.java \
               "$PWD/analysis/movement-output-parent-trace/native-function-decompilations.txt" \
-              0x1847C5350 0x180C5CFF0 0x180E0A3B0 0x180E0B300 \
-              0x1828C1020 0x1828CBE50 0x1828CD300 0x1832240A0 0x183B2B020 0x184C28970 \
-              0x1842D1EE0 0x1847CC0C0 0x1847CD7D0 0x184BF1290 0x184559D70 \
-              0x18483CDD0 0x184856010 0x184865900 \
+              0x1847C58C0 0x1847D3650 0x1847CD7D0 0x1847CE1B0 0x1847B9BE0 \
               $(cat analysis/movement-output-parent-trace/movement-output-caller-seeds.txt | tr '\n' ' ') \
               > analysis/movement-output-parent-trace/ghidra-console.log 2>&1
           test -s analysis/movement-output-parent-trace/native-function-decompilations.txt
