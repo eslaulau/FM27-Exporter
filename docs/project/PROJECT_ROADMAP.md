@@ -333,3 +333,13 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 3. 当前主线回到 MATCH_PLAYER+0x1278/+0x1350 phase snapshots，反编译已存在 offset scan 中的高信号 writer candidates。
 4. Active Run 46283638508：0x18006BB00、0x18006FFF0、0x180072B20、0x182AF75C0、0x1833E5060 及 consumers/callers。
 5. 确认 object identity 和输入字段后，映射到 formation/role/duty/PI/TI；不凭 offset 或 bit 名称猜测。
+
+
+## 2026-11-29：buffer descriptor source and callgraph correction
+
+1. 报告：[FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md](FM27_27.1.1_SpatialRecordBufferDescriptorPath_Run46283253829_46283980630_20261129.md)。
+2. 已确认 descriptor layout：param_3+0x10 buffer pointer，+0x18 length；descriptor object vtable 0x184CA69A8 getters 分别返回 object+0x10/+0x18。
+3. 0x180F3F7E0 构造 wrapper，vtable 0x184C3FDC8；slot +0x28 → 0x180F3F830 bounded read；0x1807E67C0 检查 mkp. magic 后调用 0x184C03540 解析 match-context stream。
+4. 修正 callgraph 语义：OUT_CALL 是 selected function 的 outgoing callees，IN_CALL 才是 direct callers。Run 46283253829 对 0x1807E67C0 没有 IN_CALL，故 descriptor producer 未找到。
+5. 当前 active Run 46284143210 用 Ghidra code/data xrefs 找 indirect callers/function-pointer references；Run 46283638508 并行追 IP/OOP phase snapshot writers。
+6. 先定位 descriptor/buffer owner，再追 serialized spatial records 的初始非零值；不可把 mkp. 当 tactic file，不可猜 PI/TI UI 语义。
