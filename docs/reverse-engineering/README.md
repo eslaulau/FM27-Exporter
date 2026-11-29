@@ -151,3 +151,11 @@
 - Run 46270344994 确认 `0x1847C5350 → 0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`；C5350 按 match state/mode/clock dispatch，最外层 caller 仍未知。
 - B2CD0 通过 B68D0 构造 candidate vector 并写 `MATCH_PLAYER+0x1AA0..+0x1AAF` target cache；B68D0 读取 current XY `+0x140/+0x144`，但只写 caller output buffer。两者都不是已证实的 live XY commit。
 - Run 46273433077 正在补 C5350 callers 和 `+0x140/+0x144` 明确 WRITE references。
+
+
+## 2026-11-29：C5350 multi-driver trace
+
+- 新报告：[FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md](FM27_27.1.1_MatchStateDriverCallers_Run46273433077_20261129.md)。
+- Run 46273433077 确认 C5350 有 16 incoming direct CALL sites / 9 caller functions；关键 caller 包括 runtime controller、match state machine、phase/event progression 和 context event simulation。
+- 原始 +140/+144 全模块 offset sweep 误报严重，已废弃 first-80 writer seed 策略；下一 workflow 不再做该扫描。
+- Run 46274355467 只追 driver parents 和五个窄候选 writer，不做无关扫描。
