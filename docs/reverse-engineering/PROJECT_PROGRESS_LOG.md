@@ -4325,3 +4325,14 @@ undefined
 - `0x184709800` 的既有 decomp 显示：按 team `+0x718` 选 IP/OOP record `+0x1278/+0x1350`，读取 bit0，决定调用 `0x1847B9BE0` 时传入 player context `+0x200` 或 alternate vector；在另一路径 bit0 与 related-player geometry 参与 sample/assignment metadata 更新。bit0 UI 语义未知。
 - 报告：`FM27_27.1.1_MatchDriverParentsAndPhaseSampleGate_Run46274820793_20261129.md`。
 - 下一步只追 D3650/CE1B0/B9BE0 三个函数，连接 sample preparation、phase-gated helper 与 player position history；不再做全模块 offset scan。
+
+
+### 2026-11-29：Run 46275545632 — sample-track updater / match-clock context
+
+- Run success；Artifact 15314929981；ZIP SHA-256 093c4d5fd0b88844c7c4d570a08e013249b9bd5abc3774b819a301db78b3ebad。
+- 新报告：FM27_27.1.1_SampleTrackUpdaterAndClockContext_Run46275545632_20261129.md。
+- C58C0 先在 0x1847C59EC 调 D3650，再在 0x1847C59F7 调 CD7D0。D3650 是 match-clock 驱动的 match-level state/context updater，不是坐标样本生产者。
+- CE1B0 的首参是 sample-track-like object；其 +0x100 inline ring、+0xF0 extended buffer、+0xC0..+0xCC current sample fields 属于 track object。不能与 MATCH_PLAYER 的 +0x180/+0x170 sample buffers 混淆。
+- CD7D0 对 MATCH_PLAYER 的位置样本写回仍为 E3：从 player +0x180/+0x170 取样，写 +0x140..+0x14C；缺失样本时调用 0x184709800。之后 CD7D0 另更新多个 team/match track objects。
+- B9BE0 在 Ghidra 仍未识别为函数体，但 direct-call graph 记录 156 callers；新增 forced-create/decompile helper 与窄 workflow，目标 0x184709800/0x1847B9BE0。等待 Actions 核验。
+- 下一步只追 phase-gated sample producer；不重复 D3650/CD7D0/CE1B0 主体，不做全模块 offset sweep。
