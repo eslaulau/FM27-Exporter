@@ -51,6 +51,9 @@ jobs:
           python scripts/engine_analysis/scan_native_target_callers.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/shot-outcome \
+            --target 0x14220:XG_ACTION_CODE_CONTEXT_DECISION_HELPER \
+            --target 0x15F3C0:SHOT_ACTION_EVENT_ORCHESTRATOR \
+            --target 0x169150:SHOT_ACTION_TIMED_EVENT_WRITER \
             --target 0x15050:XG_SHOT_DATA_OBJECT_BUILDER \
             --target 0x170A0:XG_SHOT_DATA_FEATURE_REGISTRY_DISPATCHER \
             --target 0x80B40:MATCH_TYPED_XG_DATA_COLLECTION_INSERT \
