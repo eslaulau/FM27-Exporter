@@ -79,3 +79,5 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Target cache / live XY 字段引用 | FM27_27.1.1_TargetCacheVsMovementRecordBoundary_Run56_20261129.md | Run #36 中 `0x1842D3910` 的 callsite 后续进入事件记录分支；workflow 新增 11 个关键偏移的窄 field-xref scan，Actions 待核验 |
 
 工作流最新更新 commit：`9302169190ce09cd0658c2997c31f8d722520976`。
+
+| Live XY / target-cache field refs | [FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md](../reverse-engineering/FM27_27.1.1_LiveXYTargetCacheFieldReferences_Run46260000574_20261129.md) | Run 46260000574 Artifact 15310100270；15,886 条确认内存操作数；`0x182AFB290` 是球员排序非坐标写回；`0x184865900` 同基址读 current XY / 写 target cache，等待扩展反编译 |
