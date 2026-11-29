@@ -159,3 +159,10 @@
 - Run 46273433077 确认 C5350 有 16 incoming direct CALL sites / 9 caller functions；关键 caller 包括 runtime controller、match state machine、phase/event progression 和 context event simulation。
 - 原始 +140/+144 全模块 offset sweep 误报严重，已废弃 first-80 writer seed 策略；下一 workflow 不再做该扫描。
 - Run 46274355467 只追 driver parents 和五个窄候选 writer，不做无关扫描。
+
+
+## 2026-11-29：Match-player position writeback
+
+- 新报告：[FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md](FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md)。
+- `0x1847CD7D0` 已确认按 match clock 从 player sample buffer 取样并写回 `MATCH_PLAYER+0x140..+0x14C`；C58C0 在 D3650 之后调用 CD7D0。
+- Transform/physics/render commit 仍未证明；下一步仅追 D3650、CE1B0 与差异化 CD7D0 callers。
