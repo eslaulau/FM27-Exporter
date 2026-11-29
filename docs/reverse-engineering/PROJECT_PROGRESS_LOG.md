@@ -4421,3 +4421,13 @@ undefined
 - 12 additional direct callers pass stream wrappers to the same context serialization/loading path; 0x180C5CFF0 retained separately as test/setup-oriented.
 - Stream virtual slot +0x28 implementation and underlying buffer/data owner still unknown.
 - Active Run 46282546960: decompile stream factories/wrappers; no offset scan. No tactic UI mapping, no dynamic win-rate experiment, no FMF change.
+
+
+### 2026-11-29：Run 46282546960 — stream wrapper and vtable
+
+- Report：FM27_27.1.1_SpatialRecordStreamWrapper_Run46282546960_20261129.md。
+- Artifact 15318582966；SHA-256 `a568cd04dc73c797ef06e35490668bcf7920831ae090cbfc8dd1247a406ea277`。
+- 0x180F3F7E0 thunk target 0x189EB8930 creates wrapper with vtable 0x184C3FDC8 and stores underlying stream pointer at wrapper +0x18.
+- 0x181497AF0 calls vtable slot +0x28 for 1/2/4-byte header reads; 0x184C039C0 uses same slot for spatial record field transfer. Concrete target unresolved.
+- Active Run 46282925711: Ghidra vtable dump/decompile for 0x184C3FDC8 slots +0x10 through +0x40; prioritize +0x28. No offset scan.
+- No tactic UI mapping, no dynamic experiment/win-rate result, no FMF modification.
