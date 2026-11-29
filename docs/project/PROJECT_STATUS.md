@@ -240,3 +240,14 @@
 - Workflow commit `d54bf941a10dec78b737ad9b09bfcec4eaf47a9f`；[Run 46270344994](https://github.com/eslaulau/FM27-Exporter/actions/runs/46270344994) 正在执行。
 - 新增 direct-call targets/seeds：`0x1847C58C0`、`0x1848B2CD0`、`0x1848B68D0`；Ghidra decompile list 同步新增三者。
 - 目标：确认 `0x1847C58C0` 的直接上游是否存在，并继续取得空间 helper 本体/调用者反编译，推进其输出数据流。
+
+
+### Run 46270344994：比赛状态调度器与 target cache 机制补充
+
+- Run success；Artifact 15313513038，ZIP SHA-256 `3fed8abbe47249d50efcf563e7b60d4a93d42851c84d73c2d8737369084d2807`。
+- 新 direct CALL：`0x1847C5350 → 0x1847C58C0` @ `0x1847C5450`。完整静态链扩展为 `0x1847C5350 → 0x1847C58C0 → 0x1847D6F60 → 0x18003FEF0 → 0x18483A490 → 0x184856010`。
+- `0x1847C5350` 按 match state/mode、clock `+0x154EC` 与状态字节 `+0x1556B/+0x1556C` 选择处理分支；state 1 调用 C58C0；处理后更新 state 并遍历 callback/interface list。E3：match-state dispatcher/scheduler candidate；其自身 caller 和最外层 Tick 尚未证明。
+- `0x1848B2CD0` 会调用 B68D0 构造 16-byte candidate position，写入 MATCH_PLAYER `+0x1AA0..+0x1AAF`，执行平滑/约束并置 `+0x23E1=1`；`+0x23E0` 参与分支模式控制。该区域是 target-position cache，不是 current XY。
+- `0x1848B68D0` 读取 player-like current XY `+0x140/+0x144` 作空间比较，最终写 caller-owned 16-byte output buffer；没有证明它直接写 current XY。
+- 新报告：`FM27_27.1.1_MatchStateDispatcherAndTargetCache_Run46270344994_20261129.md`。
+- 当前 Run 46273433077 正在执行：扫描 C5350 direct callers，并扫描 `+0x140/+0x144`、target-cache 与 movement-record 字段引用，准备反编译明确 WRITE 候选。
