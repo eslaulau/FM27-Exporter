@@ -590,3 +590,11 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - 修复 RVA→VA：按 PE ImageBase 0x180000000 转换，报告同时保留 selected_reader_function_rvas 与 selected_reader_function_vas。提交 16d2d5f7b52ebe1a76c179b136c07e8f89eb2d02。
 - 修复 LEA 误判：候选分组只接受 access 含 READ 且 mnemonic != lea。提交 1eb3b81a3650f86eb69b149fce8dadc675166fb7。地址修复版 Run 46428814753 因新提交触发 concurrency 被取消，不采纳；当前唯一活动 Run [46429159631](https://github.com/eslaulau/FM27-Exporter/actions/runs/46429159631)，使用两项修正后的筛选规则。
 - 仍需以新批次 exact .pdata 及完整 Ghidra body 结果确认候选，随后核对同一 MATCH_PLAYER 对象身份；不得把字段 xref 数量或候选排名解释为战术因果。
+
+
+## 2026-11-30 — 下一条具名战术输入：OOP Duty compact ID
+
+- 已停止 action-code 0x58 descriptor 的全模块偏移 reader 扫描：47 个函数虽已 exact-decompile，但候选结构未通过同一 MATCH_PLAYER/action-record 指针身份验证。
+- 推进 OOP duty：读取 MATCH_PLAYER+0x22E4，并与 +0x22D8（IP role）、+0x22DC（IP duty）、+0x22E0（OOP role）在同一基址上的访问关系交叉验证。
+- Workflow .github/workflows/fm27-oop-duty-compact-consumers.yml；先做非栈同基址数据 READ 筛选，再做 exact .pdata 与 Ghidra 完整函数体。不得把 OOP Attack/Support 0x5F/0x5E 与 IP 分支混为一谈。
+- 下游优先级：同一 MATCH_PLAYER 对象的无球行为决策/候选接受 → 实际动作/位置更新 → 正式事件与比分写入；若字段只是快照/序列化/展示，快速关闭该候选并切换下一具名指令。
