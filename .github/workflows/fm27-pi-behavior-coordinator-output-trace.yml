@@ -1,0 +1,127 @@
+name: FM27 PI behavior coordinator output trace
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-pi-behavior-coordinator-output-trace.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-pi-behavior-coordinator-output-trace
+  cancel-in-progress: true
+
+jobs:
+  pi-coordinator-output:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Find coordinator callers and downstream helper callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/pi-behavior-coordinator-output \
+            --target 0x184874AC0 \
+            --target 0x1848853F0 \
+            --target 0x1800ADEB0 \
+            --target 0x1800AD790 \
+            --target 0x1800B0380 \
+            --target 0x18487F280 \
+            --target 0x18487EC30 \
+            --target 0x1848849C0 \
+            --seed-target 0x184874AC0 \
+            --seed-target 0x1848853F0 \
+            --seed-target 0x1800ADEB0 \
+            --seed-target 0x1800AD790 \
+            --seed-target 0x1800B0380 \
+            --seed-target 0x18487F280 \
+            --seed-target 0x18487EC30 \
+            --seed-target 0x1848849C0 \
+            --max-caller-seeds 16
+          cat analysis/pi-behavior-coordinator-output/native-direct-callgraph.tsv
+          cat analysis/pi-behavior-coordinator-output/movement-output-caller-seeds.txt
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          mkdir ghidra
+          unzip -q ghidra.zip -d ghidra
+
+      - name: Decompile coordinator caller and downstream action helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/pi-behavior-coordinator-output ghidra-project-pi-coordinator
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          TARGETS=(
+            0x184874AC0 0x1848853F0 0x1800ADEB0 0x1800AD790
+            0x1800B0380 0x18487F280 0x18487EC30 0x1848849C0
+          )
+          mapfile -t CALLER_SEEDS < analysis/pi-behavior-coordinator-output/movement-output-caller-seeds.txt
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-pi-coordinator" FM27PIBehaviorCoordinatorOutput \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
+            -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript DecompileNativeFunctionSeeds.java \
+              "$PWD/analysis/pi-behavior-coordinator-output/native-function-decompilations.txt" \
+              "${TARGETS[@]}" "${CALLER_SEEDS[@]}" \
+            > analysis/pi-behavior-coordinator-output/ghidra-console.log 2>&1
+          test -s analysis/pi-behavior-coordinator-output/native-function-decompilations.txt
+          cat analysis/pi-behavior-coordinator-output/ghidra-console.log
+
+      - name: Upload PI behavior coordinator output trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-PI-Behavior-Coordinator-Output-Trace
+          path: analysis/pi-behavior-coordinator-output/
+          if-no-files-found: warn
+          retention-days: 14
