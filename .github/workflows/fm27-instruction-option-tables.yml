@@ -149,12 +149,12 @@ jobs:
           python scripts/engine_analysis/scan_native_field_offset_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/instruction-options/pi31-carrier-xrefs \
-            --offset 0x1390 --offset 0x13A0 --offset 0x13A8 --offset 0x13B0
+            --offset 0x1390 --offset 0x1358 --offset 0x1360 --offset 0x1368 --offset 0x13A0 --offset 0x13A8 --offset 0x13B0
           python - <<'PY'
           import json, pathlib
           root = pathlib.Path("analysis/instruction-options/pi31-carrier-xrefs")
           data = json.loads((root / "native-field-offset-xrefs.json").read_text())
-          target_offsets = {"0x13A0", "0x13A8", "0x13B0"}
+          target_offsets = {"0x1358", "0x1360", "0x1368", "0x13A0", "0x13A8", "0x13B0"}
           readers = sorted({row["function_rva"] for row in data.get("references", [])
                             if row.get("offset", "").lower() in target_offsets
                             and row.get("access") == "READ"})
