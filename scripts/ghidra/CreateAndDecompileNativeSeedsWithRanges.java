@@ -80,6 +80,11 @@ public class CreateAndDecompileNativeSeedsWithRanges extends ghidra.app.script.G
                         println("FUNCTION_CREATE_FAILED " + start + " " + e);
                         continue;
                     }
+                    if (function == null) {
+                        writer.write("FUNCTION_CREATE_RETURNED_NULL\\n");
+                        println("FUNCTION_CREATE_RETURNED_NULL " + start);
+                        continue;
+                    }
                 } else if (!function.getEntryPoint().equals(start)) {
                     writer.write("ENTRY_MISMATCH=" + function.getEntryPoint() + "\\n");
                     println("ENTRY_MISMATCH " + start + " -> " + function.getEntryPoint());
