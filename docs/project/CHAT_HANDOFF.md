@@ -22,7 +22,7 @@
 **战术参数 → 原生引擎计算 → 实际行为/比赛事件 → 正式进球/失球 → 胜负结果。**
 
 ## 当前已知
-已确认部分战术输入写入、IP/OOP phase record、PI/TI 应用和角色/职责评分路径。新增 E3：PI `减少冒险传球` option ID 4 编码为 phase mask `0x10`；多个原生 gate 读取该位，并由 `0x184874AC0` 统一串联。该 coordinator 的三个直接 caller 是 `0x184865900`、`0x184873400`、`0x18496F840`；其下游 helper 只修改候选 flags、验证候选条件和写 player gate state。空间候选输出的执行消费者尚未找到。不得把候选记录当成实际动作或比分证据。
+已确认部分战术输入写入、IP/OOP phase record、PI/TI 应用和角色/职责评分路径。PI `减少冒险传球` option ID 4 编码为 phase mask `0x10`，由多个原生 gate 读取并在 `0x184874AC0` 中串联。Run 46354268683 进一步找到 `0x184856010` 的 PI 控制空间目标分支：bit `0x10` 为 0 且计数条件满足时，会调用 `0x1848B2CD0`、`0x1848B68D0` 计算空间目标，并可能调用 `0x1800B73D0`、`0x1848ADE60`、`0x18498DD30`。仍未证明目标被提交为实际移动或动作；不得把候选目标或状态更新当成胜负证据。
 
 ## 接续规则
 1. 以仓库最新研究记录为进度起点，不以聊天历史或旧计划覆盖仓库中的新证据。
@@ -40,5 +40,5 @@
 ## 当前续接要求
 - Run 46352865754 已完成：PI phase gate callsite chain。
 - Run 46353430581 已完成：coordinator caller 和 downstream helper semantics，报告见 [PI Behavior Coordinator Output Trace](../reverse-engineering/FM27_27.1.1_PIBehaviorCoordinatorOutput_Run46353430581_20261130.md)。
-- Run 46354268683 正在检查 `0x18496F840` 等候选处理函数的静态函数指针/直接引用，以寻找其 owner/dispatcher。
-- 下一轮先读取 Run 46354268683 Artifact，不重复前两轮的 PI gate 或 coordinator 扫描。
+- Run 46354268683 已完成：确认 `0x18496F840` 的直接调用者是 `0x184865900` 和 `0x184873400`，并发现 `0x184856010` 中的 PI 控制空间目标分支。报告见 [PI Phase Position-Target Trace](../reverse-engineering/FM27_27.1.1_PIPhasePositionTargetTrace_Run46354268683_20261130.md)。
+- Run 46355139110 正在追踪空间目标分支的下游状态/行为函数；下一轮读取其 Artifact，不重复前面三批的 gate/helper/callsite 扫描。
