@@ -30,6 +30,16 @@ public class TraceNativeReferences extends ghidra.app.script.GhidraScript {
                 monitor.checkCancelled();
                 Address target = toAddr(Long.decode(args[i]));
                 writer.write("\nTARGET=" + target + "\n");
+                Address memoryStart = target.subtract(0x10);
+                byte[] memoryBytes = new byte[0x40];
+                try {
+                    currentProgram.getMemory().getBytes(memoryStart, memoryBytes);
+                    StringBuilder hex = new StringBuilder();
+                    for (byte value : memoryBytes) hex.append(String.format("%02x", value & 0xff));
+                    writer.write("MEMORY_40B_FROM_MINUS_10=" + hex.toString() + "\n");
+                } catch (Exception ignored) {
+                    writer.write("MEMORY_DUMP_UNAVAILABLE\n");
+                }
                 Function targetFunction = fm.getFunctionAt(target);
                 writer.write("TARGET_FUNCTION=" +
                     (targetFunction == null ? "none" : targetFunction.getName() +
