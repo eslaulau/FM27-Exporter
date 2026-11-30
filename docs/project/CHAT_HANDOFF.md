@@ -547,3 +547,6 @@
 - `0x180645370` callers: `0x180400750` (2 sites), `0x1805D3BF0` (1 site)；`0x1800975C0` caller `0x180094020`；`0x181BCA2A0` callers `0x182F69E40` / `0x18328FB20`。
 - Active Run 46333178254，workflow commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`。目标仅 source accessors `0x181BB5F50` / `0x181BB6220`、bulk sync callers、paired selector input callers、parser helpers。
 - 下一步先核验 Artifact，重点建立 source object→IP/OOP accessor→manager slot records→phase snapshot 的对象身份链。不要重做表格提取、role lookup/scoring 或 phase sample/coordinate writer 主体。
+
+
+- 状态刷新：Run 46333178254 已进入 in_progress，正在反编译 source accessors 与上游 owner；尚无 Artifact，下一轮先检查其 job/Artifact 状态。
