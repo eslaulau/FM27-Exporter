@@ -177,3 +177,10 @@
 - Added the direct callers of 0x180093920 as Ghidra seeds and callgraph targets: 0x18016EDB0, 0x1828BE450, 0x1828BF080, 0x1848245C0, 0x18484B500, 0x18484EDB0, 0x18492ED70, 0x184991EE0. Existing 0x1848443C0 remains the PI34 structural positive control.
 - Run 46366721968 used the interim shifted offsets and is superseded; do not use its descriptor xref set as the final PI19 reader set. Its artifact is not needed for this corrected pass.
 - Next: complete Ghidra, inspect 0x180104010 and all accessor callers, identify bit19 readers, then trace the matching caller to shot decision/handler/action. No actual shooting/score effect is claimed yet.
+
+
+## 2026-11-30 callsite audit and positive-control boundary
+
+- Recounted Run 46364588791 callgraph TSV: 0x180093920 has 11 direct callers and 30 direct CALL sites. Caller counts: 0x18016EDB0(1), 0x1828BD9C0(4), 0x1828BE450(3), 0x1828BEA20(3), 0x1828BF080(3), 0x1848245C0(7), 0x1848443C0(1), 0x18484B500(5), 0x18484EDB0(1), 0x18492ED70(1), 0x184991EE0(1).
+- Decompilation of 0x1848443C0 confirms a real dynamic option-bit reader: team-slot 0x18-byte record vector, bit34 mask 0x400000000, and option ID 0x22 passed to 0x1828BEA20. This is PI34 only, a positive control for reader structure—not PI19 evidence.
+- Corrected Run 46367696015 seeds the remaining eight direct accessor callers. Its Ghidra decompile is still in progress; no artifact or bit19 conclusion yet.
