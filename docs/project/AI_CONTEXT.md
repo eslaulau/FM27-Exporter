@@ -83,3 +83,11 @@
 
 ## 每轮结束
 只更新：新增的战术参数证据、已闭合的行为/胜负链、仍未解决的关键问题、停止的研究分支及理由、下一项直接推进该链的工作。不要把无关扫描过程写入本文件。
+
+
+## 2026-11-30 增量：coordinator 候选 +0xB4 与通用分派
+
+- 新报告：[CoordinatorCandidateByteB4AndGenericDispatch](../reverse-engineering/FM27_27.1.1_CoordinatorCandidateByteB4AndGenericDispatch_20261130.md)。复用 Run #31 Artifact 15302047678 的既有反编译，没有重新扫描。
+- 0x184731980 通过 outgoing stack slot 将 &uStack_1c8 传入 0x18473A8E0 的描述符参数。相对该描述符基址，uStack_114 位于 +0xB4，且初始化为 0x01010101；producer 对 param_6+0xB4 只读不写，故此 coordinator 路径进入候选池的 +0xB4 为 0x01。
+- 该具体动作字节在 0x18474D290 中走默认评分类别 6；经 0x180007760 后分派到 0x18000D090 通用 handler，而不是 0x180020DC0 射门 handler。不要把此路径与 0x38–0x49 射门动作候选混为一谈。
+- 0x18000D090 当前只确认接收选中记录并进行坐标/目标与状态计算；实际 live action 提交、事件和正式比分仍未确认。下一步仅追此 handler 的实际动作消费者；若不能闭合，停止该角色候选支线并切换到其他有明确命名战术输入的直接动作消费者。无单变量测试、无 FMF 修改。
