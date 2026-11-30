@@ -67,7 +67,7 @@ jobs:
             --offset 0xF00 \
             --offset 0x1FC8 \
             --offset 0x20D0 \
-            --exclude-stack-base
+            --exclude-base rbp --exclude-base rsp
           cat analysis/behavior-queue-consumers/native-field-offset-summary.json
           python - <<'PY'
           import collections, csv, pathlib
