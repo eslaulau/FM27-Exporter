@@ -429,3 +429,21 @@ Next: prove whether the action-family wrapper/callees enqueue a persistent actio
 
 
 Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46389303891` completed successfully (Artifact `15362730637`; 24/24 exact `.pdata`, 24/24 Ghidra, zero unresolved). The 278-seed overflow is resolved; this adds pipeline confidence, not new engine semantics.
+
+
+## 2026-11-30 latest resume — named Attack Duty behavior path
+
+Repository remains `eslaulau/FM27-Exporter`; target build FM27 27.1.1+2511875. Strict admission rule applies: every new task must name the TI/PI/role/duty parameter and identify the missing link in `parameter → native calculation → actual behavior/event → official goal/score/result`.
+
+### Completed this round
+- Rechecked Run `46389303891` / Artifact `15362730637`: 24/24 exact `.pdata` bodies and 24/24 Ghidra decompilations. `0x1842D8BF0/0x1842D80A0` calculate `0x27/0x28` target/trajectory values and flags; no tactical-input source or formal action/score effect is established. Park this generic branch.
+- Switch to named IP Attack Duty compact ID `0x5F` vs Support Duty `0x5E`. Existing exact-body evidence in `FM27_27.1.1_AttackDutySpatialBranch_RoleDirectionSearch_20261129.md` proves `0x1848B68D0` selects distinct spatial candidate scaling branches by duty.
+- `0x184856010` calls `0x1848B68D0` at `0x18485987D`; the behavior output chain is `0x184856010 → 0x18485B2B0 → 0x1800AFA30 → 0x1848B68D0`. `0x1800AFA30` writes four target floats into the caller-owned behavior record.
+- The record is postprocessed by `0x18485CE60/0x18485F3A0`; parent `0x184856010` then passes the same 0xD0 record to `0x18485A2A0` (callsite `0x1848569ED`), which can modify target coordinates and action/type `+0xB4` in place.
+- Current evidence ends at structured behavior output and normalization. It does not prove live movement, action execution, formal event, goal, score, or result effect.
+
+### Next bounded task
+Trace the same 0xD0 record after `0x18485A2A0`: follow `+0xB4` and target coordinates into any concrete player/ball action executor. Compare with `0x182AFB290` and `0x1847CD7D0` only if object-pointer continuity can be proven. Treat player-reference lists and event-like queues as association/notification state until a true action consumer is demonstrated. If the named duty branch does not reach an action consumer, stop it and switch to another named tactical parameter; no broad generic `+0xB4` scan.
+
+Report: [Action wrapper audit + Attack Duty behavior path](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md).
+No FMF changes, no fm-ta changes, no single-variable match tests, no abandoned simulator work.
