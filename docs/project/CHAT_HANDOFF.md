@@ -268,3 +268,13 @@
 - `0x1847D3650` and `0x1847D6F60` both use the persistent state object `*(MATCH_CONTEXT+0x15580)`. `0x184993340` copies the PI41 buffer into object offsets `+0x438`, `+0x8C0`, `+0xB04`; these are cache writes, not action reads.
 - `0x1847C58C0` orchestrates calls to `0x1847D3650`, `0x1847D6F60`, and `0x1847D0E10`. It also calls `0x1847C82C0`, `0x1847C8120`, `0x1847D6D10`, `0x1847C8EB0`, `0x1847CBE50`, `0x1847C9600`; none yet classified for PI41 slot consumption.
 - Run 46373433207 adds those six state/update callees as exact-body seeds and caller targets. Next: inspect for reads of persistent object `+0x438/+0x8C0/+0xB04`, especially slot `+0x2C`, and follow code 0x29 to an action/candidate consumer.
+
+
+## 2026-11-30 PI41 persistent-state reader audit checkpoint
+
+- Run [46373433207](https://github.com/eslaulau/FM27-Exporter/actions/runs/46373433207) success; Artifact `15355353083`; 29/29 requested `.pdata` ranges resolved, 29 Ghidra decompilations succeeded, 0 failed, exact body sizes matched.
+- Inspected the six orchestration/state callees added in this batch: `0x1847C82C0`, `0x1847C8120`, `0x1847C8EB0`, `0x1847CBE50`, `0x1847C9600`, `0x1847D6D10` (plus `0x1847D0E10`). They do not establish a read of the PI41 side-buffer slot `+0x2C` or pointer lineage from persistent state object `*(MATCH_CONTEXT+0x15580)`; treat them as timeline/spatial/event/state orchestration, not PI41 behavior consumers.
+- Detailed disposition: [PI41 PersistentStateConsumerBoundary Run46373433207](../reverse-engineering/FM27_27.1.1_PI41_PersistentStateConsumerBoundary_Run46373433207_20261130.md).
+- Precision improvement: scanner `scan_native_field_offset_refs.py` now supports repeatable `--exclude-base`; commit `215f118081d55f09d7c24c3ac1bbd84c7c3d8486`. This removes RBP/RSP stack-relative false positives from focused field scans.
+- New workflow `.github/workflows/fm27-pi41-state-readers.yml` committed as `da68b00174c5d24872ece658ea0e0c6ed71d232b`. It scans only persistent-state offsets `+0x438/+0x8C0/+0xB04`, keeps READ/READ+WRITE refs whose memory base is not RBP/RSP, then requires exact `.pdata` bodies before Ghidra decompilation. Await its artifact; displacement hits alone are not semantic readers.
+- PI41 remains open only for this precise persistent-state reader check. No live action, match event, formal goal/score or win/loss effect is claimed. No single-variable test; no FMF changes.
