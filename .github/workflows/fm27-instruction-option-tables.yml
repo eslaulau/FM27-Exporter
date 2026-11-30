@@ -149,23 +149,25 @@ jobs:
           python scripts/engine_analysis/scan_native_field_offset_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/instruction-options/pi31-carrier-xrefs \
-            --offset 0x1390
+            --offset 0x1390 --offset 0x13A0 --offset 0x13A8 --offset 0x13B0
           python - <<'PY'
           import json, pathlib
           root = pathlib.Path("analysis/instruction-options/pi31-carrier-xrefs")
           data = json.loads((root / "native-field-offset-xrefs.json").read_text())
+          target_offsets = {"0x13A0", "0x13A8", "0x13B0"}
           readers = sorted({row["function_rva"] for row in data.get("references", [])
-                            if row.get("offset", "").lower() == "0x1390"})
+                            if row.get("offset", "").lower() in target_offsets
+                            and row.get("access") == "READ"})
           seeds = pathlib.Path("analysis/instruction-options/seeds.txt")
           existing = set(seeds.read_text().splitlines())
           additions = ["0x180027B90"] + [f"0x{int(x,16)+0x180000000:X}" for x in readers]
           with seeds.open("a") as out:
               for address in additions:
                   if address not in existing:
-                      out.write(address + "\\n")
+                      out.write(address + "\n")
                       existing.add(address)
           print(f"PI31 carrier reader functions added to Ghidra: {len(readers)}")
-          print("\\n".join(additions))
+          print("\n".join(additions))
           PY
           GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
           if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
