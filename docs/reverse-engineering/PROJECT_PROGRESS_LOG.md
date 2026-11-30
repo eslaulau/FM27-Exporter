@@ -201,3 +201,23 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 新工作流 `.github/workflows/fm27-action-record-execution-writer-trace.yml`，Run `46385352726`，专门追踪 `0x1800A32E0` 与已知position sample writers。
 
 详细报告：[Behavior record normalizer and executor boundary](FM27_27.1.1_BehaviorRecordToActionNormalizerAndExecutorBoundary_Run46383613801_20261130.md)。
+
+
+## 2026-11-30 第九轮：中央动作记录处理器与动作分支 — Run 46385352726
+
+- Run success；Artifact `15360497586`，SHA-256 `9de0cbb2f654276dd10d97e480a0a24a49469e386a2eb61f1978a58405519112`；37/37精确.pdata和Ghidra成功。
+- 确认 `0x1800A32E0` 是中央0xD0行为记录处理器，按record `+0xB4) action/type分支，读取球员当前位置和比赛上下文，修改记录中的目标坐标、flags和状态字段；没有直接写球员当前XY。
+- 10个已验证上层调用者包括 `0x18002DA40)、`0x180052E80)、`0x180096E00)、`0x1842D7AC0/0x1842D7C90/0x1842D7DD0/0x1842D7F00)、`0x18483A490)、`0x184850710)、`0x184C0DB30)。多个wrapper在调用后更新同一0xD0记录的 `+0x98/+0xB5/+0x68) 元数据。
+- 重要callee包括 `0x1842D8BF0)、`0x1842D80A0)、`0x184782B90)、`0x1847F2FA0)、`0x18482FD50)、`0x184746E70)、`0x183592B70)、`0x184703F10)、`0x18494F820)、`0x1801BB050)等。
+- 新工作流 `.github/workflows/fm27-action-dispatcher-branch-consumers.yml`，Run `46386161687`，正在追踪动作专用callee及调用者；下一步判断哪些分支写入持久动作队列/正式比赛事件。
+
+报告：[Central action-record dispatcher](FM27_27.1.1_CentralActionRecordDispatcher_Run46385352726_20261130.md)。
+
+## 2026-11-30 第十轮：+0x470 active-record读取审计
+
+- Run `46384519095` 首轮全模块扫描：434候选函数、671条确认操作数、186个READ函数；75/75精确函数反编译。
+- 首轮全局top频率样本被大量无关COM/vtable对象偏移污染，不能据此认定action context `+0x470)没有reader。
+- 新报告：[Role-gate active-record +0x470 reader scan](FM27_27.1.1_RoleGateActiveRecordReaderScan_Run46384519095_20261130.md)。
+- 已将workflow改为只选择native `0x184000000..0x184FFFFFF`区间READ函数及相关低地址action handlers，Run `46386383058`，等待Artifact。
+- 角色category-4路径继续保持“独立scratch/active-record分支”分类；在focused reader结果出来前不宣告它被覆盖或已失效。
+
