@@ -436,3 +436,10 @@
 ## 2026-11-30：OOP duty target vector propagation
 
 - 0x1848CF7A0 output is consumed by parent 0x1848B68D0, which combines/clamps the coordinates and returns a final 16-byte vector. Active [upstream trace Run 46436526520](https://github.com/eslaulau/FM27-Exporter/actions/runs/46436526520).
+
+
+## 2026-11-30：OOP duty target-vector caller boundary (保存点)
+
+- [OOP Duty Position-Target Upstream Trace](FM27_27.1.1_OOPDutyPositionTargetUpstreamTrace_20261130.md)：Run 46436526520 / Artifact 15388010401，26/26 exact .pdata 与 bounded Ghidra bodies。
+- 已确认 OOP Attack Duty bit 23 / OOP Defend Duty bit 21 进入 0x1848CF7A0 的球员位置目标计算，经 0x1848B68D0 父级规划器输出；0x180080FF0 将该向量与当前位置计算距离并用于候选评分/选择。
+- 尚未证明候选获选后写入 live movement/steering state；下一步只追 0x180080FF0 的胜出候选提交点，保持同一 MATCH_PLAYER 身份。之后才追正式比赛事件/比分。
