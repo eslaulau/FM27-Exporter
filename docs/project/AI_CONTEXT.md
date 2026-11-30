@@ -322,3 +322,13 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - 当前唯一活动批次 Run 46419917873：精确检查 0x180036E30、0x1801A2710，并补查 0x18484D000 的 direct caller，建立/否定它与 Attack Duty 0x5F 记录的同指针桥接。不要扩展通用位置/事件系统。
 - 详见 FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md。
 
+
+
+## 2026-11-30 — Run 46419917873 精确反编译验收与上游参数追踪
+
+- Run 46419917873 成功，Artifact 15377889939，SHA-256 874846f32b24ed823293248e27ebe991da2b2ad35e60c05859a23080789edc3d；77/77 requested seeds 获得 exact `.pdata` 范围，0 unresolved，Ghidra 精确反编译完成。原生包 SHA-256 仍为 99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6。
+- `0x180036E30` range [0x180036E30, 0x1800395F0)，10,176 bytes：遍历候选项、执行条件过滤/概率门控并使用 PRNG 选择/返回候选结果。它属于候选结果选择逻辑；不能认定为正式比赛事件或比分提交器。
+- `0x1801A2710` range [0x1801A2710, 0x1801A33CC)，3,260 bytes：读取比赛状态/时间/类型信息，计算并写入上下文分类字段（含 +0x2021、+0x23C6），并调用若干记录/输出辅助函数；当前函数体没有证明进球或比分提交。
+- `0x18484D000` 的直接 caller 已定位为 `0x180051820`、`0x1842D3910`、`0x1847F5280`、`0x18481A6A0`。仍须反编译这些 caller 的完整函数体，确认调用点传入的 `param_6` 是否来自 Attack Duty `0x5F` 具名记录生产路径；不能仅凭调用关系认定同指针桥接。
+- 下一批 Run 46422466710（commit 4b3b14629e739f0cc7b34dd21bb284aa874c5516）已增加上述四个 caller 及 `0x1801A33D0`、`0x184C34AC0`、`0x1842D2830` 的精确 seeds。当前处于 action-specific callgraph 追踪阶段，未完成前不得宣称成功或启动重复批次。
+- 若 caller 参数链不能回溯至 `0x1848B68D0` / `0x18485B2B0` / `0x184856010` 的 Attack Duty `0x5F` 同一记录，则快速关闭 `0x18484D000` 消费者支线，回到 duty-sensitive 直接动作路径；不得扩展通用位置、事件或队列系统。
