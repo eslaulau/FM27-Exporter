@@ -508,3 +508,13 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - commit 52cbcd2da37e89db049961220ceab58c543ca4bb 加入硬断言：已知 caller 0x18007D3B0 必须进入 exact seeds，否则停止，不允许生成缺失 caller 的伪完整结果。
 - 新 push 自动触发复跑；run ID/结果待核验。arg8 仍未知，未形成 selector 启用结论。
 - 本轮没有新增引擎行为证据；仍以 Attack Duty 0x5F vs Support Duty 0x5E 为具名主线。selector 只允许有限收尾，之后返回 action-specific 消费者。无 FMF/fm-ta 修改、无单变量测试、无赛果结论。
+
+## 2026-11-30 第二十一轮：Attack Duty → action-code 0x58 专用消费者
+
+- 复用既有 artifacts：Run 46382496390 Artifact 15358074992（22/22 exact bodies）；Run 46383613801 Artifact 15358914742（28/28）；Run 46396163794 Artifact 15366261361（9/9）；Run 46397833519 Artifact 15368157308（32/32）；Run 46386731315 Artifact 15361127353（24/24）。没有重复宽扫描。
+- 0x18485B2B0 的精确函数体初始化输出记录 +0xB4/+0xB5=0x58/0x58。其 param_5[6]=0x0E/0x0F 空间分支可调用 0x1800AFA30，后者调用 0x1848B68D0；该 helper 已确认区分 IP AttackDuty 0x5F 与 SupportDuty 0x5E 的候选缩放路径。
+- 0x184856010/0x18485A2A0 继续处理同一 0xD0 记录；0x1842D7AC0 将同一指针传给 0x1800A32E0。dispatcher case 0x58 调用 0x184996400 作 predicate，若拒绝则把 +0xB4 设为 0x01，若接受则更新 +0x70 flags。0x184996400 不写 live XY/比分。
+- per-player slot 的同一记录通过 0x18484D000 进入 0x1847E44C0；其 case 0x58 执行轨迹/方向/距离/时间计算，并在条件路径调用 0x184707560 或 0x1801B66D0。两者是下一项待精确验证的 action-specific consumers。
+- 新报告 FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md 记录全部 exact ranges、artifacts、已确认/未知边界。
+- Run 46416862252 已触发并处于 in_progress，新增 0x184707560 / 0x1801B66D0 及其直接 caller exact seeds；验收其写入和后续调用。Run 46416295816 的 selector caller 修复复跑也仍在运行，但只做有限收尾。
+- 没有正式事件、进球/失球、比分或胜负结论；没有 FMF/fm-ta 修改；没有单变量比赛测试。
