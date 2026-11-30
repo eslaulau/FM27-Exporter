@@ -326,3 +326,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 在明确context gates `(context+0x12ED7)&1 == 0`、`context+0x1556C != 2`、`context+0x1556A == 4`满足时，它将原始`param_3`队列指针继续传给`0x1842DE6D0(param_1,param_3)`。因此指针链`0x1842D3910 → 0x1800A1AB0 → 0x180195AB0 → 0x1842DE6D0`已建立；最后一跳是否读取队列仍待确认。
 - 新Run `46395678052`已固定加入`0x1842DE6D0`及邻近`0x1842DE650/0x1842DE5F0`精确seed，查同一base+stride 0x14的indexed read及type `0x0F`分派。
 - 报告：[Queue-forwarded behavior state and next consumer candidate](${report})。
+
+
+## 2026-11-30 第十七轮：队列转发终点未通过.pdata，切换D0行为记录执行链 — Run 46395678052
+
+- Run `46395678052` exact `.pdata` 阶段失败，Artifact `15366665397`，SHA-256 `6523de23840aa6ee44c1d7db985e8eb5dc9aed8096de4c27e2dbaf7a2140da0b`。97个seed中94个精确解析；新增目标`0x1842DE6D0/0x1842DE650/0x1842DE5F0`全部既非精确入口，也不在任何已登记runtime-function范围。Ghidra按规范跳过，未猜测边界。
+- 因`0x180195AB0 → 0x1842DE6D0`的最后一跳无法获得可验证函数体，队列转发分支暂停，不再围绕该未验证目标扩张。
+- 按交接规范切换到0xD0行为记录的后处理执行链：`0x184856010`在同一记录上调用`0x18485A2A0`；下一轮精确反编译`0x18485A2A0/0x18485CE60/0x18485F3A0/0x18485B2B0`及相关动作分派函数`0x1800A32E0/0x1842D8BF0/0x1842D80A0`。Run `46395899145`已启动。
+- 更新报告：[Queue-forwarded behavior state and next consumer candidate](${report})。
