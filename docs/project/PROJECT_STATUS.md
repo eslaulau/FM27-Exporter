@@ -191,3 +191,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - `0x18484F0E0` explicitly switches on option ID `0x13` (PI19) and validates player/team/match context; it returns whether the option is eligible. `0x1828BF080` uses that result to clear PI19 if rejected. This is confirmed generic eligibility/normalization, not shot behavior.
 - Validator callgraph: 12 callers / 40 callsites; addresses and counts are in the research report. Next bounded batch should decompile these callers and classify their roles; only continue if any caller crosses into a true shot/action path.
 - Xref audit: 450/710 offset references use RBP/RSP stack bases; only 260 are non-stack, and object identity remains unproven for those. Do not treat raw displacement matches or 104 dynamic seeds as semantic readers. Add stack-base exclusion to scanner later.
+
+
+## 2026-11-30 branch switch: PI19 stopped, PI41 opened
+
+- PI19 closed: exact-body Run 46370189750 decompiled all 25 seeds successfully. The 12 direct callers of validator `0x18484F0E0` are option validation/compatibility, normalization, option-bit lookup, or settings helpers; no shot/action/score consumer found. PI19's confirmed read is eligibility/cleanup only; do not expand validator callers further without an independent action lead.
+- New lead: PI41 `攻击前区` (player instruction group 16, option/bit 41, mask `0x20000000000`) is read in exact-body function `0x1848245C0`; when set it writes internal code `0x29` to a per-player record at `lVar34+0x2C`. PI42 `后插上` maps to `0x2A` in the same function.
+- Existing Run #31 documents handler `0x18000CAE0` for code `0x29`, but the same-record lineage from `0x1848245C0`'s `+0x2C` output to the dispatcher is not yet proven.
+- First PI41 run 46370714334 failed exact-range validation because `0x18000CAE0` has no `.pdata` entry; that handler is already covered by Run #31 and was removed from the new exact-range batch.
+- Corrected PI41 Run 46370938876 is in progress. It includes caller `0x1847DD490`, PI41 reader `0x1848245C0`, coordinator/candidate producer/scorer, dispatcher and downstream processor. Next: close `+0x2C` output record lineage and prove or reject connection to action code 0x29.
