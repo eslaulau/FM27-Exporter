@@ -451,3 +451,15 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - Current proof boundary: OOP Attack/Defend duty → player-specific target-vector calculation → parent planner output → candidate distance/scoring consumer. Still unproven: selected candidate commit into live movement/steering state, actual on-pitch movement, and any formal match event/score consequence. OOP Support Duty bit 22 has not been established in the traced target function; do not infer symmetry.
 - Next exact task: trace `0x180080FF0` from the callsite and output vector through winner selection to the first concrete write/dispatch into the same MATCH_PLAYER's live movement/steering state. Track the same `lVar19` player identity and `lVar20` context; distinguish candidate score, temporary vector, queue/telemetry, and actual movement state. Only after a live action is proven should the trace proceed to formal event and scoreboard writers.
 - Do not resume broad offset scans, generic event systems, or the closed action-code `0x58` descriptor-reader branch. Do not modify FMF or `fm-ta`; no tactical-performance conclusion is authorized yet.
+
+
+
+## 2026-11-30 — Authoritative continuation: OOP Duty live-position/action path
+
+- Current focus remains the named OOP Attack Duty bit23 / OOP Defend Duty bit21 on MATCH_PLAYER `+0x1392`; do not switch to unrelated parameters or generic event scans.
+- Confirmed chain: `0x1848CF7A0` computes duty-sensitive target vector; `0x1848B68D0` plans/clamps it; `0x180080FF0` uses target distance in candidate score and returns selected MATCH_PLAYER; `0x1800684E0` stores it at MATCH_CONTEXT `+0x12D58`; `0x1800552E0` → `0x1847F2120` generates target; `0x184707AA0/0x184709800` updates selected player's `+0x80/+0x170` sample; `0x1847CD7D0` reads the same player's sample from the global MATCH_PLAYER list and writes live position `+0x140..+0x14C`.
+- The identity bridge is proven by `0x1800F8050` appending the MATCH_PLAYER pointer to context `+0x14EE0`, which `0x1847CD7D0` iterates.
+- Selector target calculation is gated to modes 2/3. Exact mode table is at VA `0x184F9FA10`; `0x1800678B0` can produce 2/3 by a distance-threshold branch. `0x18014FD10` produces modes 8–16; other callers with 1/7/16 do not trigger this branch.
+- After position writeback, match update continues into `0x1847D6F60` and `0x18483A490`. That routine builds 0xD0 per-candidate records; exact disassembly proves the same record pointer is passed to `0x184856010` (arg7) and then `0x1800A32E0` (arg4). Dispatcher reads action type at record `+0xB4`. The selected player pointer is used via MATCH_CONTEXT `+0x12D58` for sample initialization and candidate filtering; it was not shown as a standalone register argument to `0x184856010`.
+- Unresolved `0x184848CB0`: no exact `.pdata` range; do not guess/decompile.
+- Next exact task: identify the `+0xB4` action code(s) generated on this caller path, then trace only those dispatcher branches to formal match-event and scoreboard/result writers. No FMF/`fm-ta` changes; no performance/result claim yet.
