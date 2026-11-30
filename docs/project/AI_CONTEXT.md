@@ -98,3 +98,9 @@
 - `0x18000D090` 调用 `0x1800A6AC0` 并将返回整数写入记录 `+0x9C`；`0x1800A6AC0` 是候选评分函数，不是 live player/ball action 提交。Coordinator 的 `+0xB4=0x37` 特殊候选经 `0x184BE8E60` 几何检查和候选 gate 后，仍进入 `0x180007760 → 0x18000D090`。该 Winger 角色候选分支停止，不宣称行为或赛果影响。
 - 新研究输入：凶狠铲抢 PI option ID 31，类别索引 13（铲抢）。`0x182B57BA0` 将 PI 类别 11..14 路由到 OOP slot；`0x181AA0C00` 是 OOP PI option wrapper；`0x1828BDF20` 在 option-specific 路径中对 option ID 小于 `0x2B` 设置 one-hot bit；`0x180103A10` 将 OOP slot 结构同步到 MATCH_PLAYER OOP 区域。
 - 证据边界：已确认目录身份、OOP 应用入口和结构同步；尚未证明 PI 31 位/条目在 MATCH_PLAYER 中的精确位置、具体 reader、铲抢执行、球权/犯规事件或正式比分。下一步只追 PI 31 的具体存储位置及铲抢动作消费者；不重复已完成的指令目录扫描。无单变量测试，无 FMF 修改。
+
+## 2026-11-30 增量：PI31 OOP carrier 字段边界
+- 新报告：[TacklePI31_OOPCarrierFieldBoundary](../reverse-engineering/FM27_27.1.1_TacklePI31_OOPCarrierFieldBoundary_20261130.md)。复用 Run 46331585455 Artifact 15338486459 与既有球员—球事件链报告。
+- `0x1828BDF20` 对 option ID < `0x2B` 执行 `1ULL << option_id` one-hot 写入；PI31 对应 mask `0x80000000`。其通过 `0x180027B90` 取得 bitset 指针，但该 helper 本体尚未核验，故不能断言返回指针就是 slot `+0x40`。
+- `0x180103A10` 将 OOP source record `param_3[8]`（record `+0x40` qword）复制到 MATCH_PLAYER `+0x1390`，并同步 OOP arrays/role-duty。`+0x1390` 是 PI31 OOP carrier 的优先核验字段，PI31 bit31 与该字段的精确对应仍属 E2/强支持，待 helper/xref 闭合。
+- 尚未找到 `MATCH_PLAYER+0x1390` bit31 的 reader；没有铲抢决策/执行、球权/犯规/牌或正式比分证据。球员—球事件链不能替代 PI31 行为消费者。下一步：核验 `0x180027B90` 返回指针、扫描 `+0x1390` bit31 读者，命中后只追铲抢执行与对应事件。无单变量测试、无 FMF 修改。
