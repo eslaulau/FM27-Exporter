@@ -449,3 +449,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x18610A990`精确函数`[0x18610A990,0x18610AB8B)`，507 bytes：读取`0x180015050`返回的float并与两个全局阈值、player/context gate比较，设置`param_4+0x6D90/+0x6D93` flags；随后扩展`param_4+0x540`的0xD0 stride数组，初始化记录、将事件码`param_5`写入record `+0xB4`，count `+0x548`递增。这是概率/阶段门控的per-player事件记录append，不是scoreboard write。
 - `0x1800170A0`执行多个sorted lookup-table binary search，输入含`param_3+0x14/+0x18/+0x1C`浮点；`0x180080320`使用match phase/tick/player-side字段及`0x184BEA770`更新`context+0x15540`等状态。暂不把它们标为xG/正式进球函数。
 - 下一步：追踪`0x18610A990` callers、`0x180015050`概率helper，以及per-player event array `+0x540/+0x548`消费者；同时解析事件builder thunk目的地址。
+
+## 2026-11-30 第三十一轮：确认event vector append目标与双事件列表
+
+- Run `46405801792`：27/27 exact `.pdata`/Ghidra；Artifact `15372715258`，SHA-256 `9e826be59aeac0ce6cc9c7860899d69c0b00c1cd4acb0625707b33cde1c02c18`。
+- `0x184584E80 → 0x196F6E1A0`已确认是16-byte element stride的generic vector append；`0x184585010 → 0x196F87D10`是24-byte element stride的generic vector append。两者负责增长/复制/释放vector storage并追加记录，不是事件语义函数。
+- `0x1845851D0`按阈值移除/压缩16-byte与24-byte event vectors。由此确认`0x183B31640`将typed queue记录转成两个event-list vectors，再由`0x184579960`读取并翻译为输出事件码。
+- `0x1977BD070`为31-byte indirect jump-table helper，暂不赋予语义。详细见报告Section20。
