@@ -594,3 +594,6 @@ Artifact `15370348756`, SHA-256 `29c5a627e28172b734ba1c48c057eb7d336f29ce3ceb3ed
 ### Run 46405131724 — per-player event record append
 Artifact `15371049470`, SHA-256 `ae0a17c1946b84168ef5791e97e1b8456751a7b631219e980a4b309d6031bfd5`; 24/24 exact `.pdata`/Ghidra bodies. `0x18610A990` exact range `[0x18610A990,0x18610AB8B)`, 507 bytes. It applies probability/phase gates, sets flags at `param_4+0x6D90/+0x6D93`, appends a 0xD0 record to array `param_4+0x540`, stores event code at record `+0xB4`, increments count `+0x548`. Not yet labelled xG/shot/goal/score.
 - Event record builder thunks: `0x184584E80 → 0x196F6E1A0`; `0x184585010 → 0x196F87D10`; `0x184C131C0 → 0x1977BD070`. Destinations have no exact `.pdata` entry so far. Run `46405518031` follows them.
+
+### Run 46405801792 — event vector append targets verified
+Artifact `15372715258`, SHA-256 `9e826be59aeac0ce6cc9c7860899d69c0b00c1cd4acb0625707b33cde1c02c18`; 27/27 exact `.pdata`/Ghidra bodies. `0x184584E80 → 0x196F6E1A0` is a generic 16-byte vector append routine; `0x184585010 → 0x196F87D10` is a generic 24-byte vector append routine. `0x1845851D0` compacts/removes records from both vectors by threshold. `0x183B31640` therefore transforms queue records into two event-list vectors; `0x184579960` later maps them to output IDs. `0x1977BD070` is a 31-byte indirect-jump helper, semantics unresolved.
