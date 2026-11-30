@@ -154,3 +154,8 @@ The original Run 46364588791 scan offsets for the primary/mirror option-record d
 - Added the direct callers of 0x180093920 as Ghidra seeds and callgraph targets: 0x18016EDB0, 0x1828BE450, 0x1828BF080, 0x1848245C0, 0x18484B500, 0x18484EDB0, 0x18492ED70, 0x184991EE0. Existing 0x1848443C0 remains the PI34 structural positive control.
 - Run 46366721968 used the interim shifted offsets and is superseded; do not use its descriptor xref set as the final PI19 reader set. Its artifact is not needed for this corrected pass.
 - Next: complete Ghidra, inspect 0x180104010 and all accessor callers, identify bit19 readers, then trace the matching caller to shot decision/handler/action. No actual shooting/score effect is claimed yet.
+
+
+## 2026-11-30 PI19 direct accessor callsite audit
+
+Existing callgraph evidence identifies 11 direct callers / 30 call sites to 0x180093920. 0x1848443C0 is a confirmed dynamic option-bit reader for PI34 (bit34 / option 0x22), serving only as a structural positive control. Eight other direct callers have been added as Ghidra seeds in Run 46367696015; their semantics and any PI19 bit19 check remain unconfirmed. Run 46367696015 is currently at Ghidra decompilation, with no artifact yet. Do not infer PI19 shooting effects from the PI34 control.
