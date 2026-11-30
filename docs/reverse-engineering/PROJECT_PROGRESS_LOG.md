@@ -163,3 +163,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 验收目标：用指针身份和字段写入链闭合同一条候选记录的 `+0x9C/+0xB4) 生命周期；不以两个不同buffer里的相同偏移推断同一记录。
 
 **主优先级：**完成这条有命名战术输入的因果链，再回到正式动作/进球/比分写入。PI41继续暂停；不修改FMF、不做单变量比赛测试。
+
+
+## 2026-11-30 第六轮并行追踪：行为输出下游handoff
+
+- 新增工作流 `.github/workflows/fm27-behavior-output-downstream-handoff.yml`，Run `46383613801`。
+- 目标包括 `0x18485A2A0`、`0x184861990`、`0x18485CE60`、`0x18485F3A0)、dispatcher owners、MATCH_PLAYER sample writer `0x1847CD7D0`、sample prep `0x1847D3650` 和当前坐标应用候选 `0x182AFB290`。
+- 工作流下载原生包步骤进行中；待精确.pdata和Ghidra完成后，只沿已验证的参数/记录指针确认输出是否进入movement sample/current-XY writer，不以调用邻近或偏移相同作为对象身份依据。
+- 这是辅助执行路径；主攻仍为 Run `46383213087` 的命名IP角色→candidate score→same-record final selector 生命周期。
+
