@@ -395,3 +395,6 @@ Focused workflow Run `46386383058` selects all READ-bearing functions in the nat
 - Run `46386161687` failed at the 110-seed guard (278 seeds); corrected workflow in commit `c5daa853b4061ae27826d725a35a5513964b21a4` caps parent seeds at 70. Repeat Run `46389303891` was queued at checkpoint time.
 - Full report: [Action dispatcher branches + role active-record audit](../reverse-engineering/FM27_27.1.1_ActionDispatcherBranchesAndRoleActiveRecordAudit_20261130.md).
 - Resume from `0x1842D8BF0/0x1842D80A0`; trace persistent event/action queue and a proven player sample/current-position writer. No FMF changes or match tests.
+
+
+Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46389303891` completed successfully (Artifact `15362730637`; 24/24 exact `.pdata`, 24/24 Ghidra, zero unresolved). The 278-seed overflow is resolved; this adds pipeline confidence, not new engine semantics.
