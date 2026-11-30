@@ -597,3 +597,7 @@ Artifact `15371049470`, SHA-256 `ae0a17c1946b84168ef5791e97e1b8456751a7b631219e9
 
 ### Run 46405801792 — event vector append targets verified
 Artifact `15372715258`, SHA-256 `9e826be59aeac0ce6cc9c7860899d69c0b00c1cd4acb0625707b33cde1c02c18`; 27/27 exact `.pdata`/Ghidra bodies. `0x184584E80 → 0x196F6E1A0` is a generic 16-byte vector append routine; `0x184585010 → 0x196F87D10` is a generic 24-byte vector append routine. `0x1845851D0` compacts/removes records from both vectors by threshold. `0x183B31640` therefore transforms queue records into two event-list vectors; `0x184579960` later maps them to output IDs. `0x1977BD070` is a 31-byte indirect-jump helper, semantics unresolved.
+
+### Run 46406336872 — position candidate follow-up
+Artifact `15372500727`, SHA-256 `d284b6ae4a0c49d88fb992e9072e9d7932982af623227931d1e0e05aed971390`; 17/17 exact `.pdata`/Ghidra. `0x18004F0F0` is a type-0x39 queue/event producer, not a position writer. `0x18007B6E0` copies player current XY to previous-position snapshot `+0x1AB0` and clears a separate auxiliary object. `0x18004AB70` reads player XY and writes through separate `param_7` object while appending queue records. `0x184915090` reads current XY and historical `+0x1BB0`; `+0x150/+0x158` are auxiliary pointers. `0x182AFB290` remains the only confirmed current-position materializer; source sample writer unknown.
+- Run `46406924018` adds `0x182FCF080` and `0x180188410` for exact same-base review.
