@@ -550,3 +550,17 @@
 
 
 - 状态刷新：Run 46333178254 已进入 in_progress，正在反编译 source accessors 与上游 owner；尚无 Artifact，下一轮先检查其 job/Artifact 状态。
+
+## 2026-11-30 最高优先级交接：不要再默认继续深挖 PI source accessor
+
+先读 [架构与逆向必要性审计](PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md)。
+
+- 三仓库职责：
+  - [fm-ta](https://github.com/eslaulau/fm-ta)：双阶段参数目录、原生权限、FMF 生成。
+  - [fm-tactics-lab-](https://github.com/eslaulau/fm-tactics-lab-)：双阶段战术编辑、原版详细比赛模拟、同 seed A/B、批量结果。
+  - Exporter：27.1.1 必要逆向、赛季数据与统计。
+- 关键阻塞：FM Tactics Lab v1112 adapter 只声明支持 27.0.1+2494687；当前逆向基线 27.1.1+2511875。Steam 关闭和独立 ARTIFACT 运行也未有文档验收。先解决该兼容问题，旧 build 结果不能作为 27.1.1 战术证据。
+- 不需要先完整逆向所有 PI/TI bit 或追完 Unity Transform 才能开始战术实验。只需要当前 build 能运行原版详细比赛、战术输入完整生效/回读，然后开始受控 A/B。
+- Run 46333178254 success；Artifact 15339200952；ZIP SHA-256 `b46aef2b300aece198acf8be6d0488c473a9ef2ad9bb0cbc3c9cbc880851b5f0`。source accessors `0x181BB5F50/0x181BB6220` 与 parser helpers `0x181A9E510/0x181A9F3B0` 未被 Ghidra 识别为可反编译函数，`0x18328FB20` timeout；没有新增 PI→行为证据，暂停重复追踪。
+- 下一步 P0：核验/适配 27.1.1+2511875 native host、ABI、初始化和用户独立 ARTIFACT/Steam 关闭要求。P1 最小双阶段输入回读。P2 同 seed 单变量 A/B。P3 根据实验问题定向逆向。
+- 不生成/修改 FMF，直到实验提出具体候选且用户要求交付；所有历史报告/Artifacts 保留。
