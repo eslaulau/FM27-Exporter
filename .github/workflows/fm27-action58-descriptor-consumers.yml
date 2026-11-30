@@ -81,8 +81,10 @@ jobs:
           }, key=lambda x: int(x, 16))
           if len(selected) > 100:
               raise SystemExit("0x114 plus four-field same-base READ set exceeds 100; refine the field family instead of truncating")
+          image_base = 0x180000000
+          selected_vas = [hex(image_base + int(rva, 16)) for rva in selected]
           fixed = ["0x1847e44c0", "0x1847f33c0"]
-          seeds = sorted(set(fixed + selected), key=lambda x: int(x, 16))
+          seeds = sorted(set(fixed + selected_vas), key=lambda x: int(x, 16))
           required = set(fixed)
           missing = required - {x.lower() for x in seeds}
           if missing:
@@ -94,8 +96,10 @@ jobs:
               "excluded_base_registers": data["excluded_base_registers"],
               "candidate_function_count": data["candidate_function_count"],
               "confirmed_memory_operands": data["confirmed_memory_operands"],
-              "selected_reader_functions": selected,
-              "fixed_anchor_seeds": fixed,
+              "selected_reader_function_rvas": selected,
+              "selected_reader_function_vas": selected_vas,
+              "image_base": hex(image_base),
+              "fixed_anchor_seed_vas": fixed,
               "exact_seed_count": len(seeds)
           }, indent=2), encoding="utf-8")
           print("selected same-base multi-field readers:", len(selected))
