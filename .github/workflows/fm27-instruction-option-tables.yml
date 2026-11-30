@@ -132,6 +132,7 @@ jobs:
           0x180027B90
           0x180093920
           0x180103A10
+          0x180104010
           0x181BD4A80
           0x183C24A90
           0x183C23E70
@@ -145,30 +146,34 @@ jobs:
           0x1849812D0
           EOF
           # Focused IP PI19 scan: SHOOTING / SHOOT_LESS_OFTEN (option ID 19).
-          # MATCH_PLAYER IP option arrays are copied at +0x12C8 and mirrored at +0x1280;
-          # decompile the IP bitset accessor and only exact descriptor readers.
+          # 0x180103A10 copies 0x18-byte option records to MATCH_PLAYER [0x12C0,0x12C8,0x12D0]
+          # and mirrors them at [0x1278,0x1280,0x1288]. +0x12A0 is a separate 0x10-byte array.
+          # Include begin/end/capacity fields; preserve READ+WRITE xrefs as potential consumers.
           python -m pip install --disable-pip-version-check capstone==5.0.6
           python scripts/engine_analysis/scan_native_field_offset_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/instruction-options/pi19-shoot-less-xrefs \
-            --offset 0x1280 --offset 0x1288 --offset 0x1290 --offset 0x12C8 --offset 0x12D0 --offset 0x12D8
+            --offset 0x1278 --offset 0x1280 --offset 0x1288 --offset 0x12C0 --offset 0x12C8 --offset 0x12D0
           python - <<'PY'
           import json, pathlib
           root = pathlib.Path("analysis/instruction-options/pi19-shoot-less-xrefs")
           data = json.loads((root / "native-field-offset-xrefs.json").read_text())
-          target_offsets = {"0x1280", "0x1288", "0x1290", "0x12c8", "0x12d0", "0x12d8"}
+          target_offsets = {"0x1278", "0x1280", "0x1288", "0x12c0", "0x12c8", "0x12d0"}
           readers = sorted({row["function_rva"] for row in data.get("references", [])
                             if row.get("offset", "").lower() in target_offsets
-                            and row.get("access") == "READ"})
+                            and "READ" in row.get("access", "")})
+          reader_vas = [f"0x{int(x,16)+0x180000000:X}" for x in readers]
+          pathlib.Path("analysis/instruction-options/pi19-shoot-less-xrefs/reader-targets.txt").write_text(
+              "\n".join(reader_vas) + ("\n" if reader_vas else ""))
           seeds = pathlib.Path("analysis/instruction-options/seeds.txt")
           existing = set(seeds.read_text().splitlines())
-          additions = ["0x180093920"] + [f"0x{int(x,16)+0x180000000:X}" for x in readers]
+          additions = ["0x180093920", "0x180104010"] + reader_vas
           with seeds.open("a") as out:
               for address in additions:
                   if address not in existing:
                       out.write(address + "\n")
                       existing.add(address)
-          print(f"PI19 IP option-array reader functions added to Ghidra: {len(readers)}")
+          print(f"PI19 IP option-array READ/READ+WRITE functions added to Ghidra: {len(readers)}")
           print("\n".join(additions))
           PY
           GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
@@ -207,8 +212,14 @@ jobs:
             0x184969440 0x180069A30 0x180093920 0x180103A10
             0x181BD4A80 0x183C24A90 0x183C23E70 0x1848443C0
             0x184844CCD 0x1842F59F0 0x1842F6660 0x1842F72A0
-            0x1800F66E0 0x182702F60 0x1849812D0
+            0x1800F66E0 0x182702F60 0x1849812D0 0x180104010
           )
+          # Add every exact IP option-array reader candidate to the native callgraph.
+          # The previous workflow only decompiled dynamic reader seeds but omitted them
+          # from the callgraph target set, leaving their action consumers untraced.
+          while IFS= read -r va; do
+            [ -n "$va" ] && targets+=("$va")
+          done < analysis/instruction-options/pi19-shoot-less-xrefs/reader-targets.txt
           args=()
           for va in "${targets[@]}"; do args+=(--target "$va"); done
           python scripts/engine_analysis/scan_native_direct_callgraph.py \
