@@ -528,3 +528,11 @@
 - 本轮重查 Run 46261766193 Artifact 属历史复核，不是新发现。其 +0x140 SIMD candidates 不应取代已确认的 CD7D0 sample writeback。
 - Run 46332387871 是本轮依据不完整摘要意外启动的补充性候选审查；目前在进行中，不作为下一轮主任务。若完成，仅采纳能证明新对象身份/消费者的部分。
 - 下一轮主任务：先从 `0x181BB5620` 和 `0x18064E000` 追 PI record producer，再沿 paired IP/OOP 11-byte arrays 的 caller/owner 追 role selector serialization；并行映射 phase bit0/vector source。不得重做 33/17 tables、27-entry lookup、role-option scoring、`0x184709800`、`0x1847B9BE0`、`0x1847CD7D0` 主体。
+
+
+## 2026-11-30 最新接续：Run 463323 已完成，Run 463328 已排队
+
+- Run 46332387871 success；Artifact 15338761970；报告 `FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md`。没有新 current-XY writer；`0x180186270/0x180188410` 为对象构造器，`0x1800F7C20` 为 block initializer，`0x1973E26D0` 为 generic context clone；0x180188410 的 caller 0x184C045E0 只保留为 nested-context subobject construction lead。
+- 已确认 coordinate sample writeback 仍是 `0x1847CD7D0`；phase bit0→vector selection→direction lookup→extended sample→coordinate writeback 已由 Run 46277321661 闭合。不要再重做 +0x140 scan。
+- 当前 Run 46332808384 queued；workflow commit `4cec7713f6fda6c475c5262327494e05a4003848`。反编译目标仅 `0x181BB5620`、`0x18064E000`；callgraph targets 包括 `0x180645370` paired input parser 及已知 selector input routes。
+- 下一步先核验 Run 46332808384 Artifact；重点追 event/request payload→0x48 per-player record、manager identity、paired IP/OOP 11-byte source record outer owner。不得重做 33/17 tables、27-entry lookup、role-option scoring、0x184709800、0x1847B9BE0、0x1847CD7D0 主体。
