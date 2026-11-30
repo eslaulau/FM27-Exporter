@@ -489,3 +489,6 @@ Run `46402937244`（71/71 exact bodies）确认`context+0x12F40`为stride `0x14`
 
 ### 已找到typed queue的indexed consumer
 `0x183B31640`按`index*0x14`遍历`context+0x12F40`，按类型分派并解析球员ID，调用`0x184585010/0x184584E80`构造事件记录；`0x184579960`也遍历同一队列并将记录映射到`0x180A...`输出handler。当前定位为match-event/commentary/output pipeline，尚非球员位置执行器。下一步追踪事件记录构造与正式事件/比分写入，同时独立追踪movement trajectory helper链。
+
+### Type 0x56事件链已连接
+`0x180159F50`是type `0x56`的实际队列producer；`0x183B31640`按`+0x0C/+0x0D/+0x0E`分支映射到事件子码并调用`0x184585010`。此前把`0x180107910`和`0x1849812D0`归为type56/08 producer的结论已撤销：它们的精确函数体没有直接追加共享队列。
