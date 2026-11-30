@@ -52,7 +52,7 @@ public class TraceNativeReferences extends ghidra.app.script.GhidraScript {
                         new AddressSet(windowStart, windowEnd), true);
                     while (instructions.hasNext()) {
                         Instruction instruction = instructions.next();
-                        writer.write("  INS " + instruction.getAddress() + " " + instruction + "\\n");
+                        writer.write("  INS " + instruction.getAddress() + " " + instruction + "\n");
                     }
                     count++;
                 }
