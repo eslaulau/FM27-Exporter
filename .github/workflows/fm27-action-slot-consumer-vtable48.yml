@@ -56,6 +56,19 @@ jobs:
           test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
           sha256sum game/fm_Data/Plugins/x86_64/game_plugin.dll
 
+      - name: Scan action-slot fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/player-action-slot \
+            --offset 0x1AE0 --offset 0x1AF0 --offset 0x1B78 --offset 0x1B94 \
+            --offset 0x1BB0 --offset 0x1BC0 --offset 0x1C48 --offset 0x1C64 --offset 0x1C65 \
+            --exclude-base rbp --exclude-base rsp
+          cat analysis/player-action-slot/native-field-offset-summary.json
+
       - name: Resolve constructor vtable slot and action-slot helper call targets
         shell: bash
         run: |
