@@ -492,3 +492,6 @@ Run `46402937244`（71/71 exact bodies）确认`context+0x12F40`为stride `0x14`
 
 ### Type 0x56事件链已连接
 `0x180159F50`是type `0x56`的实际队列producer；`0x183B31640`按`+0x0C/+0x0D/+0x0E`分支映射到事件子码并调用`0x184585010`。此前把`0x180107910`和`0x1849812D0`归为type56/08 producer的结论已撤销：它们的精确函数体没有直接追加共享队列。
+
+### 位置/轨迹分支现状
+Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等函数计算插值/目标向量并更新interface/path子对象；没有在这些函数体中发现对player current position `+0x140..+0x14C`或sample `+0x150..+0x15C`的直接写入。真实位置writer仍未定位。Run `46404696410`正在按player结构marker交叉筛选位置写者。
