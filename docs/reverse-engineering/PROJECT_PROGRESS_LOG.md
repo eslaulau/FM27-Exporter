@@ -95,3 +95,20 @@
 报告：[FM27_27.1.1_PI41_PersistentStateConsumerBoundary_Run46373433207_20261130.md](FM27_27.1.1_PI41_PersistentStateConsumerBoundary_Run46373433207_20261130.md)。
 
 **本轮无FMF修改、无单变量比赛测试。**
+
+
+## 2026-11-30 第二轮：角色位置候选输出链 — Run 46376310628
+
+- Run success；Artifact `15356991507`，SHA-256 `187e9324027040c589ce1b81291f72d9a19ef9dbbdcc75f26a488c3cb0a287f8`。
+- 40/40 个seed解析到精确.pdata范围；40个函数全部成功反编译，无body mismatch。
+- `0x1800BC560` 两次调用 `0x18492A2B0`（callsite `0x1800BEDCB/0x1800BF14E`）。成功时将候选XY写入调用者提供的输出结构，并计算与球员当前XY的距离。这是候选位置输出，不是已提交移动。
+- `0x18492A2B0` 按IP role ID `MATCH_PLAYER+0x22D8` 分支：`0x21=FreeRole`、`0x0F=CentreForward`，两者会选择不同的原生空间计算系数；系数净效果尚未确定。
+- `0x1848B68D0` 在 `0x1848BC01D` 调用 `0x1800CBBF0`；后者在阶段/时间门控后调用 `0x184959400` 生成候选坐标，并将坐标传给 `0x1800A9E10`。这使 `0x1800A9E10` 成为下一关键边界，尚未反编译。
+- `0x1800E7FE0` 调用同一候选函数，但把结果写入缓存结构并设置完成标志，归类为缓存/资格状态，不能当作实际移动。
+- `0x1800BC560` 没有发现直接调用者，可能经间接派发；当前不把其输出冒充实际动作。
+
+### 下一项
+
+新增工作流 `.github/workflows/fm27-position-candidate-commit-trace.yml`，Run `46377176506`，追踪 `0x1800A9E10` 及其直接调用链，并保留 `0x1800BC560` 角色候选路径。等待并审查Artifact，判断是否真正写入球员移动/动作目标。
+
+详细报告：[FM27_27.1.1_PositionCandidateOutputParents_Run46376310628_20261130.md](FM27_27.1.1_PositionCandidateOutputParents_Run46376310628_20261130.md)。
