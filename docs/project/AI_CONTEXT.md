@@ -176,3 +176,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - This parallel run targets the 11 direct callers of `0x180093920`, plus the accessor and `0x180104010`. It runs in a separate concurrency group and does not cancel the broader corrected Run 46367696015.
 - Broader Run [46367696015](https://github.com/eslaulau/FM27-Exporter/actions/runs/46367696015) has completed step 6 (decompilation) and is now running step 7 (direct-call graph); artifact not yet uploaded. It contains the corrected descriptor scan and the expanded caller seeds.
 - No PI19 bit19 behavior reader, shot action execution, or score effect is confirmed yet. Next inspect both artifacts, prioritize the bounded direct-caller decompilation, and reject any function whose exact body-size check fails.
+
+
+## 2026-11-30 PI19 status after corrected scan and bounded decompilation
+
+- Broad corrected Run 46367696015 completed success, Artifact `15353816172`: correct six descriptor offsets, 237 candidate functions, 710 operands, 104 dynamic reader seeds; Ghidra 146 success / 3 failures. Its callgraph and expanded direct callers are available, but its function body boundaries are not trusted.
+- Bounded Run 46368887946 completed success, Artifact `15353347900`: all 13 `.pdata` ranges resolved exactly; all 13 Ghidra functions decompiled with body bytes matching exact `.pdata` size. Sizes are recorded in the PI19 research report.
+- New confirmed PI19 read: `0x1828BF080` enumerates dynamic option bitset bits, identifies bit19/option ID 19, calls `0x18484F0E0`, and clears bit19 if validator rejects it. `0x18484B500` performs similar generic bit enumeration/cleanup and reaches option ID 19. This confirms a generic validator/normalizer reader, **not** shot behavior.
+- `0x1848245C0`'s `>>0x13` tests are on another 32-bit field, not proven PI record bit19. `0x1848443C0` remains PI34 only.
+- Added `0x18484F0E0` to the bounded workflow in commit `947dec2f2fa17781ef14916cf65ae805fa90f1ff`; its next run should classify validator semantics. Next: inspect helper and callers; then trace only a proven behavior reader to shot decision/handler/execution. No score or match-result claim.
