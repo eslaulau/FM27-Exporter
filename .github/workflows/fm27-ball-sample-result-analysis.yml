@@ -61,7 +61,6 @@ jobs:
           python scripts/engine_analysis/scan_native_target_callers.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/ball-sample-callers \
-            # Trace ball trajectory through geometric contact and outcome resolution.
             --target 0x47BA760:MATCH_BALL_TIME_POSITION_SAMPLE_UPDATE \
             --target 0x47BAC10:MATCH_BALL_SAMPLE_TIME_ANCHOR_POSTPROCESSOR \
             --target 0x47BC8A0:MATCH_BALL_WORLD_GEOMETRY_CONTACT_RESOLVER \
