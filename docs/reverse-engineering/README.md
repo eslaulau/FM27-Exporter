@@ -394,3 +394,9 @@
 - 新报告：FM27_27.1.1_ActionDispatcherBranchConsumerBoundary_Run46422886964_20261130.md。
 - 回到唯一具名参数主线：IP/OOP Attack Duty compact ID 0x5F vs Support Duty 0x5E。下一批只检查 action-code 0x58 的 0x1847F33C0 在同一 per-player object 写入的 +0x100..+0x118 descriptor fields 的真实 READ consumers；扫描排除 RBP/RSP，并按同一 base register 上至少两个不同字段 READ 收敛候选，再 exact .pdata + Ghidra。该任务补齐“具名职责参数→动作记录→后续动作/移动消费者”链，不进行通用位置/事件扫描。
 - 无 FMF/fm-ta 修改，无比赛测试，无正式进球/比分/胜负因果结论。
+
+
+## 2026-11-30：Attack Duty 0x5F / Support Duty 0x5E action-code 0x58 descriptor consumers
+
+- 分支边界报告：[ActionDispatcherBranchConsumerBoundary Run 46422886964](FM27_27.1.1_ActionDispatcherBranchConsumerBoundary_Run46422886964_20261130.md)。该报告关闭未证明同记录身份的 0x18484D000 / +0x1BB0 通用消费者路径。
+- 当前定向 reader 批次：Run 46425820558，扫描 0x1847F33C0 写入的 per-player +0x100/+0x108/+0x110/+0x118 四个 qword 槽及 +0x114 内部 float 读点；排除 RBP/RSP 并按同一 base register 多字段 READ 收敛。未完成前不宣称发现真实动作消费者。
