@@ -4669,7 +4669,10 @@ undefined
 
 ### 2026-11-30：Run 46333178254 launched — IP/OOP source accessors and selector outer owners
 
-- Workflow `.github/workflows/fm27-pi-source-accessor-owner-trace.yml` commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`; Run 46333178254 queued.
+- Workflow `.github/workflows/fm27-pi-source-accessor-owner-trace.yml` commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`; Run 46333178254 in_progress.
 - Decompile only `0x181BB5F50`, `0x181BB6220`, `0x182AF18C0`, `0x182BC9560`, `0x180400750`, `0x1805D3BF0`, `0x180094020`, `0x181A9E510`, `0x181A9F3B0`, `0x182F69E40`, `0x18328FB20`.
 - Direct-call graph targets the accessors, `0x181BB5620`, `0x181BD4A80`, `0x180645370`, `0x1800975C0`, `0x181BCA2A0`, and `0x18064E000`. No broad scan or repeated table extraction.
 - Next: establish source object ownership, accessor semantics, and paired IP/OOP selector record outer owner; map to managed UI values only when evidence supports it.
+
+
+- Status refresh: Run 46333178254 moved from queued to in_progress; Ghidra decompilation is active and no Artifact is available yet.
