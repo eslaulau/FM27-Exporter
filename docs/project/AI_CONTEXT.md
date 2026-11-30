@@ -400,3 +400,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - 因此关闭“按 +0x100..+0x118 跨全模块寻找通用 reader”的扫描支线；不是证明全模块不存在消费者，而是当前候选没有通过同一 MATCH_PLAYER/action-record 身份门槛。不得继续扩大偏移扫描、不得将候选函数解释为球员动作或比赛结果。
 - 下一具名输入改为 MATCH_PLAYER+0x22E4 OOP Duty compact ID，比较同一 MATCH_PLAYER 上 +0x22D8/+0x22DC/+0x22E0/+0x22E4 四个 IP/OOP role-duty compact 字段。新 workflow：.github/workflows/fm27-oop-duty-compact-consumers.yml，commit ce3224eac3017a53d1eed37ebf43b4c95b567b34。它先筛选同一非栈 base register 同时读取 OOP duty 与至少一个其他 role/duty 字段的函数，再 exact .pdata 与完整 Ghidra；不把 IP Attack Duty 0x5F 的既有结论直接套到 OOP。
 - 仍须证明 OOP duty 字段来源、同一球员对象连续性、实际无球决策/动作写入，最终才追正式事件与比分。无 FMF/fm-ta 修改，无比赛测试，无战术表现结论。
+
+
+## 2026-11-30 — OOP Duty compact ID reader boundary; raw bitfield trace active
+
+- Run 46432101648 success；Artifact 15386190479，SHA-256 5c049bfc051bbe296b03933f6cb450e9e468f898ce7d8af146fe3f578bfd065f；3/3 exact .pdata，0 unresolved。Native package SHA-256 99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6。
+- MATCH_PLAYER+0x22E4 直接字段扫描共 3 条引用：0x180103A10 写入；0x182B05590 读取源对象并写入目标对象。0x182B05590 完整函数体证明它复制四个 role/duty compact IDs、IP/OOP 原始状态记录和 +0x13D8 OOP qword；+0x22E4 的读取属于 MATCH_PLAYER 状态克隆，不是无球决策消费者。
+- 初始 Run 46431504180 因将 0x1801043B0/0x180104760 两个非 exact .pdata converter 地址作为 seeds 而失败；已从 seeds 移除，未猜测回溯函数入口。
+- 当前转向原始 OOP duty 来源 MATCH_PLAYER+0x13D8（mirror +0x1390，source record +0x1398），OOP duty mask 0x406E00000。新 workflow .github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml，commit 5580f7e2216d01e18a55c64a14301ac37bb97943，Run 46432999761。
+- 下游仍要求同一 MATCH_PLAYER 指针、原始 duty 位进入 OOP 决策/动作写入；不能把 compact ID 克隆、快照或字段重叠视为战术效果。
