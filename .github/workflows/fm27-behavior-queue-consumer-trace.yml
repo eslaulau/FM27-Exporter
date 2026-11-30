@@ -75,7 +75,7 @@ jobs:
           counts = collections.Counter()
           access = collections.defaultdict(set)
           with (root / "native-field-offset-xrefs.tsv").open(encoding="utf-8") as f:
-              for row in csv.DictReader(f, delimiter="\\t"):
+              for row in csv.DictReader(f, delimiter=chr(9)):
                   va = 0x180000000 + int(row["function_rva"], 16)
                   # Limit the expensive exact-body pass to the native behavior subsystem.
                   if not (0x184000000 <= va < 0x185000000):
@@ -92,10 +92,10 @@ jobs:
           if len(chosen) > 100:
               raise SystemExit(f"bounded queue consumer batch overflow: {len(chosen)}")
           out = root / "seeds.txt"
-          out.write_text("".join(f"0x{va:X}\\n" for va in chosen), encoding="utf-8")
+          out.write_text(chr(10).join(f"0x{va:X}" for va in chosen) + chr(10), encoding="utf-8")
           (root / "seed-selection.tsv").write_text(
-              "function_va\\tread_operand_count\\toffsets\\n" +
-              "".join(f"0x{va:X}\\t{counts.get(va,0)}\\t{','.join(sorted(access.get(va,set())))}\\n" for va in chosen),
+              "function_va" + chr(9) + "read_operand_count" + chr(9) + "offsets" + chr(10) +
+              "".join(f"0x{va:X}" + chr(9) + str(counts.get(va,0)) + chr(9) + ",".join(sorted(access.get(va,set()))) + chr(10) for va in chosen),
               encoding="utf-8")
           print(f"exact-body seeds={len(chosen)}; scanned queue/association read functions={len(counts)}")
           print(out.read_text())
