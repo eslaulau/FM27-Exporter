@@ -657,3 +657,11 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - 修复 RVA→VA：按 PE ImageBase 0x180000000 转换，报告同时保留 selected_reader_function_rvas 与 selected_reader_function_vas。提交 16d2d5f7b52ebe1a76c179b136c07e8f89eb2d02。
 - 修复 LEA 误判：候选分组只接受 access 含 READ 且 mnemonic != lea。提交 1eb3b81a3650f86eb69b149fce8dadc675166fb7。地址修复版 Run 46428814753 因新提交触发 concurrency 被取消，不采纳；当前唯一活动 Run [46429159631](https://github.com/eslaulau/FM27-Exporter/actions/runs/46429159631)，使用两项修正后的筛选规则。
 - 仍需以新批次 exact .pdata 及完整 Ghidra body 结果确认候选，随后核对同一 MATCH_PLAYER 对象身份；不得把字段 xref 数量或候选排名解释为战术因果。
+
+
+## 2026-11-30 — 当前进度：完成 0x58 reader 验收，转向 OOP Duty
+
+- Run 46429159631 成功：47/47 exact .pdata、47 个 Ghidra bounded bodies、0 unresolved；Artifact 15382608973，SHA-256 6bb9ca5f22a55b8e753707d19e9af2a836ac17c48e7aed9f7995f834d4c9b1cb。
+- 0x58 descriptor 偏移 reader 候选不能证明同一 MATCH_PLAYER/action-record 身份；停止该扫描支线，不声称已经找到或排除所有消费者。
+- 下一具名参数：MATCH_PLAYER+0x22E4 OOP Duty compact ID。已新增 workflow .github/workflows/fm27-oop-duty-compact-consumers.yml（commit ce3224eac3017a53d1eed37ebf43b4c95b567b34），筛选 OOP duty 与其他 role/duty compact 字段的同基址读取者，逐一 exact .pdata/Ghidra 验收。
+- 主线验收仍是“具名战术输入→同一球员对象→native 决策→实际动作/位置写入→正式比赛事件/比分”。不得以偏移相同、候选数组或 telemetry 代替因果证据。
