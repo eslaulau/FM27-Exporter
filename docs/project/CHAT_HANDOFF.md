@@ -168,3 +168,12 @@
 - Reused the existing Run 46364588791 callgraph; no rescan. 0x180093920 has 11 direct callers: 0x18016EDB0, 0x1828BD9C0, 0x1828BE450, 0x1828BEA20, 0x1828BF080, 0x1848245C0, 0x1848443C0, 0x18484B500, 0x18484EDB0, 0x18492ED70, 0x184991EE0.
 - Positive control 0x1848443C0 walks team slot records at +0x1938, obtains the same 0x18-byte option-record bitset, tests bit34 (0x400000000), and conditionally clears option ID 0x22 through 0x1828BEA20. This is a direct dynamic-option consumer for specific marking (PI34), not PI19/shot evidence.
 - Next batch should seed/decompile the remaining direct accessor callers, classify setter/normalizer/reader, and isolate any actual bit19 consumer before tracing a shooting action. Do not treat the PI34 positive control as proof for PI19.
+
+
+## 2026-11-30 corrected workflow #9 — descriptor offsets restored and direct callers seeded
+
+- Superseding workflow commit: 4d9b491ea8bf3d028f06820c28d83a380888f385. Run [46367696015](https://github.com/eslaulau/FM27-Exporter/actions/runs/46367696015) has been queued.
+- Restored the correct primary/mirror 0x18-byte option-record descriptor offsets: +0x12C8/+0x12D0/+0x12D8 and +0x1280/+0x1288/+0x1290. Kept the scanner fix (explicit offsets do not add +0x6D90), READ+WRITE filtering, helper seed 0x180104010, and dynamic reader callgraph targets.
+- Added the direct callers of 0x180093920 as Ghidra seeds and callgraph targets: 0x18016EDB0, 0x1828BE450, 0x1828BF080, 0x1848245C0, 0x18484B500, 0x18484EDB0, 0x18492ED70, 0x184991EE0. Existing 0x1848443C0 remains the PI34 structural positive control.
+- Run 46366721968 used the interim shifted offsets and is superseded; do not use its descriptor xref set as the final PI19 reader set. Its artifact is not needed for this corrected pass.
+- Next: complete Ghidra, inspect 0x180104010 and all accessor callers, identify bit19 readers, then trace the matching caller to shot decision/handler/action. No actual shooting/score effect is claimed yet.
