@@ -433,3 +433,11 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - 这建立了“具名 OOP duty 位→同一球员的坐标/位置目标计算”证据；还未证明输出向量被提交为 live position 或移动命令。
 - 其他镜像读者 0x1800AD790/0x18487EC30/0x18487F280 测试的 0x20080120/0x90 与 OOP duty mask 不重叠；0x180072B20 是快照刷新/字段复制。
 - 当前 caller/output trace Run 46435565481，workflow .github/workflows/fm27-oop-duty-movement-target-callers.yml；下一步追 param_2 四个 float 的调用者接收与 native movement state 写入。
+
+
+## 2026-11-30 — Duty-dependent target vector reaches parent position planner
+
+- Run 46435565481 success；Artifact 15387595104，SHA-256 ac6c0fc1b8e2e4ac5da5cdd5eb95d9a4678d280afc7cc4fa9898317a64380203；2/2 exact .pdata，2 个完整 bodies。
+- 唯一直接 caller 是 0x1848B68D0，callsite 0x1848B6B2A。它把栈输出缓冲区传给 0x1848CF7A0；随后继续进行球员/球队/边界约束，合并并裁剪坐标，写入调用者提供的 param_2 16-byte vector，再返回该向量指针。
+- 因此 OOP Attack/Defend duty 影响的坐标向量会进入父级位置规划器输出，不是被丢弃的临时值；但仍未证明该返回向量被提交为 live position 或 native movement command。
+- 当前追踪 0x1848B68D0 的上游 caller 和输出接收者：Run 46436526520，workflow .github/workflows/fm27-oop-duty-position-target-upstream.yml。
