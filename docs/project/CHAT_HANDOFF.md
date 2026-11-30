@@ -519,3 +519,12 @@
 - +0x140/+0x144 broad xref 有大量其他对象/栈命中；筛出 8 个 SIMD vector-store candidates，均待确认对象身份。
 - Active Run 46332387871，workflow commit `388f9f8e938077e222bdbd78167825435bb8f4d3`；只反编译 8 个候选 writers，并追其 direct callers 与 target-cache selection path。下一轮先核验 Artifact。
 - 主线仍是 target-cache → current XY writer → physics/Transform；并行 PI record producer。没有动态因果实验、胜率结论或 FMF 修改。
+
+
+## 2026-11-30 重要优先级纠正（先读）
+
+- **不要再从头寻找 MATCH_PLAYER current-XY writer。** Run 46274355467 已确认 `0x1847CD7D0` 写 `MATCH_PLAYER+0x140..+0x14C`；Run 46277321661 已闭合 phase bit0 → reference vector select → direction lookup → sample buffer `+0x170` → coordinate writeback。
+- 尚未闭合：phase bit0 的准确 managed UI PI/TI 来源；nested context spatial records `+0x1A0/+0x200` 的值写入者/上游来源；PI record producer `0x181BB5620`、`0x18064E000`；`0x180645370` paired IP/OOP 11-byte input record 的 outer owner。
+- 本轮重查 Run 46261766193 Artifact 属历史复核，不是新发现。其 +0x140 SIMD candidates 不应取代已确认的 CD7D0 sample writeback。
+- Run 46332387871 是本轮依据不完整摘要意外启动的补充性候选审查；目前在进行中，不作为下一轮主任务。若完成，仅采纳能证明新对象身份/消费者的部分。
+- 下一轮主任务：先从 `0x181BB5620` 和 `0x18064E000` 追 PI record producer，再沿 paired IP/OOP 11-byte arrays 的 caller/owner 追 role selector serialization；并行映射 phase bit0/vector source。不得重做 33/17 tables、27-entry lookup、role-option scoring、`0x184709800`、`0x1847B9BE0`、`0x1847CD7D0` 主体。
