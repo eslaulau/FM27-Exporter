@@ -57,7 +57,13 @@ public class DecompileMovementXrefFunctions extends GhidraScript {
             s.contains("BALL_WORLD_GEOMETRY_CONTACT_RESOLVER") ||
             s.contains("BALL_TIME_POSITION_SAMPLE_UPDATE") ||
             s.contains("BALL_SAMPLE_TIME_ANCHOR_POSTPROCESSOR") ||
-            s.contains("BALL_TIME_INDEX_SAMPLE_READER")) return -40;
+            s.contains("BALL_TIME_INDEX_SAMPLE_READER") ||
+            s.contains("MATCH_BALL_SAMPLE_EVENT_DISPATCH") ||
+            s.contains("MATCH_EVENT_SUBSCRIPTION_DISPATCHER") ||
+            s.contains("UBALL_SAMPLE_EVENT_RELEASE_CALLBACK") ||
+            s.contains("MATCH_BALL_TICK_UPDATE_ROUTINE") ||
+            s.contains("MATCH_BALL_TICK_PHASE_HELPER") ||
+            s.contains("MATCH_BALL_WORLD_GEOMETRY_CONTACT_RESOLVER")) return -40;
         // Prioritize dynamic owners of the role-sensitive angular search and
         // the conditional time-position sample writer; these are current blockers.
         if (s.contains("PLAYER_CURRENT_POSITION_ROLE_CONTEXT_READER") ||
