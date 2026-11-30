@@ -415,3 +415,10 @@ Run `46396163794`已闭合`0x1842D7AC0 → 0x184856010 → 0x1800A32E0`同一0xD
 1. **Action type state machine:** 同一D0记录进入`0x1847E44C0`（55.7KB，167个switch cases），`0x27/0x28`转到`0x180045730`。精确反编译该callee，确认是否更新player position/sample或仅状态/轨迹。
 2. **Position interface callback:** `0x18002D530`将`player+0x140`传入`context+0x153F0`对象vtable slot `+0x48`。扫描该字段的初始化/赋值与接口对象vtable，解析实际实现。
 两条路径必须保留同一D0记录和player pointer lineage，不可把接收当前位置指针等同于写入当前位置。
+
+
+### 下一步A：player+0x1AE0动作记录消费者
+`0x180045730`把0xD0记录写入`player+0x1AE0`。扫描读取者，重点检查字段`+0xB4`(绝对player offset`+0x1B94`)、target`+0x10`(`+0x1AF0`)、tick`+0x98`(`+0x1B78`)以及旧记录块`+0x1BB0`对应字段，找状态交换/样本生成/移动执行器。
+
+### 下一步B：context接口vtable实现
+`context+0x153F0`对象由`0x184C045E0`创建，构造函数`0x184C04B40`待精确反编译；从其vtable地址解析slot`+0x48`，并确认`0x18002D530`传入`player+0x140`后是否实际写入。
