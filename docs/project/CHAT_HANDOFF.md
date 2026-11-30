@@ -484,3 +484,7 @@ Artifact `15365299228`, SHA-256 `a8ca06eb92b559febcf7242d1628e29d27fda59ab90d7c9
 - Exact typed producers: `0x184C01070` type `0x1F`; `0x184C009C0` type `0x56`; `0x184C10450` type `0x29`; `0x184C01680` type `0x2B`; `0x18019CA20` type `0x55`; `0x184409880` type `0x1D`. All are count-before-append + 0x14 stride writes.
 - `0x1847DB200` calls `0x180079B40(context+0x12F40,...)` with phase-selected event codes, but `0x180079B40` has no verified exact `.pdata` body yet.
 - Treat the shared array as typed-record/notification-like, not an action queue, until a real reader is proven. Follow-up Run `46395090597` adds `0x180195AB0`, `0x18015CBC0`, and producer controls. Report: [Queue forwarding helper and typed-record producer audit](../reverse-engineering/FM27_27.1.1_QueueForwardingHelperAndTypedRecordProducerAudit_Run46394338168_20261130.md).
+
+
+### Run 46395386998 — reject unbounded queue helper target
+A separate exact-range workflow parsed the full 144,876-entry `.pdata` table for `0x180079B40`. It is neither an exact entry nor inside any recorded runtime-function range; the workflow stopped before Ghidra. Artifact `15365835485`, SHA-256 `736db72cdba3f9bbce6c50cdf182ca2c19cd72a6da3f103033626b8ab422fd67`. Do not guess its body boundary or treat it as a verified consumer. It may be non-unwind-annotated code or another target type; not decided. Queue report updated. Continue exact-body trace `0x1800A1AB0 → 0x180195AB0`; Run `46395090597` still decompiling its bounded batch.
