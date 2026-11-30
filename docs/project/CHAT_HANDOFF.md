@@ -636,7 +636,7 @@ Run `46407331896`, Artifact `15372142676`, SHA-256 `9b19e56cd750ce131a33df17d4ba
 - Position follow-up Run `46406878600`, Artifact `15373580625`, SHA-256 `18c9aa743191ac22e694efde375a500f522582c3d4f98ad8db2ee8262dd41fde`; 19/19 exact bodies. `0x182FCF080` is a structured input deserializer and `0x180188410` an object constructor, not position writers.
 - New workflow `.github/workflows/fm27-shared-player-event-array-callers.yml`, Run `46408684617`, was in progress at checkpoint. First inspect its completion/artifact. It scans direct callsites to event producers/classifier/helpers and decompiles the callers plus candidate consumers.
 
-### Active caller-trace run update — 2026-11-30 19:xx +0800
+### Active caller-trace run update — 2026-11-30 19:27 +0800
 - Initial Run `46408684617` failed before `.pdata` resolution because the direct-call scan included generic `memcpy` target `0x184C35210`, producing 5,911 candidate caller bodies. This was a workflow scope issue, not a native-engine finding.
 - Workflow corrected in commit `566d7219dd2ab9fdad9469564f95c6fbde08e0ac` to scan direct callsites only for four semantic targets (`0x18610A990`, `0x1800085B0`, `0x180014220`, `0x180015050`).
 - The first Capstone full-function scan was slow, so commit `c16f91f72a14cd1d0fea8098284514389687c814` replaced it with a raw executable-section `E8 rel32` scan and runtime-function owner mapping.
