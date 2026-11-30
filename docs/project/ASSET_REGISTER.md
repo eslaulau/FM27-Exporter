@@ -388,3 +388,12 @@ Run 46274355467 and Run 46277321661 already establish MATCH_PLAYER coordinate sa
 
 | PI record producer and paired IP/OOP sync | [FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md](../reverse-engineering/FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md) | Run 46332808384 / Artifact 15339090577; confirms 11-slot IP/OOP record sync, OOP remap, structured parser path; source accessors remain open |
 | PI source accessor and selector outer owner trace | [Workflow](../../actions/runs/46333178254) | Run 46333178254 in_progress; decompiles source getters and upstream selector record owners |
+
+## 2026-11-30 项目架构与仿真必要性审计
+
+| 资产 | 位置 | 用途/边界 |
+|---|---|---|
+| 项目架构与逆向必要性审计 | [PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md](PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md) | 三仓库能力、仿真端 build 不匹配、最小必要逆向范围与新优先级 |
+| 双阶段参数与 FMF 生成器 | [fm-ta](https://github.com/eslaulau/fm-ta) | IP/OOP 配方、角色职责、PI/TI 权限与原生 FMF；不是比赛模拟器 |
+| 原版比赛仿真与 A/B | [fm-tactics-lab-](https://github.com/eslaulau/fm-tactics-lab-) | 双阶段编辑、FMF 导入、原版详细比赛批量模拟；当前 adapter 仅 27.0.1+2494687 |
+| Run 463331 source accessor trace | [Actions](../../actions/runs/46333178254) / Artifact 15339200952 | completed/success；accessor/parser helper 未反编译，source-owner 分支暂停，不重复相同目标 |
