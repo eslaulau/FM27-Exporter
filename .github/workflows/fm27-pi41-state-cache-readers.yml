@@ -63,7 +63,7 @@ jobs:
           python scripts/engine_analysis/scan_native_field_offset_refs_filtered.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/pi41-state-cache-readers/xrefs \
-            --offset 0x438 --offset 0x8C0 --offset 0xB04 \
+            --offset 0x8C0 --offset 0xB04 \
             --exclude-stack-base
           python - <<'PY'
           import json, pathlib
@@ -96,7 +96,7 @@ jobs:
           report = json.loads(pathlib.Path("analysis/pi41-state-cache-readers/runtime-ranges.summary.json").read_text())
           if report["unresolved"] or report["resolved_exact_entry_count"] != report["requested_seed_count"]:
               raise SystemExit("Some state-reader seeds lack exact .pdata ranges: " + json.dumps(report))
-          if report["requested_seed_count"] > 180:
+          if report["requested_seed_count"] > 120:
               raise SystemExit("Reader candidate set is too large for one bounded Ghidra pass; split by offsets")
           print("Exact .pdata ranges verified for all persistent-state reader seeds")
           PY
