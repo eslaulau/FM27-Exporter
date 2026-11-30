@@ -385,3 +385,6 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 Run 46274355467 and Run 46277321661 already establish MATCH_PLAYER coordinate sample writeback and its phase-gated direction/sample source chain. The Run 46261766193 audit is historical re-validation, not the first coordinate-writer discovery. Current assets should be used to map exact managed PI/TI inputs and spatial reference sources, not repeat +0x140 writer scans.
 
 | PI record producer and paired selector input trace | [Workflow](../../actions/runs/46332808384) | Run 46332808384 queued; targets only unresolved PI record producers 0x181BB5620 / 0x18064E000 and direct callers of paired selector input paths |
+
+| PI record producer and paired IP/OOP sync | [FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md](../reverse-engineering/FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md) | Run 46332808384 / Artifact 15339090577; confirms 11-slot IP/OOP record sync, OOP remap, structured parser path; source accessors remain open |
+| PI source accessor and selector outer owner trace | [Workflow](../../actions/runs/46333178254) | Run 46333178254 queued; decompiles source getters and upstream selector record owners |
