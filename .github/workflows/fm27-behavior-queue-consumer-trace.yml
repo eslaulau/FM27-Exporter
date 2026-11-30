@@ -65,6 +65,8 @@ jobs:
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/behavior-queue-consumers \
             --offset 0xF00 \
+            --offset 0x12F40 \
+            --offset 0x13E40 \
             --offset 0x1FC8 \
             --offset 0x20D0 \
             --exclude-base rbp --exclude-base rsp
@@ -84,7 +86,7 @@ jobs:
                       continue
                   if "READ" not in row["access"]:
                       continue
-                  counts[va] += 1
+                  counts[va] += 5 if row["offset"] in ("0x12F40", "0x13E40") else 1
                   access[va].add(row["offset"])
           fixed = {0x184856010, 0x184850710}
           ranked = sorted(counts, key=lambda va: (-counts[va], va))
