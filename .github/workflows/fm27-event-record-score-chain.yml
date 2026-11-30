@@ -72,7 +72,7 @@ jobs:
                  0x180080320,0x18610A990,0x1800CA460,0x180151200,0x18002D530,
                  0x186773EF0,0x1847E44C0,0x1847F5280,0x1847DB200,0x18014E330,
                  0x1801502A0,0x180159960,0x18015F3C0,0x180043330,0x1801B5D00,
-                 0x180195AB0,0x184C131C0,0x1801A7FB0,0x18004AB70,0x18004F0F0}
+                 0x180195AB0,0x184C131C0,0x196F6E1A0,0x196F87D10,0x1977BD070,\n                 0x1801A7FB0,0x18004AB70,0x18004F0F0}
           exact_seeds=sorted(x for x in fixed if x in exact)
           non_exact=sorted(x for x in fixed if x not in exact)
           root=pathlib.Path("analysis/event-record-score-chain"); root.mkdir(parents=True,exist_ok=True)
