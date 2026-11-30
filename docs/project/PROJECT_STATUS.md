@@ -386,3 +386,12 @@ Initial +0x470 scan Run `46384519095`: 434 candidate functions, 671 confirmed op
 
 Focused workflow Run `46386383058` selects all READ-bearing functions in the native `0x184000000..0x184FFFFFF` range plus relevant low-address action handlers. Await its artifact before deciding whether the role-adjusted scratch record at context `+0x470) is consumed before selector overwrite.
 
+
+
+## 2026-11-30 saved checkpoint — native action-family branch
+
+- Role active-record reader audit Run `46386383058`, Artifact `15361530925`: 434 functions/671 +0x470 operands scanned; 44/44 focused exact-body functions resolved/decompiled. No same-pointer consumer of role-gate action-context `+0x470` was established. `0x1847D82E0`, `0x1847DD490`, `0x184769EB0` are unrelated vector/scratch/spatial uses. Park category-4 Winger scratch route; do not claim global absence of readers.
+- Action branch trace Run `46386731315`, Artifact `15361127353`: 24/24 exact-body functions decompiled. `0x1842D8BF0` and `0x1842D80A0` are action-family wrappers sharing spatial/candidate helpers `0x184782B90`, `0x18482FD50`, `0x1847BA760`, `0x1847F2FA0`, `0x184746E70`, `0x183592B70`, `0x18489DC80`. Formal event/goal/score commit remains unproven.
+- Run `46386161687` failed at the 110-seed guard (278 seeds); corrected workflow in commit `c5daa853b4061ae27826d725a35a5513964b21a4` caps parent seeds at 70. Repeat Run `46389303891` was queued at checkpoint time.
+- Full report: [Action dispatcher branches + role active-record audit](../reverse-engineering/FM27_27.1.1_ActionDispatcherBranchesAndRoleActiveRecordAudit_20261130.md).
+- Resume from `0x1842D8BF0/0x1842D80A0`; trace persistent event/action queue and a proven player sample/current-position writer. No FMF changes or match tests.
