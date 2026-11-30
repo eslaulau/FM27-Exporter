@@ -517,8 +517,8 @@
 - Run 46261766193 Artifact 15310602233；报告 `FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md`。
 - `0x1832240A0` 在 match update 中调用 `0x1848B2CD0` 刷新 per-player target cache `+0x1AA0..+0x1AAF`，设置 `+0x23E1`，并更新 match context `+0x12E98/+0x12E70` selected-player pointer。仍未确认 current XY writer。
 - +0x140/+0x144 broad xref 有大量其他对象/栈命中；筛出 8 个 SIMD vector-store candidates，均待确认对象身份。
-- Active Run 46332387871，workflow commit `388f9f8e938077e222bdbd78167825435bb8f4d3`；只反编译 8 个候选 writers，并追其 direct callers 与 target-cache selection path。下一轮先核验 Artifact。
-- 主线仍是 target-cache → current XY writer → physics/Transform；并行 PI record producer。没有动态因果实验、胜率结论或 FMF 修改。
+- Run 46332387871 已完成补充审查，Artifact 15338761970；无新 MATCH_PLAYER coordinate writer，八个候选已分类关闭。
+- 当前主线是 PI record source accessors、paired selector outer owner、phase bit0 managed source 与行为消费者；坐标后的 physics/Transform 为后续链。没有动态因果实验、胜率结论或 FMF 修改。
 
 
 ## 2026-11-30 重要优先级纠正（先读）
