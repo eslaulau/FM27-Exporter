@@ -54,8 +54,16 @@
 
 ## 下一步
 
-切换到已有射门/动作决策主线：复用 `ShotActionDecision` 与 `ShotOutcome` Artifact，追踪具体 IP/OOP PI、角色/职责或 TI 如何进入 `0x180014220` 的动作码决策状态，并进一步影响 `0x180020DC0` 的动作分支及后续实际射门/事件处理。必须建立同一对象上的战术输入数据流；不能只凭广义 MATCH/player context 推断。不得重跑 XG-only、事件队列-only 或已停止的 PI 空间目标扫描。
+优先闭合角色到候选动作选择的同一记录生命周期：`0x18473A8E0 -> 0x18473C7C0 -> context+0x540`，核对候选 `+0x9C`（score）和 `+0xB4`（action code）在追加前后的指针/字段连续性，再确认 `0x18474D290` 是否重算或保留角色调整后的分数。随后追踪最终被选中的候选动作 handler 至实际球员/球执行消费者。`0x180014220` 的 bits 17/18 尚未连接到命名战术输入，暂不扩展。
 
-**禁止单变量比赛测试。** 赛果验证仍须使用机制相关的多参数组合与批量/重复样本；无法归因时标为未验证。
 
-当前没有新的 FMF 生成或修改。
+## 2026-11-30 增量接续：射门动作输入边界与角色候选生命周期
+
+- 新报告：[TacticalInputShotActionBoundaryAndRoleCandidateLifecycle](../reverse-engineering/FM27_27.1.1_TacticalInputShotActionBoundaryAndRoleCandidateLifecycle_20261130.md)（checkpoint）。
+- 复用 Run 46234414817、46237081010、46240706565、46353430581 的既有 Artifact；未重复大范围扫描。
+- `0x180014220` 由 `0x180020DC0` 和 `0x18610A990` 调用，读取 action context `+0x6D90` 的 bits 17/18 并返回动作码；`'8'` 进入 goal-directed target geometry。但当前尚未将 bits 17/18 追溯到具体命名 PI/角色/职责/TI。
+- `0x1847A5840` 填充动作上下文中的位置、阶段、时间、距离、相关球员空间块和多组 `+0x6D90` 状态位；本次检查未发现它直接读取 IP/OOP compact role/duty 字段 `+0x22D8/+0x22DC/+0x22E0/+0x22E4` 或团队槽表 `+0x1938/+0x1C58`。不把这些上下文位误称为具体战术指令。
+- 更直接的角色路径：`MATCH_PLAYER+0x22D8`（IP role compact ID，9=Winger）→ `0x184748AD0` category 4 role branch → `0x18473C7C0` 将 factor 乘入候选分数 `+0x9C` 并执行候选接受/active-record处理 → `0x18473A8E0` 将接受候选追加到共享数组；`0x180007760` 后续调用 `0x18474D290` 选择记录、复制到 `context+0x470` 并按动作码分派。
+- 证据边界：已确认角色影响候选评分/接受路径；尚未闭合 pre-append score 与最终 selector score 的同一记录字段连续性，也未证明该角色条件候选的 handler 输出进入实际球员/球执行或正式进球/比分写入。
+- **下一批优先研究**：恢复 `0x18473A8E0 → 0x18473C7C0` 的 ABI 与候选记录指针身份；验证 `+0x9C`、`+0xB4` 在追加前后的数据连续性；确认 `0x18474D290` 是否重算/覆盖角色因子分数；追踪被选中的候选动作 handler 至实际执行消费者。暂停 `0x180014220` bits 17/18 的命名战术输入支线，除非出现直接字段来源。
+- 无单变量比赛测试；无 FMF 生成或修改。
