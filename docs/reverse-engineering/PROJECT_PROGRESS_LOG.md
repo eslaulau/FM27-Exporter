@@ -518,3 +518,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 新报告 FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md 记录全部 exact ranges、artifacts、已确认/未知边界。
 - Run 46416862252 已触发并处于 in_progress，新增 0x184707560 / 0x1801B66D0 及其直接 caller exact seeds；验收其写入和后续调用。Run 46416295816 的 selector caller 修复复跑也仍在运行，但只做有限收尾。
 - 没有正式事件、进球/失球、比分或胜负结论；没有 FMF/fm-ta 修改；没有单变量比赛测试。
+
+## 2026-11-30 第二十二轮：selector caller exact-body 收尾并关闭分支
+
+- Run 46416295816 Artifact 15376652692，SHA-256 32548dc8514f80d2408371a193eab136fd46e6178564c58cb7736a83adbf3c03；28/28 exact .pdata，28/28 Ghidra decompilations，无失败或 body mismatch。
+- 修复后的脚本成功将 0x18007D3B0 纳入 seeds；exact range [0x18007D3B0,0x18007D8EB)，1339 bytes。callsite 0x18007D81C → 0x18474DE70 的 arg8=RBP；调用后 caller 读取 RBP+0x78/+0x9C。wrapper param_8 非零时调用 0x18474D290 并复制 0xD0 记录。
+- 已回答 arg8 问题，但没有 0x18007D3B0/0x184731980 到具名 Attack Duty 0x5F 记录链的直接调用或同记录指针连续性。按项目章程关闭该 selector 分支；不再继续通用候选数组/队列。
+- closure report: FM27_27.1.1_SharedEventArraySelectorCaller_Closure_20261130.md。delimiter / CALL opcode / exact seed guard 修复获得 28/28 端到端验证。
+- 活动主线转回 Attack Duty action-code 0x58 下游；Run 46416862252 正在精确反编译 0x184707560 / 0x1801B66D0 及直接 caller。
