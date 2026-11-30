@@ -374,3 +374,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### 行为队列审计后的下一步
 Run `46392299931`确认match-context数组`+0x12F40`、count`+0x13E40`、stride`0x14`、capacity`0xC0`，多种native producer写入不同type；球员关联字段`+0x1FC8/+0x21D8/+0x20D0`的添加/删除生命周期已闭合。下一步扫描绝对context offsets `+0x12F40/+0x13E40`和关联count`+0x21D8`，追type`0x0F`真正读取者。必须证明同一context指针连续，不能把count读取当作消费。
+
+
+### 当前最高优先级：共享队列真实消费者
+已证明`0x1842D3910`在同一tick编排中将`context+0x12F40`传给Attack Duty路径`0x1842D7AC0→0x184856010`，也传给位置写回路径`0x1842D58E0→0x182AFB290`。位置写回函数将样本`+0x150..+0x15F`复制到当前坐标`+0x140..+0x14F`，但只向队列追加type`0x56`，未证明读取type`0x0F`。同一owner还在`0x1842D4B8E`调用`0x1800A1AB0`并传入队列指针。下一步精确反编译该helper及其他queue helpers，找实际indexed read/type dispatch。
