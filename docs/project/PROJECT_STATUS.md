@@ -451,3 +451,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### 原生动作分派边界已确认（Run 46396163794）
 9/9精确函数反编译成功。`0x1842D7AC0`将同一个0xD0行为记录指针先传入`0x184856010`生成/规范化，再于`0x1842D7BE5`将同一指针传入`0x1800A32E0`中央动作分派器。分派器按记录`+0xB4`选择动作族，`0x27/0x28`调用`0x1842D8BF0`，`0x25/0x26`调用`0x1842D80A0`。这些handler当前已证实为目标/轨迹计算，不是最终球员位置写回。仍需追踪dispatcher返回后同一player/output pointer到具体状态写入函数。报告：[D0 behavior record to central action dispatcher](../reverse-engineering/${report})。
+
+
+### 新发现：逐球员行为记录批量聚合候选边界
+`0x1842D3910`初始化52个per-player scratch slots（每slot byte stride `0x340`，基址承载0xD0行为记录及其他元数据），逐玩家调用`0x1842D7AC0/0x1842D7DD0`生成记录；随后调用`0x184C27DE0`处理成对scratch，再调用`0x18002D760`处理整组slot。该函数可能是记录聚合/选择边界，但语义和最终写入尚未证明。Run `46396888515`正在精确验证这些helpers并对照`0x1847CD7D0/0x182AFB290`位置写回函数。
