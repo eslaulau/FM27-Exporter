@@ -161,3 +161,10 @@
 - +0x12A0/+0x12A8/+0x12B0 is a separate 0x10-byte-stride vector, not the PI option-record array. Thus the old Run 46341288092 negative +0x12A0 result still does not close PI19.
 - Correction: workflow commit 7483d120741bbda760a1b4009832686947a16d99 shifted the descriptor offsets by 8 bytes in the wrong direction. Run 46366721968 is in progress; let it finish to obtain the 0x180104010 helper decompilation, but do not treat its field xrefs as final. Immediately after completion, restore the correct six descriptor offsets while keeping READ+WRITE filtering, removal of implicit +0x6D90, and dynamic reader callgraph integration.
 - No direct bit19 behavior reader, actual shot execution or score mutation is yet confirmed.
+
+
+## 2026-11-30 accessor direct-caller targets
+
+- Reused the existing Run 46364588791 callgraph; no rescan. 0x180093920 has 11 direct callers: 0x18016EDB0, 0x1828BD9C0, 0x1828BE450, 0x1828BEA20, 0x1828BF080, 0x1848245C0, 0x1848443C0, 0x18484B500, 0x18484EDB0, 0x18492ED70, 0x184991EE0.
+- Positive control 0x1848443C0 walks team slot records at +0x1938, obtains the same 0x18-byte option-record bitset, tests bit34 (0x400000000), and conditionally clears option ID 0x22 through 0x1828BEA20. This is a direct dynamic-option consumer for specific marking (PI34), not PI19/shot evidence.
+- Next batch should seed/decompile the remaining direct accessor callers, classify setter/normalizer/reader, and isolate any actual bit19 consumer before tracing a shooting action. Do not treat the PI34 positive control as proof for PI19.
