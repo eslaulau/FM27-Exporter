@@ -151,7 +151,7 @@ jobs:
           # Preserve fixed action-specific callees and bound high-fan-in callers.
           parent_batch = parents[:70]
           seeds = sorted(set(fixed + parent_batch), key=lambda x: int(x, 16))
-          if 0x1847E44C0 not in selected:
+          if "0x1847e44c0" not in {seed.lower() for seed in seeds}:
               raise SystemExit("required action-code 0x58 state-machine caller 0x1847E44C0 missing from exact seeds")
           if len(seeds) > 110:
               raise SystemExit("bounded action branch seed batch too large: %d" % len(seeds))
