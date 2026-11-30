@@ -274,3 +274,19 @@ Current trace: Run `46382496390`, workflow `.github/workflows/fm27-action-record
 Detailed report: [Spatial target to action record](../reverse-engineering/FM27_27.1.1_SpatialTargetToActionRecord_Run46377861799_20261130.md).
 
 No FMF edits; no single-variable match tests; no formal goal, score, or win/loss causality claim.
+
+
+## 2026-11-30 follow-up — behavior output postprocessors and primary named-role path
+
+Run `46382496390` completed successfully; Artifact `15358074992`, SHA-256 `6847744872bbc362b1d9441449681e37f6fec002408c77d8a6368555898405f4`; 22/22 exact .pdata bodies decompiled.
+- `0x184856010 → 0x18485B2B0` at `0x184856501); other direct dispatcher callers: `0x184865900`, `0x18487BFE0`, `0x18487F990`, `0x1849812D0).
+- Dispatcher postprocessors: `0x18485CE60` (in-place coordinate record adjustment) and `0x18485F3A0` (further coordinate/phase checks; calls `0x184861990` and `0x18485A2A0`). The shared `0x18485A2A0` is next downstream boundary. No direct write to MATCH_PLAYER current XY `+0x140/+0x144` is established.
+- Supporting report: [Spatial target to action record](../reverse-engineering/FM27_27.1.1_SpatialTargetToActionRecord_Run46377861799_20261130.md).
+
+### Primary priority is now the same-record role-score lifecycle
+
+Existing static evidence: `MATCH_PLAYER+0x22D8` IP role ID 9 (Winger) → `0x184748AD0(category=4)` role-dependent factor → `0x18473C7C0` multiplies factor into candidate `+0x9C) and applies acceptance → `0x18473A8E0` appends 0xD0-byte record to `context+0x540) → `0x180007760` calls final scorer/selector `0x18474D290` and dispatches selected record.
+
+Unresolved: whether final scorer preserves, recomputes, or overwrites the role-adjusted score on the same candidate object. New workflow `.github/workflows/fm27-role-candidate-same-record-lifecycle.yml`, Run `46383213087`, is active. Verify exact candidate pointer and `+0x9C/+0xB4` field lineage across gate, append, scorer and selected record.
+
+Do not let the auxiliary spatial-output branch displace this named tactical-input route. PI41 stays paused; no FMF edits; no single-variable match tests; no formal goal/score/result claims.
