@@ -378,3 +378,7 @@ Run `46392299931`确认match-context数组`+0x12F40`、count`+0x13E40`、stride`
 
 ### 当前最高优先级：共享队列真实消费者
 已证明`0x1842D3910`在同一tick编排中将`context+0x12F40`传给Attack Duty路径`0x1842D7AC0→0x184856010`，也传给位置写回路径`0x1842D58E0→0x182AFB290`。位置写回函数将样本`+0x150..+0x15F`复制到当前坐标`+0x140..+0x14F`，但只向队列追加type`0x56`，未证明读取type`0x0F`。同一owner还在`0x1842D4B8E`调用`0x1800A1AB0`并传入队列指针。下一步精确反编译该helper及其他queue helpers，找实际indexed read/type dispatch。
+
+
+### 队列分派候选已向下推进一层
+Run `46394338168`证明`0x1800A1AB0`仅做side object状态快照/门控，并把共享队列指针转发给`0x180195AB0`；它自己没有indexed read/type dispatch。队列已有多类typed producer，`+0xF00`读取多是count-before-append。下一步只认`0x180195AB0`的精确函数体与相同队列指针链；若其不消费记录，停止把`+0x12F40`称为动作队列，转向`0xD0`行为记录`+0xB4`在`0x18485A2A0`后的具体执行链。
