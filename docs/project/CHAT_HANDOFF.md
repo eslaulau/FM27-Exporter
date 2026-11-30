@@ -459,3 +459,11 @@ The `lStack_108` local in `0x184856010` is not stack memory: function entry assi
 The association list is separate: resolve a slot object from `param_1+0x290`, increment `+0x21D8`, write current player pointer at `+0x1FC8 + index*8`, and set current player's reverse pointer `+0x20D0`. Treat as association state.
 
 The active workflow Run `46392299931` currently scans `+0xF00/+0x1FC8/+0x20D0`. The next bounded extension must add absolute context offsets `+0x12F40/+0x13E40` so consumers that address the parent object directly are not missed. Report updated: [Action wrapper audit + Attack Duty behavior path](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md).
+
+
+### Run 46392299931 — behavior queue and association audit
+Artifact `15364276790`, SHA-256 `53badb6569e3d9ae614ff0c7a96aff0eb3090509f961d749854bc1312350d128`; 144,876 runtime functions, 432 candidates, 571 operands, 42/42 exact `.pdata` and Ghidra bodies.
+- `0x184856010` arg3 is match-context `+0x12F40` on caller `0x184850710` at `0x184851333`; queue count is at `+0x13E40`, stride `0x14`, cap `0xC0`. Attack Duty path appends local type `0x0F` for `0xAA..0xAF` except `0xAB` under its flag gate.
+- Multiple other native producers append other types to the same bounded layout. `+0xF00` reads are often count-before-append, not queue consumption.
+- `0x18483B820` removes reciprocal player associations; `+0x1FC8/+0x21D8/+0x20D0` is association bookkeeping. No type-0x0F consumer or action/official event/score effect is proven.
+- Report: [Behavior queue producer and association lifecycle](../reverse-engineering/FM27_27.1.1_BehaviorQueueProducerAndAssociationLifecycle_Run46392299931_20261130.md). Follow-up Run `46393118326` scans absolute context offsets `+0x12F40/+0x13E40`.
