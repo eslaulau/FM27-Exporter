@@ -84,7 +84,7 @@ jobs:
                   counts[va] += 1
                   weights[va] += 8 if "WRITE" in kind else 1
                   access[va].add(kind)
-          fixed = {0x18002D530, 0x18484D000, 0x1847E44C0, 0x1842D3910, 0x184856010, 0x1842D7AC0, 0x184C04B40, 0x184C04C20, 0x184C045E0, 0x184BFECC0}
+          fixed = {0x18002D530, 0x18484D000, 0x1847E44C0, 0x1842D3910, 0x184856010, 0x1842D7AC0, 0x184C04B40, 0x184C045E0, 0x184BFECC0}
           ranked = sorted(counts, key=lambda va: (-weights[va], -counts[va], va))
           chosen = sorted(fixed | set(ranked[:70]))
           if len(chosen) > 85:
