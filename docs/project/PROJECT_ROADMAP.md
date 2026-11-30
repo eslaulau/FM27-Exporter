@@ -517,3 +517,9 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - 下一步唯一批次 Run 46419257528：围绕 0x18484D000 → 0x18002D530，精确检查 0x18002D0F0、vtable target 0x186773EF0 及 caller，确认是否有 Attack Duty 具名记录的同指针连续性和 live position commit。
 - 若无同记录桥接，关闭该位置消费者支线，返回 Attack Duty 0x5F vs Support Duty 0x5E 的直接动作参数差异；不得以“函数碰到 +0x140”替代因果证据。
 
+## 2026-11-30 21:50 +0800 — 位置命令消费者收窄
+
+- Run 46419257528 的 75/75 exact-body batch 证明 0x186773EF0 只记录 pending command（坐标复制到 interface object +0x230..+0x23C），不写 live XY。
+- 0x18484D000 同一 param_6 指针传给 0x18002D530 和 0x1847E44C0，但其上游 caller 未知；不能假定与 Attack Duty 0x5F producer 同对象。
+- 0x18002D530 → 0x18002D0F0 → 0x180036E30 / 0x1801A2710 是当前最窄 action-result 候选。Run 46419917873 验收后决定是否存在正式事件/动作消费者和同记录桥接；不扩展通用位置系统。
+
