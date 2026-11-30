@@ -200,3 +200,12 @@
 - New exact range extractor commit `6ef9be44555fb6770dd3399aa1ed017a5e8652ca`; bounded Ghidra script commits `585fea8389c9ba955579889b942ced461c72865f` and `77133852fbe4f4af9e55a9a8ad631e5e38102fc4`; workflow commit `9eaf56dd3f418a620a7ac72c8cdf5b96082f739c`.
 - The `.pdata` parser has passed against the actual FM27 binary for 13 exact seeds. Do not treat a decompilation as validated unless its Ghidra body byte count equals the `.pdata` range size.
 - Next: inspect bounded caller bodies and classify each direct accessor caller; then inspect the broad workflow's corrected xrefs and callgraph. No PI19 action/score conclusion yet.
+
+
+## 2026-11-30 PI19 status after corrected scan and bounded decompilation
+
+- Broad corrected Run 46367696015 completed success, Artifact `15353816172`: correct six descriptor offsets, 237 candidate functions, 710 operands, 104 dynamic reader seeds; Ghidra 146 success / 3 failures. Its callgraph and expanded direct callers are available, but its function body boundaries are not trusted.
+- Bounded Run 46368887946 completed success, Artifact `15353347900`: all 13 `.pdata` ranges resolved exactly; all 13 Ghidra functions decompiled with body bytes matching exact `.pdata` size. Sizes are recorded in the PI19 research report.
+- New confirmed PI19 read: `0x1828BF080` enumerates dynamic option bitset bits, identifies bit19/option ID 19, calls `0x18484F0E0`, and clears bit19 if validator rejects it. `0x18484B500` performs similar generic bit enumeration/cleanup and reaches option ID 19. This confirms a generic validator/normalizer reader, **not** shot behavior.
+- `0x1848245C0`'s `>>0x13` tests are on another 32-bit field, not proven PI record bit19. `0x1848443C0` remains PI34 only.
+- Added `0x18484F0E0` to the bounded workflow in commit `947dec2f2fa17781ef14916cf65ae805fa90f1ff`; its next run should classify validator semantics. Next: inspect helper and callers; then trace only a proven behavior reader to shot decision/handler/execution. No score or match-result claim.
