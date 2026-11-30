@@ -821,3 +821,11 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - 修复 RVA→VA：按 PE ImageBase 0x180000000 转换，报告同时保留 selected_reader_function_rvas 与 selected_reader_function_vas。提交 16d2d5f7b52ebe1a76c179b136c07e8f89eb2d02。
 - 修复 LEA 误判：候选分组只接受 access 含 READ 且 mnemonic != lea。提交 1eb3b81a3650f86eb69b149fce8dadc675166fb7。地址修复版 Run 46428814753 因新提交触发 concurrency 被取消，不采纳；当前唯一活动 Run [46429159631](https://github.com/eslaulau/FM27-Exporter/actions/runs/46429159631)，使用两项修正后的筛选规则。
 - 仍需以新批次 exact .pdata 及完整 Ghidra body 结果确认候选，随后核对同一 MATCH_PLAYER 对象身份；不得把字段 xref 数量或候选排名解释为战术因果。
+
+
+## 2026-11-30 — 最新接续点：OOP Duty compact-field consumers
+
+- 上一批 Run 46429159631 已 success，Artifact 15382608973，SHA-256 6bb9ca5f22a55b8e753707d19e9af2a836ac17c48e7aed9f7995f834d4c9b1cb；47/47 exact .pdata、47 个完整 Ghidra bodies、0 unresolved。
+- action-code 0x58 写入的 +0x100/+0x108/+0x110/+0x114/+0x118 全模块 reader 候选未建立同一 MATCH_PLAYER/action-record 身份。停止此扫描分支；不要再扩大偏移扫描。
+- 已新增 .github/workflows/fm27-oop-duty-compact-consumers.yml，commit ce3224eac3017a53d1eed37ebf43b4c95b567b34。研究字段是 MATCH_PLAYER+0x22E4 OOP duty compact ID，筛选同一非栈基址还读取 +0x22D8/+0x22DC/+0x22E0 中至少一个的函数。
+- 下一步：检查该 workflow 自动触发的唯一 run；核对候选数、RVA→VA、exact .pdata、Ghidra body 数；然后从最强候选确认 +0x22E4 读取是否落在真实 MATCH_PLAYER 对象上，是否进入无球决策/动作，而非快照/序列化。不要重启 0x58 reader，不要修改 FMF/fm-ta。
