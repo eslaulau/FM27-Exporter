@@ -519,3 +519,9 @@ Artifact `15366261361`, SHA-256 `1987db2111cf3488d056d13b662d172d507a97b9aebd546
 - Dispatcher reads record `+0xB4`; action codes `0x27/0x28` call `0x1842D8BF0`, `0x25/0x26` call `0x1842D80A0`. Those handlers calculate target/trajectory outputs; they do not directly write player current XY `+0x140/+0x144`.
 - Next: trace action-handler output and dispatcher return to a concrete player sample/current-position or ball-state writer, preserving pointer lineage. No formal event/goal/score/result effect proven.
 - Report: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}). Broad scan Run `46396046357` passed scanning and exact `.pdata`, still decompiling extra candidates.
+
+
+### New next-stage lead: per-player D0 record batch aggregation
+`0x1842D3910` initializes 52 per-player scratch slots at local `puVar32+0x260`. Ghidra's base is `undefined4*`, so index stride `0xD0` means byte stride `0x340`; each slot begins with a 0xD0 behavior/action record plus additional scratch metadata. At `0x1842D5594` it calls `0x1842D7AC0` for one player's slot and `0x1842D7DD0` for the paired path. It then calls `0x184C27DE0` on paired-player scratch and `0x18002D760(result, pairedScratch, slotArrayBase)` on the full per-player array. Other branches use `0x18002CF60`, `0x184991C80`, and `0x18484D000`.
+
+This is a candidate aggregation/selection boundary, not yet proven executor. Run `46396888515` includes those exact seeds plus `0x18002D530`, `0x18002DA40`, `0x18002DCE0`, and known sample/current-position writers `0x1847CD7D0`/`0x182AFB290`. Run `46396770284` was cancelled during Ghidra after exact `.pdata` resolution when the workflow was expanded; do not count it as a decompilation result. Report updated: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}) §5.
