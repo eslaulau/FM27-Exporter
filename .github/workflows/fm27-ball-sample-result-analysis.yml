@@ -79,10 +79,7 @@ jobs:
             --target 0xC6A70:MATCH_BALL_SAMPLE_TIME_AVAILABILITY_GATE \
             --target 0xC6E50:BALL_TO_PLAYER_CANDIDATE_REACHABILITY_GATE
           cat analysis/ball-sample-callers/native-target-call-summary.json
-          python scripts/engine_analysis/scan_native_target_entries.py \\
-            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \\
-            --targets-json analysis/ball-sample-callers/native-target-call-summary.json \\
-            --out analysis/ball-sample-callers
+          python scripts/engine_analysis/scan_native_target_entries.py --binary game/fm_Data/Plugins/x86_64/game_plugin.dll --targets-json analysis/ball-sample-callers/native-target-call-summary.json --out analysis/ball-sample-callers
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
