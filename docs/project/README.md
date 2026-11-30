@@ -6,7 +6,7 @@
 
 0. [AI_CONTEXT 长期协作记忆](AI_CONTEXT.md)：新对话/模型切换时必须首先读取，包含项目目标、历史决策、已知技术成果、当前未知项和会话记忆协议。
 1. [项目章程](PROJECT_CHARTER.md)：目标、范围和成功定义。
-2. [架构与仓库边界](ARCHITECTURE.md)：Exporter 与 fm-ta 的职责分工。
+2. [架构与仓库边界](ARCHITECTURE.md)：Exporter、fm-ta、FM Tactics Lab 三者职责分工。
 3. [研发路线图](PROJECT_ROADMAP.md)：阶段目标和当前优先级。
 4. [证据标准](EVIDENCE_STANDARDS.md)：E0–E5 结论等级。
 5. [实验标准](EXPERIMENT_STANDARDS.md)：对照、样本去重和统计要求。
@@ -17,6 +17,9 @@
 10. [交接入口](CHAT_HANDOFF.md)：下一位开发者应从哪里继续。
 
 ## 研究资料入口
+
+- [项目架构与逆向必要性审计](PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md)：确认现有生成器/模拟器能力、build 不匹配和修订后的研发优先级。
+- [FM Tactics Lab 仿真仓库](https://github.com/eslaulau/fm-tactics-lab-)：双阶段战术编辑、原版比赛引擎批量模拟与 A/B（当前 adapter build 限制见审计）。
 
 - [原生引擎逆向报告索引](../reverse-engineering/README.md)
 - [实验与统计验证入口](../experiments/README.md)
