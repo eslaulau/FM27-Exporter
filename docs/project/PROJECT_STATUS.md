@@ -495,3 +495,6 @@ Run `46402937244`（71/71 exact bodies）确认`context+0x12F40`为stride `0x14`
 
 ### 位置/轨迹分支现状
 Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等函数计算插值/目标向量并更新interface/path子对象；没有在这些函数体中发现对player current position `+0x140..+0x14C`或sample `+0x150..+0x15C`的直接写入。真实位置writer仍未定位。Run `46404696410`正在按player结构marker交叉筛选位置写者。
+
+### 概率门控per-player事件记录
+`0x18610A990`会按概率阈值/比赛阶段gate设置flags，并向`param_4+0x540`的0xD0 stride数组追加一条记录，count位于`+0x548`，事件码写入record `+0xB4`。这可能是关键的per-player事件存储，但目前未证明它代表射门、xG或进球，也未找到scoreboard写入。
