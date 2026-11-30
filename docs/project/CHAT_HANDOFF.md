@@ -702,3 +702,11 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - 每个函数必须 exact `.pdata` 范围 + 完整 Ghidra body；区分确认/推断/未知。
 - 不修改 FMF/fm-ta，不做单变量比赛测试，不把 workflow success、候选评分、缓存、event-like queue 或 dispatcher call 写成正式行为/赛果。
 - `AI_CONTEXT.md` 已将旧 PI31 接续段落标为历史保存点，最新接续信息已写入文件末尾。
+
+## 2026-11-30 20:30 +0800 — caller-resolution 脚本修复后的接续点
+
+- 上次 Run 46415605234 failure，Artifact 15376124700，SHA-256 23e44ab006dc489bc390e9156f4f3abb104c8a367bbcf6cea6f7e0cdd988cb46。失败根因不是引擎：Python TSV delimiter 错误写成两个字符 \\t；同一脚本 CALL opcode 搜索也错误写成 b"\\xE8"。
+- 已修复：commit 4b14f11c92b44d75024223117bae180c0411586f 改用 bytes.fromhex("E8")、正确 tab delimiter 和 newline；commit 52cbcd2da37e89db049961220ceab58c543ca4bb 增加 0x18007D3B0 exact-seed 必须存在的断言。
+- 最新 push 已自动触发同一 workflow；新 run ID 尚待核验。恢复时先检查该 run，不要再开重复任务。必须核对 0x18007D3B0 的 exact .pdata 范围与完整 Ghidra body，再读 0x18007D81C 的 outgoing arg8。
+- selector/candidate-array 分支仍不是具名战术参数主线，仅做最后一次有限收尾；若 arg8=0，立即关闭。若非零，也只在同指针记录进入具体动作消费者时继续。
+- 主要研发仍是 IP Attack Duty 0x5F 对照 Support Duty 0x5E：已确认职责敏感空间候选、0xD0记录生成/规范化和进入中央 dispatcher；尚未确认具体动作、正式比赛事件、进球/比分。selector 收尾后直接追 action-specific handler，不扩展通用队列/位置扫描。
