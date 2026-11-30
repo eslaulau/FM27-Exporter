@@ -376,10 +376,12 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 | Asset | Report / Artifact | Result |
 |---|---|---|
 | Instruction slot writer and alternate PI helpers | [FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md](../reverse-engineering/FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md) | Run 46331585455 / Artifact 15338486459; 45 functions decompiled, 1,048-row callgraph; per-player manager slot writer and alternate IP/OOP helper paths confirmed |
-| Target cache refresh and live-XY writer audit | [FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md](../reverse-engineering/FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md) | Run 46261766193 / Artifact 15310602233; full 0x1832240A0 match-update target-cache refresh and selected-player pointer path confirmed; current-XY writer remains unresolved |
-| Live-position vector writer candidate trace | [Workflow](../../actions/runs/46332387871) | Active Run 46332387871; targeted decompilation of eight SIMD +0x140 writer candidates and direct callers; no repeated offset scan |
+| Historical target-cache/live-XY re-audit | [FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md](../reverse-engineering/FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md) | Run 46261766193 / Artifact 15310602233 rechecked only; superseded by Run 46274355467 coordinate writeback and Run 46277321661 phase-gated sample chain |
+| Live-position SIMD candidate audit | [FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md](../reverse-engineering/FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md) | Run 46332387871 / Artifact 15338761970; eight candidates classified; no new MATCH_PLAYER writer; constructor/initializer false positives rejected |
 
 
 ## Priority correction
 
 Run 46274355467 and Run 46277321661 already establish MATCH_PLAYER coordinate sample writeback and its phase-gated direction/sample source chain. The Run 46261766193 audit is historical re-validation, not the first coordinate-writer discovery. Current assets should be used to map exact managed PI/TI inputs and spatial reference sources, not repeat +0x140 writer scans.
+
+| PI record producer and paired selector input trace | [Workflow](../../actions/runs/46332808384) | Run 46332808384 queued; targets only unresolved PI record producers 0x181BB5620 / 0x18064E000 and direct callers of paired selector input paths |
