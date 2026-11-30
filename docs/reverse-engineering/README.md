@@ -431,3 +431,8 @@
 
 - OOP Attack Duty (bit 23) and OOP Defend Duty (bit 21) are explicitly tested in 0x1848CF7A0, which computes a four-float player-specific output vector.
 - Active [caller/output trace Run 46435565481](https://github.com/eslaulau/FM27-Exporter/actions/runs/46435565481) verifies whether this vector reaches live movement state.
+
+
+## 2026-11-30：OOP duty target vector propagation
+
+- 0x1848CF7A0 output is consumed by parent 0x1848B68D0, which combines/clamps the coordinates and returns a final 16-byte vector. Active [upstream trace Run 46436526520](https://github.com/eslaulau/FM27-Exporter/actions/runs/46436526520).
