@@ -439,3 +439,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### 最新队列指针链（Run 46395090597）
 `0x180195AB0`没有直接遍历队列，但在明确context状态门控通过时，将从`0x1800A1AB0`接收的同一队列指针转发给`0x1842DE6D0`。已建立`0x1842D3910 → 0x1800A1AB0 → 0x180195AB0 → 0x1842DE6D0`指针链；尚未证明末端读取队列。下一步只追`0x1842DE6D0`和相邻状态helper。报告：[Queue-forwarded behavior state and next consumer candidate](../reverse-engineering/${report})。
+
+
+### 队列分支边界已确认，当前切换0xD0行为记录执行链
+`0x1842DE6D0/0x1842DE650/0x1842DE5F0`均无法在完整`.pdata`表中解析为入口或包含函数体，未反编译、未猜边界。`0x180195AB0`的队列转发链暂时停在该不可验证目标。当前改追`0x184856010 → 0x18485A2A0`的同一0xD0行为记录后处理，以及`0x1800A32E0/0x1842D8BF0/0x1842D80A0`动作分派。Run `46395899145`进行中。报告：[Queue-forwarded behavior state and next consumer candidate](../reverse-engineering/${report})。
