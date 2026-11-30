@@ -679,3 +679,9 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - Run 46432999761 success：10/10 exact .pdata，10 个 Ghidra bodies；Artifact 15387110512，SHA-256 efcbfc317420f057dc425bad3f09cbba428d05187f15af3fdc3193ec3309c812。
 - Candidate 0x1844D99F0 reads MATCH_PLAYER-like param_2+0x1350 and adds param_2+0x13D8 to a numeric accumulator when selector/type equals 2. Its ulonglong return semantics remain unknown.
 - Active Run 46433744228 traces direct callers of 0x1844D99F0 and helper 0x1844837F0; do not claim score/action causality until caller-side use is proven.
+
+
+## 2026-11-30 — OOP raw +0x13D8 false positive closed; mirror +0x1390 trace active
+
+- Run 46433744228 proved 0x1844D99F0 belongs to byte-buffer partition/compression logic: 0x1844D9870 compares full-range and split-range costs, while 0x1844837F0 builds byte histograms. Its param_2+0x13D8 is not proven MATCH_PLAYER. Closed as unrelated.
+- New bounded OOP mirror reader trace: MATCH_PLAYER+0x1390; targets 0x1800AD790, 0x18487EC30, 0x18487F280, 0x1848CF7A0, 0x180072B20, plus writer/cloner anchors. Run 46434660266.
