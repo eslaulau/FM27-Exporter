@@ -539,3 +539,13 @@
 - IP PI 类别为 index 0..10、15、16；OOP PI 类别为 index 11..14（逼抢、盯人、铲抢、指定盯防）。此为当前静态 applier 路由，不等于已证明每个选项的行为效果。
 - 详细映射见 [NativeInstructionOptionTablesAndApplier](../reverse-engineering/FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md)。
 - 未解决：9 个 direct callers 的 record producer/manager identity；team +0xE0 bitset consumers；四个 helpers 与 team +0x1938/+0x1C58 及 MATCH_PLAYER phase fields 的同对象证明；具体 behavior consumer 和动态实验。
+
+
+## 2026-11-30 最新状态
+
+- **已完成**：Run 46290582738。确认 `0x182BBECD0` append 0x48-stride event records；`0x182BBF7A0` removes matching records；`0x1803F6FC0` filters/flushes pending records；这些路径刷新 `0x182B57BA0`。
+- **已完成**：`0x1842F4F90` 将 player slot update 送入 `0x180103A10`；后者把两条 phase-specific 0x48 records 同步到 MATCH_PLAYER，并刷新 IP/OOP role/duty compact IDs `+0x22D8/+0x22DC/+0x22E0/+0x22E4`。
+- **已完成**：`0x18484D320`、`0x184969440` 读取 11-slot tactical state，构建后续 candidate/evaluation contexts；`0x18484D320` 有 11 个 player snapshot refresh callsites。
+- **进行中**：Run 46331585455，目标为 event payload helper `0x181BD4A80`、alternate IP/OOP helper callers `0x183C24A90/0x183C23E70/0x1848443C0/0x184844CCD`，以及额外 MATCH_PLAYER snapshot callers。Artifact 待生成。
+- **未完成**：PI option bit→具体 slot flag→具体 movement/action candidate behavior 的一一对应；TI bitset downstream consumers；动态单变量 match intervention；胜率验证。
+- 不重复原生 33/17 表和 catalog crosswalk，不重复 compact role/duty enum mapping，不生成/修改 FMF。
