@@ -92,8 +92,11 @@ jobs:
                   graph_nodes.add(int(row["target_va"], 16))
                   graph_nodes.add(int(row["caller_or_callee_va"], 16))
           hits = {}
+          allowed_offsets = {"0x12A0", "0x12A8", "0x12B0", "0x12B8"}
           with xref.open(encoding="utf-8") as f:
               for row in csv.DictReader(f, delimiter="\t"):
+                  if row["offset"] not in allowed_offsets:
+                      continue
                   va = 0x180000000 + int(row["function_rva"], 16)
                   if va in graph_nodes:
                       hits.setdefault(va, set()).add((row["offset"], row["access"]))
@@ -103,7 +106,8 @@ jobs:
           lines = [
               "Parameter under test: player instruction Shoot More Often (option 18) / Shoot Less Often (option 19), IP category 6.",
               "MATCH_PLAYER fields: +0x12A0/+0x12A8/+0x12B0/+0x12B8 (copied IP instruction-record vector and metadata).",
-              "Only functions that both reference these fields and intersect the already established shot/action call graph are retained.",
+              "Only +0x12A0/+0x12A8/+0x12B0/+0x12B8 references are counted; scanner default +0x6D90 noise is excluded.",
+              "Only functions that both reference these IP instruction-record fields and intersect the established shot/action call graph are retained.",
               f"Field-reference functions: {len({0x180000000 + int(r['function_rva'],16) for r in csv.DictReader(xref.open(encoding='utf-8'), delimiter=chr(9))})}",
               f"Shot/action graph nodes: {len(graph_nodes)}",
               f"Intersecting functions to decompile: {len(seeds)}",
@@ -124,7 +128,7 @@ jobs:
             echo "NO_INTERSECTION: no known shot/action pipeline function reads the MATCH_PLAYER IP instruction-record fields." | tee analysis/shooting-pi/decomp/STOP_NO_DIRECT_PI_CONSUMER.txt
             exit 0
           fi
-          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit 2>/dev/null || true)
           if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
             curl --fail --location --retry 4 --retry-all-errors \
               "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
