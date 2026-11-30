@@ -343,3 +343,14 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 这是Attack Duty相关行为输出进入原生中央动作分派器的明确证据，强于通知队列路径；但尚未证明最终live player XY/ball state写回、正式事件、进球或比分变化。不能将“进入dispatcher”写成“动作执行完成”。
 - 更新报告：[Action wrapper audit + Attack Duty behavior path](FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md) Section F；[Central action-record dispatcher](FM27_27.1.1_CentralActionRecordDispatcher_Run46385352726_20261130.md) Section 5。
 - 后续Run `46396163794`为9个精确函数的独立D0链验证，Run `46396046357`为队列偏移扫描后扩展的bounded批次；两者均处于Ghidra阶段。
+
+
+## 2026-11-30 第十九轮：D0行为记录到中央动作分派器精确链路复验 — Run 46396163794
+
+- 独立精确workflow成功，Artifact `15366261361`，SHA-256 `1987db2111cf3488d056d13b662d172d507a97b9aebd546e2ff5e5eef2e873f0`。9/9 exact `.pdata`，9/9 Ghidra反编译，0失败。
+- 精确函数批次覆盖`0x1842D7AC0`、`0x184856010`、`0x18485B2B0`、`0x18485CE60`、`0x18485F3A0`、`0x18485A2A0`、`0x1800A32E0`、`0x1842D8BF0`、`0x1842D80A0`。
+- `0x1842D7AC0`把球员`+0x1BB0`的0xD0字节复制到caller-owned `param_7`，将同一指针交给`0x184856010`，返回后在`0x1842D7BE5`将同一指针作为第4参数交给`0x1800A32E0`。同指针链`0x1842D7AC0 → 0x184856010 → 0x1800A32E0`已闭合。
+- 中央分派器读取记录`+0xB4`；`0x27/0x28`分支调用`0x1842D8BF0`，`0x25/0x26`分支调用`0x1842D80A0`。这两个函数做目标/轨迹几何与输出记录修改，不直接写球员当前位置`+0x140/+0x144`。
+- 结论升级：命名战术行为生成已到达原生中央动作记录分派器；尚未证明分派后的目标进入球员位置样本写回、球状态、正式比赛事件或比分结果。下一步追踪动作handler输出及分派器返回后的同一player/output pointer。
+- 详细报告：[D0 behavior record to central action dispatcher](${report})。
+- 宽扫描Run `46396046357`已通过扫描与`.pdata`，正在完成附加候选反编译；本轮独立9函数证据不依赖该批次。
