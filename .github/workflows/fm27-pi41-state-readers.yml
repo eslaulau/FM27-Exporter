@@ -62,26 +62,31 @@ jobs:
           python scripts/engine_analysis/scan_native_field_offset_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/pi41-state-readers/xrefs \
-            --offset 0x438 --offset 0x8C0 --offset 0xB04 \
+            --offset 0x8C0 --offset 0xB04 \
             --exclude-base rbp --exclude-base rsp
           python - <<'PY'
           import json, pathlib
           p = pathlib.Path("analysis/pi41-state-readers/xrefs/native-field-offset-xrefs.json")
           data = json.loads(p.read_text())
           refs = [r for r in data["references"] if "READ" in r["access"]]
-          seeds = sorted({r["function_rva"] for r in refs}, key=lambda x: int(x, 16))
-          # Keep the first pass bounded; raw displacement matches are not semantic proof.
-          seeds = seeds[:100]
+          reader_rvas = sorted({r["function_rva"] for r in refs}, key=lambda x: int(x, 16))
+          image_base = 0x180000000
+          reader_vas = [f"0x{image_base + int(rva, 16):X}" for rva in reader_rvas]
+          baseline = ["0x184993340", "0x1847D3650", "0x1847D6F60", "0x1847C58C0"]
+          seeds = sorted(set(reader_vas + baseline), key=lambda x: int(x, 16))
           pathlib.Path("analysis/pi41-state-readers/seeds.txt").write_text(
-              "\n".join("0x" + x[2:] for x in seeds) + "\n")
+              "\n".join(seeds) + "\n", encoding="utf-8")
           print(json.dumps({
               "raw_refs": len(data["references"]),
               "read_or_readwrite_refs": len(refs),
-              "non_stack_reader_functions": len({r["function_rva"] for r in refs}),
-              "bounded_seed_count": len(seeds)
+              "non_stack_reader_functions": len(reader_rvas),
+              "bounded_seed_count": len(seeds),
+              "seed_vas": seeds
           }, indent=2))
-          if not seeds:
-              raise SystemExit("No non-stack READ xrefs for PI41 state fields")
+          if not reader_vas:
+              raise SystemExit("No non-stack READ xrefs for PI41 side-block fields")
+          if len(seeds) > 120:
+              raise SystemExit("Reader set too large; split by side-block field")
           PY
 
       - name: Resolve exact .pdata function ranges
