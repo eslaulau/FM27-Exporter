@@ -455,3 +455,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### 新发现：逐球员行为记录批量聚合候选边界
 `0x1842D3910`初始化52个per-player scratch slots（每slot byte stride `0x340`，基址承载0xD0行为记录及其他元数据），逐玩家调用`0x1842D7AC0/0x1842D7DD0`生成记录；随后调用`0x184C27DE0`处理成对scratch，再调用`0x18002D760`处理整组slot。该函数可能是记录聚合/选择边界，但语义和最终写入尚未证明。Run `46396888515`正在精确验证这些helpers并对照`0x1847CD7D0/0x182AFB290`位置写回函数。
+
+
+### 最新执行候选：`0x18002D530` 的 vtable +0x48 回调
+Run `46396888515` 21/21精确反编译。pair helper `0x18002D760/0x184C27DE0/0x18002CF60/0x184991C80`已归类为player state指针解析，不是执行器。更重要的是`0x18484D000 → 0x18002D530`：后者读取action record `+0xB4`，并调用`context+0x153F0`接口对象的vtable `+0x48`；该调用明确接收真实player current-position指针`player+0x140`及action-derived字段。slot实际实现和写回效果待查。Run `46397227545`正在反编译其直接callee。
