@@ -124,6 +124,8 @@ jobs:
           for vals in callers.values():
               for fn,site in vals: selected.add(fn)
           if len(selected)>100: raise SystemExit(f"exact body batch too large: {len(selected)}")
+          if 0x18007D3B0 not in selected:
+              raise SystemExit("known selector wrapper caller 0x18007D3B0 missing from exact .pdata/Ghidra seeds")
           seeds=sorted(selected)
           root.joinpath("seeds.txt").write_text(chr(10).join(f"0x{x:X}" for x in seeds)+chr(10),encoding="utf-8")
           print(f"semantic targets={len(semantic_targets)} direct callsites={sum(map(len,callers.values()))} unique callers={len(set(fn for vals in callers.values() for fn,_ in vals))} exact seeds={len(seeds)}")
