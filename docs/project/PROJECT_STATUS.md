@@ -708,3 +708,13 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - Current proof boundary: OOP Attack/Defend duty → player-specific target-vector calculation → parent planner output → candidate distance/scoring consumer. Still unproven: selected candidate commit into live movement/steering state, actual on-pitch movement, and any formal match event/score consequence. OOP Support Duty bit 22 has not been established in the traced target function; do not infer symmetry.
 - Next exact task: trace `0x180080FF0` from the callsite and output vector through winner selection to the first concrete write/dispatch into the same MATCH_PLAYER's live movement/steering state. Track the same `lVar19` player identity and `lVar20` context; distinguish candidate score, temporary vector, queue/telemetry, and actual movement state. Only after a live action is proven should the trace proceed to formal event and scoreboard writers.
 - Do not resume broad offset scans, generic event systems, or the closed action-code `0x58` descriptor-reader branch. Do not modify FMF or `fm-ta`; no tactical-performance conclusion is authorized yet.
+
+
+
+## 2026-11-30 — OOP Duty live position path established; action-result trace pending
+
+- Status: OOP Attack/Defend duty bits are now connected to same-player live position writeback, not merely a target vector or candidate score.
+- The exact MATCH_PLAYER pointer is preserved from team candidate selection through `MATCH_CONTEXT+0x12D58`, its `+0x80/+0x170` sample, global player list `+0x14EE0`, and `0x1847CD7D0` writeback to `+0x140..+0x14C`.
+- A downstream action-record boundary is also proven: `0x18483A490` → `0x184856010` → `0x1800A32E0`, with the same 0xD0 record pointer and action type at `+0xB4`.
+- Not yet proven: which action code(s) on this exact path lead to formal match events, goals, score changes, or results.
+- Next: trace the record `+0xB4` value(s) from this exact callsite into the corresponding dispatcher branch and formal event/result writer.
