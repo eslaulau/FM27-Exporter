@@ -130,6 +130,17 @@ jobs:
           0x184969440
           0x180069A30
           0x180103A10
+          0x181BD4A80
+          0x183C24A90
+          0x183C23E70
+          0x1848443C0
+          0x184844CCD
+          0x1842F59F0
+          0x1842F6660
+          0x1842F72A0
+          0x1800F66E0
+          0x182702F60
+          0x1849812D0
           EOF
           GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
           if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
@@ -165,6 +176,9 @@ jobs:
             0x18270BD10 0x182BBECD0 0x182BBF7A0 0x1842F4B00
             0x1842F4F90 0x181AA0AE0 0x181AA0C00 0x18484D320
             0x184969440 0x180069A30 0x180103A10
+            0x181BD4A80 0x183C24A90 0x183C23E70 0x1848443C0
+            0x184844CCD 0x1842F59F0 0x1842F6660 0x1842F72A0
+            0x1800F66E0 0x182702F60 0x1849812D0
           )
           args=()
           for va in "${targets[@]}"; do args+=(--target "$va"); done
