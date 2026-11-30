@@ -64,8 +64,8 @@ jobs:
           python scripts/engine_analysis/scan_native_field_offset_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/action58-descriptor-consumers/xrefs \
-            --offset 0x100 --offset 0x104 --offset 0x108 --offset 0x10c \
-            --offset 0x110 --offset 0x114 --offset 0x118 \
+            --offset 0x100 --offset 0x108 --offset 0x110 \\
+            --offset 0x114 --offset 0x118 \\
             --exclude-base rbp --exclude-base rsp
           python - <<'PY'
           import collections, json, pathlib
