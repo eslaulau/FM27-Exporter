@@ -670,3 +670,15 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - Current proof boundary: OOP Attack/Defend duty → player-specific target-vector calculation → parent planner output → candidate distance/scoring consumer. Still unproven: selected candidate commit into live movement/steering state, actual on-pitch movement, and any formal match event/score consequence. OOP Support Duty bit 22 has not been established in the traced target function; do not infer symmetry.
 - Next exact task: trace `0x180080FF0` from the callsite and output vector through winner selection to the first concrete write/dispatch into the same MATCH_PLAYER's live movement/steering state. Track the same `lVar19` player identity and `lVar20` context; distinguish candidate score, temporary vector, queue/telemetry, and actual movement state. Only after a live action is proven should the trace proceed to formal event and scoreboard writers.
 - Do not resume broad offset scans, generic event systems, or the closed action-code `0x58` descriptor-reader branch. Do not modify FMF or `fm-ta`; no tactical-performance conclusion is authorized yet.
+
+
+
+## 2026-11-30 — OOP Duty live-position writeback and action pipeline milestone
+
+- Integrated report: [OOP Duty to Live Position and Action Pipeline](FM27_27.1.1_OOPDutyToLivePositionAndActionPipeline_20261130.md), commit 6122e5d7bba40d771d7378e5833ebd11a4bd664a.
+- Exact chain confirmed: `MATCH_PLAYER+0x1392` OOP Attack bit23 / OOP Defend bit21 → `0x1848CF7A0` → `0x1848B68D0` → `0x180080FF0` candidate scoring/selection → `MATCH_CONTEXT+0x12D58` → `0x1800552E0` → `0x1847F2120` target vector → `0x184707AA0` / `0x184709800` sample update → `0x1847CD7D0` reads same player's sample and writes live `+0x140..+0x14C` position.
+- Object identity bridge: `0x1800F8050` appends each MATCH_PLAYER pointer to global list `+0x14EE0`; `0x1847CD7D0` iterates that list. The selected pointer is the same MATCH_PLAYER object whose `+0x80/+0x170` sample is updated and then materialized to live position.
+- Selector mode: exact table VA `0x184F9FA10`; all five `0x1848B68D0` callsites in `0x180080FF0` are in mode 2/3 branch. Among `0x1800684E0` callers, `0x1800678B0` can produce 2/3 through a distance-threshold branch; `0x18014FD10` produces 8–16 and is excluded; explicit 1/7/16 callers are excluded.
+- Post-writeback action boundary: `0x1847C58C0` calls `0x1847CD7D0` before `0x1847D6F60`; `0x18483A490` builds 0xD0 candidate records and passes the same record pointer to `0x184856010` then `0x1800A32E0`. Exact callsite disassembly confirms record pointer as generator arg7 and dispatcher arg4; dispatcher reads `+0xB4`.
+- `0x184848CB0` remains unresolved because it has no exact `.pdata` range; no guessed boundary or body. This does not block the independently confirmed 2/3 mode branch.
+- Current boundary: live position writeback and action-record dispatch are proven; formal event/goal/scoreboard causality is not. Next task: identify `record+0xB4` action codes on this exact path and follow only those branches to formal event/result writers. No FMF or `fm-ta` edits.
