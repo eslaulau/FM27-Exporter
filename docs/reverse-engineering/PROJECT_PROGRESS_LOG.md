@@ -627,3 +627,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 47/47 exact .pdata，0 unresolved，47 个 Ghidra exact bounded bodies 成功。偏移候选语义抽查未证明与 action-code 0x58 的 per-player descriptor 为同一对象；关闭全模块 descriptor-reader 搜索，不推断不存在其他消费者。
 - 新增 .github/workflows/fm27-oop-duty-compact-consumers.yml，commit ce3224eac3017a53d1eed37ebf43b4c95b567b34。目标字段 MATCH_PLAYER+0x22E4，筛选同一非栈基址读取 OOP duty 与另一个 role/duty compact 字段的函数，后续 exact .pdata + Ghidra。
 - 当前研究方向保持：具名 IP/OOP 战术输入如何改变球员真实比赛决策、动作与比赛结果；本批不修改 FMF/fm-ta，不作表现结论。
+
+
+## 2026-11-30 — OOP compact ID boundary and raw OOP bitfield trace
+
+- Run 46432101648 success；Artifact 15386190479，SHA-256 5c049bfc051bbe296b03933f6cb450e9e468f898ce7d8af146fe3f578bfd065f；3/3 exact .pdata，0 unresolved。
+- MATCH_PLAYER+0x22E4 只有一个直接 reader 0x182B05590；该函数将四个 compact IDs 和 raw phase records 从源 MATCH_PLAYER 复制到目标 MATCH_PLAYER。直接 compact-field 行为消费者支线关闭。
+- 新 workflow .github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml，commit 5580f7e2216d01e18a55c64a14301ac37bb97943，Run 46432999761；目标 MATCH_PLAYER+0x13D8 OOP 原始 role-duty qword 与 mask 0x406E00000。
