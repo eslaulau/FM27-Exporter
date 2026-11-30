@@ -585,3 +585,8 @@
 - **paired selector input**：`0x180645370` 的 callers 为 `0x180400750`（两处）与 `0x1805D3BF0`；`0x1800975C0` caller 为 `0x180094020`；`0x181BCA2A0` callers 为 `0x182F69E40` 与 `0x18328FB20`。
 - **进行中**：Run 46333178254（workflow commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`），追 IP/OOP source accessors、bulk synchronizer callers、paired selector input outer owners 及 structured parser helpers。
 - **未解决**：source group 语义、UI option label、paired 11-byte input owner、phase bit0 managed source、slot records 到 phase snapshots 的完整对象身份映射。静态证据尚未证明行为/胜率因果。
+
+
+## Run 46333178254 状态刷新
+
+- GitHub Actions 已由 queued 进入 **in_progress**；当前正在执行 11 个定向函数的 Ghidra decompilation，direct-call graph 与 Artifact 尚待完成。
