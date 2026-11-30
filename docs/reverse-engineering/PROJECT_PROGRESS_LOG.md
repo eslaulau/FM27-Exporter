@@ -419,3 +419,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 重要producer：`0x1800A0AA0`写`03/0B/55/07/0C`；`0x18015F3C0`写`20/30/24/25/17/16/15`；`0x1801519C0`写`1A`；`0x180107910`写`56`；`0x1849812D0`写`08`；`0x184C12600`写`00/02`；`0x18019CA20`写`55`；`0x184BFE570`写`01`；`0x184BFF750`写`1B`。leaf helper `0x180079B40`写`4C`，`0x183592380`写`1D/1F`，两者均无exact `.pdata`，仅按可见机器指令分类。
 - `0x18006C530/0x180071CE0/0x1849812D0`虽然接收/转发queue pointer，但反编译体没有遍历queue record，不能认作消费者。当前仍未找到读端dispatcher。
 - Run `46403669651`开始read-heavy筛选，优先检查`0x18481A6A0/0x180051820/0x180159960/0x183B31640/0x184579960/0x1847C58C0/0x1847D3650/0x1847D6F60/0x18483A490/0x184C10080`，确认是否按index*0x14读取typed record，而非仅读取count准备追加。
+
+## 2026-11-30 第二十七轮：找到共享typed queue的indexed reader
+
+- Run `46403669651`：60/60 exact `.pdata`、60/60 Ghidra；Artifact `15371027668`，SHA-256 `e9754c745092ca30aa4a89c438102b041c7869de1c2f933b72aeac8b76cc5d44`。
+- 关键发现：`0x183B31640`是首个确认的indexed queue consumer。它读取`context+0x13E40` count，遍历`context+0x12F40 + index*0x14`，按record type byte switch，处理`02/03/04/06/07/0F/11/13/1A/1B/1D/20/31/4E..57`等类型；`04/06`解析球员ID并调用`0x184585010/0x184584E80`构造事件记录。
+- `0x184579960`是第二个indexed queue reader，同样遍历同一队列并按类型调用`0x180A...`输出handler；type `0x20`读取坐标short与flags并映射到`0x1FFF/0x2000`输出码。当前分类为match-event/commentary/output translation，不是位置写回。
+- 两个consumer函数体均未直接写球员当前位置`+0x140/+0x144`或样本`+0x150/+0x154`。队列已从假定的movement command queue更准确地分类为typed match-context event/action queue。
+- 下一步：精确追踪事件构造helpers`0x184585010/0x184584E80`及关键`0x180A...` handler；并独立追踪`0x1800321F0 → 0x184805260/0x184707AA0/0x1800CA460/0x180033320`位置/轨迹路径，随后寻找正式事件和比分写入。
