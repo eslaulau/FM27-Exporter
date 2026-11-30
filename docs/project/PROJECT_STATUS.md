@@ -486,3 +486,6 @@ Run `46398262871`的77个精确函数体显示，`0x1847E44C0`的六处`player+0
 
 ### 共享队列producer已盘点，消费者仍待确认
 Run `46402937244`（71/71 exact bodies）确认`context+0x12F40`为stride `0x14`、capacity `0xC0`的typed queue，producer已写入多种类型（`00/01/02/03/04/06/07/08/0B/0C/15/16/17/1A/1B/1D/1F/20/24/25/30/4C/55/56`等）。多个函数只是count-before-append或队列producer；尚无indexed reader/dispatcher结论。Read-heavy候选由Run `46403669651`追踪。
+
+### 已找到typed queue的indexed consumer
+`0x183B31640`按`index*0x14`遍历`context+0x12F40`，按类型分派并解析球员ID，调用`0x184585010/0x184584E80`构造事件记录；`0x184579960`也遍历同一队列并将记录映射到`0x180A...`输出handler。当前定位为match-event/commentary/output pipeline，尚非球员位置执行器。下一步追踪事件记录构造与正式事件/比分写入，同时独立追踪movement trajectory helper链。
