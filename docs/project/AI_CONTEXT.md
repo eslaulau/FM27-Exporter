@@ -145,3 +145,12 @@ Re-reading the assignment and subsequent mirror-copy in 0x180103A10 shows that t
 - +0x12C0 and +0x1278 are the adjacent scalar metadata/key fields copied from *param_2; they are not vector begin pointers.
 - +0x12A0/+0x12A8/+0x12B0 remains a separate 0x10-byte-stride vector; it is not the 0x18-byte PI option-record array.
 The original Run 46364588791 scan offsets for the primary/mirror option-record descriptors were therefore the right descriptor fields, though it also scanned the implicit +0x6D90 default and did not feed dynamic readers into callgraph targets. The workflow commit 7483d120741bbda760a1b4009832686947a16d99 changed the offsets to +0x12C0/+0x12D0 and +0x1278/+0x1288, which is an interim mistake. Run 46366721968 is allowed to finish to recover the new 0x180104010 helper decompilation, but its xref results must not be treated as the final reader set. After it finishes, restore scans to +0x12C8/+0x12D0/+0x12D8 and +0x1280/+0x1288/+0x1290, retaining the READ+WRITE and dynamic-callgraph improvements.
+
+
+## 2026-11-30 corrected workflow #9 — descriptor offsets restored and direct callers seeded
+
+- Superseding workflow commit: 4d9b491ea8bf3d028f06820c28d83a380888f385. Run [46367696015](https://github.com/eslaulau/FM27-Exporter/actions/runs/46367696015) has been queued.
+- Restored the correct primary/mirror 0x18-byte option-record descriptor offsets: +0x12C8/+0x12D0/+0x12D8 and +0x1280/+0x1288/+0x1290. Kept the scanner fix (explicit offsets do not add +0x6D90), READ+WRITE filtering, helper seed 0x180104010, and dynamic reader callgraph targets.
+- Added the direct callers of 0x180093920 as Ghidra seeds and callgraph targets: 0x18016EDB0, 0x1828BE450, 0x1828BF080, 0x1848245C0, 0x18484B500, 0x18484EDB0, 0x18492ED70, 0x184991EE0. Existing 0x1848443C0 remains the PI34 structural positive control.
+- Run 46366721968 used the interim shifted offsets and is superseded; do not use its descriptor xref set as the final PI19 reader set. Its artifact is not needed for this corrected pass.
+- Next: complete Ghidra, inspect 0x180104010 and all accessor callers, identify bit19 readers, then trace the matching caller to shot decision/handler/action. No actual shooting/score effect is claimed yet.
