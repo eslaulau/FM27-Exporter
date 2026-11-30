@@ -843,3 +843,10 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - Raw OOP bitfield Run 46432999761 success；10/10 exact .pdata，10 个完整 Ghidra bodies；Artifact 15387110512，SHA-256 efcbfc317420f057dc425bad3f09cbba428d05187f15af3fdc3193ec3309c812。
 - 0x1844D99F0（1101 bytes）在 param_2+0x1350 类型为 2 时，把 param_2+0x13D8 加入数值累加器并返回 ulonglong；这只是高信号候选，返回值语义未知。
 - 当前 Run 46433744228 追 0x1844D99F0 和 0x1844837F0 的直接调用者，验收 exact .pdata 和完整反编译。优先确认返回值是否进入 OOP 行为决策，而不是 telemetry/统计。
+
+
+## 2026-11-30 — 接续点：OOP mirror +0x1390
+
+- 已关闭 0x1844D99F0：Run 46433744228 证明其调用链是字节直方图与缓冲区递归分段/压缩代价算法，不是 MATCH_PLAYER 行为评分。Artifact 15387145987。
+- 当前 Run 46434660266：追 MATCH_PLAYER+0x1390 mirror，重点 0x1800AD790（mask 0x20080120）、0x18487EC30、0x18487F280、0x1848CF7A0、0x180072B20，并带上 writer/cloner 作身份锚点。
+- 下一步核对 exact .pdata/Ghidra，逐函数判断是否是 MATCH_PLAYER 同一对象上的 OOP duty 位测试，是否进入实际无球决策，而不是快照或拷贝。
