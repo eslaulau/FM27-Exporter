@@ -87,7 +87,7 @@ jobs:
           for section in pe.sections:
               if not (section.Characteristics & 0x20000000): continue
               raw=section.get_data(); va=base+section.VirtualAddress
-              pos=raw.find(b"\\xE8")
+              pos=raw.find(bytes.fromhex("E8"))
               while pos>=0 and pos+5<=len(raw):
                   disp=struct.unpack_from("<i",raw,pos+1)[0]
                   target=va+pos+5+disp
@@ -95,7 +95,7 @@ jobs:
                       site=va+pos; idx=bisect.bisect_right(starts,site)-1
                       if idx>=0 and ranges[idx][0]<=site<ranges[idx][1]:
                           callers[target].append((ranges[idx][0],site))
-                  pos=raw.find(b"\\xE8",pos+1)
+                  pos=raw.find(bytes.fromhex("E8"),pos+1)
           root=pathlib.Path("analysis/shared-player-event-array");root.mkdir(parents=True,exist_ok=True)
           out=[]
           for target in sorted(semantic_targets):
@@ -116,7 +116,7 @@ jobs:
           dispatch_path=root/"native-function-dispatch-refs.tsv"
           if dispatch_path.exists():
               with dispatch_path.open(encoding="utf-8",newline="") as fp:
-                  for row in csv.DictReader(fp,delimiter="\\t"):
+                  for row in csv.DictReader(fp,delimiter="\t"):
                       target=int(row["target_va"],0)
                       fn=int(row["function_va"],0)
                       if target in {0x18474DE70,0x18474D290} and fn in exact:
@@ -166,7 +166,7 @@ jobs:
             -postScript CreateAndDecompileNativeSeedsWithRanges.java \
               "$PWD/analysis/shared-player-event-array/runtime-ranges.tsv" \
               "$PWD/analysis/shared-player-event-array/bounded-decompilations.txt" \
-              $(cat analysis/shared-player-event-array/seeds.txt | tr '\\n' ' ') \
+              $(cat analysis/shared-player-event-array/seeds.txt | tr '\n' ' ') \
             -postScript TraceNativeReferences.java \
               "$PWD/analysis/shared-player-event-array/native-reference-trace.txt" \
               0x18474D290 0x18474DE70 0x184731980 0x18610A990 0x1800085B0 0x180014220 0x180015050 0x1982E289C 0x1982E2914 0x1982E2920 0x19830D370 0x1981763F0 0x1981764F8 0x198176504 \
