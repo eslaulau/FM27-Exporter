@@ -467,3 +467,12 @@ Artifact `15364276790`, SHA-256 `53badb6569e3d9ae614ff0c7a96aff0eb3090509f961d74
 - Multiple other native producers append other types to the same bounded layout. `+0xF00` reads are often count-before-append, not queue consumption.
 - `0x18483B820` removes reciprocal player associations; `+0x1FC8/+0x21D8/+0x20D0` is association bookkeeping. No type-0x0F consumer or action/official event/score effect is proven.
 - Report: [Behavior queue producer and association lifecycle](../reverse-engineering/FM27_27.1.1_BehaviorQueueProducerAndAssociationLifecycle_Run46392299931_20261130.md). Follow-up Run `46393118326` scans absolute context offsets `+0x12F40/+0x13E40`.
+
+
+### Run 46393118326 — shared queue now linked to same-tick movement + behavior orchestration
+Artifact `15364407565`, SHA-256 `d01e6c7d9154ac0662150211b14d581eabe12b518ca956e877bee95f0cfc7e09`; scan 5 offsets, 495 candidate functions, 776 operands; 69/69 exact `.pdata` and Ghidra bodies.
+- `0x1842D3910` creates `lVar28 = context+0x12F40`. Callsite `0x1842D5594` passes this to `0x1842D7AC0 → 0x184856010`; Attack Duty path appends local type `0x0F` under its type/flag gate.
+- Same owner calls `0x1842D58E0` at `0x1842D4604`, which passes the same queue base to `0x182AFB290`. This is the confirmed player position materializer: under tick/status gates it copies player sample `+0x150..+0x15F` to current position `+0x140..+0x14F`, and independently appends type `0x56` to the same queue.
+- This proves same-tick orchestration and a shared context pointer, not that type `0x0F` causes the position writer. `0x182AFB290` only reads queue count before appending; it does not read/dispatch existing type `0x0F` records in the inspected body.
+- At callsite `0x1842D4B8E`, `0x1842D3910` also calls `0x1800A1AB0` with the same queue base. This is the highest-priority queue-consumer candidate. Run `46393984464` adds exact seeds for `0x1800A1AB0`, `0x180079B40`, `0x184808E10`, `0x18003AD90`, `0x180069A30`, `0x18019CA20`, `0x182AFB290`, and association count `+0x21D8`.
+- Report: [Shared context queue to movement and action orchestrator](../reverse-engineering/FM27_27.1.1_SharedContextQueueToMovementAndActionOrchestrator_Run46393118326_20261130.md).
