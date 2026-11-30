@@ -310,3 +310,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x1847DB200`依据比赛阶段选择多个事件代码并调用`0x180079B40(context+0x12F40,...)`，但`0x180079B40`尚未获得精确`.pdata` body，不将其作为已验证consumer。
 - 当前结论：队列是共享的typed record/notification-like bounded array；`0x1800A1AB0`自身不是队列consumer。是否`0x180195AB0`读取队列尚待验证。详细报告：[Queue forwarding helper and typed-record producer audit](FM27_27.1.1_QueueForwardingHelperAndTypedRecordProducerAudit_Run46394338168_20261130.md)。
 - 后续Run `46395090597`已加入`0x180195AB0`、`0x18015CBC0`及producer controls的exact seeds，验证是否存在真实读取者。
+
+
+## 2026-11-30 补充：排除未通过.pdata的队列helper目标 — Run 46395386998
+
+- 为验证`0x1847DB200`调用的`0x180079B40`，新建独立bounded workflow，重新解析同一DLL完整144,876条runtime-function表。目标既不是精确`.pdata`入口，也不在任何已登记`.pdata`函数范围内；workflow在Ghidra前按规范停止。Artifact `15365835485`，SHA-256 `736db72cdba3f9bbce6c50cdf182ca2c19cd72a6da3f103033626b8ab422fd67`。
+- 不自行猜测函数体边界，也不将`0x180079B40`列为已验证消费者。它可能是未登记unwind的代码目标或其他目标类型，本轮证据不足以定性。
+- 更新队列helper报告第6节。当前仍优先追`0x1800A1AB0 → 0x180195AB0`，对应Run `46395090597`仍在执行92+ bounded exact-body decompilation。
