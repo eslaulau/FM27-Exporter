@@ -1,0 +1,112 @@
+name: FM27 OOP duty selector mode map
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-oop-duty-selector-mode-map.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-oop-duty-selector-mode-map
+  cancel-in-progress: true
+jobs:
+  decode-selector-mode-map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify exact native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/oop-duty-selector-mode-map
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          sha256sum game/fm_Data/Plugins/x86_64/game_plugin.dll | tee analysis/oop-duty-selector-mode-map/plugin.sha256
+      - name: Decode selector mode lookup bytes at exact VA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, pathlib, struct
+          p = pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll")
+          data = p.read_bytes()
+          image_base = 0x180000000
+          va = 0x184F9FA10
+          rva = va - image_base
+          if data[:2] != b"MZ":
+              raise SystemExit("invalid DOS header")
+          peoff = struct.unpack_from("<I", data, 0x3c)[0]
+          if data[peoff:peoff+4] != b"PE\\0\\0":
+              raise SystemExit("invalid PE signature")
+          coff = peoff + 4
+          section_count = struct.unpack_from("<H", data, coff + 2)[0]
+          optional_size = struct.unpack_from("<H", data, coff + 16)[0]
+          optional = coff + 20
+          magic = struct.unpack_from("<H", data, optional)[0]
+          if magic != 0x20b:
+              raise SystemExit(f"expected PE32+, got optional header magic {magic:#x}")
+          parsed_base = struct.unpack_from("<Q", data, optional + 24)[0]
+          if parsed_base != image_base:
+              raise SystemExit(f"image base mismatch: {parsed_base:#x}")
+          sec0 = optional + optional_size
+          sections = []
+          fileoff = None
+          section_hit = None
+          for i in range(section_count):
+              off = sec0 + i * 40
+              name = data[off:off+8].split(b"\\0",1)[0].decode("ascii","replace")
+              virtual_size, virtual_address, raw_size, raw_ptr = struct.unpack_from("<IIII", data, off+8)
+              sections.append({"name":name,"virtual_address":virtual_address,"virtual_size":virtual_size,"raw_size":raw_size,"raw_pointer":raw_ptr})
+              span = max(virtual_size, raw_size)
+              if virtual_address <= rva < virtual_address + span:
+                  delta = rva - virtual_address
+                  if delta >= raw_size:
+                      raise SystemExit("table VA lies in zero-fill tail, not file-backed bytes")
+                  fileoff = raw_ptr + delta
+                  section_hit = sections[-1]
+          if fileoff is None:
+              raise SystemExit(f"RVA {rva:#x} not mapped to a section")
+          raw = data[fileoff:fileoff+32]
+          if len(raw) != 32:
+              raise SystemExit("could not read 32 bytes at lookup table")
+          signed = [x if x < 0x80 else x - 0x100 for x in raw[:13]]
+          report = {
+            "native_package_sha256":"99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
+            "plugin_sha256":__import__("hashlib").sha256(data).hexdigest(),
+            "image_base":hex(image_base),"lookup_va":hex(va),"lookup_rva":hex(rva),
+            "file_offset":hex(fileoff),"section":section_hit,
+            "first_13_bytes_hex":raw[:13].hex(" "),
+            "first_13_signed_int8":signed,
+            "first_32_bytes_hex":raw.hex(" "),
+            "selector_mode_to_cVar27":[{"param_7":i+1,"index":i,"cVar27":v} for i,v in enumerate(signed)]
+          }
+          out=pathlib.Path("analysis/oop-duty-selector-mode-map/selector-mode-map.json")
+          out.write_text(json.dumps(report,indent=2)+"\\n",encoding="utf-8")
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Upload exact selector mode mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-OOP-Duty-Selector-Mode-Map
+          path: analysis/oop-duty-selector-mode-map/
+          if-no-files-found: error
+          retention-days: 14
