@@ -1,0 +1,121 @@
+name: FM27 OOP duty mirror-field consumers
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-oop-duty-mirror-consumers.yml"
+      - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-oop-duty-mirror-consumers
+  cancel-in-progress: true
+jobs:
+  trace-oop-duty-mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Record exact OOP mirror-field reader seeds
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/oop-duty-mirror
+          cat > analysis/oop-duty-mirror/seeds.txt <<'EOF'
+          0x1800AD790
+          0x180072B20
+          0x18487EC30
+          0x18487F280
+          0x1848CF7A0
+          0x180103A10
+          0x182B05590
+          EOF
+          cat > analysis/oop-duty-mirror/seed-notes.txt <<'EOF'
+          0x1800AD790: direct dword test at MATCH_PLAYER+0x1390 with mask 0x20080120
+          0x180072B20: known per-player refresh/snapshot path; inspect +0x1390 read context
+          0x18487EC30: qword read at +0x1390
+          0x18487F280: qword read at +0x1390
+          0x1848CF7A0: qword read at +0x1390
+          0x180103A10: confirmed writer; copies OOP raw qword +0x13D8 into mirror +0x1390
+          0x182B05590: confirmed MATCH_PLAYER state cloner; copies +0x1390/+0x13D8 and compact IDs
+          EOF
+      - name: Resolve exact .pdata function ranges
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/oop-duty-mirror/seeds.txt \
+            --out analysis/oop-duty-mirror/runtime-ranges.tsv
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("analysis/oop-duty-mirror/runtime-ranges.summary.json")
+          report = json.loads(p.read_text())
+          if report["unresolved"] or report["resolved_exact_entry_count"] != report["requested_seed_count"]:
+              raise SystemExit("OOP mirror-field seeds lack exact .pdata ranges: " + json.dumps(report))
+          print("Exact .pdata ranges verified for every requested function")
+          PY
+      - name: Decompile exact OOP mirror-field reader bodies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-oop-duty-mirror
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-oop-duty-mirror" FM27OOPDutyMirrorConsumers \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/oop-duty-mirror/runtime-ranges.tsv" \
+              "$PWD/analysis/oop-duty-mirror/bounded-decompilations.txt" \
+              $(cat analysis/oop-duty-mirror/seeds.txt | tr '\n' ' ') \
+              > analysis/oop-duty-mirror/ghidra-console.log 2>&1
+          test -s analysis/oop-duty-mirror/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/oop-duty-mirror/ghidra-console.log
+      - name: Upload exact OOP mirror-field trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-OOP-Duty-Mirror-Field-Consumers
+          path: analysis/oop-duty-mirror/
+          if-no-files-found: warn
+          retention-days: 14
