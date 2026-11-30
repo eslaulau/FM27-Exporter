@@ -562,3 +562,13 @@ Report sections 8-9: [D0 behavior record to central action dispatcher](../revers
 - Run `46401510031`, Artifact `15370810463`, SHA-256 `c1579b5e5e36060e26b8c6f41fbee3ad23b024fc4d813d012a85877fed0ec95c`: vtable slot `0x184F94080` points to thunk `0x1801B0FE0`, whose first instruction jumps to `0x186773EF0`. Thunk is not a `.pdata` entry. `0x18002D530` invokes this slot with `player+0x140`, action-derived arguments, and the D0 record.
 - Run `46401945325` follows the thunk destination and is still in progress at checkpoint. Continue by verifying the target's exact `.pdata` body, then determine whether it writes live current XY or only an intended destination.
 - Full detail: [D0 behavior record report](../reverse-engineering/FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md), Sections 10-11.
+
+### Run 46401945325 — vtable slot resolves to action-state registration function
+Artifact `15371480546`, SHA-256 `001f19e87b59c09a6c4c1a1f0878a2efd8d4bdd7b61a89b48ea25efd056e38de`; 17/17 exact `.pdata` and Ghidra bodies. Vtable `0x184F94038 + 0x48` → thunk `0x1801B0FE0` → `0x186773EF0`, exact range `[0x186773EF0,0x186774230)`, 832 bytes. It stores caller's player+0x140 vector at interface+0x230..+0x23C, player pointer at +0x240, action-data pointer at +0x248, and action/status fields +0x254..+0x264. It does not write player current XY.
+
+### Interface active/pending state and typed behavior queue
+Run `46398346766`, Artifact `15368822125`, SHA `cfa6e83474643c4dfd6344acbd80a861dba66ffbce5e31dd8211634a77ea1ae9`, 73/73 exact bodies. `0x1847F5280` snapshots active `+0x230..+0x268` to pending `+0x350..+0x38C`; `0x1847DB200` promotes pending back to active at tick gate. `0x18014E330` writes queue records types `0x06`, `0x04`, `0x1B` to `context+0x12F40`, count `+0x13E40`, stride `0x14`, capacity `0xC0`. `0x1801502A0` state `+0x260` cases 1-4 also write `0x1B` and call queue helpers.
+
+Run `46402937244` is the next exact-body batch for queue dispatch helpers. `0x1800A1AB0` is reclassified as `player+0x1BB0` state copy/compare/update, not a queue consumer.
+
+Report Sections 12-13: [D0 behavior record report](../reverse-engineering/FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md).
