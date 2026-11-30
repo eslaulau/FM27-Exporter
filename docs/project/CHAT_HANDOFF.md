@@ -22,7 +22,7 @@
 **战术参数 → 原生引擎计算 → 实际行为/比赛事件 → 正式进球/失球 → 胜负结果。**
 
 ## 当前已知
-已确认部分战术输入写入、IP/OOP phase record、PI/TI 应用和角色/职责评分路径。新增 E3 证据：PI `减少冒险传球` option ID 4 编码为 phase mask `0x10`；三个 native gates 读取该位；四个相关门控由 `0x184874AC0` 在同一 coordinator 中串联。它们共同影响 player gate state `+0x23EF` 和后续处理，但尚未证明实际动作或正式比分影响。
+已确认部分战术输入写入、IP/OOP phase record、PI/TI 应用和角色/职责评分路径。新增 E3：PI `减少冒险传球` option ID 4 编码为 phase mask `0x10`；多个原生 gate 读取该位，并由 `0x184874AC0` 统一串联。该 coordinator 的三个直接 caller 是 `0x184865900`、`0x184873400`、`0x18496F840`；其下游 helper 只修改候选 flags、验证候选条件和写 player gate state。空间候选输出的执行消费者尚未找到。不得把候选记录当成实际动作或比分证据。
 
 ## 接续规则
 1. 以仓库最新研究记录为进度起点，不以聊天历史或旧计划覆盖仓库中的新证据。
@@ -38,4 +38,7 @@
 不做不能推进上述证据链的逆向支线、通用工具、平台适配、模拟器或无关系统分析。已有参数目录和生成能力直接复用，不重新建设。
 
 ## 当前续接要求
-Run 46352865754 已完成并形成报告 [PI Phase Behavior Gate Caller Trace](../reverse-engineering/FM27_27.1.1_PIPhaseBehaviorGateCallerTrace_Run46352865754_20261130.md)。Run 46353430581 正在追踪该协调器的上游调用者及下游输出。下一轮先检查它的最终 Artifact，再决定是否沿该链继续；不得重复已完成的四个 PI gate callsite 扫描。
+- Run 46352865754 已完成：PI phase gate callsite chain。
+- Run 46353430581 已完成：coordinator caller 和 downstream helper semantics，报告见 [PI Behavior Coordinator Output Trace](../reverse-engineering/FM27_27.1.1_PIBehaviorCoordinatorOutput_Run46353430581_20261130.md)。
+- Run 46354268683 正在检查 `0x18496F840` 等候选处理函数的静态函数指针/直接引用，以寻找其 owner/dispatcher。
+- 下一轮先读取 Run 46354268683 Artifact，不重复前两轮的 PI gate 或 coordinator 扫描。
