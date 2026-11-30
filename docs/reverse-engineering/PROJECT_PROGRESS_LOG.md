@@ -372,3 +372,13 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x18484D000`还会条件调用`0x18002DA40`；该wrapper对trajectory进行时间插值写入action record `+0x10`，再调`0x1800A32E0`，仍属记录/轨迹处理。
 - 下一轮Run `46397227545`加入`0x18002D0F0/0x1842D95F0/0x180099750/0x1842D99E0/0x1801BC5D0/0x1847E44C0`，追踪动作索引字段和vtable slot `+0x48`实现。
 - 报告：[D0 behavior record to central action dispatcher](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Section 6。
+
+
+## 2026-11-30 第二十二轮：同一per-player记录进入大型动作状态机与位置回调
+
+- 复核`0x1842D3910`调用现场，确认slot base `puVar32 + playerIndex*0xD0 + 0x260`（Ghidra `undefined4*`，byte stride `0x340`）先作为`0x1842D7AC0`第7参数写入行为记录；同一slot pointer保存在`uVar15`，随后在callsite `0x1842D5643`作为`0x18484D000`第6参数传入。
+- `0x18484D000`把同一D0 record pointer作为第7参数传给`0x18002D530`和`0x1847E44C0`。这证明同一per-player记录在生成/中央分派后，又进入第二条状态机处理路径。
+- `0x1847E44C0`精确范围`[0x1847E44C0,0x1847F1E6C)`，55,724 bytes；读取记录`+0xB4`，包含167个switch case labels；使用球员当前位置`+0x140`做几何/距离判断，但当前反编译体没有直接写当前位置或样本字段。`0x27/0x28`分支调用`0x180045730`。
+- `0x18002D530`也接收同一D0记录，按`+0xB4`门控后调用`context+0x153F0`对象vtable slot `+0x48`，并把live player current-position pointer `player+0x140`作为参数。实际虚函数实现待识别。
+- 两条并行后处理路径已建立：`0x1847E44C0 → 0x180045730`动作类型状态机分支；`0x18002D530 → [vtable+0x48]`位置回调分支。下一Run `46397833519`加入`0x180045730/0x18009D3C0/0x18009AD80/0x180036E30/0x1801A2710`；Run `46397566868`扫描context `+0x153F0`所有权/初始化引用。
+- 报告更新：[D0 behavior record to central action dispatcher](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Section 7。
