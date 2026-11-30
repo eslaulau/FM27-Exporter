@@ -4631,3 +4631,12 @@ undefined
 - Run 46332387871 in_progress at handoff. Seeds: eight high-signal SIMD +0x140 writers; direct-call targets include those writers, `0x1832240A0`, `0x1848B2CD0`, `0x184865900`.
 - This run deliberately omits another field-offset scan; reuse Run 46261766193 xrefs. Next: verify workflow conclusion/artifact, then establish base object identity for each vector store.
 - No live XY writer, physics/Transform commit, dynamic behavior experiment, win-rate result, or FMF modification has been proven.
+
+
+### 2026-11-30 记忆核对纠正：coordinate writeback 与当前主线
+
+- 复核 AI_CONTEXT.md 第 631–730 行：Run 46274355467 已经以 MATCH_PLAYER object identity、match clock 和 per-player sample/ring/extended buffer 证明 `0x1847CD7D0` 写回 `+0x140..+0x14C`；Run 46277321661 已证明 phase bit0 选择方向参考向量，经 `0x1847B9BE0` 方向查表写入 sample metadata `+0x16`，再进入 `+0x170` extended sample buffer，最后由 CD7D0 写回坐标。
+- 因此 Run 46261766193 的 +0x140 writer candidate audit 是历史复核；8 个 SIMD stores 不是比 CD7D0 更高优先级的坐标 writer 线索。不要重做 broad offset scan，也不要把坐标写入者当作尚未发现。
+- 目前仍缺 phase bit0 的 managed PI/TI/UI 对应、nested spatial records +0x1A0/+0x200 的实际值来源、PI record producer `0x181BB5620`/`0x18064E000`，以及坐标写回后的 physics/Unity Transform consumer。
+- Run 46332387871 是本轮在历史核对完成前启动的补充性 SIMD candidate audit，当前 in_progress；如产物成功，只作为补充证据审查，不改变主线优先级。
+- 下一轮应优先追 PI producer 和 paired IP/OOP selector input owner，并行追 phase bit/vector source；复用现有 33/17 tables、27-entry lookup、role-option scoring、phase sample synthesizer、coordinate writeback 结果，不重复主体反编译。
