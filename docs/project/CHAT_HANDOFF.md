@@ -873,3 +873,14 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - Current proof boundary: OOP Attack/Defend duty → player-specific target-vector calculation → parent planner output → candidate distance/scoring consumer. Still unproven: selected candidate commit into live movement/steering state, actual on-pitch movement, and any formal match event/score consequence. OOP Support Duty bit 22 has not been established in the traced target function; do not infer symmetry.
 - Next exact task: trace `0x180080FF0` from the callsite and output vector through winner selection to the first concrete write/dispatch into the same MATCH_PLAYER's live movement/steering state. Track the same `lVar19` player identity and `lVar20` context; distinguish candidate score, temporary vector, queue/telemetry, and actual movement state. Only after a live action is proven should the trace proceed to formal event and scoreboard writers.
 - Do not resume broad offset scans, generic event systems, or the closed action-code `0x58` descriptor-reader branch. Do not modify FMF or `fm-ta`; no tactical-performance conclusion is authorized yet.
+
+
+
+## 2026-11-30 — Latest saved point: OOP Duty live XY + action-record boundary
+
+- Read integrated report: `docs/reverse-engineering/FM27_27.1.1_OOPDutyToLivePositionAndActionPipeline_20261130.md`.
+- Confirmed live-position chain: OOP Attack/Defend duty bits → target vector → candidate score/selection → same MATCH_PLAYER `+0x80/+0x170` sample update → `0x1847CD7D0` writes `+0x140..+0x14C`.
+- Same object identity is established through `0x1800F8050` global-list insertion at `+0x14EE0` and `0x1847CD7D0` global-list iteration.
+- Post-writeback, `0x18483A490` prepares per-candidate 0xD0 records. Exact disassembly: same record pointer is generator arg7 at `0x18483A81B`, then dispatcher arg4 at `0x18483A848`; dispatcher reads `record+0xB4`.
+- ABI nuance: selected player is stored at MATCH_CONTEXT `+0x12D58`, used for sample initialization/filtering; not proven as a standalone generator argument. Keep that distinction.
+- Next: resolve `record+0xB4` action code(s) for this exact caller path and follow only those dispatcher branches to formal event and scoreboard/result writers. No FMF/`fm-ta` edits.
