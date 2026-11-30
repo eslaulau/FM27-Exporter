@@ -411,3 +411,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 这建立了`vtable callback → interface active/pending state → typed behavior queue`，但还没有证明队列项已执行为球员移动，也没有正式射门/防守/进球/比分事件结论。
 - 修正旧候选：`0x1800A1AB0`并非队列消费者；它复制/比较player+0x1BB0的0xD0状态并按条件回写，属于player action-state synchronization。
 - 新工作流Run `46402937244`追踪队列派发helpers：`0x18006C530/0x180071CE0/0x1849812D0/0x182702F60/0x1801519C0/0x180107910`及相关函数。详见报告Sections 12-13。
+
+## 2026-11-30 第二十六轮：共享队列多类型producer盘点，转向读端消费者
+
+- Run `46402937244`：71/71 exact `.pdata`/Ghidra；Artifact `15371906197`，SHA-256 `7c350de47c6a4c6971dc71e08cab3b94814afccfd5ebe3b1cde357b405cd85af`。
+- 已确认共享队列schema：`context+0x12F40`，count `+0x13E40`，stride `0x14`，capacity `0xC0`。接口状态producer写入`0x04/0x06/0x1B`，其他producer还写`0x00/0x01/0x02/0x03/0x07/0x08/0x0B/0x0C/0x15/0x16/0x17/0x1A/0x1D/0x1F/0x20/0x24/0x25/0x30/0x4C/0x55/0x56`等类型。
+- 重要producer：`0x1800A0AA0`写`03/0B/55/07/0C`；`0x18015F3C0`写`20/30/24/25/17/16/15`；`0x1801519C0`写`1A`；`0x180107910`写`56`；`0x1849812D0`写`08`；`0x184C12600`写`00/02`；`0x18019CA20`写`55`；`0x184BFE570`写`01`；`0x184BFF750`写`1B`。leaf helper `0x180079B40`写`4C`，`0x183592380`写`1D/1F`，两者均无exact `.pdata`，仅按可见机器指令分类。
+- `0x18006C530/0x180071CE0/0x1849812D0`虽然接收/转发queue pointer，但反编译体没有遍历queue record，不能认作消费者。当前仍未找到读端dispatcher。
+- Run `46403669651`开始read-heavy筛选，优先检查`0x18481A6A0/0x180051820/0x180159960/0x183B31640/0x184579960/0x1847C58C0/0x1847D3650/0x1847D6F60/0x18483A490/0x184C10080`，确认是否按index*0x14读取typed record，而非仅读取count准备追加。
