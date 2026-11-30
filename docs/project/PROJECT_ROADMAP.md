@@ -477,3 +477,12 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - 已修复 workflow 的 caller target 漏项；新 artifact 必须包含 `0x18007D3B0` 的精确 `.pdata` 与 Ghidra body，检查 `0x18007D81C` outgoing stack slots、selector返回值与复制记录的下游。
 - 若 arg8=0，或后续仅为候选评分/通知/统计，不继续追该分支；切换到有明确参数字段和实际行为 reader 的 PI/TI。
 - 无 FMF 修改、无 fm-ta 修改、无单变量比赛测试。
+
+## 2026-11-30 20:15 +0800 — 章程复核后的执行顺序
+
+- 共享事件数组 selector `0x18474D290/0x18474DE70` 未绑定具名战术参数，只作为有限收尾任务；不得将其升级为新的长期主线。
+- Run `46414344437` 虽 success，但 exact seed 缺少 `0x18007D3B0`，故 `0x18007D81C` 的 wrapper arg8 未知。Workflow fix commit `9de41f14fa12fd2ec9810b98d86b166d45c5c2de` 已将 pointer-scan TSV 中 selector/wrapper 的 caller `function_va` 纳入 `.pdata`/Ghidra seeds；Run `46415605234` 正在验证。
+- 本轮验收只看三件事：`0x18007D3B0` exact `.pdata` range；完整 Ghidra body 是否覆盖 `0x18007D81C`；调用前第八参数的真实栈槽值及复制记录去向。若 arg8=0 或下游不是具体动作消费者，关闭该分支。
+- 随后返回具名主线 IP Attack Duty `0x5F` vs Support Duty `0x5E`，从已闭合的同一0xD0记录进入 `0x1800A32E0` 后，按实际 action type 追 action-specific consumer；不再追无参数归属的通用队列/位置路径。
+- 参数对应的下游观察点必须分别选择：跑位/站位看对应位置样本；传球、射门、压迫、防守看各自动作与事件。正式进球/失球、比分及胜负仍需独立证据与符合实验规范的样本验证。
+- 保持 exact `.pdata` + Ghidra body、E0–E5分级、版本与模块哈希、无 FMF/fm-ta 修改、无单变量比赛测试。
