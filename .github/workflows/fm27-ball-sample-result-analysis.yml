@@ -5,6 +5,7 @@ on:
       - ".github/workflows/fm27-ball-sample-result-analysis.yml"
       - "scripts/engine_analysis/scan_native_ball_sample_fields.py"
       - "scripts/ghidra/DecompileMovementXrefFunctions.java"
+      - "scripts/engine_analysis/scan_native_target_entries.py"
   workflow_dispatch:
 permissions:
   contents: read
@@ -78,6 +79,10 @@ jobs:
             --target 0xC6A70:MATCH_BALL_SAMPLE_TIME_AVAILABILITY_GATE \
             --target 0xC6E50:BALL_TO_PLAYER_CANDIDATE_REACHABILITY_GATE
           cat analysis/ball-sample-callers/native-target-call-summary.json
+          python scripts/engine_analysis/scan_native_target_entries.py \\
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \\
+            --targets-json analysis/ball-sample-callers/native-target-call-summary.json \\
+            --out analysis/ball-sample-callers
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -104,6 +109,7 @@ jobs:
             head -n 1 analysis/ball-sample-callers/native-target-call-xrefs.tsv
             tail -n +2 analysis/ball-sample-callers/native-target-call-xrefs.tsv
             tail -n +2 analysis/ball-sample-fields/match-player-field-xrefs-ghidra.tsv
+            tail -n +2 analysis/ball-sample-callers/native-target-entry-xrefs.tsv
           } > analysis/ball-sample-fields/combined-ball-sample-xrefs.tsv
           GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
           test -n "$GHIDRA_SCRIPT_PATH"
