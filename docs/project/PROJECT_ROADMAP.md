@@ -224,3 +224,30 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - Run 46375389870 scans the exact `MATCH_CONTEXT+0x15580` pointer field, found 19 non-stack reader functions / 31 references, and is now in Ghidra step 6. Inspect these for the same persistent state object and slot+0x2C reads.
 - Parallel movement-vector/parent workflows Runs 46374038894/46374038876/46374038721 completed (Artifacts 15356240925/15356325603/15355866811). Their vector candidates are supporting context only. The apparent bit41 mask in 0x1847AD440 was a substring false positive (larger bit49 mask); not PI41 evidence.
 - Parent trace confirms 0x1847C5350 → 0x1847C58C0; still no PI41 code-slot behavior consumer.
+
+
+## 2026-11-30 latest native-engine checkpoint (supersedes earlier PI41 pending wording)
+
+### PI41 disposition corrected from completed artifact
+
+- Run `46375389870` completed successfully. The exact `MATCH_CONTEXT+0x15580` scan has 31 references and 12 actual reader functions; 20 total seeds resolved to exact .pdata ranges and decompiled 20/20.
+- The earlier status line saying “19 non-stack reader functions” was an intermediate candidate count, not the verified final reader count. Use 12 readers from the final Artifact `15356287329`.
+- No inspected function reads PI41 slot byte `+0x2C` as behavior input. `0x184959400` enumerates side/slot addresses for candidate identity/tie-break handling; `0x1848C7810` reads spatial scalars; `0x18492A2B0` is a separate role-conditioned position-candidate path.
+- Stop broad PI41 scans unless a new data-flow lead appears. No action dispatch, actual movement, formal event, goal, score, or result effect has been proven for PI41.
+
+### Role-conditioned position candidates and spatial output
+
+- Run `46376310628`: 40/40 exact .pdata ranges and 40/40 Ghidra decompilations.
+- `0x180BC560` (actual VA `0x1800BC560`) calls `0x18492A2B0` twice and copies successful candidate XY into caller-provided output. `0x18492A2B0` branches on IP role IDs: `0x21=FreeRole`, `0x0F=CentreForward`, selecting distinct spatial coefficients. This is a candidate output, not a movement commit.
+- Run `46377176506`: 38/38 exact .pdata ranges and 38/38 decompilations.
+- `0x1800A9E10` is a spatial descriptor builder (candidate/reference XY, side data, boundary, distance, direction sector), not a player-position writer.
+- `0x1848B68D0` calls `0x1800CBBF0`, `0x1800A9E10`, `0x1800AA080`, and `0x1800CBED0`. The `0x1800CBBF0` branch uses `0x184959400` to generate a candidate coordinate, then builds a descriptor with `0x1800A9E10`.
+- `0x1800AFA30` is an upstream spatial-target coordinator: calls `0x1848B68D0`, conditionally calls `0x1800B73D0` and `0x1801302F0`, and finally writes four floats to caller-provided `param_6[0..3]`. The receiving caller and actual movement/action commit are still unproven.
+- Run `46377861799` / workflow `.github/workflows/fm27-spatial-target-output-commit-trace.yml` is the current next trace. It targets `0x1800B73D0`, `0x1801302F0`, `0x1800AA080`, `0x1800CBED0`, `0x1800AFA30` and related callers.
+
+Detailed evidence:
+- [PI41 persistent-state boundary](../reverse-engineering/FM27_27.1.1_PI41_PersistentStateConsumerBoundary_Run46373433207_20261130.md)
+- [Position candidate output parents](../reverse-engineering/FM27_27.1.1_PositionCandidateOutputParents_Run46376310628_20261130.md)
+- [Position candidate descriptor/commit trace](../reverse-engineering/FM27_27.1.1_PositionCandidateCommitTrace_Run46377176506_20261130.md)
+
+Current classification: native role/phase inputs → spatial candidate → descriptor → target output. The final player movement/action commit, formal goal/score writer, and match-result effect are not yet closed. No FMF changes and no match tests.
