@@ -498,3 +498,6 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 
 ### 概率门控per-player事件记录
 `0x18610A990`会按概率阈值/比赛阶段gate设置flags，并向`param_4+0x540`的0xD0 stride数组追加一条记录，count位于`+0x548`，事件码写入record `+0xB4`。这可能是关键的per-player事件存储，但目前未证明它代表射门、xG或进球，也未找到scoreboard写入。
+
+### Event-list vectors结构已确认
+`0x184584E80`最终跳到16-byte元素vector append helper `0x196F6E1A0`；`0x184585010`跳到24-byte元素vector append helper `0x196F87D10`；`0x1845851D0`负责按阈值过滤/压缩两类event vectors。共享queue consumer `0x183B31640`将typed queue entries转换成这两类event-list records，`0x184579960`再做输出码映射。仍不是正式scoreboard writer。
