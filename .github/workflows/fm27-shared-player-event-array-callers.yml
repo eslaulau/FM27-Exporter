@@ -82,7 +82,7 @@ jobs:
               b,e,u=struct.unpack_from("<III",pdata,off)
               if b and e>b: ranges.append((base+b,base+e))
           ranges.sort(); starts=[b for b,e in ranges]; exact=set(starts)
-          semantic_targets={0x18610A990,0x1800085B0,0x180014220,0x180015050,0x18474D290}
+          semantic_targets={0x18610A990,0x1800085B0,0x180014220,0x180015050,0x18474D290,0x18474DE70}
           callers=collections.defaultdict(list)
           for section in pe.sections:
               if not (section.Characteristics & 0x20000000): continue
