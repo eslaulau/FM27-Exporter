@@ -100,3 +100,11 @@
 - `0x180103A10` 将 OOP source record 的 `param_3[8]`（record `+0x40` qword）复制到 MATCH_PLAYER `+0x1390`；因此 `+0x1390` 是 PI31 OOP snapshot 的候选 carrier，bit31 对应关系待进一步证明。
 - 尚无 `MATCH_PLAYER+0x1390` bit31 reader，更无铲抢行为/球权/犯规/牌/正式比分证据。既有球员—球事件/通知队列不是 PI31 行为消费者，不能替代。
 - 下一批严格限定：①反编译 `0x180027B90`，核对 bitset pointer 与 source record `+0x40`；②扫描 MATCH_PLAYER `+0x1390` bit31 的读者；③仅对直接命中者追铲抢决策、执行和对应事件；④无直接 reader 时停止 PI31 分支并自动切换其他具名战术输入。无单变量测试，无 FMF 修改。
+
+
+## 2026-11-30 最新保存点：PI31 OOP reader 扫描已触发
+- 当前唯一活动参数：凶狠铲抢 PI31（option ID 31，OOP 类别13）。Winger 候选评分/通用 handler 与 PI4 空间目标支线均已停止。
+- 已更新 `.github/workflows/fm27-instruction-option-tables.yml`：新增 helper seed `0x180027B90`，并运行 `scan_native_field_offset_refs.py --offset 0x1390`，将命中的 reader 函数自动加入 Ghidra decompilation seeds。
+- Workflow 触发提交：`5647e8bdc875a81487e4d9c0b248e5e295120694`；Run [46361681621](https://github.com/eslaulau/FM27-Exporter/actions/runs/46361681621) 正在执行。当前步骤已完成 native package 下载校验、选项表提取、PI applier/helper decompilation，正在执行 caller/helper callgraph；最终 artifact 尚未上传。
+- 接续动作：先检查 Run 46361681621 状态和 artifact；下载 `FM27-Instruction-Option-Tables-And-Applier`，从 helper `0x180027B90` 确认返回 bitset 指针，再从 `+0x1390` READ xrefs 中筛选真正检查 mask `0x80000000` 的函数。只有找到直接 PI31 reader 才追铲抢决策、动作执行、球权/犯规/牌事件与正式比分。
+- 不能把 `+0x1390` 的一般读取、角色 compact ID 派生、状态同步、事件队列或候选评分写成铲抢执行。若无直接 reader，停止 PI31，自动换到其他具名战术参数。无单变量测试，无 FMF 修改。
