@@ -675,7 +675,7 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 
 ## 2026-11-30 — OOP Duty live-position writeback and action pipeline milestone
 
-- Integrated report: [OOP Duty to Live Position and Action Pipeline](FM27_27.1.1_OOPDutyToLivePositionAndActionPipeline_20261130.md), commit 6122e5d7bba40d771d7378e5833ebd11a4bd664a.
+- Integrated report: [OOP Duty to Live Position and Action Pipeline](FM27_27.1.1_OOPDutyToLivePositionAndActionPipeline_20261130.md), 
 - Exact chain confirmed: `MATCH_PLAYER+0x1392` OOP Attack bit23 / OOP Defend bit21 → `0x1848CF7A0` → `0x1848B68D0` → `0x180080FF0` candidate scoring/selection → `MATCH_CONTEXT+0x12D58` → `0x1800552E0` → `0x1847F2120` target vector → `0x184707AA0` / `0x184709800` sample update → `0x1847CD7D0` reads same player's sample and writes live `+0x140..+0x14C` position.
 - Object identity bridge: `0x1800F8050` appends each MATCH_PLAYER pointer to global list `+0x14EE0`; `0x1847CD7D0` iterates that list. The selected pointer is the same MATCH_PLAYER object whose `+0x80/+0x170` sample is updated and then materialized to live position.
 - Selector mode: exact table VA `0x184F9FA10`; all five `0x1848B68D0` callsites in `0x180080FF0` are in mode 2/3 branch. Among `0x1800684E0` callers, `0x1800678B0` can produce 2/3 through a distance-threshold branch; `0x18014FD10` produces 8–16 and is excluded; explicit 1/7/16 callers are excluded.
