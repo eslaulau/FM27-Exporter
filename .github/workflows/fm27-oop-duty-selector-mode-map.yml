@@ -55,7 +55,7 @@ jobs:
           if data[:2] != b"MZ":
               raise SystemExit("invalid DOS header")
           peoff = struct.unpack_from("<I", data, 0x3c)[0]
-          if data[peoff:peoff+4] != b"PE\\0\\0":
+          if data[peoff:peoff+4] != bytes([0x50,0x45,0,0]):
               raise SystemExit("invalid PE signature")
           coff = peoff + 4
           section_count = struct.unpack_from("<H", data, coff + 2)[0]
@@ -73,7 +73,7 @@ jobs:
           section_hit = None
           for i in range(section_count):
               off = sec0 + i * 40
-              name = data[off:off+8].split(b"\\0",1)[0].decode("ascii","replace")
+              name = data[off:off+8].split(bytes([0]),1)[0].decode("ascii","replace")
               virtual_size, virtual_address, raw_size, raw_ptr = struct.unpack_from("<IIII", data, off+8)
               sections.append({"name":name,"virtual_address":virtual_address,"virtual_size":virtual_size,"raw_size":raw_size,"raw_pointer":raw_ptr})
               span = max(virtual_size, raw_size)
@@ -100,7 +100,7 @@ jobs:
             "selector_mode_to_cVar27":[{"param_7":i+1,"index":i,"cVar27":v} for i,v in enumerate(signed)]
           }
           out=pathlib.Path("analysis/oop-duty-selector-mode-map/selector-mode-map.json")
-          out.write_text(json.dumps(report,indent=2)+"\\n",encoding="utf-8")
+          out.write_text(json.dumps(report,indent=2)+chr(10),encoding="utf-8")
           print(json.dumps(report,indent=2))
           PY
       - name: Upload exact selector mode mapping
