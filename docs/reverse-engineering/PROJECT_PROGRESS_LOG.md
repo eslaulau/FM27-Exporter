@@ -556,3 +556,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 0x186773EF0 [0x186773EF0,0x186774230) 接收当前坐标指针但只复制到接口对象 +0x230..+0x23C，记录 action metadata/time，并更新 match counters；未写传入的 player XY。
 - 下一步 Run 46419917873 精确检查 0x180036E30 / 0x1801A2710，并寻找 0x18484D000 的 direct caller，以确认是否能连接 Attack Duty 0x5F 的具名记录。
 
+
+
+## 2026-11-30 第二十七轮：action-result 候选选择与上游 record caller
+
+- Run 46419917873 Artifact 15377889939，SHA-256 874846f32b24ed823293248e27ebe991da2b2ad35e60c05859a23080789edc3d；77/77 exact .pdata，0 unresolved，Ghidra 全部成功。
+- `0x180036E30` [0x180036E30, 0x1800395F0)，10,176 bytes：候选遍历、条件过滤、PRNG 参与的候选选择/结果返回；不是已证实的正式比赛事件或比分 writer。
+- `0x1801A2710` [0x1801A2710, 0x1801A33CC)，3,260 bytes：根据 match/time/type 字段计算上下文分类并写入状态字段，调用记录/输出 helpers；无进球/比分提交证据。
+- `0x18484D000` direct callers：`0x180051820`、`0x1842D3910`、`0x1847F5280`、`0x18481A6A0`。上游参数是否来自 Attack Duty 0x5F producer 尚未确认。
+- Run 46422466710 已启动，精确 seeds 加入四个 caller 与三个 0x1801A2710 downstream helpers；完成后检查同一 record 指针和生产者来源。若无具名记录桥接，关闭此消费者支线并回到 0x1848B68D0 duty-sensitive direct path。
