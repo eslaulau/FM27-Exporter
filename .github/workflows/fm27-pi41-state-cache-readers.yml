@@ -67,14 +67,14 @@ jobs:
             --exclude-stack-base
           python - <<'PY'
           import json, pathlib
-          p = pathlib.Path("analysis/pi41-state-cache-readers/xrefs/native-field-offset-xrefs.json")
+          p = pathlib.Path("analysis/pi41-state-pointer-users/xrefs/native-field-offset-xrefs.json")
           d = json.loads(p.read_text())
           readers = sorted({
               "0x" + format(int(row["function_rva"], 16) + 0x180000000, "X")
               for row in d["references"]
               if "READ" in row["access"]
           })
-          root = pathlib.Path("analysis/pi41-state-cache-readers")
+          root = pathlib.Path("analysis/pi41-state-pointer-users")
           base = [
               "0x184993340", "0x1847D3650", "0x1847D6F60", "0x1847C58C0",
               "0x1847C82C0", "0x1847C8120", "0x1847D6D10", "0x1847C8EB0",
@@ -89,11 +89,11 @@ jobs:
           PY
           python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
-            --seeds analysis/pi41-state-cache-readers/seeds.txt \
-            --out analysis/pi41-state-cache-readers/runtime-ranges.tsv
+            --seeds analysis/pi41-state-pointer-users/seeds.txt \
+            --out analysis/pi41-state-pointer-users/runtime-ranges.tsv
           python - <<'PY'
           import json, pathlib
-          report = json.loads(pathlib.Path("analysis/pi41-state-cache-readers/runtime-ranges.summary.json").read_text())
+          report = json.loads(pathlib.Path("analysis/pi41-state-pointer-users/runtime-ranges.summary.json").read_text())
           if report["unresolved"] or report["resolved_exact_entry_count"] != report["requested_seed_count"]:
               raise SystemExit("Some state-reader seeds lack exact .pdata ranges: " + json.dumps(report))
           if report["requested_seed_count"] > 120:
@@ -118,13 +118,13 @@ jobs:
             -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
             -scriptPath scripts/ghidra \
             -postScript CreateAndDecompileNativeSeedsWithRanges.java \
-              "$PWD/analysis/pi41-state-cache-readers/runtime-ranges.tsv" \
-              "$PWD/analysis/pi41-state-cache-readers/bounded-decompilations.txt" \
-              $(cat analysis/pi41-state-cache-readers/seeds.txt | tr '\n' ' ') \
-              > analysis/pi41-state-cache-readers/ghidra-console.log 2>&1
-          test -s analysis/pi41-state-cache-readers/bounded-decompilations.txt
+              "$PWD/analysis/pi41-state-pointer-users/runtime-ranges.tsv" \
+              "$PWD/analysis/pi41-state-pointer-users/bounded-decompilations.txt" \
+              $(cat analysis/pi41-state-pointer-users/seeds.txt | tr '\n' ' ') \
+              > analysis/pi41-state-pointer-users/ghidra-console.log 2>&1
+          test -s analysis/pi41-state-pointer-users/bounded-decompilations.txt
           grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
-            analysis/pi41-state-cache-readers/ghidra-console.log
+            analysis/pi41-state-pointer-users/ghidra-console.log
 
       - name: Trace callers and callees of state readers
         shell: bash
@@ -133,10 +133,10 @@ jobs:
           args=()
           while IFS= read -r va; do
             [ -n "$va" ] && args+=(--target "$va")
-          done < analysis/pi41-state-cache-readers/reader-targets.txt
+          done < analysis/pi41-state-pointer-users/reader-targets.txt
           python scripts/engine_analysis/scan_native_direct_callgraph.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
-            --out analysis/pi41-state-cache-readers/callgraph \
+            --out analysis/pi41-state-pointer-users/callgraph \
             "${args[@]}" --seed-target 0x184993340 --seed-target 0x1847D6F60 --max-caller-seeds 30
 
       - name: Upload PI41 state-pointer reader trace
@@ -144,6 +144,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FM27-PI41-StatePointer-Users
-          path: analysis/pi41-state-cache-readers/
+          path: analysis/pi41-state-pointer-users/
           if-no-files-found: warn
           retention-days: 14
