@@ -252,3 +252,9 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 
 ### 下一步
 从 `0x1842D8BF0/0x1842D80A0` 的动作家族wrapper继续，追踪持久event/action queue和真正sample/current-position writer；证明对象指针连续后，才接入正式比赛事件、进球、比分。PI41/role scratch支线暂时停放。未修改FMF，未做单变量比赛测试，未修改fm-ta。
+
+
+### 第十一轮补充：动作分支workflow修复复验成功
+- 修复后的Run `46389303891` success；Artifact `15362730637`；SHA-256 `e9719b986c6f794934b084e103326c51d6777a213af193e3507cfc7f84507356`。
+- 24/24精确.pdata seed解析成功，0 unresolved；24个函数Ghidra反编译全部完成。
+- bounded seed清单与已成功Run `46386731315`一致，确认278-seed溢出已解决。此轮只验证pipeline稳定性，不增加新的引擎行为结论。
