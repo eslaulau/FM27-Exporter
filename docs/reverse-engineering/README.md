@@ -443,3 +443,12 @@
 - [OOP Duty Position-Target Upstream Trace](FM27_27.1.1_OOPDutyPositionTargetUpstreamTrace_20261130.md)：Run 46436526520 / Artifact 15388010401，26/26 exact .pdata 与 bounded Ghidra bodies。
 - 已确认 OOP Attack Duty bit 23 / OOP Defend Duty bit 21 进入 0x1848CF7A0 的球员位置目标计算，经 0x1848B68D0 父级规划器输出；0x180080FF0 将该向量与当前位置计算距离并用于候选评分/选择。
 - 尚未证明候选获选后写入 live movement/steering state；下一步只追 0x180080FF0 的胜出候选提交点，保持同一 MATCH_PLAYER 身份。之后才追正式比赛事件/比分。
+
+
+
+## 2026-11-30 — OOP Duty → live position → action-record pipeline
+
+- [OOP Duty to Live Position and Action Pipeline](FM27_27.1.1_OOPDutyToLivePositionAndActionPipeline_20261130.md)：integrates exact player identity from OOP duty bits through candidate scoring, target vector, MATCH_PLAYER sample, live XY writeback, and the post-writeback action-record/central-dispatch boundary.
+- Confirmed live writeback: selected MATCH_PLAYER `+0x80/+0x170` sample → `0x1847CD7D0` → `MATCH_PLAYER+0x140..+0x14C`.
+- Exact ABI proof: `0x18483A490` passes the same 0xD0 record pointer to `0x184856010` and then `0x1800A32E0`; action type is read at record `+0xB4`. Selected-player pointer is used through context/filtering; do not claim it is a standalone generator argument.
+- Next: identify action code(s) produced on this exact caller path and follow only those dispatcher branches to formal event and scoreboard writers.
