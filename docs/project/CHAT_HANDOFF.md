@@ -363,3 +363,11 @@ Existing static evidence: `MATCH_PLAYER+0x22D8` IP role ID 9 (Winger) → `0x184
 Unresolved: whether final scorer preserves, recomputes, or overwrites the role-adjusted score on the same candidate object. New workflow `.github/workflows/fm27-role-candidate-same-record-lifecycle.yml`, Run `46383213087`, is active. Verify exact candidate pointer and `+0x9C/+0xB4` field lineage across gate, append, scorer and selected record.
 
 Do not let the auxiliary spatial-output branch displace this named tactical-input route. PI41 stays paused; no FMF edits; no single-variable match tests; no formal goal/score/result claims.
+
+
+## 2026-11-30 parallel downstream handoff trace
+
+New workflow `.github/workflows/fm27-behavior-output-downstream-handoff.yml`, Run `46383613801`, traces `0x18485A2A0`, `0x184861990`, both behavior-record postprocessors, their owners, and the established MATCH_PLAYER sample writer `0x1847CD7D0` / sample prep `0x1847D3650` plus current-position application candidate `0x182AFB290`. This is an auxiliary branch to determine whether the structured behavior output reaches movement state. Artifact pending; no semantics assigned until exact-body decompilation.
+
+Primary priority remains Run `46383213087`: same-record lifecycle of named IP role ID 9 → category-4 factor → candidate score `+0x9C` → shared append → final scorer/selector. Confirm pointer identity and whether the final scorer preserves or overwrites the role-adjusted score.
+
