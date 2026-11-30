@@ -590,3 +590,7 @@ Correction to the earlier producer inventory: type `0x56` is written by `0x18015
 ### Run 46404216438 — movement/trajectory helper batch
 Artifact `15370348756`, SHA-256 `29c5a627e28172b734ba1c48c057eb7d336f29ce3ceb3ed18444f944688dc1cd`; 25/25 exact `.pdata` and Ghidra bodies. `0x1800321F0` uses interface/path object position/target/tick and calls `0x184805260`, `0x184707AA0`, `0x1800CA460`, `0x180033320`; `0x180151200` computes an interpolated vector and updates path subobject `+0x80`. None of the 25 exact bodies directly writes player current XY `+0x140..+0x14C` or sample XY `+0x150..+0x15C`.
 - Run `46404696410` scans current/sample vector writes intersected with player markers `+0x1AE0/+0x1BB0/+0x20D0/+0x23C7/+0x2CF`, fixed positive control `0x182AFB290`.
+
+### Run 46405131724 — per-player event record append
+Artifact `15371049470`, SHA-256 `ae0a17c1946b84168ef5791e97e1b8456751a7b631219e980a4b309d6031bfd5`; 24/24 exact `.pdata`/Ghidra bodies. `0x18610A990` exact range `[0x18610A990,0x18610AB8B)`, 507 bytes. It applies probability/phase gates, sets flags at `param_4+0x6D90/+0x6D93`, appends a 0xD0 record to array `param_4+0x540`, stores event code at record `+0xB4`, increments count `+0x548`. Not yet labelled xG/shot/goal/score.
+- Event record builder thunks: `0x184584E80 → 0x196F6E1A0`; `0x184585010 → 0x196F87D10`; `0x184C131C0 → 0x1977BD070`. Destinations have no exact `.pdata` entry so far. Run `46405518031` follows them.
