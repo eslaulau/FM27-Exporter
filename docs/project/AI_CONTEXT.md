@@ -57,7 +57,7 @@
 
 赛果验证必须遵守“禁止单变量比赛测试”的纪律：优先研究有明确机制联系的多参数组合及批量样本，利用重复样本、匹配条件和已有比赛数据评估结果；如果设计无法区分混杂因素，就保留为假设，不宣称已证明因果关系。
 
-**当前接续方向（2026-11-30 最新保存点）：** Winger 候选评分/通用 handler 分支已停止；减少冒险传球 PI4 的空间目标支线已停止。当前唯一活动参数为凶狠铲抢 PI31（OOP 类别13）。PI31 one-hot mask 为 `0x80000000`；`0x180103A10` 将 OOP source record `+0x40` qword 复制到 MATCH_PLAYER `+0x1390`，但 `0x180027B90` 的 bitset 返回指针和 `+0x1390` bit31 的精确对应尚未闭合。Run [46361681621](https://github.com/eslaulau/FM27-Exporter/actions/runs/46361681621) 正在执行新增的定向扫描：反编译 `0x180027B90`，扫描 MATCH_PLAYER `+0x1390` 的读者，并把精确 reader 函数加入 Ghidra 反编译清单。下一步只在发现直接 PI31 reader 后追铲抢决策/执行、球权/犯规/牌事件和正式比分；若没有 reader 或仅命中无关/通用字段消费者，则停止 PI31 并自动切换其他具名战术输入。禁止单变量比赛测试，不修改 FMF。
+**当前接续方向（2026-11-30 最新保存点）：** Winger 候选评分/通用 handler 分支已停止；减少冒险传球 PI4 的空间目标支线已停止。当前唯一活动参数为凶狠铲抢 PI31（OOP 类别13）。PI31 one-hot mask 为 `0x80000000`；新反编译确认它写入 OOP 24-byte 动态 option record 的第二 qword，该数组同步到 MATCH_PLAYER `+0x13A0`，镜像位于 `+0x1358`。`+0x1390` 是 OOP flags/role 镜像，不是 PI31 bitset carrier。Run [46361681621](https://github.com/eslaulau/FM27-Exporter/actions/runs/46361681621) 正在执行新增的定向扫描：反编译 `0x180027B90`，扫描 MATCH_PLAYER `+0x1390` 的读者，并把精确 reader 函数加入 Ghidra 反编译清单。下一步只在发现直接 PI31 reader 后追铲抢决策/执行、球权/犯规/牌事件和正式比分；若没有 reader 或仅命中无关/通用字段消费者，则停止 PI31 并自动切换其他具名战术输入。禁止单变量比赛测试，不修改 FMF。
 
 
 
@@ -104,3 +104,11 @@
 - `0x1828BDF20` 对 option ID < `0x2B` 执行 `1ULL << option_id` one-hot 写入；PI31 对应 mask `0x80000000`。其通过 `0x180027B90` 取得 bitset 指针，但该 helper 本体尚未核验，故不能断言返回指针就是 slot `+0x40`。
 - `0x180103A10` 将 OOP source record `param_3[8]`（record `+0x40` qword）复制到 MATCH_PLAYER `+0x1390`，并同步 OOP arrays/role-duty。`+0x1390` 是 PI31 OOP carrier 的优先核验字段，PI31 bit31 与该字段的精确对应仍属 E2/强支持，待 helper/xref 闭合。
 - 尚未找到 `MATCH_PLAYER+0x1390` bit31 的 reader；没有铲抢决策/执行、球权/犯规/牌或正式比分证据。球员—球事件链不能替代 PI31 行为消费者。下一步：核验 `0x180027B90` 返回指针、扫描 `+0x1390` bit31 读者，命中后只追铲抢执行与对应事件。无单变量测试、无 FMF 修改。
+
+
+## 2026-11-30 PI31 carrier 纠错（优先级高于此前 +0x1390 假设）
+- 新增反编译 `0x180027B90`（Run 46361681621 / Artifact 15351185820）：它在三指针动态数组中按首 qword key 查找/插入 0x18 字节记录，并返回记录 `+0x08` 的位集 qword 地址；不是固定偏移 accessor。
+- `0x1828BDF20` 在 OOP option-specific 路径中调用该 helper，并对返回 qword 执行 `1ULL << option_id`；PI31 写入动态记录 bit31（`0x80000000`）。
+- `0x180103A10` 将 OOP source record 的 24-byte 动态 option record 数组复制到 MATCH_PLAYER `+0x13A0` 起始描述符，并复制一份镜像到 `+0x1358`；数组记录步长 `0x18`。`param_3[8]` 另行复制到 `+0x13D8/+0x1390` 并派生 OOP compact role/duty，因此 **`+0x1390` 是 OOP flags/role 镜像，不是 PI31 bitset carrier**。先前 +0x1390 载体假设已正式撤销。
+- Run 46361681621 的 `+0x1390` 扫描有 126 个引用，但不构成 PI31 reader 证据；该次动态 seeds 因字面量换行转义错误未成功反编译 readers，已修复脚本。修复后的 workflow 改为扫描 `+0x13A0/+0x13A8/+0x13B0` 与镜像 `+0x1358/+0x1360/+0x1368` 的 READ xrefs，并只将读取函数加入 Ghidra seeds。
+- 修复 workflow 提交 `db333c58edef4581c96ac33db93123bd1037f61c`；Run [46362405529](https://github.com/eslaulau/FM27-Exporter/actions/runs/46362405529) 待完成。尚未证明直接 PI31 reader、实际铲抢、球权/犯规/牌或正式比分。下一步按新 artifact 筛选动态数组 READ 消费者，必须确认 MATCH_PLAYER 对象来源、24-byte 记录访问和 bit31 检查。无单变量测试，无 FMF 修改。
