@@ -391,3 +391,13 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - Run `46397566868`的`+0x153F0`扫描：120候选、302 memory operands，72/72 exact `.pdata`/Ghidra。`0x184C045E0`分配0x3A0字节对象，调用构造函数`0x184C04B40`，并存入`context+0x153F0`；`0x184BFECC0`负责释放并清零。已找到虚函数调用对象的创建/销毁归属。
 - Run `46398121786`因新增相邻目标`0x184C04C20`没有`.pdata`入口而停止，已移除该目标；修正版Run `46398346766`只保留精确构造函数`0x184C04B40`。
 - 后续动作slot读取者扫描Run `46398262871`已启动；详细证据补充见：[D0 behavior record to central action dispatcher](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Sections 8-9。
+
+
+## 2026-11-30 第二十四轮：按对象指针类型拆分+0x1AE0访问，锁定接口虚调用thunk
+
+- Run `46398262871`：扫描10个偏移，400候选函数、1,406个memory operands；77/77 exact `.pdata` 与Ghidra。Artifact `15369102098`，SHA-256 `81ead925ebc022113f1b947a0be333069e103c9d78f02ee7929e9967d45c76af`。
+- 关键修正：`+0x1AE0`不能跨不同base object按偏移合并。`0x1847E44C0`六个`lea player+0x1AE0`之后均调用`0x184C35210`，只是0xD0记录复制写入；没有形成读取/执行证据。`0x180862590`把同偏移首qword当指针解引用，`0x183795730`将其初始化为0，`0x18006BB00`处理的是序列化字段，`0x18484D320/0x18495E230`对另一大对象同偏移做bitmask更新；这些都不能当作动作记录消费者。
+- `0x18084F820`把`+0x1AE0`地址传给`0x180899750/0x18089A370/0x18089A470`；`0x182B05590`把两个对象各自的`+0x1AE0`传给`0x1842D2570`并与其他子块一起复制。它们是待做pointer lineage校验的对象操作候选，不是已确认动作消费者。
+- Run `46398346766`：context `+0x153F0`对象构造函数`0x184C04B40`写入vftable `0x184F94038`。Run `46401510031`读取vtable slot `+0x48`：槽地址`0x184F94080`指向thunk `0x1801B0FE0`，第一条指令跳转到`0x186773EF0`。Thunk自身不在`.pdata`中；目标待跟踪。Artifact `15370810463`，SHA-256 `c1579b5e5e36060e26b8c6f41fbee3ad23b024fc4d813d012a85877fed0ec95c`；16/16所选seed精确`.pdata`/Ghidra。
+- `0x18002D530`在虚调用时把`param_1+0x140`当前坐标指针、动作派生参数及D0记录传给该接口；它是当前最强的位置应用候选，但必须先反编译thunk跳转目标才能认定写回。
+- 后续Run `46401945325`已触发，正在跟踪`0x186773EF0`。详细报告见 [D0 behavior record report](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Sections 10-11。
