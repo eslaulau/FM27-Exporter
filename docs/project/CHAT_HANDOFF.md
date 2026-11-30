@@ -324,3 +324,26 @@ Detailed evidence:
 - [Position candidate descriptor/commit trace](../reverse-engineering/FM27_27.1.1_PositionCandidateCommitTrace_Run46377176506_20261130.md)
 
 Current classification: native role/phase inputs → spatial candidate → descriptor → target output. The final player movement/action commit, formal goal/score writer, and match-result effect are not yet closed. No FMF changes and no match tests.
+
+
+## 2026-11-30 native engine checkpoint — structured per-player behavior output
+
+Verified Run `46377861799`: 42/42 exact .pdata ranges and 42/42 Ghidra decompilations, Artifact `15358035337` (SHA-256 `725e82c9d9a031cca8926d0078ab016ab85b36eae51b55aeefde600dfdb28c66`).
+
+Confirmed chain:
+`0x184856010 → 0x18485B2B0 → 0x1800AFA30).
+
+The dispatcher `0x18485B2B0` branches on `param_5[6]`; in selector cases `0x0E/0x0F), it can invoke `0x1800AFA30`, which writes four spatial target floats into its caller-owned structured output record `param_6[0..3]). The dispatcher then calls `0x18485CE60` and `0x18485F3A0` as dedicated postprocessors. Parent `0x184856010` continues into `0x18485A2A0` and per-player state updates. This is a stronger behavior-output link than candidate generation alone, but the final action executor/movement writer and formal event/score chain remain unproven.
+
+Helper classification:
+- `0x1800B73D0`: context/player association synchronization.
+- `0x1800AA080`: trajectory/path sampling.
+- `0x1800CBED0`: smoothed target coordinate + validity marker.
+- `0x1801302F0`: alternative direction/range target coordinate + state flags.
+None directly writes current player XY.
+
+Current trace: Run `46382496390`, workflow `.github/workflows/fm27-action-record-output-consumer-trace.yml`, examining `0x18485BFE0/0x18485CE60/0x18485F3A0`, parent callers, and record consumers. Inspect artifact before claiming action execution.
+
+Detailed report: [Spatial target to action record](../reverse-engineering/FM27_27.1.1_SpatialTargetToActionRecord_Run46377861799_20261130.md).
+
+No FMF edits; no single-variable match tests; no formal goal, score, or win/loss causality claim.
