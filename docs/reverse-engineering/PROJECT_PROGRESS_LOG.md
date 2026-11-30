@@ -4588,3 +4588,20 @@ undefined
 - 结果：确认六者为 profile-dependent scoring consumers/caller contexts；没有解析 virtual +0x340 的 concrete implementation、15-byte profile constructor/writer 或 virtual +0x40 candidate-rating implementation。该 run 不产生新的 UI/role semantics。
 - 新增下一轮 PI/TI caller trace：更新 `.github/workflows/fm27-instruction-option-tables.yml`，加入 0x182B57BA0 九个 callers、0x181AA0AE0/0x181AA0C00 共享 helper callers、0x18484D320/0x184969440/0x180069A30/0x180103A10 下游 seeds。Commit `e0f74111c2c7605787dec827f10c6e0b97702413`；Run 46290582738 queued。
 - 下一步读取新 Artifact，追 record producer/manager、team +0xE0 bitset consumers、四个 IP/OOP helper writes，并闭合到已知 slot/phase record。不要重复 Run462897 的 table extraction/catalog match。
+
+
+### 2026-11-30：Run 46290582738 — instruction record lifecycle and player-state propagation
+
+- Workflow success；Artifact 15322320606；ZIP SHA-256 `eb43d225697c909411e37984fc661c9bd4abe4112b73233698ed3ead5c96d23f`。
+- 报告：`FM27_27.1.1_InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738_20261130.md`。
+- 34 个函数定向反编译，direct-call graph 796 rows。确认 `0x182B57BA0` 九个 direct callers。
+- `0x182BBECD0` 向 match_state +0x630 +0x2F18 的 vector 追加 0x48 record（payload: +0x50 2-byte field、+0x10 discriminator、+0x18/+0x20 与 +0x30/+0x38 pair-list ranges、+0x48 state byte），然后 refresh applier。
+- `0x182BBF7A0` 按 event key 反向查找并删除匹配 0x48 records、压缩 vector，再 refresh applier。明确不是 appender。
+- `0x1803F6FC0` 读取同一 vector，以 `0x182B57310` 过滤并复制到临时 0x48-stride array，再调用 `0x182B57BA0`。
+- `0x1842F4F90` 的 per-player path：`0x181BD4A80` 更新 manager +0x4EE；refresh instruction applier；随后 `0x180103A10(MATCH_PLAYER,event payload +0x18,match_state +0x1C58+slot*0x48)` 同步球员战术 slot。
+- `0x180103A10` 将两个 0x48 source records 复制到 MATCH_PLAYER +0x12C0 与 +0x1398；通过 `0x180104760` / `0x1801043B0` 刷新 IP/OOP role/duty compact IDs +0x22D8/+0x22DC/+0x22E0/+0x22E4，与既有 Run #32–34 映射一致。
+- `0x18484D320` 读取 team 11-slot records +0x1938 和 flags +0x1978，并在 11 个 callsites 刷新 MATCH_PLAYER snapshots；`0x184969440` 也构造基于相同 11-slot 数据的 evaluation context。
+- 32 个 direct callsites to `0x180103A10` across 10 caller functions. Additional helper callers: IP normalization `0x183C24A90/0x1848443C0`，IP apply `0x183C23E70)，OOP helper pair `0x181AA0C00`。
+- 新 run 46331585455 已由 workflow commit `7d1f4dd218599b8d5be188c96127d7e406dd8a10` 触发，当前 in_progress；目标为 `0x181BD4A80`、alternate helper callers、额外 player snapshot callers。Artifact 待完成。
+- 下一步解析 event payload 字段和具体 PI option bits，追到 +0x1978/phase slot carriers 与行为消费者；TI +0xE0 bitset 消费者也仍待闭合。
+- 无动态 match intervention、无胜率结论、无 FMF 生成/修改。
