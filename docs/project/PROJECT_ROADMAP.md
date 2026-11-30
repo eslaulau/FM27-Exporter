@@ -486,3 +486,10 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - 随后返回具名主线 IP Attack Duty `0x5F` vs Support Duty `0x5E`，从已闭合的同一0xD0记录进入 `0x1800A32E0` 后，按实际 action type 追 action-specific consumer；不再追无参数归属的通用队列/位置路径。
 - 参数对应的下游观察点必须分别选择：跑位/站位看对应位置样本；传球、射门、压迫、防守看各自动作与事件。正式进球/失球、比分及胜负仍需独立证据与符合实验规范的样本验证。
 - 保持 exact `.pdata` + Ghidra body、E0–E5分级、版本与模块哈希、无 FMF/fm-ta 修改、无单变量比赛测试。
+
+## 2026-11-30 20:45 +0800 — Attack Duty action-code 0x58 下游路径
+
+- 当前具名参数主线：IP Attack Duty 0x5F vs Support Duty 0x5E。已确认 0x18485B2B0 初始化 0xD0 记录 +0xB4/+0xB5=0x58；空间分支调用 0x1800AFA30 → 0x1848B68D0，后者按职责分化候选缩放。
+- 同一记录经 0x184856010/0x18485A2A0，由 0x1842D7AC0 传入 0x1800A32E0；dispatcher case 0x58 调用 0x184996400 做条件 gate。相同 per-player slot 记录进入 0x1847E44C0 case 0x58，条件路径调用 0x184707560 或 0x1801B66D0。
+- 下一批只检查这两个 action-specific consumers 的 exact .pdata/body、输入记录字段、实际写入对象和下游调用。若仅为轨迹/历史缓存，停止该子分支，不再扩展通用移动/队列扫描。
+- Run 46416862252 正在进行该定向复核；Run 46416295816 仅作共享事件数组 selector caller 的有限收尾。无正式事件/比分证据前不宣称行为或胜率因果。
