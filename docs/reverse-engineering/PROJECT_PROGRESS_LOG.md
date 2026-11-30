@@ -526,3 +526,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 已回答 arg8 问题，但没有 0x18007D3B0/0x184731980 到具名 Attack Duty 0x5F 记录链的直接调用或同记录指针连续性。按项目章程关闭该 selector 分支；不再继续通用候选数组/队列。
 - closure report: FM27_27.1.1_SharedEventArraySelectorCaller_Closure_20261130.md。delimiter / CALL opcode / exact seed guard 修复获得 28/28 端到端验证。
 - 活动主线转回 Attack Duty action-code 0x58 下游；Run 46416862252 正在精确反编译 0x184707560 / 0x1801B66D0 及直接 caller。
+
+## 2026-11-30 第二十三轮：action-code 0x58 第一批 leaf handler 结果
+
+- Run 46416862252 Artifact 15377282094，SHA-256 a1d443c20a3396b46f284962ffa008feb36c319cbfc0c3915b4b325f11a0478b；26/26 exact .pdata、26/26 Ghidra，无失败。
+- 0x184707560 range [0x184707560,0x184707685)，293 bytes：共享上下文对象 refcount + 元数据准备，调用 0x184707690；本体未写 live XY/正式事件。
+- 0x1801B66D0 range [0x1801B66D0,0x1801B6774)，164 bytes：调用 0x184805260 构造本地描述符，再调用 0x1800CA460；本体未写 live XY/正式事件/比分。
+- direct-callgraph 记录 0x1847E44C0 调用这两个函数的五个 callsites，但本次 exact seeds 未包含 0x1847E44C0，根因是 parser 把 tab 分隔符写成字面 \\t。
+- commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 修复为 chr(9)，添加 0x1847E44C0 exact-seed guard，并增加 0x184707690、0x184805260、0x1800CA460 seeds。Run 46417727722 进行复跑。
+- 下一步验收三个 leaf helper；若只处理 descriptor/trajectory/history，则按章程关闭 action-code 0x58 子分支。
