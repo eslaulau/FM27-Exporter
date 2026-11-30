@@ -112,3 +112,19 @@
 新增工作流 `.github/workflows/fm27-position-candidate-commit-trace.yml`，Run `46377176506`，追踪 `0x1800A9E10` 及其直接调用链，并保留 `0x1800BC560` 角色候选路径。等待并审查Artifact，判断是否真正写入球员移动/动作目标。
 
 详细报告：[FM27_27.1.1_PositionCandidateOutputParents_Run46376310628_20261130.md](FM27_27.1.1_PositionCandidateOutputParents_Run46376310628_20261130.md)。
+
+
+## 2026-11-30 第三轮：空间候选描述与目标输出边界 — Run 46377176506
+
+- Run success；Artifact `15356404533`，SHA-256 `ef3a4afe52dc1d21cb3262f260e0cd898c5c52047a6ee4b43023447bf2ba54b5`。
+- 38/38 个seed解析到精确.pdata范围，38/38个函数成功反编译。
+- `0x1800A9E10` 是空间候选描述构造器：拷贝候选/参考XY，合并侧向数据，计算场地边界、距离和方向扇区；不写球员当前坐标，也不提交移动。
+- `0x1848B68D0` 直接调用 `0x1800A9E10`、`0x1800AA080`、`0x1800CBED0` 和 `0x1800CBBF0`。`0x1800CBBF0` 调用 `0x184959400` 生成候选坐标，再经 `0x1800A9E10` 构造描述。
+- `0x1800AFA30` 调用 `0x1848B68D0`，进行候选距离/相关球员比较，特定分支调用 `0x1800B73D0` 或 `0x1801302F0`，最后把4个float写入调用者的 `param_6[0..3]`。这是一条空间目标输出链，但仍未证明调用者把它作为实际移动命令提交。
+- 新工作流 `.github/workflows/fm27-spatial-target-output-commit-trace.yml`，Run `46377861799`，正在追踪 `0x1800B73D0`、`0x1801302F0`、`0x1800AA080`、`0x1800CBED0` 和 `0x1800AFA30` 的调用链与调用者。
+
+详细报告：[FM27_27.1.1_PositionCandidateCommitTrace_Run46377176506_20261130.md](FM27_27.1.1_PositionCandidateCommitTrace_Run46377176506_20261130.md)。
+
+### PI41纠偏
+
+Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个seed全部精确解析并反编译。之前“19个读取函数”是中间候选数，已由最终Artifact纠正。PI41没有确认读取slot+0x2C的行为消费者，暂时停止扩大该分支。
