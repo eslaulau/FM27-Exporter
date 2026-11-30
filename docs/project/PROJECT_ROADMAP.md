@@ -619,3 +619,10 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - The +0x13D8 numeric consumer candidate was closed as compression/byte-buffer partitioning, not a tactical evaluator.
 - Next inspect MATCH_PLAYER+0x1390, the mirror qword populated from +0x13D8 by 0x180103A10. Focus on direct mask tests (0x1800AD790 uses 0x20080120) and qword readers (0x18487EC30, 0x18487F280, 0x1848CF7A0); distinguish per-player refresh from actual OOP decision branches.
 - Active Run 46434660266. Require same MATCH_PLAYER pointer, duty-bit branch and actual decision/action output.
+
+
+## 2026-11-30 — Trace OOP duty position-target output to live movement
+
+- Confirmed OOP Attack Duty bit 23 and OOP Defend Duty bit 21 enter 0x1848CF7A0, a 43 KB player-specific function that calculates and returns a four-float vector.
+- Active Run 46435565481 finds direct callers of 0x1848CF7A0. Determine param_2 semantics and trace returned/output floats to actual player movement state/command.
+- Only after that, trace match action/event/score path. OOP Support Duty bit 22 remains unconfirmed in this function; do not assume symmetry.
