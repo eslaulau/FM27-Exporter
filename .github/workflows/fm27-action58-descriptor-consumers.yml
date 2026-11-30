@@ -73,7 +73,7 @@ jobs:
           data = json.loads((root / "xrefs/native-field-offset-xrefs.json").read_text())
           groups = collections.defaultdict(set)
           for row in data["references"]:
-              if "READ" in row["access"]:
+              if "READ" in row["access"] and row["mnemonic"].lower() != "lea":
                   groups[(row["function_rva"].lower(), row["memory_base"].lower())].add(row["offset"].lower())
           selected = sorted({
               function for (function, base), offsets in groups.items()
@@ -91,7 +91,7 @@ jobs:
               raise SystemExit("required action-code 0x58 anchor seeds missing: " + ", ".join(sorted(missing)))
           (root / "seeds.txt").write_text("\n".join(seeds) + "\n", encoding="utf-8")
           (root / "reader-selection.json").write_text(json.dumps({
-              "selection_rule": "non-stack READs; same base register reads 0x114 plus at least four distinct offsets from the five action-code 0x58 descriptor fields",
+              "selection_rule": "non-stack data READs excluding LEA address calculations; same base register reads 0x114 plus at least four distinct descriptor offsets",
               "offsets": data["offsets"],
               "excluded_base_registers": data["excluded_base_registers"],
               "candidate_function_count": data["candidate_function_count"],
