@@ -1094,3 +1094,23 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - Run 463323 为补充候选审查，已关闭；不再重复这八个函数或同类 +0x140 scan。
 - 当前 active/queued：Run 46332808384，workflow `.github/workflows/fm27-pi-record-producer-trace.yml`，commit `4cec7713f6fda6c475c5262327494e05a4003848`。仅反编译 `0x181BB5620` 与 `0x18064E000`，并追 `0x180645370`、`0x1800975C0`、`0x181BCA2A0`、`0x183C17190`、`0x1802B1B00`、`0x1821493B0` 的 direct callers；不重复 paired record parser、27-entry lookup、scorer 或 phase sample bodies。
 - 下一步读取 Run 46332808384 Artifact，追 event/request payload→per-player 0x48 record producer、manager identity，以及 paired IP/OOP 11-byte selector input 的 outer owner；再将 managed PI/TI/role inputs 精确映射到 phase snapshots，特别是 bit0。
+
+## 2026-11-30 最新：Run 463328 已完成，Run 463331 已启动
+
+### Run 46332808384 — PI record producer and paired IP/OOP sync
+
+- Workflow success；Artifact 15339090577；ZIP SHA-256 `d3fe762873a635c9cecfcd4f3d6a3ace8eed84de0afda636ea665f0c731796ff`；报告 `FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md`。
+- `0x181BB5620` 是 11-slot IP/OOP record synchronizer。源对象 collection 在 `param_1+0x1020..+0x1028`，source group index 0..2；每个 slot 0..10 通过 `0x181BB5F50(source,group,slot)` 取得 IP record，调用 `0x181BD4A80(manager,slot,record)` 写入 manager `+0x118+slot*0x48`；通过 `0x181BB6220(source,group,remapped_slot)` 取得 OOP record，复制到 manager `+0x438+remapped_slot*0x48`。
+- OOP remap bytes 在 manager `+0x79C..+0x7A6`，共 11 项；0xFF 表示回退到原 slot。此 remap 是槽位映射，不是 PI option bitset。source group 的语义标签未确定。
+- `0x181BB5620` direct callers：`0x182AF18C0`、`0x182BC9560`；accessors `0x181BB5F50` / `0x181BB6220` 尚未反编译。
+- `0x18064E000` 是另一条 structured-data→IP record update path：解析输入树，`0x181A9E510` 准备 record，`0x181A9F3B0` 将 metadata 映射为 slot index，随后 `0x181BD4A80(manager,slot,record)`；它的 bounded direct caller 未找到，不能据此判断未使用。
+- `0x181BD4A80` 本轮确认 13 个 direct callsites：11 来自 `0x181BB5620`，1 来自 `0x18064E000`，1 来自 `0x1842F4F90`。因此 IP manager slot writer 至少有 bulk sync、structured parser、match/player event 三类入口。
+- `0x180645370` callers 已缩小为 `0x180400750`（2 sites）和 `0x1805D3BF0`（1 site）；`0x1800975C0` caller 为 `0x180094020`（4 sites）；`0x181BCA2A0` callers 为 `0x182F69E40`、`0x18328FB20`。
+- 仍未映射 UI option 名称、source group 语义、paired 11-byte selector owner 或 phase bit0 managed source；不可据原始字节/槽位命名。
+
+### 当前 active Run 46333178254
+
+- Workflow `.github/workflows/fm27-pi-source-accessor-owner-trace.yml`；commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`；Run 46333178254 queued。
+- 只反编译 `0x181BB5F50`、`0x181BB6220`、`0x182AF18C0`、`0x182BC9560`、`0x180400750`、`0x1805D3BF0`、`0x180094020`、`0x181A9E510`、`0x181A9F3B0`、`0x182F69E40`、`0x18328FB20`；并追 source accessors、`0x181BB5620`、`0x181BD4A80`、`0x180645370`、`0x1800975C0`、`0x181BCA2A0` 的 caller graph。
+- 不重做 33/17 option tables、27-entry role lookup、role-option scoring、`0x184709800`/`0x1847B9BE0`/`0x1847CD7D0` 主体或任何 broad offset scan。
+- 下一步读取 Artifact，建立 source object→IP/OOP accessors→11-slot manager records→phase snapshots 的对象身份链，再对照 managed UI enum/PI/TI input。
