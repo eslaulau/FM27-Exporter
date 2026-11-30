@@ -405,3 +405,7 @@ Run `46396163794`已闭合`0x1842D7AC0 → 0x184856010 → 0x1800A32E0`同一0xD
 
 ### 下一优先级：逐球员行为记录批量聚合器
 `0x1842D3910`把每个球员的0xD0行为记录放入52个per-player scratch slots（slot byte stride `0x340`），然后将整组slot传给`0x18002D760`，并通过`0x184C27DE0`处理成对player scratch。下一步精确反编译这些函数，确认是否按slot索引读取`+0xB4`动作类型、选择目标并写回球员样本/当前位置；与`0x1847CD7D0`和`0x182AFB290`建立同一player指针链。不得在函数体验证前把它称为执行器。
+
+
+### 最高优先级：解析 `context+0x153F0` vtable slot `+0x48`
+`0x18484D000`把action record传入`0x18002D530`；该函数按`+0xB4`分支后调用`context+0x153F0`对象的vtable `+0x48`，参数含player current-position `+0x140`。下一步确定该slot真实实现，检查是否写入player position/sample、动作状态或只是读/回调；同时反编译`0x18002D0F0/0x1842D95F0/0x180099750`，沿`+0xBC/+0xBD`关联玩家索引闭合指针链。
