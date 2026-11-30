@@ -81,3 +81,10 @@
 - 0x184731980 传入 &uStack_1c8 作为 producer 描述符；描述符相对偏移 +0xB4 对应 uStack_114，在调用前设为 0x01010101。0x18473A8E0 读取该字节但本体不赋值，追加到共享候选池时复制原 0xD0 记录，因此本调用路径候选字节保持 0x01。
 - 0x01 在 selector 走评分类别 6；0x180007760 将胜者记录复制到 context+0x470 后分派至 0x18000D090 通用 handler，而不是射门 handler。此处仅确认 handler 边界，不代表动作执行。
 - 下一步：只追 0x18000D090 的 live player/ball action 提交点与事件生成；若仍未闭合到实际行为，则停止此候选支线并切换参数。比分写入仍是终端缺口；禁止单变量测试，无 FMF 修改。
+
+## 最新增量：停止 Winger 候选评分支线，启动凶狠铲抢 PI 31
+
+- 报告：[RoleCandidateDispatchBoundary_TacklePI31Entry](../reverse-engineering/FM27_27.1.1_RoleCandidateDispatchBoundary_TacklePI31Entry_20261130.md)。
+- `0x18000D090 → 0x1800A6AC0` 只确认候选评分，返回整数写入 `+0x9C`；`+0xB4=0x37` 候选由 `0x184BE8E60` 构造并通过同一候选 gate，最终仍进入通用评分 handler。Winger 角色候选分支停止，未证明动作执行。
+- 新参数：凶狠铲抢 PI 31（类别13：铲抢）。已确认类别11..14走 OOP PI slot；`0x181AA0C00 → 0x1828BDF20` 为 OOP option 应用入口，后者对 option ID 31 可设置对应 one-hot bit（受 allowed-bit 校验）；`0x180103A10` 将 OOP slot 结构同步至 MATCH_PLAYER OOP 区域。
+- 下一步：定位 PI 31 在 OOP phase snapshot 的精确存储位置及实际 reader，再追铲抢动作执行、球权/犯规事件和正式比分。当前只有输入应用/同步证据，没有铲抢行为或赛果证据。
