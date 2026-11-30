@@ -70,7 +70,7 @@ jobs:
           fixed={0x18007B6E0,0x18004F0F0,0x18004AB70,0x184915090,0x182FD0BB0,
                  0x1842D2DD0,0x1849812D0,0x182AFB290,0x1800321F0,0x1847E44C0,
                  0x1842D3910,0x1842D58E0,0x180045730,0x184856010,0x18484D000,
-                 0x1847F5280,0x1847DB200}
+                 0x1847F5280,0x1847DB200,0x182FCF080,0x180188410}
           seeds=sorted(x for x in fixed if x in exact)
           non=sorted(x for x in fixed if x not in exact)
           root=pathlib.Path("analysis/position-candidate-followup");root.mkdir(parents=True,exist_ok=True)
