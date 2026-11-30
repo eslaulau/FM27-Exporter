@@ -829,3 +829,10 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - action-code 0x58 写入的 +0x100/+0x108/+0x110/+0x114/+0x118 全模块 reader 候选未建立同一 MATCH_PLAYER/action-record 身份。停止此扫描分支；不要再扩大偏移扫描。
 - 已新增 .github/workflows/fm27-oop-duty-compact-consumers.yml，commit ce3224eac3017a53d1eed37ebf43b4c95b567b34。研究字段是 MATCH_PLAYER+0x22E4 OOP duty compact ID，筛选同一非栈基址还读取 +0x22D8/+0x22DC/+0x22E0 中至少一个的函数。
 - 下一步：检查该 workflow 自动触发的唯一 run；核对候选数、RVA→VA、exact .pdata、Ghidra body 数；然后从最强候选确认 +0x22E4 读取是否落在真实 MATCH_PLAYER 对象上，是否进入无球决策/动作，而非快照/序列化。不要重启 0x58 reader，不要修改 FMF/fm-ta。
+
+
+## 2026-11-30 — 接续点：OOP 原始职责位字段
+
+- Run 46432101648 success，Artifact 15386190479，SHA-256 5c049bfc051bbe296b03933f6cb450e9e468f898ce7d8af146fe3f578bfd065f；3/3 exact .pdata。
+- +0x22E4 仅有一个直接读取函数 0x182B05590；完整函数体表明它从源 MATCH_PLAYER 克隆四个 compact IDs 及 IP/OOP 状态字段到目标对象，不是 OOP 行为决策。报告：FM27_27.1.1_OOPDutyCompactFieldBoundary_Run46432101648_20261130.md。
+- 当前唯一活动批次 Run 46432999761：追 MATCH_PLAYER+0x13D8 原始 OOP role-duty qword，比较 mirror +0x1390/source record +0x1398，使用 OOP duty mask 0x406E00000。先验收 exact .pdata 和 Ghidra，再看是否进入真实无球决策。
