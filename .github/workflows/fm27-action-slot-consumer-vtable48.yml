@@ -80,40 +80,60 @@ jobs:
           binary = pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll")
           pe = pefile.PE(str(binary), fast_load=True)
           image_base = pe.OPTIONAL_HEADER.ImageBase
+          exc = pe.OPTIONAL_HEADER.DATA_DIRECTORY[3]
+          pdata = pe.get_data(exc.VirtualAddress, exc.Size)
+          exact_entries = set()
+          runtime_ranges = []
+          for off in range(0, len(pdata) - 11, 12):
+              begin, end, unwind = struct.unpack_from("<III", pdata, off)
+              if begin and end > begin:
+                  exact_entries.add(image_base + begin)
+                  runtime_ranges.append((image_base + begin, image_base + end))
           vtable_va = 0x184F94038
           slot_va = vtable_va + 0x48
-          raw = pe.get_data(slot_va - image_base, 8)
-          target = struct.unpack("<Q", raw)[0]
+          target = struct.unpack("<Q", pe.get_data(slot_va-image_base, 8))[0]
+          containing = [(a,b) for a,b in runtime_ranges if a <= target < b]
           print(f"INTERFACE_VTABLE_VA=0x{vtable_va:X}")
           print(f"INTERFACE_VTABLE_SLOT_0x48_VA=0x{slot_va:X}")
           print(f"INTERFACE_VTABLE_SLOT_0x48_TARGET=0x{target:X}")
-          if not (image_base <= target < image_base + pe.OPTIONAL_HEADER.SizeOfImage):
-              raise SystemExit("vtable slot target is not inside game_plugin.dll image")
+          print(f"VTABLE_TARGET_EXACT_PDATA_ENTRY={target in exact_entries}")
+          print("VTABLE_TARGET_CONTAINING_RANGES="+",".join(f"[0x{a:X},0x{b:X})" for a,b in containing))
+          pathlib.Path("analysis/player-action-slot/vtable-slot-0x48.txt").write_text(
+              f"vtable=0x{vtable_va:X}\nslot=0x{slot_va:X}\ntarget=0x{target:X}\n"
+              f"exact_pdata_entry={target in exact_entries}\ncontaining_ranges={containing}\n",encoding="utf-8")
           md = Cs(CS_ARCH_X86, CS_MODE_64)
           md.detail = True
+          code = pe.get_data(target-image_base, 0x80)
+          dis = [f"0x{i.address:X}: {i.mnemonic} {i.op_str}" for i in md.disasm(code,target)]
+          pathlib.Path("analysis/player-action-slot/vtable-slot-0x48-disassembly.txt").write_text(
+              chr(10).join(dis)+chr(10),encoding="utf-8")
           xrefs = pathlib.Path("analysis/player-action-slot/native-field-offset-xrefs.tsv")
           rows = list(csv.DictReader(xrefs.open(encoding="utf-8"), delimiter=chr(9)))
-          sites = sorted({int(r["instruction_rva"],16) + image_base for r in rows
-                          if r["offset"].lower() == "0x1ae0" and int(r["function_rva"],16)+image_base == 0x1847E44C0})
-          print(f"ACTION_SLOT_LEA_SITES={len(sites)}")
-          targets = {target}
+          relevant = [r for r in rows if r["offset"].lower()=="0x1ae0"]
+          fn_vas = {image_base + int(r["function_rva"],16) for r in relevant}
+          sites = sorted({image_base + int(r["instruction_rva"],16) for r in relevant if r["mnemonic"].lower()=="lea"})
+          targets = set()
           out = ["site_va\tcall_va\ttarget_va\tmnemonic\toperands"]
           for site in sites:
-              code = pe.get_data(site-image_base, 0x50)
-              insns = list(md.disasm(code, site))
-              calls = [i for i in insns if i.mnemonic == "call"]
+              code = pe.get_data(site-image_base, 0x60)
+              insns = list(md.disasm(code,site))
+              calls = [i for i in insns if i.mnemonic=="call"]
               for ins in calls[:3]:
                   dest = None
                   if ins.operands and ins.operands[0].type == 2:
                       dest = ins.operands[0].imm & 0xFFFFFFFFFFFFFFFF
-                      if image_base <= dest < image_base + pe.OPTIONAL_HEADER.SizeOfImage:
+                      if dest in exact_entries:
                           targets.add(dest)
                   out.append(f"0x{site:X}\t0x{ins.address:X}\t{('0x%X'%dest) if dest else 'indirect'}\t{ins.mnemonic}\t{ins.op_str}")
-          pathlib.Path("analysis/player-action-slot/call-targets.tsv").write_text(chr(10).join(out)+chr(10),encoding="utf-8")
           seeds = {0x180045730,0x1847E44C0,0x18484D000,0x184C04B40,0x18002D530}
+          seeds.update(x for x in fn_vas if x in exact_entries)
           seeds.update(targets)
+          if target in exact_entries:
+              seeds.add(target)
+          pathlib.Path("analysis/player-action-slot/call-targets.tsv").write_text(chr(10).join(out)+chr(10),encoding="utf-8")
           pathlib.Path("analysis/player-action-slot/seeds.txt").write_text(
               chr(10).join(f"0x{x:X}" for x in sorted(seeds))+chr(10),encoding="utf-8")
+          print(f"0x1AE0 referenced functions={len(fn_vas)}; LEA sites={len(sites)}; exact call targets={len(targets)}")
           print(pathlib.Path("analysis/player-action-slot/call-targets.tsv").read_text())
           print("SEEDS:")
           print(pathlib.Path("analysis/player-action-slot/seeds.txt").read_text())
