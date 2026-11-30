@@ -77,10 +77,10 @@ jobs:
                   groups[(row["function_rva"].lower(), row["memory_base"].lower())].add(row["offset"].lower())
           selected = sorted({
               function for (function, base), offsets in groups.items()
-              if base and len(offsets) >= 2
+              if base and "0x114" in offsets and len(offsets) >= 4
           }, key=lambda x: int(x, 16))
           if len(selected) > 100:
-              raise SystemExit("same-base multi-field READ set exceeds 100; split by exact field family instead of truncating")
+              raise SystemExit("0x114 plus four-field same-base READ set exceeds 100; refine the field family instead of truncating")
           fixed = ["0x1847e44c0", "0x1847f33c0"]
           seeds = sorted(set(fixed + selected), key=lambda x: int(x, 16))
           required = set(fixed)
@@ -89,7 +89,7 @@ jobs:
               raise SystemExit("required action-code 0x58 anchor seeds missing: " + ", ".join(sorted(missing)))
           (root / "seeds.txt").write_text("\n".join(seeds) + "\n", encoding="utf-8")
           (root / "reader-selection.json").write_text(json.dumps({
-              "selection_rule": "non-stack READs; at least two distinct descriptor offsets on the same base register within a function",
+              "selection_rule": "non-stack READs; same base register reads 0x114 plus at least four distinct offsets from the five action-code 0x58 descriptor fields",
               "offsets": data["offsets"],
               "excluded_base_registers": data["excluded_base_registers"],
               "candidate_function_count": data["candidate_function_count"],
