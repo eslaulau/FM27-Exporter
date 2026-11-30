@@ -288,3 +288,12 @@
 - Relevant commits: scanner stack-base exclusion `215f118081d55f09d7c24c3ac1bbd84c7c3d8486`; exact code-slot scan `a59591724580eccb5a94b01f15a6cde1bf9416dc`; workflow path alignment `5c78fbf18da4a7ad65d45906775247331cf0250f`; report correction `4805603610e74a2d1763a7ec9bf9f0f6f84ab2a0`.
 - The new workflow is expected to run from the workflow-file pushes; artifact is not yet verified. Do not call a displacement hit a semantic reader until the base pointer is proven to derive from the same persistent object and the same side/player slot.
 - Prior PI41 action trace Artifact `15355353083` was downloaded and its exact `.pdata` summary rechecked: 29/29 exact entries, 29 bounded Ghidra bodies, zero decompile failures. No actual action/goal/score effect is established.
+
+
+## 2026-11-30 state-pointer reader scan and parallel vector research
+
+- Side-block offset scan `+0x8C0/+0xB04` (non-stack) found 54 candidates; exact-body review shows offset collisions with unrelated structures. No new PI41 behavior reader confirmed.
+- Code-slot offset scan `+0x464/+0x6A8/+0x8EC/+0xB30` found 159 candidates and hit the bounded pass limit; do not use as semantic evidence.
+- Run 46375389870 scans the exact `MATCH_CONTEXT+0x15580` pointer field, found 19 non-stack reader functions / 31 references, and is now in Ghidra step 6. Inspect these for the same persistent state object and slot+0x2C reads.
+- Parallel movement-vector/parent workflows Runs 46374038894/46374038876/46374038721 completed (Artifacts 15356240925/15356325603/15355866811). Their vector candidates are supporting context only. The apparent bit41 mask in 0x1847AD440 was a substring false positive (larger bit49 mask); not PI41 evidence.
+- Parent trace confirms 0x1847C5350 → 0x1847C58C0; still no PI41 code-slot behavior consumer.
