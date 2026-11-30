@@ -486,3 +486,14 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - [ ] 把 PI/TI/role selector 和 option carrier 精确映射到 MATCH_PLAYER phase snapshot bits，特别是 phase bit0 的 managed source。
 - [ ] 找出 nested spatial reference +0x1A0/+0x200 的实际值写入者，判断其是否受已映射战术输入控制。
 - [ ] 将已闭合 phase/sample 行为与 candidate/action consumers 连接后，设计单变量动态实验；之后才统计独立样本胜率。
+
+
+## 2026-11-30 当前 active：source accessors 与 selector input outer owners
+
+- [x] Run 46332808384：确认 `0x181BB5620` 批量同步 11 个 IP/OOP records；IP `+0x118`、OOP `+0x438`；OOP remap `+0x79C..+0x7A6`。
+- [x] 确认 `0x18064E000` structured parser → `0x181A9E510` record prep → `0x181A9F3B0` slot mapping → `0x181BD4A80` IP record writer。
+- [ ] 核验 Run 46333178254：反编译 `0x181BB5F50` / `0x181BB6220`，追 IP/OOP source record getters。
+- [ ] 追 `0x182AF18C0` / `0x182BC9560` 的 source owner 与 0..2 group index 语义。
+- [ ] 追 `0x180400750` / `0x1805D3BF0` → `0x180645370`，以及 `0x180094020` → `0x1800975C0`，定位 paired IP/OOP 11-byte selector input 的 outer owner。
+- [ ] 将 source records、slot remap、team selector/option carrier、MATCH_PLAYER phase snapshot bits 与 managed UI PI/TI enum 对齐；不要按 raw bit 推断名称。
+- [ ] 之后才做 phase bit0/vector source 与 behavior consumer 的单变量实验；坐标后的 physics/Unity Transform 是后续路径。
