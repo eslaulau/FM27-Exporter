@@ -630,3 +630,8 @@ Artifact `15372500727`, SHA-256 `d284b6ae4a0c49d88fb992e9072e9d7932982af62322793
 
 ### User-facing constraint
 User requested save after the interface appeared stuck. Do not restart broad scans or launch unrelated work on resume; first inspect the two existing workflows/artifacts above.
+
+### Latest continuation: shared player event array has multiple producers
+Run `46407331896`, Artifact `15372142676`, SHA-256 `9b19e56cd750ce131a33df17d4ba51c0db6e712b4eabe2eebd946b20e083d2f8`; 74/74 exact `.pdata`/Ghidra. `0x1800085B0` uses `param_4+0x540/+0x548/+0x54C` as data/count/capacity, appends 0xD0 records, and one branch writes record `+0xB4=0x29`. `0x184769EB0` appends 0xD0 candidate records to `lVar17+0x540`, increments `+0x548`, and updates selected record `+0x470`. `0x18610A990` is a separate probability/phase-gated producer. Array consumer not yet proven.
+- Position follow-up Run `46406878600`, Artifact `15373580625`, SHA-256 `18c9aa743191ac22e694efde375a500f522582c3d4f98ad8db2ee8262dd41fde`; 19/19 exact bodies. `0x182FCF080` is a structured input deserializer and `0x180188410` an object constructor, not position writers.
+- New workflow `.github/workflows/fm27-shared-player-event-array-callers.yml`, Run `46408684617`, was in progress at checkpoint. First inspect its completion/artifact. It scans direct callsites to event producers/classifier/helpers and decompiles the callers plus candidate consumers.
