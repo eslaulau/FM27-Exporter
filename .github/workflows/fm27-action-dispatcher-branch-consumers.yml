@@ -93,6 +93,9 @@ jobs:
             --target 0x184707690 \
             --target 0x184805260 \
             --target 0x1800CA460 \
+            --target 0x18002D0F0 \
+            --target 0x18002D530 \
+            --target 0x186773EF0 \
             --seed-target 0x1800A32E0 \
             --seed-target 0x1842D8BF0 \
             --seed-target 0x1842D80A0 \
@@ -122,6 +125,9 @@ jobs:
             --seed-target 0x184707690 \
             --seed-target 0x184805260 \
             --seed-target 0x1800CA460 \
+            --seed-target 0x18002D0F0 \
+            --seed-target 0x18002D530 \
+            --seed-target 0x186773EF0 \
             --max-caller-seeds 40
           python - <<'PY'
           import pathlib
@@ -136,14 +142,15 @@ jobs:
               "0x1849534D0", "0x1847BA760", "0x18489DC80",
               "0x184996400", "0x18488C9A0", "0x184BE6C70",
               "0x184707560", "0x1801B66D0", "0x184707690",
-              "0x184805260", "0x1800CA460", "0x1847E44C0"
+              "0x184805260", "0x1800CA460", "0x1847E44C0",
+              "0x18002D0F0", "0x18002D530", "0x186773EF0", "0x18484D000"
           ]
           # Only decompile direct callers of the central dispatcher and the two
           # event-like branch helpers. Other targets have very large shared-helper
           # fan-in and must not flood the exact-body batch.
           parents = []
           callgraph = root / "callgraph/native-direct-callgraph.tsv"
-          selected_targets = {"0x1800a32e0", "0x1842d8bf0", "0x1842d80a0", "0x184707560", "0x1801b66d0", "0x184707690", "0x184805260", "0x1800ca460"}
+          selected_targets = {"0x1800a32e0", "0x1842d8bf0", "0x1842d80a0", "0x184707560", "0x1801b66d0", "0x184707690", "0x184805260", "0x1800ca460", "0x18002d0f0", "0x18002d530", "0x186773ef0"}
           for line in callgraph.read_text().splitlines():
               cols = line.split(chr(9))
               if len(cols) == 4 and cols[0] == "IN_CALL" and cols[1].lower() in selected_targets:
@@ -151,6 +158,10 @@ jobs:
           # Preserve fixed action-specific callees and bound high-fan-in callers.
           parent_batch = parents[:70]
           seeds = sorted(set(fixed + parent_batch), key=lambda x: int(x, 16))
+          required = {"0x1847e44c0", "0x18002d0f0", "0x18002d530", "0x186773ef0", "0x18484d000"}
+          missing = required - {seed.lower() for seed in seeds}
+          if missing:
+              raise SystemExit("required action-state seeds missing: " + ", ".join(sorted(missing)))
           if "0x1847e44c0" not in {seed.lower() for seed in seeds}:
               raise SystemExit("required action-code 0x58 state-machine caller 0x1847E44C0 missing from exact seeds")
           if len(seeds) > 110:
