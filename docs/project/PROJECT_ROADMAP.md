@@ -605,3 +605,10 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - OOP compact ID +0x22E4 is only directly read by MATCH_PLAYER state cloner 0x182B05590; this branch is closed as a direct behavior consumer.
 - Follow the original OOP duty source qword +0x13D8 and mask 0x406E00000, including mirror +0x1390 and source record +0x1398.
 - Active workflow: .github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml, Run 46432999761. Require exact .pdata, complete Ghidra bodies, same MATCH_PLAYER pointer and a proven OOP decision/action write.
+
+
+## 2026-11-30 — Verify OOP raw-field numeric consumer
+
+- Raw OOP duty source +0x13D8 has one high-signal numeric consumer candidate: 0x1844D99F0. Under selector/type 2, it adds the raw qword into a numeric accumulator and returns ulonglong.
+- Current Run 46433744228 traces direct callers and helper 0x1844837F0; next verify the scalar recipient, branch use, and whether it enters an actual OOP decision/action.
+- If it is telemetry/serialization/statistics only, close quickly and move to the next mapped OOP behavior consumer.
