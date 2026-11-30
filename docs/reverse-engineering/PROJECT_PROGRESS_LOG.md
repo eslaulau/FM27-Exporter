@@ -491,3 +491,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 ### `.pdata`数据引用纠偏
 - Run `46412280686` Artifact `15374667615` 的字节dump确认`0x1982E289C/0x1982E2914/0x1982E2920/0x19830D370`均属于PE `.pdata` runtime-function表，12字节结构为Begin RVA / End RVA / UnwindInfo RVA，不是函数指针表。此前把它们列为注册表槽位的假设已撤销。
 - 新Run `46413125911`调用仓库现有`scan_native_function_pointer_refs.py`，在非`.pdata`数据区查找目标函数的absolute VA/RVA、slot-relative指针以及RIP-relative indirect call/jump，避免把unwind metadata当成调用链。
+## 2026-11-30 第十九轮：项目章程复核与 caller seed 缺口修复
+
+- 重新读取项目章程、唯一研发上下文、状态、路线图、证据标准和实验标准。当前具名主线为 IP Attack Duty `0x5F` vs Support Duty `0x5E`；共享事件数组 selector 只允许做一次有限边界核验，因为它尚未绑定具名战术参数。
+- Run `46414344437` / Artifact `15374524878` 虽然成功，但 `seeds.txt` 没有 `0x18007D3B0`。`native-function-dispatch-refs.tsv` 已确认其在 `0x18007D81C` 调用 `0x18474DE70`，但 caller body 未进入 Ghidra exact-body 批次；arg8 未知，不能给出 selector 是否启用的结论。
+- 修复 workflow `.github/workflows/fm27-shared-player-event-array-callers.yml`：将 pointer scan TSV 中 `0x18474DE70/0x18474D290` 的 `function_va` owner 纳入 exact `.pdata`/Ghidra seeds。Commit `9de41f14fa12fd2ec9810b98d86b166d45c5c2de`。
+- Run `46415605234` 已触发，当前 scan step 运行中，无 artifact。后续检查必须确认 `0x18007D3B0` 出现在 seeds、exact ranges 和 bounded decompilation；然后读取 `0x18007D81C` outgoing stack arg8。
+- 同步修订 `AI_CONTEXT.md`（旧 PI31 接续状态标为历史）、`PROJECT_STATUS.md`、`PROJECT_ROADMAP.md` 和 `CHAT_HANDOFF.md`，使唯一上下文与最新保存点一致。
+- 本轮没有新增引擎行为结论；没有修改 FMF/fm-ta；没有安排单变量比赛测试。下一项参数研发回到 Attack Duty/Support Duty 已验证的0xD0记录和中央分派器后续动作消费者。
