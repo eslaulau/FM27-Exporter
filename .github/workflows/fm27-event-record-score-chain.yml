@@ -78,7 +78,7 @@ jobs:
           root=pathlib.Path("analysis/event-record-score-chain"); root.mkdir(parents=True,exist_ok=True)
           root.joinpath("seeds.txt").write_text(chr(10).join(f"0x{x:X}" for x in exact_seeds)+chr(10),encoding="utf-8")
           root.joinpath("non-pdata-seeds.txt").write_text(chr(10).join(f"0x{x:X}" for x in non_exact)+chr(10),encoding="utf-8")
-          md=Cs(CS_ARCH_X86,CS_MODE_64)
+          md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True
           out=[]
           for va in non_exact:
               out.append(f"TARGET 0x{va:X}")
