@@ -1,0 +1,127 @@
+name: FM27 queue helper containing runtime body audit
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-queue-helper-containing-body.yml"
+      - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-queue-helper-containing-body
+  cancel-in-progress: true
+
+jobs:
+  resolve-and-decompile-containing-body:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+          sha256sum game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Resolve containing .pdata function for 0x180079B40
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/queue-helper-containing
+          printf '0x180079B40\n' > analysis/queue-helper-containing/target.txt
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/queue-helper-containing/target.txt \
+            --out analysis/queue-helper-containing/initial-ranges.tsv
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("analysis/queue-helper-containing")
+          summary = json.loads((root / "initial-ranges.summary.json").read_text())
+          unresolved = summary.get("unresolved", [])
+          if len(unresolved) != 1 or "containing_entry" not in unresolved[0]:
+              raise SystemExit("0x180079B40 is not an interior address of a verified .pdata function: " + json.dumps(summary))
+          entry = unresolved[0]["containing_entry"]
+          (root / "containing-entry.txt").write_text(entry + "\n")
+          (root / "target-to-containing-entry.txt").write_text(
+              "target=0x180079B40\ncontaining_entry=" + entry + "\nreason=" + unresolved[0]["reason"] + "\n",
+              encoding="utf-8")
+          print("Resolved containing entry:", entry)
+          PY
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/queue-helper-containing/containing-entry.txt \
+            --out analysis/queue-helper-containing/runtime-ranges.tsv
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("analysis/queue-helper-containing/runtime-ranges.summary.json")
+          report = json.loads(p.read_text())
+          if report["unresolved"] or report["resolved_exact_entry_count"] != 1:
+              raise SystemExit("containing .pdata entry did not resolve exactly: " + json.dumps(report))
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Decompile exact containing function body
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-queue-helper
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-queue-helper" FM27QueueHelperContainingBody \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/queue-helper-containing/runtime-ranges.tsv" \
+              "$PWD/analysis/queue-helper-containing/bounded-decompilations.txt" \
+              $(cat analysis/queue-helper-containing/containing-entry.txt) \
+              > analysis/queue-helper-containing/ghidra-console.log 2>&1
+          test -s analysis/queue-helper-containing/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/queue-helper-containing/ghidra-console.log
+
+      - name: Upload containing function trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Queue-Helper-Containing-Function
+          path: analysis/queue-helper-containing/
+          if-no-files-found: warn
+          retention-days: 14
