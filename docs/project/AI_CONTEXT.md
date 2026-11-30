@@ -1043,3 +1043,36 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 下一轮最高优先级 Run 46331585455 已启动，workflow commit `7d1f4dd218599b8d5be188c96127d7e406dd8a10`；目标包括 `0x181BD4A80`、四个 alternate IP/OOP helper callers、额外 player snapshot callers。当前状态 in_progress，反编译正在执行，Artifact 尚未生成。
 - 下一步读取 Run 46331585455 Artifact，确定 event payload→per-player record 的具体写入语义、alternate helper callers 的上下文，并将具体 PI option 位追到行为消费者。不要重跑 33/17 table extraction、role/duty compact conversion 或 Run 462905 的相同函数主体。
 - 本轮无动态 match intervention、无胜率结论、无 FMF 生成/修改。
+
+
+## 2026-11-30 本轮新增：Run 46331585455 PI slot/helper trace 与 Run 46261766193 target-cache/live-XY 复核
+
+### Run 46331585455 — PI record slot writer 与 alternate helpers
+
+- Workflow success；Artifact 15338486459；ZIP SHA-256 `5ad2a9078ec4a7d3e17876067bb2b1c13567fbc7b181190978d16280a8cdadda`；Workflow commit `7d1f4dd218599b8d5be188c96127d7e406dd8a10`。
+- 新报告：`FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md`。
+- 45 个指定 Ghidra 函数成功反编译；direct-call graph 1,048 rows（188 IN_CALL、860 OUT_CALL）。
+- `0x181BD4A80` 对 slot index 0..10 写入 per-player manager record `param_1+0x118+slot*0x48`；复制 0x48 record 标量、内嵌 0x10-stride array（source record +0x28/+0x30，destination +0x28/+0x30/+0x38）及尾部 qword +0x40。它是 record slot writer，不是最终 behavior consumer。
+- `0x181BD4A80` 的 callers 包括 `0x1842F4F90`、`0x18064E000` 和 `0x181BB5620`；后者在 callgraph 中有 11 个 callsites，尚未反编译，是最强 record producer 候选。
+- `0x181AA0AE0` 是 alternate IP wrapper：验证 option/category，迭代 option IDs，调用 `0x1828BEA20`，并经 `0x1828BD9C0` 应用/清理 category state。
+- `0x181AA0C00` 是 alternate OOP wrapper：使用 `0x180027A60/0x180027B90` eligibility path，调用 `0x1828BED60/0x1828BDF20`。mask `0xFFFFFFFBF91FFFFF` 是内部允许位过滤器，不是 UI 指令 ID。
+- `0x183C24A90` 将 request option 值与解析出的球员 slot 接到 IP record `manager+0x118+slot*0x48`，调用 `0x1828BEA20`；`0x183C23E70` 是 OOP slot/category clear/refresh 路径。具体 request caller 与 UI label 尚未闭合。
+- `0x1848443C0` 访问 team IP 11-slot table `+0x1938` 和 record +0x40 option carrier，维护 slot 内 0x18-stride list，并在 player/slot 匹配分支调用 `0x1828BEA20(slot,0x22,0)`。常量 0x22 尚未映射为 UI 名称。
+- 这些结果不能把 manager `+0x118`、team slot `+0x1938`、MATCH_PLAYER phase records 仅凭布局相似就认定为同一对象。PI 位到具体行为仍未闭合。
+
+### Run 46261766193 — target cache refresh 与 live XY writer audit
+
+- Workflow success；Artifact 15310602233；ZIP SHA-256 `a2fa4c3d76d2ac1aead184a407f0c8f578fa50024ba4513f0c0c39427bd4d0ae`；workflow head `b35f3f751a5537a30ffbc79aadf210b304049fce`。
+- 新报告：`FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md`。
+- 窄目标字段 scan 覆盖 144,876 runtime functions，Capstone 解码 4,279 candidate functions，确认 15,886 memory operands。+0x140 有 11,681 refs、+0x144 有 1,960 refs；两者大量命中栈、容器、指针及其他对象，不能 offset-only 判定 current XY writer。
+- 完整反编译 `0x1832240A0` 确认它位于 match update/tick 路径：推进 `0x1847C5350`，遍历 active player objects，调用 `0x1848B2CD0` 生成 16-byte target vector，写入 player `+0x1AA0..+0x1AAF`，设置 `+0x23E1=1`，并按 target/reference distance 更新 match context `+0x12E98` 或 `+0x12E70` 的 selected-player pointer。
+- `0x184865900` 包含大量 +0x140/+0x144 spatial reads，但没有证明对 MATCH_PLAYER current XY 的写入。
+- 从 +0x140 scan 中筛出 8 个高信号 16-byte SIMD store 候选：`0x180004C80`、`0x1800F7C20`、`0x180186270`、`0x180188410`、`0x1847CC0C0`、`0x1847CD7D0`、`0x184BF9DF0`、`0x1973E26D0`。均仅为 E1 候选，尚未证明 base object 是 MATCH_PLAYER。
+- `+0x1BB0` movement record 与 `+0x1AA0` target cache 保持独立；本轮未找到 current XY→physics/Transform commit。
+
+### 当前 active task
+
+- 新 workflow：`.github/workflows/fm27-live-position-writer-candidates.yml`，commit `388f9f8e938077e222bdbd78167825435bb8f4d3`。
+- Run 46332387871 已启动（2026-11-30）；只反编译上述 8 个 SIMD writer 候选，并追它们及 `0x1832240A0`、`0x1848B2CD0`、`0x184865900` 的 direct callers；没有重复 field-offset scan。
+- 下一步：先核验 Run 46332387871 Artifact；以 object identity 和 callers 筛掉非 MATCH_PLAYER stores。若某 writer 确认写 current XY，再追其 physics/Transform consumers。并行保留 PI 分支的 `0x181BB5620` / `0x18064E000` record producer 解析，但不得抢占 live-position 主线。
+- 仍无 E4 动态因果实验、无 E5 独立样本胜率结论、无 FMF 生成或修改。
