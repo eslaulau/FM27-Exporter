@@ -112,3 +112,10 @@
 - `0x180103A10` 将 OOP source record 的 24-byte 动态 option record 数组复制到 MATCH_PLAYER `+0x13A0` 起始描述符，并复制一份镜像到 `+0x1358`；数组记录步长 `0x18`。`param_3[8]` 另行复制到 `+0x13D8/+0x1390` 并派生 OOP compact role/duty，因此 **`+0x1390` 是 OOP flags/role 镜像，不是 PI31 bitset carrier**。先前 +0x1390 载体假设已正式撤销。
 - Run 46361681621 的 `+0x1390` 扫描有 126 个引用，但不构成 PI31 reader 证据；该次动态 seeds 因字面量换行转义错误未成功反编译 readers，已修复脚本。修复后的 workflow 改为扫描 `+0x13A0/+0x13A8/+0x13B0` 与镜像 `+0x1358/+0x1360/+0x1368` 的 READ xrefs，并只将读取函数加入 Ghidra seeds。
 - 修复 workflow 提交 `db333c58edef4581c96ac33db93123bd1037f61c`；Run [46362405529](https://github.com/eslaulau/FM27-Exporter/actions/runs/46362405529) 待完成。尚未证明直接 PI31 reader、实际铲抢、球权/犯规/牌或正式比分。下一步按新 artifact 筛选动态数组 READ 消费者，必须确认 MATCH_PLAYER 对象来源、24-byte 记录访问和 bit31 检查。无单变量测试，无 FMF 修改。
+
+## 2026-11-30 PI31 定向 reader 扫描结论（Run 46362405529）
+- 新报告：[TacklePI31_DynamicArrayReaderBoundary](../reverse-engineering/FM27_27.1.1_TacklePI31_DynamicArrayReaderBoundary_Run46362405529_20261130.md)。Run 成功，Artifact `15351317221`。
+- 复核 `0x180027B90`：24-byte 动态记录首 qword 为 key，第二 qword 为 bitset；PI31 写入 bit31 / `0x80000000`。扫描覆盖 `MATCH_PLAYER+0x13A0/+0x13A8/+0x13B0` 与镜像 `+0x1358/+0x1360/+0x1368`。
+- 230 个候选函数均解码，844 个内存操作数得到确认；本批反编译的字段 reader 中未发现可确认的 bit31 专用检查或铲抢动作消费者。代表性 `0x1800B73D0/0x1800BC050` 是 24-byte 数组复制/关联状态迁移，不是动作执行。
+- **PI31 reader 分支停止**：仅表示本轮定向 xref 范围未找到直接消费者，不宣称二进制全局不存在 reader。不得重复泛化扫描；除非出现新直接证据。
+- 下一批从 fm-ta 现有参数映射中选定不同的、option ID/阶段身份明确且能关联具体动作的 PI/TI 输入。无单变量比赛测试、无 FMF 修改。
