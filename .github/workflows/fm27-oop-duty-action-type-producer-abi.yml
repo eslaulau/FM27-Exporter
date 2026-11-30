@@ -1,0 +1,177 @@
+name: FM27 OOP duty action type producer ABI
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-oop-duty-action-type-producer-abi.yml"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
+      - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-oop-duty-action-type-producer-abi
+  cancel-in-progress: true
+jobs:
+  trace-action-type-record-abi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify exact native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/oop-duty-action-type-producer-abi
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents: raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"): target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Find exact action-record helper callsites
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/oop-duty-action-type-producer-abi/callgraph \
+            --target 0x184856010 --target 0x18485B2B0 --target 0x18485CE60 --target 0x18485F3A0 --target 0x1800A32E0
+          python - <<'PY'
+          import csv,pathlib
+          root=pathlib.Path("analysis/oop-duty-action-type-producer-abi")
+          targets={"0x184856010","0x18485b2b0","0x18485ce60","0x18485f3a0","0x1800a32e0"}
+          callers=set()
+          with (root/"callgraph/native-direct-callgraph.tsv").open(encoding="utf-8") as fp:
+              for row in csv.DictReader(fp,delimiter=chr(9)):
+                  if row["direction"]=="IN_CALL" and row["target_va"].lower() in targets:
+                      callers.add(int(row["caller_or_callee_va"],16))
+          anchors={0x18483A490,0x184856010,0x18485B2B0,0x18485CE60,0x18485F3A0,0x1800A32E0}
+          seeds=sorted(callers|anchors)
+          if len(seeds)>60: raise SystemExit(f"action-type caller set too large: {len(seeds)}; do not truncate")
+          (root/"seeds.txt").write_text("".join(f"0x{x:X}"+chr(10) for x in seeds),encoding="utf-8")
+          print(f"action-record direct callers={len(callers)}; exact seeds={len(seeds)}")
+          print(chr(10).join(f"0x{x:X}" for x in seeds))
+          PY
+      - name: Resolve exact .pdata ranges
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/oop-duty-action-type-producer-abi/seeds.txt \
+            --out analysis/oop-duty-action-type-producer-abi/runtime-ranges.tsv
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("analysis/oop-duty-action-type-producer-abi/runtime-ranges.summary.json")
+          r=json.loads(p.read_text())
+          if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
+              raise SystemExit("action-type producer/caller seeds lack exact .pdata ranges: "+json.dumps(r))
+          print("Exact .pdata ranges verified for action-type producers, consumers, and callers")
+          PY
+      - name: Decompile exact action-type producers and consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-oop-duty-action-type
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-oop-duty-action-type" FM27OOPDutyActionType \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/oop-duty-action-type-producer-abi/runtime-ranges.tsv" \
+              "$PWD/analysis/oop-duty-action-type-producer-abi/bounded-decompilations.txt" \
+              $(paste -sd ' ' analysis/oop-duty-action-type-producer-abi/seeds.txt) \
+              > analysis/oop-duty-action-type-producer-abi/ghidra-console.log 2>&1
+          test -s analysis/oop-duty-action-type-producer-abi/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/oop-duty-action-type-producer-abi/ghidra-console.log
+      - name: Disassemble exact helper callsite argument setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,struct,json,csv
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64
+          p=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll")
+          data=p.read_bytes()
+          base=0x180000000
+          pe=struct.unpack_from("<I",data,0x3c)[0]
+          coff=pe+4
+          ns=struct.unpack_from("<H",data,coff+2)[0]
+          osz=struct.unpack_from("<H",data,coff+16)[0]
+          opt=coff+20
+          if data[:2]!=b"MZ" or data[pe:pe+4]!=bytes([0x50,0x45,0,0]) or struct.unpack_from("<H",data,opt)[0]!=0x20b:
+              raise SystemExit("invalid PE32+")
+          if struct.unpack_from("<Q",data,opt+24)[0]!=base: raise SystemExit("image base mismatch")
+          sec0=opt+osz; sections=[]
+          for i in range(ns):
+              o=sec0+i*40; name=data[o:o+8].split(bytes([0]),1)[0].decode("ascii","replace")
+              vs,va,rs,rp=struct.unpack_from("<IIII",data,o+8); sections.append((name,va,max(vs,rs),rs,rp))
+          def raw_at(va,size):
+              rva=va-base
+              for name,sv,span,rs,rp in sections:
+                  if sv<=rva<sv+span:
+                      d=rva-sv
+                      if d+size>rs: raise SystemExit("not file-backed")
+                      return data[rp+d:rp+d+size],name
+              raise SystemExit(f"unmapped VA {va:#x}")
+          # Exact callsite addresses are recovered from the direct-call graph TSV, not guessed.
+          targets={0x184856010,0x18485B2B0,0x18485CE60,0x18485F3A0}
+          rows=[]
+          with pathlib.Path("analysis/oop-duty-action-type-producer-abi/callgraph/native-direct-callgraph.tsv").open(encoding="utf-8") as fp:
+              for row in csv.DictReader(fp,delimiter=chr(9)):
+                  if row["direction"]=="IN_CALL" and int(row["target_va"],16) in targets:
+                      if int(row["caller_or_callee_va"],16)==0x184856010:
+                          rows.append((int(row["target_va"],16),int(row["callsite_va"],16)))
+          if not rows: raise SystemExit("no exact 0x184856010 helper callsites found")
+          md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True
+          out=[]
+          # Disassemble from exact .pdata entry 0x184856010 to each callsite + 0x18.
+          raw,section=raw_at(0x184856010,0x10000)
+          for ins in md.disasm(raw,0x184856010):
+              if ins.address>=0x184866010: break
+              if any(callsite-0x50<=ins.address<=callsite+0x18 for _,callsite in rows):
+                  out.append({"va":hex(ins.address),"bytes":ins.bytes.hex(" "),"mnemonic":ins.mnemonic,"operands":ins.op_str})
+          report={"native_package_sha256":"99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
+                  "function_entry":"0x184856010","section":section,
+                  "exact_helper_calls":[{"target":hex(t),"callsite":hex(c)} for t,c in rows],
+                  "instructions":out}
+          pathlib.Path("analysis/oop-duty-action-type-producer-abi/helper-callsite-disassembly.json").write_text(json.dumps(report,indent=2)+chr(10),encoding="utf-8")
+          pathlib.Path("analysis/oop-duty-action-type-producer-abi/helper-callsite-disassembly.txt").write_text(
+              chr(10).join(f"{x['va']}  {x['bytes']:<32} {x['mnemonic']} {x['operands']}" for x in out)+chr(10),encoding="utf-8")
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Upload exact action-type producer ABI trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-OOP-Duty-Action-Type-Producer-ABI
+          path: analysis/oop-duty-action-type-producer-abi/
+          if-no-files-found: warn
+          retention-days: 14
