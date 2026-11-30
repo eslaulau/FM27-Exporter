@@ -357,3 +357,10 @@
 - Active Run 46289739916 extracts static option tables at 0x185055108 and 0x1850554F8 and decompiles application helpers.
 - Parallel active Run 46289445355 traces role suitability profile fields.
 - Do not guess UI labels until instruction/option IDs are mapped to verified strings/enums.
+
+
+## 2026-11-30：Instruction slot writer and target-cache live-XY audit
+
+- [FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md](FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md)：Run 46331585455 / Artifact 15338486459；per-player instruction slot writer `0x181BD4A80`、alternate IP/OOP helper paths、team IP slot option carrier interactions。
+- [FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md](FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md)：Run 46261766193 / Artifact 15310602233；`0x1832240A0` match-update target-cache refresh and selected-player pointer path confirmed; current-XY writer still unresolved.
+- Active workflow [Run 46332387871](https://github.com/eslaulau/FM27-Exporter/actions/runs/46332387871)：eight high-signal SIMD `+0x140` writers and direct callers; no repeated field-offset scan.
