@@ -76,11 +76,19 @@ jobs:
             --target 0x184731980 \
             --target 0x18474D290 \
             --target 0x180007760 \
+            --target 0x1847D82E0 \
+            --target 0x1847DD490 \
+            --target 0x184766C20 \
+            --target 0x184769EB0 \
             --seed-target 0x18473C7C0 \
             --seed-target 0x18473A8E0 \
             --seed-target 0x184731980 \
             --seed-target 0x18474D290 \
             --seed-target 0x180007760 \
+            --seed-target 0x1847D82E0 \
+            --seed-target 0x1847DD490 \
+            --seed-target 0x184766C20 \
+            --seed-target 0x184769EB0 \
             --max-caller-seeds 24
           python - <<'PY'
           import json, pathlib
@@ -89,12 +97,14 @@ jobs:
           counts = {}
           for row in refs:
               if "READ" in row["access"]:
-                  va = hex(int(row["function_rva"], 16) + 0x180000000)
-                  counts[va] = counts.get(va, 0) + 1
-          ranked = sorted(counts, key=lambda x: (-counts[x], int(x, 16)))[:65]
+                  va_int = int(row["function_rva"], 16) + 0x180000000
+                  if 0x184000000 <= va_int < 0x185000000 or 0x180000000 <= va_int < 0x180200000:
+                      va = hex(va_int)
+                      counts[va] = counts.get(va, 0) + 1
+          ranked = sorted(counts, key=lambda x: (-counts[x], int(x, 16)))
           fixed = [
               "0x18473C7C0", "0x18473A8E0", "0x184731980",
-              "0x18474D290", "0x180007760", "0x184748AD0"
+              "0x18474D290", "0x180007760", "0x184748AD0", "0x1847D82E0", "0x1847DD490", "0x184766C20", "0x184769EB0"
           ]
           parents = (root / "callgraph/movement-output-caller-seeds.txt").read_text().splitlines()
           seeds = sorted(set(fixed + ranked + [x.strip() for x in parents if x.strip()]),
