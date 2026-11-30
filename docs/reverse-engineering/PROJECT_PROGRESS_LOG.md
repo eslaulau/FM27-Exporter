@@ -401,3 +401,13 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - Run `46398346766`：context `+0x153F0`对象构造函数`0x184C04B40`写入vftable `0x184F94038`。Run `46401510031`读取vtable slot `+0x48`：槽地址`0x184F94080`指向thunk `0x1801B0FE0`，第一条指令跳转到`0x186773EF0`。Thunk自身不在`.pdata`中；目标待跟踪。Artifact `15370810463`，SHA-256 `c1579b5e5e36060e26b8c6f41fbee3ad23b024fc4d813d012a85877fed0ec95c`；16/16所选seed精确`.pdata`/Ghidra。
 - `0x18002D530`在虚调用时把`param_1+0x140`当前坐标指针、动作派生参数及D0记录传给该接口；它是当前最强的位置应用候选，但必须先反编译thunk跳转目标才能认定写回。
 - 后续Run `46401945325`已触发，正在跟踪`0x186773EF0`。详细报告见 [D0 behavior record report](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Sections 10-11。
+
+## 2026-11-30 第二十五轮：vtable动作状态进入共享行为队列
+
+- Run `46401945325`完成17/17 exact `.pdata`、17/17 Ghidra；Artifact `15371480546`，SHA-256 `001f19e87b59c09a6c4c1a1f0878a2efd8d4bdd7b61a89b48ea25efd056e38de`。`vtable 0x184F94038 + 0x48` → `0x1801B0FE0` thunk → `0x186773EF0`精确函数体`[0x186773EF0,0x186774230)`。
+- `0x186773EF0`不是当前位置写回。它将调用者传入的player+0x140四个float复制到接口对象+0x230..+0x23C，写player指针到+0x240、动作数据指针到+0x248、动作类型/状态标志到+0x254..+0x264，并更新context+0x14EA0相关计数。
+- Run `46398346766`的73/73 exact body（Artifact `15368822125`，SHA-256 `cfa6e83474643c4dfd6344acbd80a861dba66ffbce5e31dd8211634a77ea1ae9`）确认接口状态生命周期：`0x1847F5280`把active `+0x230..+0x268`快照到pending `+0x350..+0x38C`；`0x1847DB200`在tick窗口内按门控将pending提升为active；结束/被替代时清理active字段。
+- `0x18014E330`直接将接口active状态转成共享队列`context+0x12F40`记录，count `+0x13E40`，stride `0x14`，容量`0xC0`。已确认写入类型`0x06`（action code 0x7D特殊分支）、`0x04`（一般分支）和`0x1B`（附加player/state标记）。`0x1801502A0`按接口状态`+0x260`的1–4分支追加`0x1B`并调用`0x183592380/0x180107910/0x1801519C0`等辅助路径。
+- 这建立了`vtable callback → interface active/pending state → typed behavior queue`，但还没有证明队列项已执行为球员移动，也没有正式射门/防守/进球/比分事件结论。
+- 修正旧候选：`0x1800A1AB0`并非队列消费者；它复制/比较player+0x1BB0的0xD0状态并按条件回写，属于player action-state synchronization。
+- 新工作流Run `46402937244`追踪队列派发helpers：`0x18006C530/0x180071CE0/0x1849812D0/0x182702F60/0x1801519C0/0x180107910`及相关函数。详见报告Sections 12-13。
