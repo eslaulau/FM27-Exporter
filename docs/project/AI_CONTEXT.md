@@ -313,3 +313,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - Run 46419257528 正在对 0x18002D0F0、0x18002D530、0x186773EF0、0x18484D000 及有限 caller 集合做 exact .pdata/Ghidra；不启动重复批次。
 - 完整结果见 FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md。
 
+## 2026-11-30 位置命令消费者验收与 action-result gate
+
+- Run 46419257528 成功，Artifact 15377069449，SHA-256 308faca59f3daf52a0d9bd2f55f781d221f1d17ba9030e047ec9d75cf5406d40；75/75 exact .pdata，0 unresolved。
+- 0x18484D000 exact body [0x18484D000,0x18484D316) 在同一函数中读取 param_6+0xB4，将同一 param_6 指针传给 0x18002D530（callsite 0x18484D0CC），随后也传给 0x1847E44C0。局部同指针连续性成立；但 0x18484D000 的上游 caller 尚未定位，因此还不能认定 param_6 就是 Attack Duty 0x5F 产生的对象。
+- 0x18002D530 [0x18002D530,0x18002D75A) 调用 0x18002D0F0 [0x18002D0F0,0x18002D52E)，后者检查 match/time gates，调用 0x180036E30 获取有符号结果，再按 action flags 调用 0x1801A2710。后两者 exact bodies 待 Run 46419917873。
+- 0x186773EF0 [0x186773EF0,0x186774230) 接收 current-position pointer，但只将其四个 float 复制到接口对象 +0x230..+0x23C，并写 action metadata +0x240..+0x264 / 时间戳；不修改传入的 live position。另更新 match counters +0x14EA0 的 +0xC4/+0xC5/+0xC8。分类为 pending-command recorder，不是物理位移提交。
+- 当前唯一活动批次 Run 46419917873：精确检查 0x180036E30、0x1801A2710，并补查 0x18484D000 的 direct caller，建立/否定它与 Attack Duty 0x5F 记录的同指针桥接。不要扩展通用位置/事件系统。
+- 详见 FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md。
+
