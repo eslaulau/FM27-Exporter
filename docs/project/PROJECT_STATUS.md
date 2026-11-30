@@ -74,3 +74,10 @@
 - 因此，IP role ID 9/Winger 的 category-4 分支已确认参与 `0x18473C7C0` 的预追加候选 gate；最终 selector 的这些评分分支不会再次以 category 4 调用同一角色分支。预评分不会保留到最终 `+0x9C)，角色影响若能延续，可能是改变候选是否被接受/追加，而非最终分数直接沿用。尚未证明最终胜者因此改变。
 - `0x18473A8E0) 读取候选记录 `+0xB4) 动作码，但本函数路径未赋值；动作码来自输入候选描述符，coordinator 侧来源仍待追踪。
 - 下一步：追踪 coordinator 传入的候选描述符和 `+0xB4) 初始化；按该具体动作码分别还原 family-filter class 与 scoring class；再追 handler 到实际球员/球动作消费者。若没有直接执行消费者，停止该候选分支并切换到其他有明确战术输入消费者的参数。无单变量比赛测试，无 FMF 修改。
+
+## 2026-11-30 增量：coordinator 候选字节与通用动作 handler
+
+- 新报告：[CoordinatorCandidateByteB4AndGenericDispatch](../reverse-engineering/FM27_27.1.1_CoordinatorCandidateByteB4AndGenericDispatch_20261130.md)。复用 Run #31 Artifact 15302047678。
+- 0x184731980 传入 &uStack_1c8 作为 producer 描述符；描述符相对偏移 +0xB4 对应 uStack_114，在调用前设为 0x01010101。0x18473A8E0 读取该字节但本体不赋值，追加到共享候选池时复制原 0xD0 记录，因此本调用路径候选字节保持 0x01。
+- 0x01 在 selector 走评分类别 6；0x180007760 将胜者记录复制到 context+0x470 后分派至 0x18000D090 通用 handler，而不是射门 handler。此处仅确认 handler 边界，不代表动作执行。
+- 下一步：只追 0x18000D090 的 live player/ball action 提交点与事件生成；若仍未闭合到实际行为，则停止此候选支线并切换参数。比分写入仍是终端缺口；禁止单变量测试，无 FMF 修改。
