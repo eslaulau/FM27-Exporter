@@ -298,3 +298,8 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - direct-callgraph 记录 0x1847E44C0 在 0x1847EFAB6/0x1847F04A5 调用 0x184707560，在 0x1847EAAF6/0x1847EFA3F/0x1847F0426 调用 0x1801B66D0。既有 Run 46397833519 已有该 state machine exact body。
 - Run 464168 的 parent-seed 扩展仍遗漏 0x1847E44C0：工作流 TSV parser 把 tab 当作字面 \\t。commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 改用 chr(9)，并增加 0x1847E44C0 必须进入 exact seeds 的硬断言；同时加入 leaf callees 0x184707690、0x184805260、0x1800CA460。
 - Run 46417727722 正在复跑。下一步只检查这三个 leaf callee 是否触及 live player/ball state 或正式事件；若仍为描述符/轨迹/历史处理，关闭 0x58 子分支。
+
+## 2026-11-30 parser guard follow-up
+
+- Workflow commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 修复 tab parser 并加入 leaf callees，但第一版 exact-seed guard 引用了未定义变量。commit bb639f5c32c2a5c6086b831daa230609faac4a28 已改为检查 {seed.lower() for seed in seeds}。
+- Run 46417727722 被后续 push 替代；当前复跑 Run 46417922845 pending/in_progress。验收时必须看到 0x1847E44C0 在 seeds.txt，并且该函数与 0x184707690/0x184805260/0x1800CA460 全部 exact .pdata/Ghidra。
