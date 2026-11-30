@@ -370,3 +370,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### 队列所有者线索（已确认，消费者待定）
 `0x184850710` 在 `0x184851333` 将 `context+0x12F40` 作为第三参数传给 `0x184856010`；该函数的 `lStack_108` 是 `param_3` 别名。故event-like数组位于context `+0x12F40`，计数位于`+0x13E40`。下一步扫描并反编译这两个偏移的真实读取者，跟踪记录类型`0x0F`的后续消费。不得先称为正式事件/动作执行。
+
+
+### 行为队列审计后的下一步
+Run `46392299931`确认match-context数组`+0x12F40`、count`+0x13E40`、stride`0x14`、capacity`0xC0`，多种native producer写入不同type；球员关联字段`+0x1FC8/+0x21D8/+0x20D0`的添加/删除生命周期已闭合。下一步扫描绝对context offsets `+0x12F40/+0x13E40`和关联count`+0x21D8`，追type`0x0F`真正读取者。必须证明同一context指针连续，不能把count读取当作消费。
