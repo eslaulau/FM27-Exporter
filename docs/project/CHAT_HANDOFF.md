@@ -665,3 +665,14 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - 之前的 PI31、PI19、Winger candidate、PI4 spatial-target 等旧分支按交接记录停止；不得重复启动。事件数组消费者、正式射门/进球/比分写入仍未确认。候选选择/事件队列不能冒充实际射门或正式比分。
 - 恢复顺序：先检查 Run `46413125911` 是否完成；完成后下载并核对 artifact 的指针扫描摘要、候选调用点、精确 `.pdata` 范围与 Ghidra 反编译。若无真实调用者或仅命中无关数据，明确停止该分支并切换到能直接连接命名战术参数与实际行为的研究方向。完成前不要启动新一轮扫描。
 - 研发边界保持不变：唯一仓库 `eslaulau/FM27-Exporter`，目标 FM27 `27.1.1+2511875`；不修改 FMF/fm-ta，不做单变量比赛测试，不把未经验证的候选写成结论。
+
+
+## 2026-11-30 20:0x +0800 — Run 46413125911 完成与新 caller 定向追踪
+
+- Run [46413125911](https://github.com/eslaulau/FM27-Exporter/actions/runs/46413125911) success；Artifact `15375123566`，SHA-256 `f4b2099ab44df538a406863fdeb6d79347e43ed2f2ca6034ba4b0b0b823bc2be`。
+- 指针扫描：144,876 个 runtime functions，`STATIC_POINTER_SLOTS=0`，32 条直接引用记录。未发现目标函数的静态数据区函数指针槽；静态注册表假设在本扫描范围内关闭，不推断所有动态间接调用都不存在。
+- 新发现：`0x18474DE70` 除了 `0x184731980` 的四个调用点，还被 `0x18007D3B0` 在 `0x18007D81C` 直接调用。其 wrapper 内部在 `0x18474EE5E` 调用 selector `0x18474D290`，selector 返回非负索引后从同一 `R13+0x540+index*0xD0` 复制 0xD0 字节。
+- 已知 `0x184731980` 四处调用的 wrapper arg8=0，不进入 selector/copy 分支；新 caller `0x18007D3B0` 的 arg8 尚未核验，因此不能声称它启用了分支。
+- 报告：[SharedPlayerEventArrayCallerBoundary_Run46413125911](../reverse-engineering/FM27_27.1.1_SharedPlayerEventArrayCallerBoundary_Run46413125911_20261130.md)。
+- **工作流修复**：此前 caller-resolution 的 `semantic_targets` 漏掉 `0x18474DE70`，导致新 caller 没有被加入 exact `.pdata`/Ghidra seeds。现已补入该 target，提交后自动触发下一轮；新 artifact 必须反编译 `0x18007D3B0` 并核对 callsite `0x18007D81C` 的 outgoing arg8，以及 wrapper/selector 同一记录后续去向。
+- 如果 arg8=0 或复制记录只进入评分/候选/通知路径，立即停止此候选分支，切换到能直接连接命名 PI/TI/角色参数与实际动作的方向。无 FMF/fm-ta 修改，无单变量比赛测试。
