@@ -459,8 +459,8 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - [x] 完整复核 Run 46261766193 field-offset Artifact；不重复扫描。
 - [x] 确认 `0x1832240A0` 在 match update 中调用 `0x1848B2CD0`、写 MATCH_PLAYER target cache `+0x1AA0..+0x1AAF`、设置 `+0x23E1` 并更新 selected-player pointer `+0x12E98/+0x12E70`。
 - [x] 确认 Run 46331585455 的 `0x181BD4A80` per-player slot writer 和 alternate IP/OOP helper wrappers。
-- [ ] 先核验 Run 46332387871；只分析 8 个 16-byte SIMD `+0x140` writer 候选及其 direct callers。
-- [ ] 以 MATCH_PLAYER object identity 证明某候选确实写 current XY；过滤掉其他对象的同偏移写入。
+- [x] Run 46332387871 已完成补充审查；八个候选无新 MATCH_PLAYER writer，不再扩展同类扫描。
+- [x] current XY writer 已由 Run 46274355467 的 `0x1847CD7D0` 以 MATCH_PLAYER object identity 证明；Run 46277321661 已连接 phase-gated sample synthesis。
 - [ ] 从确认的 current-XY writer 追到 physics/velocity/Unity Transform consumer；不要把 target cache 或 `+0x1BB0` movement record 当成 live position commit。
 - [ ] 并行解析 PI record producer `0x181BB5620`（11 callsites）和 `0x18064E000`；继续连接 option payload→IP/OOP slot→behavior gate。
 - [ ] 完成输入/行为链后才做单变量动态实验；胜率须用独立 fixture/save branch 样本统计。
