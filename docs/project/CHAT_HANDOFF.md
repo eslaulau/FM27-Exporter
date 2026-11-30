@@ -507,3 +507,15 @@
 - `0x18484D320`/ `0x184969440` read 11-slot structures +0x1938 and +0x1978 to prepare downstream evaluation context. Exact meanings of masked +0x1978 bits remain unknown.
 - Run 46331585455 active, workflow commit `7d1f4dd218599b8d5be188c96127d7e406dd8a10`; target seeds include `0x181BD4A80`, alternate PI helper callers, and additional player snapshot callers. Read its artifact when complete.
 - Next: connect event payload→native record field→IP/OOP slot bit→specific behavior consumer. No table re-extraction, no compact enum re-scan, no FMF edits, no win-rate claim.
+
+
+## 2026-11-30 最新接续点：Run 46331585455 / Run 46261766193 已分析
+
+- Run 46331585455 Artifact 15338486459；报告 `FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md`。
+- `0x181BD4A80` 写入 per-player manager record `+0x118+slot*0x48`；`0x181AA0AE0` / `0x181AA0C00` 是 alternate IP/OOP wrappers；`0x183C24A90` / `0x183C23E70` 把 request category/option 接到 IP/OOP slot helper。
+- `0x181BB5620` 有 11 个直接 callsites 到 `0x181BD4A80`，是下一步 PI record producer 首要目标；`0x18064E000` 也是 direct caller。不要重复 table extraction、catalog crosswalk 或 role/duty compact mapping。
+- Run 46261766193 Artifact 15310602233；报告 `FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md`。
+- `0x1832240A0` 在 match update 中调用 `0x1848B2CD0` 刷新 per-player target cache `+0x1AA0..+0x1AAF`，设置 `+0x23E1`，并更新 match context `+0x12E98/+0x12E70` selected-player pointer。仍未确认 current XY writer。
+- +0x140/+0x144 broad xref 有大量其他对象/栈命中；筛出 8 个 SIMD vector-store candidates，均待确认对象身份。
+- Active Run 46332387871，workflow commit `388f9f8e938077e222bdbd78167825435bb8f4d3`；只反编译 8 个候选 writers，并追其 direct callers 与 target-cache selection path。下一轮先核验 Artifact。
+- 主线仍是 target-cache → current XY writer → physics/Transform；并行 PI record producer。没有动态因果实验、胜率结论或 FMF 修改。
