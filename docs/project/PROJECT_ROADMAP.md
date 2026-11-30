@@ -598,3 +598,10 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - 推进 OOP duty：读取 MATCH_PLAYER+0x22E4，并与 +0x22D8（IP role）、+0x22DC（IP duty）、+0x22E0（OOP role）在同一基址上的访问关系交叉验证。
 - Workflow .github/workflows/fm27-oop-duty-compact-consumers.yml；先做非栈同基址数据 READ 筛选，再做 exact .pdata 与 Ghidra 完整函数体。不得把 OOP Attack/Support 0x5F/0x5E 与 IP 分支混为一谈。
 - 下游优先级：同一 MATCH_PLAYER 对象的无球行为决策/候选接受 → 实际动作/位置更新 → 正式事件与比分写入；若字段只是快照/序列化/展示，快速关闭该候选并切换下一具名指令。
+
+
+## 2026-11-30 — OOP Duty raw-bitfield consumers
+
+- OOP compact ID +0x22E4 is only directly read by MATCH_PLAYER state cloner 0x182B05590; this branch is closed as a direct behavior consumer.
+- Follow the original OOP duty source qword +0x13D8 and mask 0x406E00000, including mirror +0x1390 and source record +0x1398.
+- Active workflow: .github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml, Run 46432999761. Require exact .pdata, complete Ghidra bodies, same MATCH_PLAYER pointer and a proven OOP decision/action write.
