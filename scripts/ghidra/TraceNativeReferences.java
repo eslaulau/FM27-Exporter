@@ -5,6 +5,9 @@ import java.io.FileWriter;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.FunctionManager;
+import ghidra.program.model.listing.Instruction;
+import ghidra.program.model.listing.InstructionIterator;
+import ghidra.program.model.address.AddressSet;
 import ghidra.program.model.symbol.Reference;
 import ghidra.program.model.symbol.ReferenceIterator;
 
@@ -43,6 +46,14 @@ public class TraceNativeReferences extends ghidra.app.script.GhidraScript {
                         " operand=" + ref.getOperandIndex() +
                         " owner=" + (owner == null ? "none" : owner.getName() +
                             " entry=" + owner.getEntryPoint()) + "\n");
+                    Address windowStart = from.subtract(0x30);
+                    Address windowEnd = from.add(0x10);
+                    InstructionIterator instructions = currentProgram.getListing().getInstructions(
+                        new AddressSet(windowStart, windowEnd), true);
+                    while (instructions.hasNext()) {
+                        Instruction instruction = instructions.next();
+                        writer.write("  INS " + instruction.getAddress() + " " + instruction + "\\n");
+                    }
                     count++;
                 }
                 writer.write("REF_COUNT=" + count + "\n");
