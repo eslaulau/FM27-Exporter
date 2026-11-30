@@ -106,7 +106,7 @@ jobs:
               ann=(" ; "+" ".join(x["annotations"])) if x["annotations"] else ""
               lines.append(f"{x['va']}  {x['bytes']:<32} {x['mnemonic']} {x['operands']}{ann}")
           pathlib.Path("analysis/oop-duty-action-record-pointer-lineage/callsite-disassembly.txt").write_text(chr(10).join(lines)+chr(10),encoding="utf-8")
-          print("\\n".join(lines))
+          print(chr(10).join(lines))
           PY
       - name: Upload exact action-record callsite ABI trace
         uses: actions/upload-artifact@v4
