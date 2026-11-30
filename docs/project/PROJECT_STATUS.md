@@ -435,3 +435,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### 队列helper边界验证补充
 `0x180079B40`经独立workflow检查完整144,876条`.pdata`表后，既非精确入口，也不位于任何已登记runtime-function范围内。按规范停止Ghidra，不猜函数边界、不认定其为消费者。继续追`0x1800A1AB0 → 0x180195AB0`；Run `46395090597`仍在反编译。
+
+
+### 最新队列指针链（Run 46395090597）
+`0x180195AB0`没有直接遍历队列，但在明确context状态门控通过时，将从`0x1800A1AB0`接收的同一队列指针转发给`0x1842DE6D0`。已建立`0x1842D3910 → 0x1800A1AB0 → 0x180195AB0 → 0x1842DE6D0`指针链；尚未证明末端读取队列。下一步只追`0x1842DE6D0`和相邻状态helper。报告：[Queue-forwarded behavior state and next consumer candidate](../reverse-engineering/${report})。
