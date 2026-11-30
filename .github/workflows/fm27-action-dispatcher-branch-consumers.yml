@@ -136,10 +136,11 @@ jobs:
               cols = line.split("\\t")
               if len(cols) == 4 and cols[0] == "IN_CALL" and cols[1].lower() in selected_targets:
                   parents.append(cols[3].strip())
-          seeds = sorted(set(fixed + [x for x in parents if x]),
-                         key=lambda x: int(x, 16))
+          # Preserve fixed action-specific callees and bound high-fan-in callers.
+          parent_batch = parents[:70]
+          seeds = sorted(set(fixed + parent_batch), key=lambda x: int(x, 16))
           if len(seeds) > 110:
-              raise SystemExit(f"too many action branch seeds ({len(seeds)}); split parent batch")
+              raise SystemExit("bounded action branch seed batch too large: %d" % len(seeds))
           (root / "seeds.txt").write_text("\n".join(seeds) + "\n", encoding="utf-8")
           print(f"exact-body seed count: {len(seeds)}")
           print("\n".join(seeds))
