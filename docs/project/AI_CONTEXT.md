@@ -4,7 +4,7 @@
 > 目的不是代替技术报告，而是防止新对话、上下文压缩或模型切换造成项目目标、关键决策、已知成果和下一步丢失。
 > 每次开始新会话先读本文件，再读下方指定的动态资料；每次完成实质工作后更新本文件中的状态和下一步。
 
-**最后核对日期：** 2026-11-29  
+**最后核对日期：** 2026-11-30  
 **项目主仓库：** https://github.com/eslaulau/FM27-Exporter  
 **参数与战术生成仓库：** https://github.com/eslaulau/fm-ta
 
@@ -1025,3 +1025,21 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - Run 46289739916 的完整报告已完成：29/29 team groups 和 17/17 player groups 与 fm-ta catalog 精确匹配；`0x182B57BA0` team/per-player records、IP/OOP routing 已确认。不要重复表提取或 catalog 对照。
 - 下一步：核验 Run 46290582738；追 9 个 caller 的 record source/manager object，team +0xE0 bitset consumers，四个 helper 写入字段，并通过同一对象指针闭合到已知 team slot/phase record。profile vtable producer 仍保留为次级任务。
 - 本轮无动态比赛干预、无胜率结论、无 FMF 修改/生成。
+
+
+## 2026-11-30 最新增量：Run 46290582738 完成记录生命周期与球员状态传播追踪
+
+- Run 46290582738 success；Artifact 15322320606；ZIP SHA-256 `eb43d225697c909411e37984fc661c9bd4abe4112b73233698ed3ead5c96d23f`；引擎分析包 SHA-256 `99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6`。
+- 新报告：`docs/reverse-engineering/FM27_27.1.1_InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738_20261130.md`。
+- Artifact 有 34 个定向反编译目标和 796 行 native direct-call graph；`0x182B57BA0` 的九个直接调用者全部核实。
+- 重要更正：`0x182BBECD0` 是在 match state `+0x630+0x2F18` vector 中追加 0x48-stride instruction event record 的函数；`0x182BBF7A0` 是按事件键反向搜索并删除匹配记录、压缩 vector 的函数，不是 appender。两者均在修改后触发 `0x182B57BA0` refresh。此前任何将两者都描述为 append 的临时说法以本报告更正为准。
+- `0x1803F6FC0` 是 queue filter/flush：从同一 vector 遍历 0x48 records，以 `0x182B57310` 过滤，复制接受项到临时数组，再通过 virtual vtable slot `+0x28` 获得 context 并调用 `0x182B57BA0`。
+- `0x1842F4F90` 是 player slot update path：调用 `0x181BD4A80` 更新 manager `+0x4EE` 状态，刷新 instruction records，再调用 `0x180103A10(MATCH_PLAYER, event_payload+0x18, match_state+0x630+0x1C58+slot*0x48)` 同步该球员的战术槽数据。
+- `0x180103A10` 将两个 0x48-stride source records 复制进 MATCH_PLAYER `+0x12C0` 与 `+0x1398`，并重算四个 compact identifiers：IP role `+0x22D8`、IP duty `+0x22DC`、OOP role `+0x22E0`、OOP duty `+0x22E4`。转换器分别是 `0x180104760` 和 `0x1801043B0`，与 Run #32–34 的既有 compact ID 映射吻合；这些是 role/duty compact IDs，不是 PI option IDs。
+- `0x18484D320` 使用 11-slot team records `+0x1938+slot*0x48`、slot flags `+0x1978+slot*0x48` 和 MATCH_PLAYER refs 建立候选/evaluation context；其中 11 个 callsites 调用 `0x180103A10` 刷新球员快照，随后进入 `0x18495F4F0` 等候选路径。 `0x184969440` 也从相同 11-slot 结构读取 role/duty compact values 与 masked 64-bit slot flags。
+- `0x180103A10` 在 direct-call graph 中有 32 个调用点，来自 10 个函数；已确认 caller 包含 `0x1842F4B00`、`0x1842F4F90`、`0x18484D320`、`0x184969440`。
+- 新增 helper 调用关系：`0x1828BEA20` 另有 callers `0x183C24A90`、`0x1848443C0`；`0x1828BD9C0` 另有 caller `0x183C23E70`；OOP helpers `0x1828BED60/0x1828BDF20` 另有 caller `0x181AA0C00`。这些调用上下文尚未完整命名。
+- 不能把 `+0x1978` 的 masked bits 直接称作某个 PI 类别；其精确 bit→UI PI/TI mapping 仍待确认。也不能把 compact role/duty ID 当成 PI ID。
+- 下一轮最高优先级 Run 46331585455 已启动，workflow commit `7d1f4dd218599b8d5be188c96127d7e406dd8a10`；目标包括 `0x181BD4A80`、四个 alternate IP/OOP helper callers、额外 player snapshot callers。当前状态 in_progress，反编译正在执行，Artifact 尚未生成。
+- 下一步读取 Run 46331585455 Artifact，确定 event payload→per-player record 的具体写入语义、alternate helper callers 的上下文，并将具体 PI option 位追到行为消费者。不要重跑 33/17 table extraction、role/duty compact conversion 或 Run 462905 的相同函数主体。
+- 本轮无动态 match intervention、无胜率结论、无 FMF 生成/修改。
