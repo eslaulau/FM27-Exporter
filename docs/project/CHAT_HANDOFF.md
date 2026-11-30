@@ -534,3 +534,12 @@ Artifact `15368680242`, SHA-256 `1f63b242c0f8f34d32ceb470320a3a8b5e388ea8911e9a6
 - `0x18484D000` also conditionally calls `0x18002DA40`, which interpolates trajectory into record `+0x10` then calls central dispatcher; no direct current-position write shown.
 - Active Run `46397227545` adds direct callees `0x18002D0F0`, `0x1842D95F0`, `0x180099750`, `0x1842D99E0`, `0x1801BC5D0`, `0x1847E44C0`.
 - Report: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}) §6.
+
+
+### Run 46397227545 — same per-player record enters two post-generation paths
+Artifact `15369520430`, SHA-256 `ce48b0c9f10bdf80eafe2cc6fb70e1742fa7a659b049312cd0d15981c7c81b0c`; 27/27 exact `.pdata` and Ghidra bodies.
+- `0x1842D3910` computes per-player slot `puVar32 + playerIndex*0xD0 + 0x260` (base type `undefined4*`, byte stride `0x340`), passes it as arg7 to `0x1842D7AC0`, retains same pointer as `uVar15`, then passes it as arg6 to `0x18484D000` at `0x1842D5643`.
+- `0x18484D000` forwards the same D0 record as arg7 to `0x18002D530` and `0x1847E44C0`.
+- `0x1847E44C0` exact range `[0x1847E44C0,0x1847F1E6C)`, 55,724 bytes; reads record `+0xB4`, has 167 switch cases, reads player current XY `+0x140` for geometry but no direct current-XY/sample assignment in this body. Codes `0x27/0x28` call `0x180045730`.
+- `0x18002D530` also reads record `+0xB4`, calls `context+0x153F0` interface vtable `+0x48` and passes `player+0x140` as an argument. Implementation not yet resolved.
+- Next: Run `46397833519` traces `0x180045730` and direct helpers; Run `46397566868` scans all context `+0x153F0` references to find interface ownership/initializer and vtable implementation. Report §7: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}).
