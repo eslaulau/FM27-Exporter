@@ -351,3 +351,14 @@ Workflow maintenance: Run `46386161687` failed only because 278 seeds exceeded t
 
 
 Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46389303891` completed successfully (Artifact `15362730637`; 24/24 exact `.pdata`, 24/24 Ghidra, zero unresolved). The 278-seed overflow is resolved; this adds pipeline confidence, not new engine semantics.
+
+
+## 当前研发接续：Attack Duty → 行为记录消费者
+
+1. 暂停未知来源的 `0x27/0x28` action-family wrapper；它们只证明目标/轨迹字段计算，不证明具名战术输入或正式动作。
+2. 主攻 IP进攻职责 `0x5F`（对照支援职责 `0x5E`）：已知 `0x1848B68D0` 按职责选择空间候选缩放分支，且嵌入 `0x184856010` 的 per-player行为链。
+3. 已确认 `0x184856010 → 0x18485B2B0 → 0x1800AFA30 → 0x1848B68D0` 目标生成链，四个目标float进入0xD0结构化行为记录；记录经 `0x18485CE60/0x18485F3A0` 后处理，并由父级传入 `0x18485A2A0`。
+4. 下一验收点是同一0xD0记录在 `0x18485A2A0` 后的真实消费者；检查 `+0xB4` action/type 和 `+0x00..+0x0F` 目标字段是否到达动作执行或移动样本写回。与 `0x182AFB290/0x1847CD7D0` 连接必须有指针连续性。
+5. 若无直接消费者，停止此参数分支并转向其他具名TI/PI/角色，不扩大通用偏移扫描。
+
+详见 [Action wrapper audit + Attack Duty behavior path](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md)。
