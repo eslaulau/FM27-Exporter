@@ -552,3 +552,11 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - per-player slot 的同一记录也进入 0x1847E44C0；其 case 0x58 做时间索引轨迹、目标方向和球员相对位置计算，并在条件路径调用 0x184707560 / 0x1801B66D0。两者尚未 exact-body 复核，实际状态提交未知。
 - 定向 workflow [Run 46416862252](https://github.com/eslaulau/FM27-Exporter/actions/runs/46416862252) 已触发，当前 in_progress；新增上述两个 handler 及其直接 caller 的 exact-body seeds。验收重点是两者是否写 live player/ball state 或正式事件；若仅轨迹/历史状态则停止该子分支。
 - 未确认 action-code 0x58 的 UI 语义；未确认实际动作完成、正式比赛事件、进球/失球、比分或赛果影响。无 FMF/fm-ta 修改，无比赛测试。
+
+## 2026-11-30 21:00 +0800 — selector caller 取证完成并按章程关闭
+
+- Run [46416295816](https://github.com/eslaulau/FM27-Exporter/actions/runs/46416295816) Artifact 15376652692，SHA-256 32548dc8514f80d2408371a193eab136fd46e6178564c58cb7736a83adbf3c03；28/28 exact .pdata、28/28 Ghidra bodies。已知 caller 0x18007D3B0 range 为 [0x18007D3B0,0x18007D8EB)，1339 bytes。
+- callsite 0x18007D81C → 0x18474DE70 的第 8 参数精确为 RBP；调用后 caller 立即访问 RBP+0x78 与 RBP+0x9C。wrapper 的 param_8 非零时调用 0x18474D290 并复制 0xD0 记录到 param_8。因此 arg8 不是零常量，先前工作流缺口已补齐。
+- 但未发现 0x18007D3B0 / 0x184731980 与 Attack Duty 0x5F 具名链之间的直接调用或同记录指针连续性。按项目章程，关闭 selector 分支，不再追泛化候选数组或队列。详见 [selector caller closure report](../reverse-engineering/FM27_27.1.1_SharedEventArraySelectorCaller_Closure_20261130.md)。
+- delimiter、CALL opcode 和 exact-seed guard 修复经 28/28 artifact 端到端验证。
+- 当前唯一活动定向逆向任务为 Run [46416862252](https://github.com/eslaulau/FM27-Exporter/actions/runs/46416862252)：追 Attack Duty action-code 0x58 的 0x184707560 / 0x1801B66D0。
