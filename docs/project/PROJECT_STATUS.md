@@ -569,3 +569,8 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - direct-callgraph 给出 0x1847E44C0 → 0x184707560（0x1847EFAB6、0x1847F04A5）及 → 0x1801B66D0（0x1847EAAF6、0x1847EFA3F、0x1847F0426）。但 Run 464168 的 exact seed list 漏掉 0x1847E44C0，原因是 TSV split 的 tab 转义错误。
 - commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 修复 TSV parser（chr(9)）、增加 0x1847E44C0 exact-seed 断言，并增加 leaf callees 0x184707690 / 0x184805260 / 0x1800CA460。Run [46417727722](https://github.com/eslaulau/FM27-Exporter/actions/runs/46417727722) 正在复跑。
 - 下一步检查三个 leaf callee 的 exact body 和写入对象；若仅描述符/轨迹/历史 bookkeeping，则关闭 action-code 0x58 子分支。当前仍无正式比赛事件、进球/比分或胜负结论。
+
+## 2026-11-30 21:20 +0800 — action-code 0x58 workflow guard 修正
+
+- 复核发现 commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 的 guard 使用了未定义变量 selected。commit bb639f5c32c2a5c6086b831daa230609faac4a28 已修为对 seeds 中小写地址集合进行检查。
+- Run 46417727722 被后续 push 替代；当前 Run [46417922845](https://github.com/eslaulau/FM27-Exporter/actions/runs/46417922845) pending。验收要求：seeds 包含 0x1847E44C0，exact .pdata/Ghidra 同时覆盖 0x184707690、0x184805260、0x1800CA460。
