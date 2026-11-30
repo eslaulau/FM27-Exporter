@@ -371,3 +371,18 @@ Run `46383613801` (Artifact `15358914742`, SHA-256 `c6da8684939d72fcad9c9b18583b
 
 Detailed report: [Behavior record normalizer and executor boundary](../reverse-engineering/FM27_27.1.1_BehaviorRecordToActionNormalizerAndExecutorBoundary_Run46383613801_20261130.md).
 
+
+
+## 2026-11-30 central action-record processor and branch trace
+
+Run `46385352726` (Artifact `15360497586`, SHA-256 `9de0cbb2f654276dd10d97e480a0a24a49469e386a2eb61f1978a58405519112`) decompiled 37/37 exact .pdata bodies.
+- `0x1800A32E0` is a central 0xD0 action-record processor switching on `+0xB4), reading current player position and match context, mutating action-record target coordinates/flags/status; no direct current-XY write.
+- Direct callers include `0x18002DA40`, `0x180052E80`, `0x180096E00`, `0x1842D7AC0/7C90/7DD0/7F00`, `0x18483A490`, `0x184850710`, `0x184C0DB30`.
+- New action branch workflow Run `46386161687` traces `0x1842D8BF0`, `0x1842D80A0`, `0x184782B90`, `0x1847F2FA0`, `0x18482FD50`, `0x184746E70), and related callees/callers.
+
+## 2026-11-30 role active-record reader scan refinement
+
+Initial +0x470 scan Run `46384519095`: 434 candidate functions, 671 confirmed operands, 186 READ-bearing functions; 75 exact bodies decompiled. Global top-frequency sample was dominated by unrelated vtable/object offsets and is inconclusive.
+
+Focused workflow Run `46386383058` selects all READ-bearing functions in the native `0x184000000..0x184FFFFFF` range plus relevant low-address action handlers. Await its artifact before deciding whether the role-adjusted scratch record at context `+0x470) is consumed before selector overwrite.
+
