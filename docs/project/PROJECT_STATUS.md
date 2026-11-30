@@ -692,3 +692,9 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - Run 46434660266 success, 7/7 exact .pdata and Ghidra bodies; Artifact 15386178114, SHA-256 60d2e9ab5a80eda7e92b0c79e01f2ea27868b0e8946197a7da87344207dffe40.
 - Function 0x1848CF7A0 reads MATCH_PLAYER+0x1390 and explicitly tests bit 23 (OPAttackDuty) and bit 21 (OPDefendDuty), both inside mask 0x406E00000. It writes four float values to output vector param_2[0..3].
 - Current proof reaches player-specific position-target calculation, not yet live movement/position commit. Caller/output trace Run 46435565481 is active.
+
+
+## 2026-11-30 — OOP duty target vector enters parent position planner
+
+- Run 46435565481 success: 0x1848B68D0 is the direct caller of 0x1848CF7A0. The child vector is passed via stack buffer, then the parent combines/clamps it and writes a final 16-byte vector to caller-provided param_2.
+- Current upstream caller/output recipient trace: Run 46436526520. Live movement commit remains unproven.
