@@ -49,6 +49,17 @@
 - **下一批优先研究**：恢复 `0x18473A8E0 → 0x18473C7C0` 的 ABI 与候选记录指针身份；验证 `+0x9C`、`+0xB4` 在追加前后的数据连续性；确认 `0x18474D290` 是否重算/覆盖角色因子分数；追踪被选中的候选动作 handler 至实际执行消费者。暂停 `0x180014220` bits 17/18 的命名战术输入支线，除非出现直接字段来源。
 - 无单变量比赛测试；无 FMF 生成或修改。
 
+
+
+## 2026-11-30 新增：角色候选分数的追加前/最终选择生命周期
+
+- 新报告：[RoleCandidateScoreLifecycle_PreAppendVsSelector](../reverse-engineering/FM27_27.1.1_RoleCandidateScoreLifecycle_PreAppendVsSelector_20261130.md)。复用 Run #31 Artifact 15302047678 和 Run #26 Artifact 15300875594，没有重复大范围扫描。
+- `0x18473A8E0` 在调用 `0x18473C7C0` 前将局部 `param_6` 候选记录和其他参数放入 outgoing stack slots；gate 接受后，producer 将同一 `param_6` 的 `0xD0) 字节复制进 `context+0x540 + count*0xD0` 并增加 `+0x548)。由于 Ghidra prototype 遗漏 stack args，参数身份是基于 caller ABI/stack-slot 证据，而非仅依赖形式原型。
+- `0x18473C7C0` 中 category 4 调用角色因子 helper `0x184748AD0`，将其返回值乘入候选 `+0x9C) 分数并执行阈值/active-record处理；IP role `MATCH_PLAYER+0x22D8)（ID 9=Winger）是该 helper 的直接输入。
+- **关键纠偏：** 最终 selector `0x18474D290` 对追加候选重新计算并覆盖 `+0x9C) 分数，再进行胜者比较；它不是直接沿用 pre-append score。selector 同样调用 `0x184748AD0`，但 category-4 最终 ABI 参数及 role-factor 数值贡献仍需进一步闭合。
+- 当前已确认的是角色参与候选分数计算及候选接受/选择路径；尚未证明该角色改变最终被选中的动作、实际执行、比赛事件或正式进球/比分。
+- 下一批：① byte/ABI核实 `0x18473C7C0` 与 `0x18474D290` 对 `0x184748AD0` 的 category 参数；②闭合 role ID 9 vs non-9 的 category-4 返回因子条件；③只追踪 `0x18473A8E0` 相关调用点实际生成的 `+0xB4) 动作码至对应 handler；④追该 handler 的实际球员/球动作消费者。无单变量比赛测试，无 FMF 修改。
+
 ## 接续规则
 1. 每轮以仓库最新 commit、报告、Artifacts 和 Actions 结果为唯一进度起点。
 2. 已完成或明确停止的旧支线不得重复启动，除非出现新的直接证据。
