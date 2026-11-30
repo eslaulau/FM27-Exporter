@@ -548,3 +548,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - case 0x58 条件 boundary path 调用 0x1801B66D0 → 0x184805260 / 0x1800CA460；条件 history path调用 0x184707560 → 0x184707690 → 0x1800DD710 / 0x184707AA0。它们是描述符/轨迹/历史安排，不是已证明的最终动作提交。
 - 不再扩大通用历史 helper。当前 Run 46419257528 目标 0x18484D000 → 0x18002D530，进一步检查 0x18002D0F0 和 vtable +0x48 target 0x186773EF0，以及是否存在 Attack Duty 同记录桥接。
 
+## 2026-11-30 第二十六轮：位置命令消费者与 action-result gate 取证
+
+- Run 46419257528 Artifact 15377069449，SHA-256 308faca59f3daf52a0d9bd2f55f781d221f1d17ba9030e047ec9d75cf5406d40；75/75 exact .pdata，0 unresolved。
+- 0x18484D000 [0x18484D000,0x18484D316) 的 param_6 同时传入 0x18002D530 与 0x1847E44C0，形成局部同指针连续性；上游 caller 仍未知。
+- 0x18002D530 [0x18002D530,0x18002D75A) 调用 0x18002D0F0 [0x18002D0F0,0x18002D52E)。0x18002D0F0 根据比赛阶段/时间与 flags 调用 0x180036E30 获取 signed result，条件通过后调用 0x1801A2710。
+- 0x186773EF0 [0x186773EF0,0x186774230) 接收当前坐标指针但只复制到接口对象 +0x230..+0x23C，记录 action metadata/time，并更新 match counters；未写传入的 player XY。
+- 下一步 Run 46419917873 精确检查 0x180036E30 / 0x1801A2710，并寻找 0x18484D000 的 direct caller，以确认是否能连接 Attack Duty 0x5F 的具名记录。
+
