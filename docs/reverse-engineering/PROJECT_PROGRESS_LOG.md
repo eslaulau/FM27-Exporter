@@ -282,3 +282,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 这将其升级为**match-context-owned event-like record array**，但尚未证明是正式比赛事件或动作执行。下一轮扫描需同时纳入相对偏移`+0x12F40/+0x13E40`和`+0xF00`，追踪真正读取者。
 - 玩家关联列表也已明确：由 `param_1+0x290` 的槽位表解析对象，更新对象`+0x21D8`计数，将当前球员指针写入对象`+0x1FC8 + index*8`，并写回当前球员`+0x20D0`反向指针。仍仅分类为关联状态。
 - 详细修订见 [Action wrapper audit + Attack Duty behavior path](FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md)。
+
+
+## 2026-11-30 第十三轮：行为队列生产者与球员关联生命周期审计 — Run 46392299931
+
+- Run success；Artifact `15364276790`，SHA-256 `53badb6569e3d9ae614ff0c7a96aff0eb3090509f961d749854bc1312350d128`。扫描`+0xF00/+0x1FC8/+0x20D0`：144,876 runtime functions、432候选函数、571条确认memory operands；聚焦42函数，42/42精确.pdata、42/42 Ghidra反编译。
+- `0x184856010`的`lStack_108`是`param_3`别名。caller `0x184850710`在`0x184851333`将`context+0x12F40`作为第三参数传入。该路径数组起点`context+0x12F40`，count`context+0x13E40`，stride`0x14`，capacity`0xC0`。Attack Duty分支在门控通过时为`0xAA..0xAF`（排除`0xAB`）追加本地类型`0x0F`条目。
+- 多个producer向相同`+0xF00` count / `index*0x14`布局写入类型`0x4D/0x38/0x1B/0x55/0x31/0x36/0x33/0x51/0x4E/0x3E/0x41/0x08`等。读`+0xF00`往往只是append前读取count，不能称为消费队列。
+- `0x18483B820`闭合关联列表移除：读取球员`+0x20D0`，在目标对象`+0x1FC8`列表中删除当前球员，递减`+0x21D8`并清空反向指针。`+0x1FC8/+0x21D8/+0x20D0`是有界球员关联生命周期，不是移动或比赛事件。
+- 未找到type `0x0F`的真实消费者，未证明动作执行或正式事件/比分效果。报告：[Behavior queue producer and association lifecycle](FM27_27.1.1_BehaviorQueueProducerAndAssociationLifecycle_Run46392299931_20261130.md)。后续绝对偏移扫描Run `46393118326`进行中。
