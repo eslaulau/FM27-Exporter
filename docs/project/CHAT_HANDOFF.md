@@ -426,3 +426,6 @@ Completed evidence:
 Detailed report: [Action dispatcher branches + role active-record audit](../reverse-engineering/FM27_27.1.1_ActionDispatcherBranchesAndRoleActiveRecordAudit_20261130.md).
 
 Next: prove whether the action-family wrapper/callees enqueue a persistent action/event, update a player movement sample, or call a real movement/action writer. Follow the same record/object pointer across the boundary. Only after that trace connect to formal match events, goals, score and results. Do not resume PI41 broad scans, Winger scratch scans, single-variable match tests, FMF edits, `fm-ta` edits, or the abandoned local simulator path.
+
+
+Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46389303891` completed successfully (Artifact `15362730637`; 24/24 exact `.pdata`, 24/24 Ghidra, zero unresolved). The 278-seed overflow is resolved; this adds pipeline confidence, not new engine semantics.
