@@ -565,3 +565,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x1801A2710` [0x1801A2710, 0x1801A33CC)，3,260 bytes：根据 match/time/type 字段计算上下文分类并写入状态字段，调用记录/输出 helpers；无进球/比分提交证据。
 - `0x18484D000` direct callers：`0x180051820`、`0x1842D3910`、`0x1847F5280`、`0x18481A6A0`。上游参数是否来自 Attack Duty 0x5F producer 尚未确认。
 - Run 46422466710 已启动，精确 seeds 加入四个 caller 与三个 0x1801A2710 downstream helpers；完成后检查同一 record 指针和生产者来源。若无具名记录桥接，关闭此消费者支线并回到 0x1848B68D0 duty-sensitive direct path。
+
+
+## 2026-11-30 — 精确种子范围校验修正
+
+- Run 46422466710 的 callgraph 阶段成功，但 exact `.pdata` 阶段按规范拒绝了一个非函数入口 seed：`0x184C34AC0`（84 个请求中 83 个 exact entry，1 个 unresolved）。这不是引擎证据结论，而是种子地址粒度错误；不得通过猜测向前回溯函数边界来伪造 exact range。
+- 已从 fixed/required seeds 移除该非入口地址，保留真实 exact seeds `0x1801A33D0`、`0x1842D2830` 及四个 `0x18484D000` direct callers。修正 commit `2ae12e01f23c30b1a332aa94616db72afd7b1b14`。
+- 当前唯一活动复跑 Run 46422886964；要求所有 seeds 100% exact `.pdata` 后才进入 Ghidra。失败 Run 46422466710 不作为反编译验收结果。
