@@ -425,3 +425,9 @@
 
 - [OOP compact/raw field boundary report](FM27_27.1.1_OOPDutyCompactFieldBoundary_Run46432101648_20261130.md) now closes the +0x13D8 compression false positive: +0x13D8 in 0x1844D99F0 belongs to a byte-buffer partition/cost context, not proven MATCH_PLAYER.
 - Active [mirror-field trace Run 46434660266](https://github.com/eslaulau/FM27-Exporter/actions/runs/46434660266) examines MATCH_PLAYER+0x1390 readers and the exact writer/cloner identity anchors.
+
+
+## 2026-11-30：OOP duty position-target path
+
+- OOP Attack Duty (bit 23) and OOP Defend Duty (bit 21) are explicitly tested in 0x1848CF7A0, which computes a four-float player-specific output vector.
+- Active [caller/output trace Run 46435565481](https://github.com/eslaulau/FM27-Exporter/actions/runs/46435565481) verifies whether this vector reaches live movement state.
