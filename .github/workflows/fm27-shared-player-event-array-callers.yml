@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/fm27-shared-player-event-array-callers.yml"
       - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+      - "scripts/engine_analysis/scan_native_function_pointer_refs.py"
       - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
       - "scripts/ghidra/TraceNativeReferences.java"
   workflow_dispatch:
@@ -52,6 +53,19 @@ jobs:
           PY
           test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
           sha256sum game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Scan native indirect calls and static function-pointer slots
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_function_pointer_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/shared-player-event-array \
+            --target 0x18474DE70 --target 0x18474D290 --target 0x184731980 \
+            --target 0x18610A990 --target 0x1800085B0 \
+            --target 0x180014220 --target 0x180015050
+          cat analysis/shared-player-event-array/pointer-scan-summary.txt
 
       - name: Resolve direct callers and shared-array candidates
         shell: bash
