@@ -437,3 +437,18 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - [ ] 将四个 IP/OOP option helpers 的写入与 team slot `+0x1938/+0x1C58`、MATCH_PLAYER phase records 通过同一对象指针闭合。
 - [ ] 将每个 PI/TI option bit 连接到 behavior gate / movement / action candidate consumer，再做单变量实验。
 - 当前 report: [NativeInstructionOptionTablesAndApplier Run 46289739916](../reverse-engineering/FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md)。
+
+
+## 2026-11-30 当前研发进度：指令记录生命周期与球员 phase snapshot
+
+- [x] 确认 `0x182BBECD0` 将 event payload 追加为 0x48-stride record。
+- [x] 确认 `0x182BBF7A0` 删除匹配 record（不是 append），并刷新统一 applier。
+- [x] 确认 `0x1803F6FC0` 对记录队列执行过滤/flush，再调用 `0x182B57BA0`。
+- [x] 确认 `0x1842F4F90` → `0x180103A10` 的 per-player slot synchronization。
+- [x] 确认 `0x180103A10` 将两个 0x48 source records 复制到 MATCH_PLAYER，并更新 IP/OOP role/duty compact IDs。
+- [x] 确认 `0x18484D320`、`0x184969440` 从 11-slot structures 准备 candidate/evaluation context。
+- [ ] 解析 `0x181BD4A80` event payload 的具体字段与 option producer。
+- [ ] 解析 alternate IP/OOP helper callers，并闭合具体 PI option bits 到 `+0x1978) / phase slot carriers。
+- [ ] 追 TI +0xE0 bitset 到实际行为消费者。
+- [ ] 每次仅改变一个已映射的 PI/TI/role/duty 输入，设计可重复比赛干预；之后才做胜率比较。
+- 当前报告：[InstructionRecordLifecycleAndPlayerStatePropagation Run 46290582738](../reverse-engineering/FM27_27.1.1_InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738_20261130.md)。
