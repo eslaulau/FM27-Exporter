@@ -464,3 +464,15 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - [ ] 从确认的 current-XY writer 追到 physics/velocity/Unity Transform consumer；不要把 target cache 或 `+0x1BB0` movement record 当成 live position commit。
 - [ ] 并行解析 PI record producer `0x181BB5620`（11 callsites）和 `0x18064E000`；继续连接 option payload→IP/OOP slot→behavior gate。
 - [ ] 完成输入/行为链后才做单变量动态实验；胜率须用独立 fixture/save branch 样本统计。
+
+
+## 2026-11-30 路线纠正：已知 coordinate writeback，回到战术输入因果链
+
+- [x] Run 46274355467：`0x1847CD7D0` 从 MATCH_PLAYER sample buffers 写入 current coordinate fields `+0x140..+0x14C`。
+- [x] Run 46277321661：phase bit0 → spatial reference vector select → `0x1847B9BE0` direction lookup → sample metadata `+0x16` / extended buffer `+0x170` → `0x1847CD7D0` coordinate writeback。
+- [ ] 将 phase bit0 映射到准确 managed PI/TI/role/duty serialization 和 UI enum；不凭 bit 数值命名。
+- [ ] 找出 nested spatial reference records +0x1A0/+0x200 的实际 writer/constructor 和值来源，判断哪些输入受战术状态控制。
+- [ ] 解析 `0x181BB5620`、`0x18064E000` record producers，并沿 `0x180645370` paired IP/OOP 11-byte arrays 的上游 owner 追输入来源；不重复已完成的 converter、27-entry lookup、scorer 主体。
+- [ ] 把已确认的战术输入接到 candidate gates、direction/sample、player selection 和 action consumers，再做单变量动态行为实验。
+- [ ] 后续再追 `+0x140..+0x14C` 坐标更新的 physics/Unity Transform final consumer；它不是当前“坐标写入者尚未找到”的问题。
+- Run 46332387871 为本轮启动的补充性 SIMD writer candidate audit；只在产生独立对象身份/消费者证据时采用，不作为最高优先级。
