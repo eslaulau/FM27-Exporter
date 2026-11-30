@@ -44,7 +44,8 @@
 - 已确认战术输入进入 IP/OOP phase records、MATCH_PLAYER 状态及 PI/角色候选门控的部分路径。
 - 已确认 PI/TI 原生选项查表与应用路径的部分映射；UI 选项到最终行为消费者仍未完全闭合。
 - 已确认 IP/OOP 角色/职责 compact ID 写入及角色适配评分的部分路径；评分与实际比赛胜负之间尚未建立因果证据。
-- 新增 E3 静态证据：fm-ta 将 PI `PASSING_RISKS / TAKE_FEWER_RISKS` 映射为 option ID 4，并以 `1 << option_id` 编码为 phase PI mask `0x10`；原生门控 `0x1800A77D0`、`0x1800A79A0`、`0x1800A8080` 读取所选 IP/OOP phase snapshot 的该位，且四个相关门控由 `0x184874AC0` 统一串联。具体证据见 `FM27_27.1.1_PIPhaseBehaviorGateCallerTrace_Run46352865754_20261130.md`。
+- E3 静态证据：fm-ta 将 PI `PASSING_RISKS / TAKE_FEWER_RISKS` 映射为 option ID 4，并以 `1 << option_id` 编码为 phase PI mask `0x10`；原生门控 `0x1800A77D0`、`0x1800A79A0`、`0x1800A8080` 读取所选 IP/OOP phase snapshot 的该位，且四个相关门控由 `0x184874AC0` 统一串联。
+- E3 静态证据：`0x184874AC0` 被 `0x184865900`、`0x184873400`、`0x18496F840` 调用；下游 `0x1800AD790` 修改候选上下文 flags，`0x1800ADEB0`验证候选条件，`0x1800B0380`写 MATCH_PLAYER `+0x23EF` gate state。`0x18496F840`使用 gate 结果构建空间候选输出记录。尚未证明这些记录被选中并执行为实际动作。详见 Run 46353430581 报告。
 
 具体地址、结构和证据以对应逆向报告为准，不在本文件重复堆积。
 
