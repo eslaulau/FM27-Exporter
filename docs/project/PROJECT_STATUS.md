@@ -431,3 +431,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 ### 队列转发helper复核（Run 46394338168）
 `0x1800A1AB0`精确反编译确认并非队列遍历器。它对selected-side object的`+0x1BB0`做0xD0快照与门控，然后将同一个`context+0x12F40`指针转发给`0x180195AB0`；本函数没有indexed queue read或type dispatch。相同队列中已确认多个producer写入type`0x1F/0x56/0x29/0x2B/0x55/0x1D`。故当前结构更稳妥地称为typed record/notification-like bounded array，不能称作动作执行队列。后续精确反编译`0x180195AB0`，确认是否存在消费路径。
 报告：[Queue forwarding helper and typed-record producer audit](../reverse-engineering/FM27_27.1.1_QueueForwardingHelperAndTypedRecordProducerAudit_Run46394338168_20261130.md)。
+
+
+### 队列helper边界验证补充
+`0x180079B40`经独立workflow检查完整144,876条`.pdata`表后，既非精确入口，也不位于任何已登记runtime-function范围内。按规范停止Ghidra，不猜函数边界、不认定其为消费者。继续追`0x1800A1AB0 → 0x180195AB0`；Run `46395090597`仍在反编译。
