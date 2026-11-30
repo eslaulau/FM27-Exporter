@@ -612,3 +612,10 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - Raw OOP duty source +0x13D8 has one high-signal numeric consumer candidate: 0x1844D99F0. Under selector/type 2, it adds the raw qword into a numeric accumulator and returns ulonglong.
 - Current Run 46433744228 traces direct callers and helper 0x1844837F0; next verify the scalar recipient, branch use, and whether it enters an actual OOP decision/action.
 - If it is telemetry/serialization/statistics only, close quickly and move to the next mapped OOP behavior consumer.
+
+
+## 2026-11-30 — OOP duty mirror +0x1390 consumer trace
+
+- The +0x13D8 numeric consumer candidate was closed as compression/byte-buffer partitioning, not a tactical evaluator.
+- Next inspect MATCH_PLAYER+0x1390, the mirror qword populated from +0x13D8 by 0x180103A10. Focus on direct mask tests (0x1800AD790 uses 0x20080120) and qword readers (0x18487EC30, 0x18487F280, 0x1848CF7A0); distinguish per-player refresh from actual OOP decision branches.
+- Active Run 46434660266. Require same MATCH_PLAYER pointer, duty-bit branch and actual decision/action output.
