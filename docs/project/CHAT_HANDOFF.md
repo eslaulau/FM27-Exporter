@@ -80,3 +80,9 @@
 6. 每批结束更新研究报告与交接记录，写明新增证据、证据等级、停止理由和下一步具体任务。
 7. **禁止单变量比赛测试。** 未来赛果验证必须使用机制相关的多参数战术组合与批量/重复样本；不能可靠归因时保持未验证。
 8. 不得声称对话结束后会无限后台运行；只有真实权限障碍或需要用户提供不可替代资料时才暂停。
+
+## 2026-11-30 新增：coordinator 候选 +0xB4 字节和通用分派
+
+- 新报告：[CoordinatorCandidateByteB4AndGenericDispatch](../reverse-engineering/FM27_27.1.1_CoordinatorCandidateByteB4AndGenericDispatch_20261130.md)。
+- 0x184731980 将栈描述符 &uStack_1c8 传给 0x18473A8E0；该描述符 +0xB4（uStack_114）调用前初始化为 0x01，producer 只读不写，故本 coordinator 路径的候选动作字节为 0x01。selector 评分类别为 6，最终 dispatcher 进入 0x18000D090 通用 handler，不是射门 handler。
+- 尚未确认通用 handler 是否提交 live player/ball action，也未到事件/比分。下一步追其实际动作消费者；若无法闭合则停止该分支并转向其他有明确命名战术输入的直接动作消费者。
