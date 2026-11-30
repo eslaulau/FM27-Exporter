@@ -189,3 +189,15 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 ### 下一验收：active record +0x470 是否在selector前被读取
 
 新工作流 `.github/workflows/fm27-role-gate-active-record-readers.yml`，Run `46384519095`，只扫描 `+0x470) 非栈读取引用，选取高密度reader及已知writer/调用者做精确.pdata反编译。若无相关reader，category-4 role分支降级为瞬时scratch/active-record副路径，转向其他已经具名且直接进入动作handler的PI/TI/role输入，不再为此分支扩大扫描。
+
+
+## 2026-11-30 第八轮：行为记录规范化与动作执行入口 — Run 46383613801
+
+- Run success；Artifact `15358914742`，SHA-256 `c6da8684939d72fcad9c9b18583b0d5a7bef480a312253d1b4a6215f0fadf2a3`；28/28精确.pdata及Ghidra成功。
+- `0x18485A2A0` 原地规范化0xD0行为记录：坐标 `+0x00..+0x0F)、flags `+0x70)、scalar `+0x84)、action/type `+0xB4)。多条分支会把action/type设置为 `0x58)。它不是当前XY写回器。
+- `0x184856010` 在 `0x184856501` 调用dispatcher `0x18485B2B0)，再于 `0x1848569ED/0x184859AE3` 调用 `0x18485A2A0)，将同一个 `param_7) 0xD0记录传入并继续读取其 `+0xB4)，因此该父级路径的记录指针连续性已闭合。
+- `0x182AFB290` 确认是另一条真实当前位置样本应用路径：在状态/时间门控下，将球员 `+0x150/+0x154` 样本字段复制到 `+0x140/+0x144)。其直接caller是 `0x1842D3910/0x1842D58E0)，未发现与 `0x18485A2A0` 的指针/调用链连接。不能把两条路径拼接。
+- 新发现更高优先级执行入口候选：`0x18002DA40` → `0x18002DCE0`（初始化stack action context并调用 `0x184731980` 生成/选择候选）→ 将0xD0记录传给 `0x1800A32E0)，然后更新记录 `+0x98/+0xB5/+0x68)。`0x1800A32E0` 尚未反编译，不能先称为执行器。
+- 新工作流 `.github/workflows/fm27-action-record-execution-writer-trace.yml`，Run `46385352726`，专门追踪 `0x1800A32E0` 与已知position sample writers。
+
+详细报告：[Behavior record normalizer and executor boundary](FM27_27.1.1_BehaviorRecordToActionNormalizerAndExecutorBoundary_Run46383613801_20261130.md)。
