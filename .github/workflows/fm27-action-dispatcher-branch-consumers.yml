@@ -143,9 +143,9 @@ jobs:
           # fan-in and must not flood the exact-body batch.
           parents = []
           callgraph = root / "callgraph/native-direct-callgraph.tsv"
-          selected_targets = {"0x1800a32e0", "0x1842d8bf0", "0x1842d80a0", "0x184707560", "0x1801b66d0"}
+          selected_targets = {"0x1800a32e0", "0x1842d8bf0", "0x1842d80a0", "0x184707560", "0x1801b66d0", "0x184707690", "0x184805260", "0x1800ca460"}
           for line in callgraph.read_text().splitlines():
-              cols = line.split("\\t")
+              cols = line.split(chr(9))
               if len(cols) == 4 and cols[0] == "IN_CALL" and cols[1].lower() in selected_targets:
                   parents.append(cols[3].strip())
           # Preserve fixed action-specific callees and bound high-fan-in callers.
