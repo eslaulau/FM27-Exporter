@@ -133,6 +133,14 @@ jobs:
           0x180093920
           0x180103A10
           0x180104010
+          0x18016EDB0
+          0x1828BE450
+          0x1828BF080
+          0x1848245C0
+          0x18484B500
+          0x18484EDB0
+          0x18492ED70
+          0x184991EE0
           0x181BD4A80
           0x183C24A90
           0x183C23E70
@@ -146,19 +154,19 @@ jobs:
           0x1849812D0
           EOF
           # Focused IP PI19 scan: SHOOTING / SHOOT_LESS_OFTEN (option ID 19).
-          # 0x180103A10 copies 0x18-byte option records to MATCH_PLAYER [0x12C0,0x12C8,0x12D0]
-          # and mirrors them at [0x1278,0x1280,0x1288]. +0x12A0 is a separate 0x10-byte array.
+          # 0x180103A10 copies 0x18-byte option records to MATCH_PLAYER vector +0x12C8/+0x12D0/+0x12D8
+          # and mirrors them at +0x1280/+0x1288/+0x1290. +0x12A0 is a separate 0x10-byte array.
           # Include begin/end/capacity fields; preserve READ+WRITE xrefs as potential consumers.
           python -m pip install --disable-pip-version-check capstone==5.0.6
           python scripts/engine_analysis/scan_native_field_offset_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/instruction-options/pi19-shoot-less-xrefs \
-            --offset 0x1278 --offset 0x1280 --offset 0x1288 --offset 0x12C0 --offset 0x12C8 --offset 0x12D0
+            --offset 0x1280 --offset 0x1288 --offset 0x1290 --offset 0x12C8 --offset 0x12D0 --offset 0x12D8
           python - <<'PY'
           import json, pathlib
           root = pathlib.Path("analysis/instruction-options/pi19-shoot-less-xrefs")
           data = json.loads((root / "native-field-offset-xrefs.json").read_text())
-          target_offsets = {"0x1278", "0x1280", "0x1288", "0x12c0", "0x12c8", "0x12d0"}
+          target_offsets = {"0x1280", "0x1288", "0x1290", "0x12c8", "0x12d0", "0x12d8"}
           readers = sorted({row["function_rva"] for row in data.get("references", [])
                             if row.get("offset", "").lower() in target_offsets
                             and "READ" in row.get("access", "")})
@@ -213,6 +221,8 @@ jobs:
             0x181BD4A80 0x183C24A90 0x183C23E70 0x1848443C0
             0x184844CCD 0x1842F59F0 0x1842F6660 0x1842F72A0
             0x1800F66E0 0x182702F60 0x1849812D0 0x180104010
+            0x18016EDB0 0x1828BE450 0x1828BF080 0x1848245C0
+            0x18484B500 0x18484EDB0 0x18492ED70 0x184991EE0
           )
           # Add every exact IP option-array reader candidate to the native callgraph.
           # The previous workflow only decompiled dynamic reader seeds but omitted them
