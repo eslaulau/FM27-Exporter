@@ -1,0 +1,141 @@
+name: FM27 probability and event threshold trace
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-probability-event-threshold-trace.yml"
+      - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-probability-event-threshold-trace
+  cancel-in-progress: true
+
+jobs:
+  trace-probability-event-thresholds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents: raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"): target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+          sha256sum game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Filter probability and event-state functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pefile==2024.8.26 capstone==5.0.6
+          python - <<'PY'
+          import pathlib,struct,pefile
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64
+          binary=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll")
+          pe=pefile.PE(str(binary),fast_load=True); base=pe.OPTIONAL_HEADER.ImageBase
+          exc=pe.OPTIONAL_HEADER.DATA_DIRECTORY[3]; pdata=pe.get_data(exc.VirtualAddress,exc.Size)
+          exact=set()
+          for off in range(0,len(pdata)-11,12):
+              begin,end,unwind=struct.unpack_from("<III",pdata,off)
+              if begin and end>begin: exact.add(base+begin)
+          fixed={0x180015050,0x180014220,0x1800170A0,0x180080320,0x180080B40,
+                 0x18610A990,0x184BEA770,0x1801691C0,0x180166BA0,0x184C01680,
+                 0x1847D44E0,0x18004D1F0,0x180159F50,0x180159960,0x183B31640,
+                 0x184579960,0x184585010,0x184584E80,0x196F6E1A0,0x196F87D10,
+                 0x180A094D0,0x180A146A0,0x180080B40,0x180015050,0x18001B6A0,
+                 0x1800166D0,0x180016C40,0x180018340}
+          seeds=sorted(x for x in fixed if x in exact)
+          non=sorted(x for x in fixed if x not in exact)
+          root=pathlib.Path("analysis/probability-event-thresholds");root.mkdir(parents=True,exist_ok=True)
+          root.joinpath("seeds.txt").write_text(chr(10).join(f"0x{x:X}" for x in seeds)+chr(10),encoding="utf-8")
+          root.joinpath("non-pdata-seeds.txt").write_text(chr(10).join(f"0x{x:X}" for x in non)+chr(10),encoding="utf-8")
+          md=Cs(CS_ARCH_X86,CS_MODE_64)
+          out=[]
+          for va in non:
+              out.append(f"TARGET 0x{va:X}")
+              out.extend(f"0x{i.address:X}: {i.mnemonic} {i.op_str}" for i in md.disasm(pe.get_data(va-base,0x100),va))
+          root.joinpath("non-pdata-disassembly.txt").write_text(chr(10).join(out)+chr(10),encoding="utf-8")
+          print(f"exact seeds={len(seeds)}; non-pdata leads={len(non)}")
+          print(root.joinpath("seeds.txt").read_text())
+          print(root.joinpath("non-pdata-seeds.txt").read_text())
+          print(root.joinpath("non-pdata-disassembly.txt").read_text())
+          PY
+
+      - name: Resolve exact .pdata ranges
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/probability-event-thresholds/seeds.txt \
+            --out analysis/probability-event-thresholds/runtime-ranges.tsv
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("analysis/probability-event-thresholds/runtime-ranges.summary.json");r=json.loads(p.read_text())
+          if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
+              raise SystemExit("probability event exact-body validation failed: "+json.dumps(r))
+          print(json.dumps(r,indent=2))
+          PY
+
+      - name: Decompile exact probability and event threshold bodies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-probability-event-thresholds
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-probability-event-thresholds" FM27ProbabilityEventThresholds \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/probability-event-thresholds/runtime-ranges.tsv" \
+              "$PWD/analysis/probability-event-thresholds/bounded-decompilations.txt" \
+              $(cat analysis/probability-event-thresholds/seeds.txt | tr '\\n' ' ') \
+              > analysis/probability-event-thresholds/ghidra-console.log 2>&1
+          test -s analysis/probability-event-thresholds/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/probability-event-thresholds/ghidra-console.log
+
+      - name: Upload probability and event threshold trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Probability-Event-Thresholds
+          path: analysis/probability-event-thresholds/
+          if-no-files-found: warn
+          retention-days: 14
