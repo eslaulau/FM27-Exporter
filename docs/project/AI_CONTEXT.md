@@ -176,19 +176,19 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 
 ## 5. 当前执行优先级
 
-**下一步首选：从已确认的 MATCH_PLAYER target cache（+0x1AA0..+0x1AAF）追到 live movement command/physics/Transform writer；并行完成 managed PI/TI enum/serialization → IP/OOP phase record 的准确映射。只有在这两条输入/行为链可对照后，再连接 Run #23/#26 scorer/dispatcher 和 shot/goal。参数向量与 TEAM 系数来源保留为并行子任务，不得抢占战术输入主线。**
+**当前主线已从“寻找 MATCH_PLAYER current-XY writer”推进到“精确映射战术输入 → phase/sample 行为链，并追踪其下游运动消费”。** Run 46274355467 已确认 `0x1847CD7D0` 将 MATCH_PLAYER 样本写回 `+0x140..+0x14C`（E3）；Run 46277321661 已确认 phase bit0 → reference-vector selection → `0x1847B9BE0` direction lookup → sample metadata `+0x16` → extended sample buffer `+0x170` → `0x1847CD7D0` coordinate writeback。该链尚未证明 Unity Transform/physics/render final commit。
 
 执行顺序：
-1. 读取 docs/project/PROJECT_STATUS.md、PROJECT_ROADMAP.md、ASSET_REGISTER.md 和本文件。
-2. 当前主线先读 Run 46228652662：复用 tactic loader、0x103A10、0x72B20、0x3793740 和 0xA8F70/0xA77D0/0xA79A0/0xA7D20/0xA8080 的既有结果；从 managed PI/TI enum/serialization 开始，只追 attacking candidate branches 的 immediate consumers，不重复 30-seed trace。
-3. 对照 fm-ta `catalog.json`、PI 权限/编码、角色职责转换表和 IL2CPP tactic bridge，逐项把已知 UI option/enum value 映射到 IP/OOP phase record/raw tactic word/role-duty compact fields；不能把 accessor ID、context flags 或 slot bit 直接等同 catalog native_bit。
-4. 已确认 0xA8F70 → 0x48B68D0 → 0x48B2CD0 → MATCH_PLAYER +0x1AA0..+0x1AAF target cache，并确认 0x1832240A0、0x18492A2B0、0xA7D20、0x184874AC0 消费该 cache。下一步追 target cache 和 match selected-player pointers +0x12E98/+0x12E70 到 live movement command/physics/Transform writer；同时对照 +0x1BB0 movement record / 0x61660 链，但只有对象身份、字段和 callsite 证据一致时才合并。
-5. 并行用 IL2CPP dump + fm-ta catalog 解 managed PI/TI enum/serialization 到 IP/OOP phase record/raw tactic word/role-duty compact fields；再把已确认的 attacking PI/role gates 连接 Run #23/#26 candidate scorer/dispatcher 与 shot-quality/official goal resolution。参数向量写入源作为并行子任务，禁止重扫 Run #5 固定偏移全量扫描。
-6. 选一条最短、可证伪的 PI/TI → 引擎计算 → 行为链做单变量验证。
-7. 对 index 0x42 这条 related-player blend，后续必须固定关联 slot/phase 和 +0x11C8 权重，才能设计可解释的对照实验。
-8. 最后再把行为变化与可追溯比赛样本和胜率结果关联。
+1. 每轮先核对本文件、PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、CHAT_HANDOFF，并按报告复用已有证据；不要只依赖压缩摘要。
+2. **最高优先级：** 将 managed PI/TI/role/duty serialization 精确映射到 team IP/OOP slot records（team +0x1938/+0x1C58，11×0x48）、selector dword +0x00、option/role-duty carrier qword +0x40，以及 MATCH_PLAYER phase snapshots +0x1278/+0x1350。复用 Run 462897/462905/463315 的 lookup/applier/lifecycle 结果，不重扫表。
+3. 继续追 phase bit0 的上游值来源与 spatial reference vectors：`0x184709800` 在 IP/OOP snapshot 间选择方向参考向量；nested context +0x1A0/+0x200 是两条 0x60-byte spatial records。已有 stream path 不能直接称作 tactic config；必须找到实际字段 writer/constructor 与对象身份。
+4. 定向解析 PI record producers `0x181BB5620`（11 个 callsites 到 `0x181BD4A80`）和 `0x18064E000`；同时沿 `0x180645370` paired IP/OOP 11-byte arrays 的 callers/outer owner 追输入来源。不要重复 `0x180645370`、27-entry lookup、role-option scorer 或已完成 helper 主体。
+5. 把确认的 phase/role/PI/TI 输入接到候选行为门控、sample/direction、player selection、movement/action consumers；再决定是否需要追 current coordinate 到 physics/Unity Transform 的最终消费。不要把 target cache +0x1AA0、movement record +0x1BB0、current XY +0x140..+0x14C 混为一谈。
+6. 选一条最短、可证伪的 PI/TI/role → 引擎计算 → 可观测行为链做单变量动态验证；随后才做 E5 独立 fixture/save-branch 胜率验证。
+7. 对 index 0x42 related-player blend 固定关联 slot/phase 和 +0x11C8 权重，避免混杂。
+8. 参数向量 +0x480 与 TEAM 系数 +0x149E4..+0x14A00 来源保留为并行子任务；禁止重复 Run #5 全量偏移扫描。
 
-不要把 XG 模型、通用 action chain 或数据导出本身当成当前主线；它们只在帮助解释战术输入影响行为和结果时使用。
+不要把 XG 模型、通用 action chain、数据导出本身或 FMF 生成当成当前主线；只有当它们帮助解释战术输入如何改变行为与比赛结果时才使用。
 
 ## 6. 证据等级与研究表达
 
@@ -1076,3 +1076,11 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - Run 46332387871 已启动（2026-11-30）；只反编译上述 8 个 SIMD writer 候选，并追它们及 `0x1832240A0`、`0x1848B2CD0`、`0x184865900` 的 direct callers；没有重复 field-offset scan。
 - 下一步：先核验 Run 46332387871 Artifact；以 object identity 和 callers 筛掉非 MATCH_PLAYER stores。若某 writer 确认写 current XY，再追其 physics/Transform consumers。并行保留 PI 分支的 `0x181BB5620` / `0x18064E000` record producer 解析，但不得抢占 live-position 主线。
 - 仍无 E4 动态因果实验、无 E5 独立样本胜率结论、无 FMF 生成或修改。
+
+
+### 2026-11-30 优先级纠正：current-XY writeback 已在历史成果中确认
+
+- 完整核对本文件第 631–730 行历史增量后，确认此前已完成：Run 46274355467 的 `0x1847CD7D0` MATCH_PLAYER coordinate sample writeback；Run 46277321661 的 phase bit0 → vector select → direction lookup → extended sample → coordinate writeback。故本轮不能把“寻找首个 +0x140 writer”作为研发主线。
+- 本轮重新下载 Run 46261766193 Artifact 15310602233 只是历史复核；其 +0x140 候选列表已被更早的对象身份链取代，不作为新发现或下一轮主任务。
+- 本轮新建 Run 46332387871 是在未完整读取上述历史章节前启动的补充性候选审查。它没有重复 broad offset scan，但不是当前最高优先级；如成功，只保留能补充对象身份的独立证据，不得覆盖 462743/462773 的既有结论。
+- 下一轮应回到 PI/TI/role serialization、phase bit/vector source 和 behavior consumer；优先追 `0x181BB5620`、`0x18064E000` 的记录生产者及 `0x180645370` paired input record 的上游 owner。
