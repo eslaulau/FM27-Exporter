@@ -456,3 +456,6 @@ producer inventory已覆盖多种typed records；下一步不要继续扩大prod
 
 ### 剩余position write candidates
 Run `46406924018`复核同一base register同时出现player marker与position writes的候选`0x182FCF080/0x180188410`。如果也属于容器或辅助对象，则回到`0x182AFB290`的调用链，沿其sample source pointer查找`player+0x150..+0x15F`真正写者。
+
+### Shared per-player event array: find consumer and semantic record fields
+已确认`+0x540/+0x548/+0x54C`的0xD0数组存在多个producer。下一步用direct-call xrefs确认各producer的调用者，再沿实际同一base pointer追踪数组reader，解出record `+0xB4`事件码及概率/结果字段，最后寻找正式goal/score writer。不能只凭相同偏移或事件码0x29将它与PI41内部码关联。
