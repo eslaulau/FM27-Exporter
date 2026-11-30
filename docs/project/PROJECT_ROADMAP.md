@@ -449,3 +449,7 @@ producer inventory已覆盖多种typed records；下一步不要继续扩大prod
 
 ### per-player event array and score outcome
 追踪`0x18610A990`写入的`param_4+0x540` / count `+0x548` / stride `0xD0`记录，找所有读取者与调用者，确定事件码`+0xB4`含义，并连接到正式shot/goal/score状态。不要把阈值门控直接称作xG。
+
+
+### Event vector field schema and score follow-through
+已确认event queue consumer向16-byte和24-byte event vectors追加记录。下一步追踪调用点构造的两个record schema、event vector downstream readers，以及`0x18610A990`的per-player 0xD0 event array，寻找正式goal/score更新点。
