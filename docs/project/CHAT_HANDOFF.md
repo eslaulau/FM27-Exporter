@@ -710,3 +710,12 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - 最新 push 已自动触发同一 workflow；新 run ID 尚待核验。恢复时先检查该 run，不要再开重复任务。必须核对 0x18007D3B0 的 exact .pdata 范围与完整 Ghidra body，再读 0x18007D81C 的 outgoing arg8。
 - selector/candidate-array 分支仍不是具名战术参数主线，仅做最后一次有限收尾；若 arg8=0，立即关闭。若非零，也只在同指针记录进入具体动作消费者时继续。
 - 主要研发仍是 IP Attack Duty 0x5F 对照 Support Duty 0x5E：已确认职责敏感空间候选、0xD0记录生成/规范化和进入中央 dispatcher；尚未确认具体动作、正式比赛事件、进球/比分。selector 收尾后直接追 action-specific handler，不扩展通用队列/位置扫描。
+
+## 2026-11-30 20:45 +0800 — Attack Duty action-code 0x58 接续点
+
+- 新报告：FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md。已复用现有 exact-body artifacts，未重复大扫描。
+- 当前证据：0x18485B2B0 初始化记录 +0xB4/+0xB5 为 0x58；空间目标分支经 0x1800AFA30 → 0x1848B68D0，具名 Attack Duty 0x5F 与 Support Duty 0x5E 在 0x1848B68D0 走不同缩放路径。记录经过 0x184856010/0x18485A2A0 后，由 0x1842D7AC0 同指针进入 0x1800A32E0。
+- dispatcher 的 0x58 case 调用 0x184996400 作位置/方向/时间 gate；这不是动作执行。相同 per-player slot 记录也到 0x1847E44C0 的 0x58 case；该分支做轨迹/目标计算并条件调用 0x184707560 或 0x1801B66D0。
+- 当前定向运行：Run 46416862252（action dispatcher branch consumers）in_progress，扩展 exact seeds 到 0x184707560 / 0x1801B66D0，并包含直接 caller 0x1847E44C0。先检查此 run 的 exact .pdata、完整 Ghidra bodies 和调用写入；不要再开重复任务。
+- 另一个 selector 有限收尾 Run 46416295816 仍在运行；它不属于具名参数主线。仅在其完成后检查 caller 0x18007D3B0 的 arg8，之后关闭不合格分支。
+- 尚无 action-code 0x58 的游戏显示名称、live player/ball state 提交、正式事件、进球/比分或胜负结论。禁止单变量比赛测试；不修改 FMF/fm-ta。
