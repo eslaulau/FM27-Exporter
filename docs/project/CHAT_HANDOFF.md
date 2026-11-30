@@ -234,3 +234,12 @@
 - `0x1848245C0` writes two side blocks (`side * 0x244`), each containing per-player slot records with stride `0x34`; PI-derived code is at `slot+0x2C`. Bit41 -> `0x29`; bit42 -> `0x2A`.
 - Run 46370938876 Ghidra decompiled the relevant functions, but the callgraph step failed because a shell comment was accidentally included inside the seed heredoc and parsed as a Ghidra VA. Corrected Run 46371415122 removes the comment and asks the direct-callgraph scanner for callers of both `0x1848245C0` and `0x1847DD490`.
 - Next: identify the caller that consumes the two-side 0x488 buffer and trace its slot+0x2C reads into action candidate or movement handlers. Do not equate code 0x29 values until same-record lineage is proven.
+
+
+## 2026-11-30 PI41 caller chain update
+
+- Run 46371415122 success; Artifact 15354093984. All 13 exact-body seeds passed `.pdata` validation.
+- Direct call graph: `0x1848245C0` ← `0x1847DD490` (callsite `0x1847DDB8F`); `0x1847DD490` ← `0x1847D3650` (`0x1847D42DF`) and `0x1847D6F60` (`0x1847D774D`).
+- `0x1847DD490` initializes the `param_1+0x2D0` 0x488-byte buffer and calls `0x1848245C0` to fill it.
+- `0x184731980` calls both `0x180007760` and `0x18000CAE0` on different branches, but no pointer/dataflow link from PI41's slot+0x2C output to either action path is proven.
+- Run 46371808480 is the next exact-body batch: it adds `0x1847D3650` and `0x1847D6F60`, and scans their direct callers. Continue tracing the buffer consumers, not just equal numeric code 0x29 values.
