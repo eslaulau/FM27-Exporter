@@ -463,3 +463,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x18004F0F0`是match-state/event producer，向共享queue追加type `0x39`，读取当前位置做几何/状态判断但不写当前位置或样本；`0x18007B6E0`将player current XY复制到`+0x1AB0` previous-position snapshot，并清理另一个auxiliary object，不是位置写回。
 - `0x18004AB70`读取当前位置并追加队列类型`0x33/0x14/0x53`，其表面位置写入落在独立`param_7`对象；`0x184915090`使用当前位置与`+0x1BB0`做距离/历史状态比较，`+0x150/+0x158`为辅助指针数据。
 - 因此本分支仍只有`0x182AFB290`确认把sample `+0x150..+0x15F`物化到current `+0x140..+0x14F`。sample源写入者未找到。Run `46406924018`追加`0x182FCF080/0x180188410`做同base exact-body复核。
+
+## 2026-11-30 第三十三轮：球员事件数组多生产者确认
+
+- Run `46407331896`：74/74 exact `.pdata`/Ghidra；Artifact `15372142676`，SHA-256 `9b19e56cd750ce131a33df17d4ba51c0db6e712b4eabe2eebd946b20e083d2f8`。
+- `0x1800085B0` exact `[0x1800085B0,0x180009171)`：以`param_4+0x540`为vector data、`+0x548`为count、`+0x54C`为capacity，按`count*0xD0`追加记录；一个分支写入record `+0xB4 = 0x29`，其他分支复制完整0xD0记录。与`0x18610A990`共享同类事件数组结构。
+- `0x184769EB0` exact `[0x184769EB0,0x18477435D)`：以`lVar17+0x540/+0x548/+0x54C`为vector header，追加`puVar45+0x160`的0xD0记录，同时更新`lVar17+0x470`选中记录。确认它是第三个事件记录producer。
+- `0x18610A990`仍是概率/阶段门控producer；不得将整个数组所有记录归因于它。`0x184731980` offset-only命中存在不同base register，不能仅凭偏移交集认定它是该数组消费者。
+- Run `46406878600`：19/19 exact `.pdata`/Ghidra；Artifact `15373580625`，SHA-256 `18c9aa743191ac22e694efde375a500f522582c3d4f98ad8db2ee8262dd41fde`。`0x182FCF080`是结构化输入/配置反序列化，`0x180188410`是大对象构造器；两者都不是player position/sample writer。
+- 新workflow `fm27-shared-player-event-array-callers.yml` Run `46408684617` 正在进行：直接扫描`0x18610A990/0x1800085B0/0x180014220/0x180015050`及数组辅助函数的callers，随后精确反编译调用者与候选读写者。
