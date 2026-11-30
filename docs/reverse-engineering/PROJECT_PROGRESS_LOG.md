@@ -441,3 +441,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 精确覆盖`0x1800321F0/0x184805260/0x184707AA0/0x1800CA460/0x180033320/0x184830710/0x184810D90/0x180151200`等轨迹辅助函数。`0x1800321F0`消费interface/path对象位置目标与tick，调用路径/轨迹helper；`0x180151200`计算插值/加权向量并传给interface对象`+0x80`路径子对象。
 - 25个函数体没有发现直接写player current position `+0x140..+0x14C`或sample `+0x150..+0x15C`。因此当前只确认target/trajectory计算与path-state更新，未确认真实位置物化。
 - Run `46404696410`正在进行：扫描current/sample vector写入，并与player marker `+0x1AE0/+0x1BB0/+0x20D0/+0x23C7/+0x2CF`交叉筛选，固定positive control `0x182AFB290`。
+
+## 2026-11-30 第三十轮：事件record builder thunk与概率门控per-player事件数组
+
+- Run `46405131724`：24/24 exact `.pdata`/Ghidra；Artifact `15371049470`，SHA-256 `ae0a17c1946b84168ef5791e97e1b8456751a7b631219e980a4b309d6031bfd5`。
+- `0x184584E80`是5字节jmp thunk到`0x196F6E1A0`；`0x184585010`跳到`0x196F87D10`；`0x184C131C0`跳到`0x1977BD070`。这些目标当前没有exact `.pdata` entry，不能直接给语义；Run `46405518031`跟踪这些目标。
+- `0x18610A990`精确函数`[0x18610A990,0x18610AB8B)`，507 bytes：读取`0x180015050`返回的float并与两个全局阈值、player/context gate比较，设置`param_4+0x6D90/+0x6D93` flags；随后扩展`param_4+0x540`的0xD0 stride数组，初始化记录、将事件码`param_5`写入record `+0xB4`，count `+0x548`递增。这是概率/阶段门控的per-player事件记录append，不是scoreboard write。
+- `0x1800170A0`执行多个sorted lookup-table binary search，输入含`param_3+0x14/+0x18/+0x1C`浮点；`0x180080320`使用match phase/tick/player-side字段及`0x184BEA770`更新`context+0x15540`等状态。暂不把它们标为xG/正式进球函数。
+- 下一步：追踪`0x18610A990` callers、`0x180015050`概率helper，以及per-player event array `+0x540/+0x548`消费者；同时解析事件builder thunk目的地址。
