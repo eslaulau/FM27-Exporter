@@ -554,11 +554,11 @@
 ## 2026-11-30 最新状态：target-cache update 与 PI slot writer
 
 - **已完成**：Run 46261766193（Artifact 15310602233）。完整反编译 `0x1832240A0` 确认 match update 路径会调用 `0x1848B2CD0` 生成 16-byte target vector，写入球员 `+0x1AA0..+0x1AAF`、设置 `+0x23E1`，并更新 match context `+0x12E98/+0x12E70` selected-player pointer。
-- **已确认边界**：`+0x140/+0x144` field scan 产生大量不同对象/栈/容器命中；没有据此确认 current-XY writer。筛出八个 16-byte SIMD store 候选，等待 caller/object identity trace。
+- **历史复核**：Run 46261766193 的 +0x140/+0x144 field scan 不是 current-XY writer 的最终证据；Run 46274355467 已确认 `0x1847CD7D0` 写 MATCH_PLAYER `+0x140..+0x14C`，Run 46277321661 已闭合 phase-gated sample path。
 - **已完成**：Run 46331585455（Artifact 15338486459）。`0x181BD4A80` 写入 manager per-player 11-slot record `+0x118+slot*0x48`；`0x183C24A90` 与 `0x183C23E70` 接入 alternate IP/OOP helper paths；`0x1848443C0` 访问 team IP slots 与 option carrier。
 - **未解决**：`0x181BB5620`（11 callsites）和 `0x18064E000` record producer payload；manager `+0x118`、team `+0x1938`、MATCH_PLAYER phase record 的对象身份连续性；PI option bit→行为消费者。
-- **进行中**：Run 46332387871，定向反编译八个高信号 SIMD `+0x140` writer 候选和 direct callers。只做候选确认，不重复 broad field scan。
-- **下一优先级**：找到确认的 MATCH_PLAYER current-XY writer 后追 physics/Transform；否则回到有对象身份的上游 caller，继续缩小候选。静态结果不能当作行为因果或胜率证据。
+- **已完成**：Run 46332387871，八个 SIMD 候选已分类，没有新 current-XY writer；已作为补充审查关闭。
+- **下一优先级**：追 PI record source accessors、paired IP/OOP selector input outer owners 与 phase bit0 managed source；坐标后的 physics/Transform consumer 为后续链。静态结果不能当作行为因果或胜率证据。
 
 
 ## 2026-11-30 记忆核对纠正：current-XY writer 已有历史 E3 证据
