@@ -377,3 +377,9 @@
 
 - [FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md](FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md)：Run 46332387871 / Artifact 15338761970；8 candidate functions classified; no new MATCH_PLAYER coordinate writer; object initializer and generic clone false positives rejected.
 - Active PI producer trace [Run 46332808384](https://github.com/eslaulau/FM27-Exporter/actions/runs/46332808384)：targets `0x181BB5620` / `0x18064E000` and paired selector input callers.
+
+
+## 2026-11-30：PI record producer and paired IP/OOP synchronization
+
+- [FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md](FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md)：Run 46332808384 / Artifact 15339090577；11-slot IP/OOP record sync and structured-data IP update paths established.
+- Active source-owner trace [Run 46333178254](https://github.com/eslaulau/FM27-Exporter/actions/runs/46333178254)：decompiles IP/OOP source accessors, bulk-sync callers, paired selector outer callers, and parser helpers.
