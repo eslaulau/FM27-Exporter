@@ -535,3 +535,8 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - direct-callgraph 记录 0x1847E44C0 调用这两个函数的五个 callsites，但本次 exact seeds 未包含 0x1847E44C0，根因是 parser 把 tab 分隔符写成字面 \\t。
 - commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 修复为 chr(9)，添加 0x1847E44C0 exact-seed guard，并增加 0x184707690、0x184805260、0x1800CA460 seeds。Run 46417727722 进行复跑。
 - 下一步验收三个 leaf helper；若只处理 descriptor/trajectory/history，则按章程关闭 action-code 0x58 子分支。
+
+## 2026-11-30 第二十四轮：action-code 0x58 workflow guard 修正
+
+- 发现 b76168e13ff66012fe6c09b4e389ef6d76ef2934 的 guard 引用了未定义变量 selected；commit bb639f5c32c2a5c6086b831daa230609faac4a28 改为检查 normalized seeds。
+- Run 46417727722 被新 push 替代；当前 Run 46417922845 pending。验收必须确认 0x1847E44C0 进入 seeds，并对三个 leaf callees 完成 exact .pdata/Ghidra。
