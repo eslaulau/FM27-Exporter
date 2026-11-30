@@ -400,3 +400,10 @@
 
 - 分支边界报告：[ActionDispatcherBranchConsumerBoundary Run 46422886964](FM27_27.1.1_ActionDispatcherBranchConsumerBoundary_Run46422886964_20261130.md)。该报告关闭未证明同记录身份的 0x18484D000 / +0x1BB0 通用消费者路径。
 - 当前定向 reader 批次：Run 46425820558，扫描 0x1847F33C0 写入的 per-player +0x100/+0x108/+0x110/+0x118 四个 qword 槽及 +0x114 内部 float 读点；排除 RBP/RSP 并按同一 base register 多字段 READ 收敛。未完成前不宣称发现真实动作消费者。
+
+
+## 2026-11-30：OOP Duty compact-field consumer trace
+
+- 上一批 action-code 0x58 descriptor reader Run 46429159631 完成 47/47 exact .pdata 与 Ghidra bodies；候选未建立同一 MATCH_PLAYER/action-record 身份，停止该全模块偏移扫描。
+- 新增 workflow：.github/workflows/fm27-oop-duty-compact-consumers.yml，聚焦 MATCH_PLAYER+0x22E4 OOP Duty compact ID，并与 IP/OOP role-duty 字段同基址读取关系交叉验证。
+- 研究要求：exact .pdata、完整 Ghidra body、同一 MATCH_PLAYER 指针连续性，以及真实无球决策/动作写入；偏移命中本身不构成战术因果。
