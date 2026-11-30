@@ -1084,3 +1084,13 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 - 本轮重新下载 Run 46261766193 Artifact 15310602233 只是历史复核；其 +0x140 候选列表已被更早的对象身份链取代，不作为新发现或下一轮主任务。
 - 本轮新建 Run 46332387871 是在未完整读取上述历史章节前启动的补充性候选审查。它没有重复 broad offset scan，但不是当前最高优先级；如成功，只保留能补充对象身份的独立证据，不得覆盖 462743/462773 的既有结论。
 - 下一轮应回到 PI/TI/role serialization、phase bit/vector source 和 behavior consumer；优先追 `0x181BB5620`、`0x18064E000` 的记录生产者及 `0x180645370` paired input record 的上游 owner。
+
+## 2026-11-30 最新接续：Run 463323 已完成，PI producer trace 463328 已启动
+
+- Run 46332387871 success；Artifact 15338761970；SHA-256 `6f7bacb812eb15e0dc8bae9de077e43a53b544c1c1b7dea94e39484be44b28dd`；报告 `FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md`。
+- 八个候选均未产生新的 MATCH_PLAYER current-XY writer。`0x180186270` / `0x180188410` 是同 vtable `0x18507A228` 的对象构造器；`0x1800F7C20` 是 16-byte block initializer；`0x1973E26D0` 是 generic context clone；`0x184BF9DF0` 是 global singleton initializer。`0x1847CD7D0` 仍是 Run 46274355467 已确认的 sample→coordinate writer。
+- `0x180188410` 有两个来自 nested context construction entry `0x184C045E0` 的 callsites；仅作为 subobject initialization lead，不证明它写 nested spatial records `+0x1A0/+0x200`。
+- `0x180004C80` 有 12 个 direct callers，并在方向缺失/越界时调用 `0x1847B9BE0`，随后按 0x168（360）归一化角度；没有 UI/PI/TI 语义映射。
+- Run 463323 为补充候选审查，已关闭；不再重复这八个函数或同类 +0x140 scan。
+- 当前 active/queued：Run 46332808384，workflow `.github/workflows/fm27-pi-record-producer-trace.yml`，commit `4cec7713f6fda6c475c5262327494e05a4003848`。仅反编译 `0x181BB5620` 与 `0x18064E000`，并追 `0x180645370`、`0x1800975C0`、`0x181BCA2A0`、`0x183C17190`、`0x1802B1B00`、`0x1821493B0` 的 direct callers；不重复 paired record parser、27-entry lookup、scorer 或 phase sample bodies。
+- 下一步读取 Run 46332808384 Artifact，追 event/request payload→per-player 0x48 record producer、manager identity，以及 paired IP/OOP 11-byte selector input 的 outer owner；再将 managed PI/TI/role inputs 精确映射到 phase snapshots，特别是 bit0。
