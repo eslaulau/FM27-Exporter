@@ -49,3 +49,10 @@
 - 当前战术参数：凶狠铲抢 PI option ID 31（类别13：铲抢）。
 - 已确认 one-hot 写入算法产生 `1ULL << 31`，以及 `0x180103A10` 将 OOP source record `+0x40` qword 复制到 MATCH_PLAYER `+0x1390`；`0x180027B90` 返回指针尚未核验，不能将 bit31 与 `+0x1390` 宣称为完全闭合。
 - 下一步：反编译 `0x180027B90`；扫描 MATCH_PLAYER `+0x1390` 的 bit31 reader；只在命中直接 PI31 消费者后继续铲抢执行、球权/犯规事件与正式比分。没有 reader 则停止该分支。禁止单变量比赛测试，不修改 FMF。
+
+
+## 2026-11-30 最新执行批次：PI31 reader 定向扫描
+- 研究输入：凶狠铲抢 PI31；目标证据环：OOP bitset accessor → MATCH_PLAYER `+0x1390` 精确 reader → 铲抢决策/执行。
+- 已将 `0x180027B90` 加入 Ghidra seeds，并在 `.github/workflows/fm27-instruction-option-tables.yml` 中新增 `+0x1390` 原生字段 xref 扫描，动态反编译命中的 reader。提交：`5647e8bdc875a81487e4d9c0b248e5e295120694`；Run [46361681621](https://github.com/eslaulau/FM27-Exporter/actions/runs/46361681621) 已触发，尚在运行。
+- 待 Run 完成后核验 artifact：bitset helper 的返回地址是否等于 source slot 的 `+0x40`；`MATCH_PLAYER+0x1390` 读取是否包含 bit31 检查；reader 是否属于真实铲抢行为决策而非角色镜像、缓存或通用状态搬运。
+- 没有直接 reader 时停止 PI31 分支，不把字段 xref 数量当作进展，转向其他具名战术参数。禁止单变量比赛测试，不修改 FMF。
