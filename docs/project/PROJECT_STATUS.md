@@ -226,3 +226,11 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - `0x1847D6F60` calls the same builder, then `0x1847E2780`, copies side blocks to persistent `lVar29+0x8C0/+0xB04`, and calls `0x1847DDD40`/other state update helpers. Treat as a separate cache/update branch until proven behavioral.
 - The two builder callers have higher-level callers `0x180053380`, `0x18007EB10`, `0x1800945C0`, `0x1842D3910`, `0x1847C58C0`.
 - Run 46372370980 adds `0x184993340`, `0x1847E2780`, `0x1847DDD40`, `0x1847D9AA0`, `0x1847D82E0`, `0x1847D85E0` as exact-body seeds. Next: inspect slot+0x2C reads in `0x184993340` and determine whether code 0x29 reaches an action candidate/handler.
+
+
+## 2026-11-30 PI41 cache-copy boundary and next orchestration seeds
+
+- Run 46372370980 success; Artifact 15354683324; all 21 `.pdata` seeds passed exact body-size validation.
+- `0x184993340` is a cache/persistence copier: copies the 0x488 PI41 buffer from `param_2+0x2D0` into `param_1+0x438`, `+0x8C0`, `+0xB04`; no slot+0x2C behavior read. `0x1847E2780` is a reset/initializer. Do not call these action consumers.
+- `0x1847D6F60` also resets and persists two side blocks, then calls `0x1847DDD40`; no direct PI41 slot read confirmed in that function.
+- Next Run 46372905890 adds `0x1847C58C0` (caller/orchestrator of both `0x1847D3650` and `0x1847D6F60`) and `0x1847D0E10` (caller of `0x1847DDD40`) to trace upstream/downstream consumers. PI41 still stops at a confirmed internal-code write plus cache copies; actual action path remains open.
