@@ -582,3 +582,11 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - 条件边界路径：0x1801B66D0 → 0x184805260 / 0x1800CA460；条件历史路径：0x184707560 → 0x184707690 → 轨迹/历史 helpers。没有证明正式事件/比分或最终 XY 提交，停止泛化 helper 追踪。
 - 当前定向批次 Run [46419257528](https://github.com/eslaulau/FM27-Exporter/actions/runs/46419257528)：检查 0x18484D000 → 0x18002D530 的记录消费路径、0x18002D0F0、vtable target 0x186773EF0 的 exact bodies 与直接 caller。
 
+## 2026-11-30 21:50 +0800 — 位置命令记录器与 action-result gate 分类
+
+- Run [46419257528](https://github.com/eslaulau/FM27-Exporter/actions/runs/46419257528) 成功，Artifact 15377069449，SHA-256 308faca59f3daf52a0d9bd2f55f781d221f1d17ba9030e047ec9d75cf5406d40；75/75 exact .pdata，0 unresolved。
+- 0x18484D000 [0x18484D000,0x18484D316) 将同一 param_6 record 指针传给 0x18002D530（0x18484D0CC）和 0x1847E44C0；局部同指针连续性成立，但其上游 caller 尚未找到。
+- 0x18002D530 → 0x18002D0F0；0x18002D0F0 对 match/time 条件做 gate，调用 0x180036E30，按结果/flags 调用 0x1801A2710。待确认是否正式事件提交。
+- 0x186773EF0 接收 current-position pointer 后仅复制其数据到 interface object +0x230..+0x23C，并记录 action metadata/time；不写传入的 player XY，归类 pending-command recorder。更新的 +0x14EA0 counters 语义未知。
+- 当前 Run [46419917873](https://github.com/eslaulau/FM27-Exporter/actions/runs/46419917873)：exact bodies 0x180036E30 / 0x1801A2710，且补查 0x18484D000 direct callers，验证其 param_6 是否来自具名 Attack Duty 0x5F producer。
+
