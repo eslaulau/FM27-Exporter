@@ -312,3 +312,15 @@ New bounded workflow `.github/workflows/fm27-role-gate-active-record-readers.yml
 
 Detailed correction: [Role gate vs shared-array score](../reverse-engineering/FM27_27.1.1_RoleCandidateGateVsSharedArrayScore_Run46383213087_20261130.md).
 
+
+
+## 2026-11-30 behavior-record normalization and executor candidate
+
+Run `46383613801` (Artifact `15358914742`, SHA-256 `c6da8684939d72fcad9c9b18583b0d5a7bef480a312253d1b4a6215f0fadf2a3`) decompiled 28/28 exact .pdata functions.
+- `0x18485A2A0` mutates the same 0xD0 behavior record passed through `0x184856010`, adjusting target coordinates/flags and sometimes setting action byte `+0xB4 = 0x58). The same record is checked by the parent after normalization.
+- `0x182AFB290` is a proven current-XY sample application routine (`+0x150/+0x154 → +0x140/+0x144)), but only direct callers `0x1842D3910/0x1842D58E0) are found; no link from the behavior record to it.
+- Separate wrapper `0x18002DA40` builds a 0xD0 action record via `0x18002DCE0` / `0x184731980`, then passes it to `0x1800A32E0` and updates record metadata. `0x1800A32E0` is not yet decompiled; do not label it executor until verified.
+- New workflow `.github/workflows/fm27-action-record-execution-writer-trace.yml`, Run `46385352726`, traces this boundary plus current-position/sample writers.
+
+Detailed report: [Behavior record normalizer and executor boundary](../reverse-engineering/FM27_27.1.1_BehaviorRecordToActionNormalizerAndExecutorBoundary_Run46383613801_20261130.md).
+
