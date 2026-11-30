@@ -470,3 +470,10 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 
 ### Selector indirect caller search — corrected scope
 不要再追`.pdata`地址`0x1982E289C/0x1982E2914/0x1982E2920/0x19830D370`作为表。用现有`scan_native_function_pointer_refs.py`在非执行数据区查找`0x18474DE70/0x18474D290`的absolute VA/RVA/relative pointer及RIP-indirect calls；若无结果，检查相关owner中的register-indirect calls或将该selector-copy分支标为未证实/可能未激活，转查其他事件输出路径。
+
+## 2026-11-30 下一步：核验共享事件数组 wrapper 的新 caller
+
+- 输入参数/证据链环节：目前尚未把该通用候选数组 selector 绑定到某个具名 PI/TI；因此这只是既有动作候选分支的有限收尾，不得无限扩展。当前唯一合格问题是 `0x18007D3B0 → 0x18474DE70` 是否将 wrapper arg8 设为非零，从而实际启用 selector/copy。
+- 已修复 workflow 的 caller target 漏项；新 artifact 必须包含 `0x18007D3B0` 的精确 `.pdata` 与 Ghidra body，检查 `0x18007D81C` outgoing stack slots、selector返回值与复制记录的下游。
+- 若 arg8=0，或后续仅为候选评分/通知/统计，不继续追该分支；切换到有明确参数字段和实际行为 reader 的 PI/TI。
+- 无 FMF 修改、无 fm-ta 修改、无单变量比赛测试。
