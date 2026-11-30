@@ -60,6 +60,8 @@ def main():
     ap.add_argument("--offset", action="append", default=None,
                     help="structure displacement to find (repeatable; defaults to 0x6D90 only when omitted)")
     ap.add_argument("--max-function-size", type=lambda x: int(x, 0), default=0x30000)
+    ap.add_argument("--exclude-base", action="append", default=[],
+                    help="exclude memory operands using this base register (repeatable; e.g. rbp/rsp)")
     args = ap.parse_args()
     offsets = sorted(set(int(x, 0) for x in (args.offset or ["0x6D90"])))
 
@@ -124,6 +126,9 @@ def main():
                     for op_index, op in enumerate(ins.operands):
                         if op.type != X86_OP_MEM or op.mem.disp not in wanted_offsets:
                             continue
+                        base_name = ins.reg_name(op.mem.base) if op.mem.base else ""
+                        if base_name in {x.lower() for x in args.exclude_base}:
+                            continue
                         access = op.access
                         access_name = ("READ" if access & CS_AC_READ else "") + (
                             "+WRITE" if access & CS_AC_WRITE else "")
@@ -137,7 +142,7 @@ def main():
                             "access": access_name,
                             "mnemonic": ins.mnemonic,
                             "operands": ins.op_str,
-                            "memory_base": ins.reg_name(op.mem.base) if op.mem.base else "",
+                            "memory_base": base_name,
                             "memory_index": ins.reg_name(op.mem.index) if op.mem.index else "",
                             "memory_scale": op.mem.scale,
                             "operand_index": op_index,
@@ -155,6 +160,7 @@ def main():
                     "candidate_function_count": len(candidate_sites),
                     "candidate_functions_decoded": decoded_functions,
                     "confirmed_memory_operands": len(confirmed),
+                    "excluded_base_registers": sorted(set(x.lower() for x in args.exclude_base)),
                     "references": confirmed,
                 }, indent=2), encoding="utf-8")
             with (args.out / "native-field-offset-xrefs.tsv").open("w", encoding="utf-8") as out:
@@ -170,6 +176,7 @@ def main():
                 "candidate_function_count": len(candidate_sites),
                 "candidate_functions_decoded": decoded_functions,
                 "confirmed_memory_operands": len(confirmed),
+                "excluded_base_registers": sorted(set(x.lower() for x in args.exclude_base)),
                 "references_by_offset": {
                     f"0x{x:X}": sum(1 for row in confirmed if int(row["offset"], 16) == x)
                     for x in offsets
