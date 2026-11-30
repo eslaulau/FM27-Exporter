@@ -419,3 +419,9 @@
 
 - Raw OOP field trace [Run 46432999761](https://github.com/eslaulau/FM27-Exporter/actions/runs/46432999761) produced 10/10 exact Ghidra bodies; 0x1844D99F0 incorporates +0x13D8 into a numeric return path under selector/type 2.
 - Active caller trace [Run 46433744228](https://github.com/eslaulau/FM27-Exporter/actions/runs/46433744228) verifies callers and the returned scalar's use.
+
+
+## 2026-11-30：OOP duty mirror-field consumers
+
+- [OOP compact/raw field boundary report](FM27_27.1.1_OOPDutyCompactFieldBoundary_Run46432101648_20261130.md) now closes the +0x13D8 compression false positive: +0x13D8 in 0x1844D99F0 belongs to a byte-buffer partition/cost context, not proven MATCH_PLAYER.
+- Active [mirror-field trace Run 46434660266](https://github.com/eslaulau/FM27-Exporter/actions/runs/46434660266) examines MATCH_PLAYER+0x1390 readers and the exact writer/cloner identity anchors.
