@@ -19,7 +19,7 @@
 - 角色/职责 compact ID 写入及角色适配评分的部分路径已定位。
 - 上述输入传播和候选门控证据不等于实际动作、正式进球或胜负证据。
 
-## 本轮新增：PI phase behavior gate caller trace
+## 新增批次 1：PI phase behavior gate caller trace
 
 报告：[FM27_27.1.1_PIPhaseBehaviorGateCallerTrace_Run46352865754_20261130.md](FM27_27.1.1_PIPhaseBehaviorGateCallerTrace_Run46352865754_20261130.md)
 
@@ -29,15 +29,24 @@
 - 四个门控由同一协调器 `0x184874AC0` 调用，callsite 分别为 `0x184875807`、`0x18487581F`、`0x184875857`、`0x184875877`。另有 `0x1800A82F0` role/duty/PI gate 和 `0x1800ADEB0` 一同构成短路门控序列。
 - 门控结果影响 MATCH_PLAYER `+0x23EF` gate state，且协调器在门控通过后继续调用 `0x1800AD790`、`0x1800B0380`。这证明 named PI → native gate → shared behavior/candidate coordinator；尚未证明实际移动/传球/射门执行或比分影响。
 
+## 新增批次 2：PI behavior coordinator output trace
+
+报告：[FM27_27.1.1_PIBehaviorCoordinatorOutput_Run46353430581_20261130.md](FM27_27.1.1_PIBehaviorCoordinatorOutput_Run46353430581_20261130.md)
+
+- Run `46353430581` success；Artifact `15346849245`。
+- `0x184874AC0` 的直接调用者为 `0x184865900`（两个 callsites）、`0x184873400`（一个 callsite）、`0x18496F840`（三个 callsites）。
+- `0x1800AD790`修改候选上下文 flags；`0x1800ADEB0`验证候选状态/空间条件；`0x1800B0380`写 `MATCH_PLAYER+0x23EF` gate state。
+- `0x18496F840`在调用 PI gate 后继续生成空间候选输出记录，gate 结果影响 `param_5[0x21]` 等候选字段；仍未找到该记录的最终消费者，不能称为实际移动或动作执行。
+- 这是 PI → 原生门控 → 候选记录生成的 E3 静态链，不是进球/胜负因果结论。
+
 ## 当前进行中
-- Run `46353430581`：追踪 `0x184874AC0` 的直接调用者，以及 `0x1848853F0`、`0x1800ADEB0`、`0x1800AD790`、`0x1800B0380`、`0x18487F280`、`0x18487EC30`、`0x1848849C0` 的调用/输出关系。
-- 目标：确定 coordinator 的上游调度语义、门控通过后的记录/行为输出，并找到通向实际动作执行的下一节点。
+- Run `46354268683`：扫描 `0x18496F840`、`0x184865900`、`0x184873400`、`0x184874AC0` 的直接调用与静态函数指针引用，寻找候选输出记录的 owner/dispatcher 和后续消费者。
 
 ## 尚未闭合
-- `0x184874AC0` 的上游调用者和准确调度上下文。
-- PI gates通过后的实际动作/移动消费者。
+- `0x18496F840` 输出记录的实际消费者及执行语义。
+- PI gates 是否改变实际球员移动/传球/射门等动作，而非只改变候选记录。
 - 正式 goal/score writer 及其与具体战术参数的直接数据流。
 - 实际行为变化是否稳定影响正式进球、失球和比赛胜负。
 
 ## 下一步准则
-先下载并分析 Run 46353430581 Artifact，不重复 Run 46352865754。若输出仍停留在缓存、候选或状态标志，继续寻找直接执行消费者；不能连接到具体战术参数和正式结果的分支立即停止并切换其他合格方向。每批结束更新本文件与 CHAT_HANDOFF.md。
+先分析 Run 46354268683 Artifact，不重复前两批的 gate callsite 或 coordinator helper 扫描。若指针扫描仍无法定位 owner，转向新的、直接相关的实际动作执行消费者；不将候选记录升级为实际行为或胜负证据。
