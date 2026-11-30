@@ -499,3 +499,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - Run `46415605234` 已触发，当前 scan step 运行中，无 artifact。后续检查必须确认 `0x18007D3B0` 出现在 seeds、exact ranges 和 bounded decompilation；然后读取 `0x18007D81C` outgoing stack arg8。
 - 同步修订 `AI_CONTEXT.md`（旧 PI31 接续状态标为历史）、`PROJECT_STATUS.md`、`PROJECT_ROADMAP.md` 和 `CHAT_HANDOFF.md`，使唯一上下文与最新保存点一致。
 - 本轮没有新增引擎行为结论；没有修改 FMF/fm-ta；没有安排单变量比赛测试。下一项参数研发回到 Attack Duty/Support Duty 已验证的0xD0记录和中央分派器后续动作消费者。
+
+## 2026-11-30 第二十轮：selector caller workflow 转义错误修复
+
+- 检查 Run 46415605234 / Artifact 15376124700（SHA-256 23e44ab006dc489bc390e9156f4f3abb104c8a367bbcf6cea6f7e0cdd988cb46）：job 在 exact .pdata 前失败，根因是 csv.DictReader 的 delimiter 传入两个字符 \\t，导致 Python TypeError。
+- 发现同一 heredoc 中 raw.find(b"\\xE8") 也存在转义错误，搜索不到 CALL opcode；尽管 Capstone TSV 有 0x18007D81C → 0x18474DE70 和 owner 0x18007D3B0，direct-call-xrefs.txt 为空。
+- commit 4b14f11c92b44d75024223117bae180c0411586f 修复 opcode 搜索、TSV delimiter 和换行分隔。
+- commit 52cbcd2da37e89db049961220ceab58c543ca4bb 加入硬断言：已知 caller 0x18007D3B0 必须进入 exact seeds，否则停止，不允许生成缺失 caller 的伪完整结果。
+- 新 push 自动触发复跑；run ID/结果待核验。arg8 仍未知，未形成 selector 启用结论。
+- 本轮没有新增引擎行为证据；仍以 Attack Duty 0x5F vs Support Duty 0x5E 为具名主线。selector 只允许有限收尾，之后返回 action-specific 消费者。无 FMF/fm-ta 修改、无单变量测试、无赛果结论。
