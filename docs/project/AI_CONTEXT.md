@@ -91,3 +91,10 @@
 - 0x184731980 通过 outgoing stack slot 将 &uStack_1c8 传入 0x18473A8E0 的描述符参数。相对该描述符基址，uStack_114 位于 +0xB4，且初始化为 0x01010101；producer 对 param_6+0xB4 只读不写，故此 coordinator 路径进入候选池的 +0xB4 为 0x01。
 - 该具体动作字节在 0x18474D290 中走默认评分类别 6；经 0x180007760 后分派到 0x18000D090 通用 handler，而不是 0x180020DC0 射门 handler。不要把此路径与 0x38–0x49 射门动作候选混为一谈。
 - 0x18000D090 当前只确认接收选中记录并进行坐标/目标与状态计算；实际 live action 提交、事件和正式比分仍未确认。下一步仅追此 handler 的实际动作消费者；若不能闭合，停止该角色候选支线并切换到其他有明确命名战术输入的直接动作消费者。无单变量测试、无 FMF 修改。
+
+## 2026-11-30 增量：角色候选评分边界关闭，切换凶狠铲抢 PI 31
+
+- 新报告：[RoleCandidateDispatchBoundary_TacklePI31Entry](../reverse-engineering/FM27_27.1.1_RoleCandidateDispatchBoundary_TacklePI31Entry_20261130.md)。复用 Run #31 Artifact 15302047678 与 Run 46331585455 Artifact 15338486459。
+- `0x18000D090` 调用 `0x1800A6AC0` 并将返回整数写入记录 `+0x9C`；`0x1800A6AC0` 是候选评分函数，不是 live player/ball action 提交。Coordinator 的 `+0xB4=0x37` 特殊候选经 `0x184BE8E60` 几何检查和候选 gate 后，仍进入 `0x180007760 → 0x18000D090`。该 Winger 角色候选分支停止，不宣称行为或赛果影响。
+- 新研究输入：凶狠铲抢 PI option ID 31，类别索引 13（铲抢）。`0x182B57BA0` 将 PI 类别 11..14 路由到 OOP slot；`0x181AA0C00` 是 OOP PI option wrapper；`0x1828BDF20` 在 option-specific 路径中对 option ID 小于 `0x2B` 设置 one-hot bit；`0x180103A10` 将 OOP slot 结构同步到 MATCH_PLAYER OOP 区域。
+- 证据边界：已确认目录身份、OOP 应用入口和结构同步；尚未证明 PI 31 位/条目在 MATCH_PLAYER 中的精确位置、具体 reader、铲抢执行、球权/犯规事件或正式比分。下一步只追 PI 31 的具体存储位置及铲抢动作消费者；不重复已完成的指令目录扫描。无单变量测试，无 FMF 修改。
