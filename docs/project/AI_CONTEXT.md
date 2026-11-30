@@ -281,3 +281,11 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - 同一 per-player slot 记录也经 0x18484D000 传入 0x1847E44C0；该 state machine 有 case 0x58，并在条件分支调用 0x184707560 或 0x1801B66D0。两者尚未精确反编译，不能判断是否提交 live player/ball state。
 - 新定向 workflow Run 46416862252 正在运行：增加 0x184707560/0x1801B66D0 exact seeds，并收集它们的直接 caller（预期包括 0x1847E44C0）。验收必须 exact .pdata + 完整 Ghidra body。
 - 当前仍无正式比赛事件、进球/失球、比分或胜负因果结论。主线仍是 Attack Duty 0x5F vs Support Duty 0x5E；不做单变量比赛测试，不修改 FMF/fm-ta。
+
+## 2026-11-30 selector caller 有限收尾完成：转回 Attack Duty 主线
+
+- Run 46416295816 已产出 Artifact 15376652692，SHA-256 32548dc8514f80d2408371a193eab136fd46e6178564c58cb7736a83adbf3c03。28/28 exact .pdata，28/28 Ghidra bodies；0x18007D3B0 已进入 seeds，range [0x18007D3B0,0x18007D8EB)，1339 bytes。
+- 精确 callsite 0x18007D81C → 0x18474DE70 的 arg8 = RBP，不是 0 常量；调用后 caller 立即读取 [RBP+0x78] 与 [RBP+0x9C]。wrapper 的 param_8 非零时会调用 0x18474D290，并把选中 0xD0 记录复制到 param_8。故 arg8 问题已回答。
+- 但 selector 直接调用者 0x18007D3B0 / 0x184731980 与当前 Attack Duty 0x5F → 0x1848B68D0 → 0x184856010 → 0x1800A32E0 / 0x1847E44C0 主链之间，没有直接调用边或同记录指针连续性证据。按章程关闭该 selector 分支，不继续通用候选数组/队列研究。
+- closure 报告：FM27_27.1.1_SharedEventArraySelectorCaller_Closure_20261130.md。此前修复的 delimiter / CALL opcode scan / exact-seed guard 已在本次 28/28 artifact 中得到端到端验证。
+- 唯一活动逆向任务转为 Run 46416862252：对 Attack Duty action-code 0x58 分支的 0x184707560 与 0x1801B66D0 做 exact-body 取证。
