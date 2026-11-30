@@ -409,3 +409,9 @@ Run `46396163794`已闭合`0x1842D7AC0 → 0x184856010 → 0x1800A32E0`同一0xD
 
 ### 最高优先级：解析 `context+0x153F0` vtable slot `+0x48`
 `0x18484D000`把action record传入`0x18002D530`；该函数按`+0xB4`分支后调用`context+0x153F0`对象的vtable `+0x48`，参数含player current-position `+0x140`。下一步确定该slot真实实现，检查是否写入player position/sample、动作状态或只是读/回调；同时反编译`0x18002D0F0/0x1842D95F0/0x180099750`，沿`+0xBC/+0xBD`关联玩家索引闭合指针链。
+
+
+### 两条并行执行候选
+1. **Action type state machine:** 同一D0记录进入`0x1847E44C0`（55.7KB，167个switch cases），`0x27/0x28`转到`0x180045730`。精确反编译该callee，确认是否更新player position/sample或仅状态/轨迹。
+2. **Position interface callback:** `0x18002D530`将`player+0x140`传入`context+0x153F0`对象vtable slot `+0x48`。扫描该字段的初始化/赋值与接口对象vtable，解析实际实现。
+两条路径必须保留同一D0记录和player pointer lineage，不可把接收当前位置指针等同于写入当前位置。
