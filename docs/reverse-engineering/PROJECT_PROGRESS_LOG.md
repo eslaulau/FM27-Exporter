@@ -654,3 +654,9 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - Run 46434660266 exact 7/7; 0x1848CF7A0 tests +0x1392 bit 23 (OPAttackDuty) and bit 21 (OPDefendDuty), then writes four floats to param_2[0..3].
 - This is a named OOP duty → player-specific position-target calculation link. Live movement commit remains pending.
 - Caller/output workflow .github/workflows/fm27-oop-duty-movement-target-callers.yml, Run 46435565481.
+
+
+## 2026-11-30 — Duty target vector propagated through parent planner
+
+- Run 46435565481 exact 2/2; 0x1848B68D0 calls 0x1848CF7A0, consumes its coordinate vector, applies further constraints, writes a final 16-byte vector to caller-provided param_2 and returns it.
+- Run 46436526520 traces 0x1848B68D0 upstream callers and output recipient.
