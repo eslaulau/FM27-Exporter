@@ -84,7 +84,7 @@ jobs:
               raise SystemExit(f"OOP duty reader set exceeds 100 ({len(selected)}); refine exact field family, do not truncate")
           image_base = 0x180000000
           selected_vas = [hex(image_base + int(rva, 16)) for rva in selected]
-          fixed = ["0x180103a10", "0x1801043b0", "0x180104760", "0x1848b68d0"]
+          fixed = ["0x180103a10", "0x1848b68d0"]
           seeds = sorted(set(fixed + selected_vas), key=lambda x: int(x, 16))
           (root / "reader-selection.json").write_text(json.dumps({
               "named_input": "MATCH_PLAYER OOP duty compact ID at +0x22E4; compare with IP role/duty +0x22D8/+0x22DC and OOP role +0x22E0",
@@ -93,6 +93,8 @@ jobs:
               "selected_reader_function_vas": selected_vas,
               "image_base": hex(image_base),
               "fixed_anchor_seed_vas": fixed,
+              "excluded_non_entry_helper_addresses": ["0x1801043b0", "0x180104760"],
+              "excluded_non_entry_reason": "converter call targets are not exact .pdata function entries; retain their mapping evidence from the compact-ID table, do not seed them as functions",
               "exact_seed_count": len(seeds)
           }, indent=2), encoding="utf-8")
           (root / "seeds.txt").write_text("\n".join(seeds) + "\n", encoding="utf-8")
