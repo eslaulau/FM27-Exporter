@@ -472,3 +472,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x18610A990`仍是概率/阶段门控producer；不得将整个数组所有记录归因于它。`0x184731980` offset-only命中存在不同base register，不能仅凭偏移交集认定它是该数组消费者。
 - Run `46406878600`：19/19 exact `.pdata`/Ghidra；Artifact `15373580625`，SHA-256 `18c9aa743191ac22e694efde375a500f522582c3d4f98ad8db2ee8262dd41fde`。`0x182FCF080`是结构化输入/配置反序列化，`0x180188410`是大对象构造器；两者都不是player position/sample writer。
 - 新workflow `fm27-shared-player-event-array-callers.yml` Run `46408684617` 正在进行：直接扫描`0x18610A990/0x1800085B0/0x180014220/0x180015050`及数组辅助函数的callers，随后精确反编译调用者与候选读写者。
+
+## 2026-11-30 第三十四轮：找到共享事件数组评分与最佳候选选择器
+
+- Run `46409294922`：21/21 exact `.pdata`/Ghidra；Artifact `15373713049`，SHA-256 `63a19a14929ca41bfeeb9cfaa1fc3d5a6acaf533cb7eb76095696ee06ccdcee6`。
+- `0x18474D290` exact `[0x18474D290,0x18474DC44)`，2,484 bytes。遍历`param_5+0x540`数组，按`+0x548`数量和`0xD0`步长读取；事件码`record+0xB4`决定分类，读取标志`+0x78`、质量/类型`+0xB9/+0xBA`，并更新候选分值`+0x9C`。
+- 分值由多个评分helper及位置/比赛阶段条件生成；函数比较候选分值、按flag和质量字段处理平局，返回最佳record索引或`0xFFFFFFFF`。这是已确认的event-array evaluator/selector，不是正式射门/进球/比分写入。
+- 新Run `46409844880`增加`0x18474D290` direct rel32 callers扫描，并反编译调用者及评分helper，追踪返回索引的下一跳。
