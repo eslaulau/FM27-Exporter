@@ -54,11 +54,11 @@ jobs:
           python scripts/engine_analysis/scan_native_direct_callgraph.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/oop-duty-action-type-producer-abi/callgraph \
-            --target 0x184856010 --target 0x18485B2B0 --target 0x18485CE60 --target 0x18485F3A0 --target 0x1800A32E0
+            --target 0x184856010 --target 0x18485B2B0 --target 0x18485CE60 --target 0x18485F3A0
           python - <<'PY'
           import csv,pathlib
           root=pathlib.Path("analysis/oop-duty-action-type-producer-abi")
-          targets={"0x184856010","0x18485b2b0","0x18485ce60","0x18485f3a0","0x1800a32e0"}
+          targets={"0x184856010","0x18485b2b0","0x18485ce60","0x18485f3a0"}
           callers=set()
           with (root/"callgraph/native-direct-callgraph.tsv").open(encoding="utf-8") as fp:
               for row in csv.DictReader(fp,delimiter=chr(9)):
