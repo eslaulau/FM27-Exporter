@@ -746,3 +746,11 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - case 0x58 普通路径是 0x1847E44C0 → 0x1847F33C0 [0x1847F33C0,0x1847F5271)，写动作/移动描述符 +0x100..+0x118 和时间状态，不写当前 XY +0x140。边界路径 0x1801B66D0 → 0x184805260/0x1800CA460；条件历史路径 0x184707560 → 0x184707690。它们均未证明最终物理位置或正式事件。
 - 不再扩展轨迹/历史通用 helpers。当前只跟踪 Run 46419257528：0x18484D000、0x18002D530、0x18002D0F0、0x186773EF0。验收时检查 0x18002D530 的 +0xB4 record 是否与具名 Attack Duty 0x5F 同记录，以及 vtable +0x48 的实际 target 是否写入 live position。若无同记录桥接则按章程关闭。
 
+## 2026-11-30 21:50 +0800 — 当前接续点：action-result gate + 上游同记录验证
+
+- Run 46419257528 Artifact 15377069449（SHA-256 308faca59f3daf52a0d9bd2f55f781d221f1d17ba9030e047ec9d75cf5406d40），75/75 exact .pdata。
+- 0x18484D000 内部将同一 param_6 record 传给 0x18002D530 与 0x1847E44C0；但 0x18484D000 上游 caller 未查明，不能将其直接等同 Attack Duty 0x5F 记录。
+- 0x18002D530 → 0x18002D0F0；后者调用 0x180036E30 做 signed result gate，条件通过后调用 0x1801A2710。待精确分类这两个函数是否生成正式动作/事件。
+- vtable target 0x186773EF0 接收位置指针但只把坐标复制到接口对象 +0x230..+0x23C 和写命令 metadata；不写 live XY。停止把它当作位置提交器。
+- 当前唯一批次 Run 46419917873：精确反编译 0x180036E30、0x1801A2710；补查 0x18484D000 direct caller。若无 Attack Duty 0x5F 同记录桥接，关闭此路径，回到 duty-sensitive 直接动作消费者。
+
