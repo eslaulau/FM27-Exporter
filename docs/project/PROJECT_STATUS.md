@@ -517,3 +517,9 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 
 ### 间接调用追踪纠偏
 此前Ghidra DATA references `0x1982E289C/0x1982E2914/0x1982E2920/0x19830D370`已确认是`.pdata` runtime-function entries，不是注册表/函数指针槽。当前没有静态证据证明`0x18474DE70`非空输出分支的独立调用者；已启动非执行数据区absolute VA/RVA、slot-relative pointer及RIP-indirect call扫描。
+
+## 2026-11-30 增量：共享事件数组 selector 的真实 caller 尚待核验
+
+- Run [46413125911](https://github.com/eslaulau/FM27-Exporter/actions/runs/46413125911)，Artifact `15375123566`：静态函数指针槽为 0；发现 `0x18007D3B0` 在 `0x18007D81C` 直接调用 `0x18474DE70`。既有 `0x184731980` 四个调用点 arg8=0，不会走 selector/copy。
+- 新 caller 的 arg8 和复制记录后续动作去向未证明。详见 [SharedPlayerEventArrayCallerBoundary](../reverse-engineering/FM27_27.1.1_SharedPlayerEventArrayCallerBoundary_Run46413125911_20261130.md)。
+- 已修正 caller workflow：把 `0x18474DE70` 加入 semantic direct-call targets，使其直接 caller 被加入 exact `.pdata` 和 Ghidra seeds。等待自动触发的定向复核结果；不得把发现调用点写成已启用 selector。
