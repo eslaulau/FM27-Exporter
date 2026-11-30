@@ -382,3 +382,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x18002D530`也接收同一D0记录，按`+0xB4`门控后调用`context+0x153F0`对象vtable slot `+0x48`，并把live player current-position pointer `player+0x140`作为参数。实际虚函数实现待识别。
 - 两条并行后处理路径已建立：`0x1847E44C0 → 0x180045730`动作类型状态机分支；`0x18002D530 → [vtable+0x48]`位置回调分支。下一Run `46397833519`加入`0x180045730/0x18009D3C0/0x18009AD80/0x180036E30/0x1801A2710`；Run `46397566868`扫描context `+0x153F0`所有权/初始化引用。
 - 报告更新：[D0 behavior record to central action dispatcher](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Section 7。
+
+
+## 2026-11-30 第二十三轮：确认动作记录写入player+0x1AE0，接口对象构造入口定位
+
+- Run `46397833519` success；Artifact `15368157308`，SHA-256 `57f510f68590e6c3c2bb9516bdd277b6f7763baaf28001d6f2f0c29c214fb477`。32/32 exact `.pdata`、32/32 Ghidra。
+- `0x180045730`是`0x1847E44C0`的`0x27/0x28`分支直接callee，范围`[0x180045730,0x180045ABF)`，911 bytes。它接收同一D0 action record，并在准备目标/轨迹与状态后，把完整0xD0字节复制到球员对象`player+0x1AE0`。这证明player-owned action record slot写入，但不是`+0x140`当前位置或`+0x150`样本写入。下一步扫描`+0x1AE0/+0x1AF0/+0x1B78/+0x1B94/+0x1B95`及原状态块`+0x1BB0/+0x1BC0/+0x1C48/+0x1C64/+0x1C65`读取者。
+- Run `46397566868`的`+0x153F0`扫描：120候选、302 memory operands，72/72 exact `.pdata`/Ghidra。`0x184C045E0`分配0x3A0字节对象，调用构造函数`0x184C04B40`，并存入`context+0x153F0`；`0x184BFECC0`负责释放并清零。已找到虚函数调用对象的创建/销毁归属。
+- Run `46398121786`因新增相邻目标`0x184C04C20`没有`.pdata`入口而停止，已移除该目标；修正版Run `46398346766`只保留精确构造函数`0x184C04B40`。
+- 后续动作slot读取者扫描Run `46398262871`已启动；详细证据补充见：[D0 behavior record to central action dispatcher](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Sections 8-9。
