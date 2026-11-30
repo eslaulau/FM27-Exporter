@@ -88,3 +88,9 @@
 - `0x18000D090 → 0x1800A6AC0` 只确认候选评分，返回整数写入 `+0x9C`；`+0xB4=0x37` 候选由 `0x184BE8E60` 构造并通过同一候选 gate，最终仍进入通用评分 handler。Winger 角色候选分支停止，未证明动作执行。
 - 新参数：凶狠铲抢 PI 31（类别13：铲抢）。已确认类别11..14走 OOP PI slot；`0x181AA0C00 → 0x1828BDF20` 为 OOP option 应用入口，后者对 option ID 31 可设置对应 one-hot bit（受 allowed-bit 校验）；`0x180103A10` 将 OOP slot 结构同步至 MATCH_PLAYER OOP 区域。
 - 下一步：定位 PI 31 在 OOP phase snapshot 的精确存储位置及实际 reader，再追铲抢动作执行、球权/犯规事件和正式比分。当前只有输入应用/同步证据，没有铲抢行为或赛果证据。
+
+## 2026-11-30 新增：凶狠铲抢 PI31 的 OOP carrier 边界
+- 新报告：[TacklePI31_OOPCarrierFieldBoundary](../reverse-engineering/FM27_27.1.1_TacklePI31_OOPCarrierFieldBoundary_20261130.md)。
+- `0x1828BDF20` 对 PI option ID 31 的 one-hot 写入 mask 为 `0x80000000`，bitset 指针由 `0x180027B90` 返回；helper 本体尚未核验。
+- `0x180103A10` 将 OOP source record `+0x40` qword（`param_3[8]`）复制到 MATCH_PLAYER `+0x1390`。该字段是 PI31 OOP snapshot 的优先核验 carrier，但 bit31 是否精确对应此 qword仍待 `0x180027B90` 返回指针与 xref 证明。
+- 未发现 `MATCH_PLAYER+0x1390` bit31 的具体 reader；铲抢决策、执行、球权变化、犯规/牌、正式比分均未证明。下一步仅做 helper 指针核验及 `+0x1390` bit31 reader xref；命中后追实际铲抢。无单变量测试、无 FMF 修改。
