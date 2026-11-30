@@ -567,3 +567,11 @@
 - 因此“寻找第一个 +0x140 写入者”已完成，不得作为未解决任务。尚未完成的是 phase bit0 与具体 managed PI/TI/UI option 的映射、spatial reference vector 的上游写入来源，以及坐标样本更新后的 physics/Unity Transform 消费链。
 - Run 46261766193 本轮重新核验属于历史 Artifact re-audit，不是新坐标写回发现；报告中的 8 个 SIMD stores 仅保留为补充 E1 候选。
 - Run 46332387871 已在本轮启动，为补充性候选审查；不得让其取代 PI/TI serialization 和 phase-vector source 的主线。
+
+
+## 2026-11-30 补充候选审查结束 / PI producer 主线启动
+
+- **已完成**：Run 46332387871（Artifact 15338761970）。八个 +0x140 SIMD candidates 全部反编译；没有新 MATCH_PLAYER coordinate writer。`0x180186270/0x180188410` 是对象构造器，`0x1800F7C20` 是块初始化，`0x1973E26D0` 是 generic context clone；`0x1847CD7D0` 仍是已确认的 current-coordinate writer。
+- **补充线索**：`0x180188410` 被 `0x184C045E0` 两次调用，可能帮助核对 nested-context subobject construction，但不能直接认定为 spatial record writer。
+- **进行中**：Run 46332808384（workflow commit `4cec7713f6fda6c475c5262327494e05a4003848`），只追 PI record producers `0x181BB5620` / `0x18064E000` 和 paired IP/OOP selector input callers；不重复静态表和 converter 主体。
+- **当前优先级**：managed PI/TI/role input → team slot/phase snapshot → phase bit/vector/sample behavior；坐标之后的 physics/Unity Transform consumer 为后续链，不再寻找首个坐标写入者。
