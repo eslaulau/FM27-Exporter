@@ -6,7 +6,8 @@
 
 **最后核对日期：** 2026-11-30  
 **项目主仓库：** https://github.com/eslaulau/FM27-Exporter  
-**参数与战术生成仓库：** https://github.com/eslaulau/fm-ta
+**参数与战术生成仓库：** https://github.com/eslaulau/fm-ta  
+**原版比赛仿真仓库：** https://github.com/eslaulau/fm-tactics-lab-
 
 ---
 
@@ -44,7 +45,7 @@
 11. 用户偏好 PowerShell 使用当前目录相对路径；涉及路径时注意用户的工作路径偏好为 D:，不要擅自要求迁移到 C:。
 12. 用户不希望反复要求其重新提供已经在项目资料或历史对话中提供的信息。
 
-## 3. 两个仓库的职责边界
+## 3. 三个仓库的职责边界
 
 ### FM27-Exporter（研发主仓库）
 
@@ -65,6 +66,16 @@
 - 离线 FMF 生成器和战术配方。
 
 **不要在 Exporter 重新建设 fm-ta 已有的参数目录。** Exporter 要研究这些参数如何进入原生引擎，以及它们如何影响行为和结果。fm-ta 不应把未经引擎证据验证的效果假设当作原生规则。
+
+### FM Tactics Lab（仿真执行仓库）
+
+仓库：[eslaulau/fm-tactics-lab-](https://github.com/eslaulau/fm-tactics-lab-)
+
+负责：双阶段战术板、FMF 导入/导出、原版比赛引擎 host、批量比赛、同 seed A/B 和比赛结果采集。它是动态战术实验执行端，不是参数目录的权威来源，也不是赛季 Exporter。
+
+**关键兼容边界：** 当前仓库 v1112 的 `native/adapter_version.json` 明确为 FM27 `27.0.1+2494687`，reference DLL SHA-256 `f79b0a3413dd0e3f461b0afbc3ff397003f4a26d7525a30717428de6a8b91196`；本项目逆向基线是 `27.1.1+2511875`。不能把旧 adapter 当作当前 build 已兼容。README 还要求打开 Steam 登录；独立 ARTIFACT/Steam 关闭条件尚未在该仓库文档中验收。
+
+**职责闭环：** fm-ta 生成/校验 FMF；FM Tactics Lab 在目标 build 上执行受控模拟；Exporter 做当前 build 的必要逆向、赛季数据与统计验证。
 
 ## 4. 当前研究基线与既有成果
 
@@ -174,21 +185,33 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 5. 行为因果：当前已把 candidate position 连到 per-player target cache、match-level player selection、方向索引和 PI/phase spatial gates；仍需追 target cache 到 live movement command/physics/Transform，并将具体 PI/TI 输入变化与跑位、压迫、传球、射门、防守等可观测行为连接起来。
 6. 胜率验证：确保比赛 fixture、存档回档分支和每场实际使用的 tactic version 可追溯，避免重复样本和错误归因。
 
-## 5. 当前执行优先级
+## 5. 当前执行优先级（2026-11-30 架构审计后覆盖旧优先级）
 
-**当前主线已从“寻找 MATCH_PLAYER current-XY writer”推进到“精确映射战术输入 → phase/sample 行为链，并追踪其下游运动消费”。** Run 46274355467 已确认 `0x1847CD7D0` 将 MATCH_PLAYER 样本写回 `+0x140..+0x14C`（E3）；Run 46277321661 已确认 phase bit0 → reference-vector selection → `0x1847B9BE0` direction lookup → sample metadata `+0x16` → extended sample buffer `+0x170` → `0x1847CD7D0` coordinate writeback。该链尚未证明 Unity Transform/physics/render final commit。
+**最高优先级不是继续穷尽所有 PI/TI 内部 bit，而是让现有 FM Tactics Lab 在目标 build 上成为可信的动态实验入口。** 详见 `docs/project/PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md`。
 
-执行顺序：
-1. 每轮先核对本文件、PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、CHAT_HANDOFF，并按报告复用已有证据；不要只依赖压缩摘要。
-2. **最高优先级：** 将 managed PI/TI/role/duty serialization 精确映射到 team IP/OOP slot records（team +0x1938/+0x1C58，11×0x48）、selector dword +0x00、option/role-duty carrier qword +0x40，以及 MATCH_PLAYER phase snapshots +0x1278/+0x1350。复用 Run 462897/462905/463315 的 lookup/applier/lifecycle 结果，不重扫表。
-3. 继续追 phase bit0 的上游值来源与 spatial reference vectors：`0x184709800` 在 IP/OOP snapshot 间选择方向参考向量；nested context +0x1A0/+0x200 是两条 0x60-byte spatial records。已有 stream path 不能直接称作 tactic config；必须找到实际字段 writer/constructor 与对象身份。
-4. 定向解析 PI record producers `0x181BB5620`（11 个 callsites 到 `0x181BD4A80`）和 `0x18064E000`；同时沿 `0x180645370` paired IP/OOP 11-byte arrays 的 callers/outer owner 追输入来源。不要重复 `0x180645370`、27-entry lookup、role-option scorer 或已完成 helper 主体。
-5. 把确认的 phase/role/PI/TI 输入接到候选行为门控、sample/direction、player selection、movement/action consumers；再决定是否需要追 current coordinate 到 physics/Unity Transform 的最终消费。不要把 target cache +0x1AA0、movement record +0x1BB0、current XY +0x140..+0x14C 混为一谈。
-6. 选一条最短、可证伪的 PI/TI/role → 引擎计算 → 可观测行为链做单变量动态验证；随后才做 E5 独立 fixture/save-branch 胜率验证。
-7. 对 index 0x42 related-player blend 固定关联 slot/phase 和 +0x11C8 权重，避免混杂。
-8. 参数向量 +0x480 与 TEAM 系数 +0x149E4..+0x14A00 来源保留为并行子任务；禁止重复 Run #5 全量偏移扫描。
+### 仓库能力与版本边界
 
-不要把 XG 模型、通用 action chain、数据导出本身或 FMF 生成当成当前主线；只有当它们帮助解释战术输入如何改变行为与比赛结果时才使用。
+- `fm-ta` 已有双阶段参数目录、权限/编码校验和原生 FMF 生成链；它不是比赛模拟器，也不是自动战术优化器。
+- `fm-tactics-lab-` 已有 IP/OOP 双阶段战术板、FMF 导入、原版详细比赛模拟、同 seed A/B 和批量结果采集；但 v1112 adapter 锁定 FM27 `27.0.1+2494687`。
+- 当前逆向基线为 FM27 `27.1.1+2511875`。旧 Lab adapter 的 102 项 mapped references / 2 项 unmapped references 不能直接套用到新 build。Steam 关闭、独立 ARTIFACT 版兼容性也尚未由该仓库文档证明。
+- `FM27-Exporter` 负责当前 build 的必要引擎逆向、赛季数据导出与统计验证；v1.5.0 Exporter 不导出战术、角色、槽位或对手球员数据。
+
+### 新执行顺序
+
+1. 每轮先核对本文件、PROJECT_STATUS、PROJECT_ROADMAP、ASSET_REGISTER、CHAT_HANDOFF 与对应 Artifact；不得重复已完成函数或扫描。
+2. **P0：** 核验/适配 FM Tactics Lab 对 `27.1.1+2511875` 的原版详细比赛入口，并验证用户独立 ARTIFACT 发行版、Steam 关闭的运行约束。只逆向必要的 host ABI、入口、对象布局、初始化和平台依赖；不得盲目沿用 27.0.1 RVA。
+3. **P1：** 选一套最小双阶段战术，核验 11 槽 IP/OOP formation、role/duty、实际使用的 PI/TI 和定位球输入在目标 build 中被正确应用/回读。只补齐当前实验涉及的输入映射，不预先穷尽全部 catalog。
+4. **P2：** 开始同 seed、同阵容、同对手、同 fixture、同主客场的单变量 A/B；先小批筛选，再用新 seed、多对手、主客场独立复测。记录 W/D/L、进失球、xG/xGA、射门/射正和可用球员事件。
+5. **P3：** 只有当输入无法正确传入、行为差异需要解释、或实验提出明确机制问题时，才继续追对应 PI/TI/role/phase consumer。
+6. physics/Unity Transform final consumer、所有 PI/TI bit 的穷尽映射、XG/action 的完整内部链均为条件性子研究，不是首轮战术实验前置条件。
+7. 旧的 Run 463331 source accessor 分支保留历史证据；不得仅为命名 source group 而重复 function-not-found 路径。
+
+### 仍需保留的技术事实
+
+- 已确认的 PI/TI lookup/applier、IP/OOP slot、role/duty compact ID、phase/sample/coordinate 链继续作为输入验证和机制诊断资产。
+- 静态逆向最多支持 E3；必须用模拟器 A/B 才能进入 E4；跨 seed/对手的独立复测才可支持 E5。
+- 不把 FMF D3 生成成功当作战术有效，不把旧 27.0.1 模拟结果当作 27.1.1 结论。
+- 当前无 E4 动态单变量因果结果、无 E5 稳定胜率结论、无本轮新 FMF 生成。
 
 ## 6. 证据等级与研究表达
 
@@ -1117,3 +1140,11 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 
 
 - Status refresh: Run 46333178254 has started; decompilation of the 11 targeted source/owner functions is in progress. No Artifact is available yet.
+
+## 2026-11-30 项目架构与研究必要性审计（覆盖此前静态逆向优先级）
+
+- 新报告：`docs/project/PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md`。
+- 明确三仓库：`fm-ta` 负责双阶段配方/FMF；`fm-tactics-lab-` 负责原版详细比赛批量模拟/A-B；`FM27-Exporter` 负责 27.1.1 必要逆向、赛季数据与统计验证。
+- 结论：不需要先完整逆向所有 PI/TI bits 或追完 physics/Unity Transform 才开始战术实验。当前真正前置条件是 FM Tactics Lab v1112 从 27.0.1+2494687 适配/验证到 27.1.1+2511875，并确认用户独立 ARTIFACT、Steam 关闭约束。之后只核验实验实际使用的输入，立即开展同 seed A/B。
+- Run 46333178254 已 completed/success，Artifact 15339200952，ZIP SHA-256 `b46aef2b300aece198acf8be6d0488c473a9ef2ad9bb0cbc3c9cbc880851b5f0`。`0x181BB5F50`、`0x181BB6220`、`0x181A9E510`、`0x181A9F3B0` 未形成可反编译函数；`0x18328FB20` decompile timeout。此 run 没有建立新的 PI→行为或胜率证据，source-accessor 命名支线暂停，不重复相同函数查找。
+- 旧未解决 PI/TI/phase/physics 项保留为条件性研究 backlog，不再作为首轮战术实验前置条件。
