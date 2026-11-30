@@ -132,3 +132,13 @@
 - `0x1828BD9C0` / `0x1828BEA20` 调用 `0x180093920`；该 helper 作为 IP option record accessor 候选，实际语义待反编译核验。
 - 新报告：[IPShootLessPI19_ReaderTraceEntry](../reverse-engineering/FM27_27.1.1_IPShootLessPI19_ReaderTraceEntry_20261130.md)。新 workflow 提交 `d7342664e7806c8b8c13f8196f61eb69837b1166`；Run [46364588791](https://github.com/eslaulau/FM27-Exporter/actions/runs/46364588791) 正在执行 Ghidra 反编译，扫描 IP 数组字段并加入 READ xref 函数 seeds。待 artifact 后判断是否进入真实射门决策/执行；不把写入或候选评分视为射门行为证据。
 - 无单变量比赛测试，无 FMF 修改。
+
+
+## 2026-11-30 连续接续审计：PI19 历史路线去重与 workflow 缺口
+
+- 当前活动 Run：[46364588791](https://github.com/eslaulau/FM27-Exporter/actions/runs/46364588791)，commit `d7342664e7806c8b8c13f8196f61eb69837b1166`；已完成 DLL 校验与 option table 提取，Ghidra decompile 步骤仍在运行，artifact 尚未产生。
+- 本轮复用既有报告而未重复扫描：`ShootingPIToShotDecision_Disposition_Run46341288092`、`InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738`、`ShotActionDecision_Run46234414817`、`GoalShotDecision_RegistryAndShotResultGate`。
+- **去重警告：** Run 46341288092 已停止过 PI19 的 MATCH_PLAYER `+0x12A0/+0x12A8/+0x12B0` 向量到已知 shot/action pipeline 的路径；当前 Run 46364588791 改扫 `+0x12C8/+0x12D0/+0x12D8` 与镜像 `+0x1280/+0x1288/+0x1290`。Run 46290582738 描述 `0x180103A10` 将 IP 源记录复制到 MATCH_PLAYER `+0x12C0` 起始区域。必须用本轮 artifact 核对真实 descriptor、步长和对象身份；不能将两个偏移集合默认为同一向量，也不能重复宣称 PI19 已接入射门链。
+- **workflow 缺口：** 第 6 步动态 xref reader seeds 只进入 Ghidra decompilation；第 7 步 callgraph 的 target 列表是硬编码的，未包含动态 readers。下一次 workflow 修订应从 xref JSON 读取 reader VA 并传入 direct-callgraph 的 `--target`。同时把 access filter 从严格等于 `READ` 改为识别含 READ 的 `READ+WRITE`，避免漏掉读改写访问。
+- **下一批任务（连续推进，不等待空转）：** ①核验 Run 46364588791 artifact 与 Ghidra 输出；②对齐 `0x180093920`、`0x180103A10` 及 `+0x12A0/+0x12C8` 结构；③查 option 19/bit19 的真实读取；④把命中的 reader 加入 callgraph 并追射门动作消费者；⑤若证据显示与已停止的旧路径重复则停止 PI19，自动切换到下一个具名战术参数。
+- 没有新增实际射门、正式进球、比分或赛果证据。禁止单变量比赛测试，不生成或修改 FMF。
