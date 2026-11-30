@@ -409,3 +409,11 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - 初始 Run 46431504180 因将 0x1801043B0/0x180104760 两个非 exact .pdata converter 地址作为 seeds 而失败；已从 seeds 移除，未猜测回溯函数入口。
 - 当前转向原始 OOP duty 来源 MATCH_PLAYER+0x13D8（mirror +0x1390，source record +0x1398），OOP duty mask 0x406E00000。新 workflow .github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml，commit 5580f7e2216d01e18a55c64a14301ac37bb97943，Run 46432999761。
 - 下游仍要求同一 MATCH_PLAYER 指针、原始 duty 位进入 OOP 决策/动作写入；不能把 compact ID 克隆、快照或字段重叠视为战术效果。
+
+
+## 2026-11-30 — OOP raw duty bitfield consumer found; caller trace active
+
+- Run 46432999761 success；Artifact 15387110512，SHA-256 efcbfc317420f057dc425bad3f09cbba428d05187f15af3fdc3193ec3309c812；10/10 exact .pdata，10 个完整 Ghidra bodies。
+- 最强候选 0x1844D99F0（[0x1844D99F0,0x1844D9E3D)，1101 bytes）读取 param_2+0x1350 类型；当类型为 2 时，把 param_2+0x13D8 的 qword 加入数值累加器，再形成 ulonglong 返回值。其语义尚未命名，不能先称为评分。
+- 0x1800B73D0/0x1800BC050 为 OOP 快照传播；0x182B05590 为 MATCH_PLAYER 克隆；0x18083E6C0 初始化；0x180854C90 复制结构；0x18289E970/0x1828AD3F0 的 +0x13D8 是另一对象的数组指针布局；0x1861EA960 为快照刷新。均不当作 OOP 行为消费者。
+- 当前直接调用者追踪 Run 46433744228，workflow .github/workflows/fm27-oop-duty-scoring-consumer-callers.yml，目标 0x1844D99F0 和 helper 0x1844837F0。下一步验证返回值接收方与真实决策/动作链。
