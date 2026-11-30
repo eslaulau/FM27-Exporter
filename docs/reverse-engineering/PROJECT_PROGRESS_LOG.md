@@ -434,3 +434,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x180159F50`写入type56的0x14记录：`+0` type，`+4` dword事件/计数值，`+8` packed player identity bytes，`+0xA` short delta，`+0xC` branch/side，`+0xD` subtype，`+0xE` flags。
 - `0x183B31640` case `0x56`根据`+0x0C/+0x0D/+0x0E`把subtype映射到事件子码：branch0的subtype1–7映射`0x14..0x1D`范围；branch1映射`0x19..0x1F`；branch2映射`0x14/0x1E`，最终调用`0x184585010`。
 - 当前确认链：`0x180159960 → 0x180159F50(type56) → 0x183B31640(type/subtype dispatch) → 0x184585010(event record builder)`。子类型含义与正式事件/比分落点仍待确认。
+
+## 2026-11-30 第二十九轮：位置/轨迹helper验证与位置写入扫描
+
+- Run `46404216438`：25/25 exact `.pdata`/Ghidra；Artifact `15370348756`，SHA-256 `29c5a627e28172b734ba1c48c057eb7d336f29ce3ceb3ed18444f944688dc1cd`。
+- 精确覆盖`0x1800321F0/0x184805260/0x184707AA0/0x1800CA460/0x180033320/0x184830710/0x184810D90/0x180151200`等轨迹辅助函数。`0x1800321F0`消费interface/path对象位置目标与tick，调用路径/轨迹helper；`0x180151200`计算插值/加权向量并传给interface对象`+0x80`路径子对象。
+- 25个函数体没有发现直接写player current position `+0x140..+0x14C`或sample `+0x150..+0x15C`。因此当前只确认target/trajectory计算与path-state更新，未确认真实位置物化。
+- Run `46404696410`正在进行：扫描current/sample vector写入，并与player marker `+0x1AE0/+0x1BB0/+0x20D0/+0x23C7/+0x2CF`交叉筛选，固定positive control `0x182AFB290`。
