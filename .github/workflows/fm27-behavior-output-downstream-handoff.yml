@@ -76,7 +76,7 @@ jobs:
             --target 0x1849812D0 \
             --target 0x1847CD7D0 \
             --target 0x1847D3650 \
-            --target 0x18002AFB290 \
+            --target 0x182AFB290 \
             --seed-target 0x18485A2A0 \
             --seed-target 0x184861990 \
             --seed-target 0x18485CE60 \
@@ -89,7 +89,7 @@ jobs:
             --seed-target 0x1849812D0 \
             --seed-target 0x1847CD7D0 \
             --seed-target 0x1847D3650 \
-            --seed-target 0x18002AFB290 \
+            --seed-target 0x182AFB290 \
             --max-caller-seeds 30
           python - <<'PY'
           import pathlib
@@ -99,7 +99,7 @@ jobs:
               "0x18485F3A0", "0x18485B2B0", "0x184856010",
               "0x184865900", "0x18487BFE0", "0x18487F990",
               "0x1849812D0", "0x1847CD7D0", "0x1847D3650",
-              "0x18002AFB290"
+              "0x182AFB290"
           ]
           parents = (root / "callgraph/movement-output-caller-seeds.txt").read_text().splitlines()
           seeds = sorted(set(fixed + [x.strip() for x in parents if x.strip()]),
