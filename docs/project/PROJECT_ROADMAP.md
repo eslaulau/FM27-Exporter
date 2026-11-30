@@ -626,3 +626,9 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - Confirmed OOP Attack Duty bit 23 and OOP Defend Duty bit 21 enter 0x1848CF7A0, a 43 KB player-specific function that calculates and returns a four-float vector.
 - Active Run 46435565481 finds direct callers of 0x1848CF7A0. Determine param_2 semantics and trace returned/output floats to actual player movement state/command.
 - Only after that, trace match action/event/score path. OOP Support Duty bit 22 remains unconfirmed in this function; do not assume symmetry.
+
+
+## 2026-11-30 — Trace parent position planner return to live movement state
+
+- Confirmed 0x1848CF7A0 duty-dependent coordinates feed 0x1848B68D0, which further clamps/combines and returns a 16-byte vector through caller-provided param_2.
+- Active Run 46436526520 traces direct callers of 0x1848B68D0 and identifies the returned vector recipient. The next proof point is a concrete player movement/target state write, not just another local vector.
