@@ -398,3 +398,12 @@ Focused workflow Run `46386383058` selects all READ-bearing functions in the nat
 
 
 Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46389303891` completed successfully (Artifact `15362730637`; 24/24 exact `.pdata`, 24/24 Ghidra, zero unresolved). The 278-seed overflow is resolved; this adds pipeline confidence, not new engine semantics.
+
+
+## 2026-11-30 当前接续状态（覆盖旧的待办描述）
+
+- 动作wrapper `0x1842D8BF0/0x1842D80A0` 的24函数精确复验已完成；它们处理 `0x27/0x28` 的目标/轨迹计算，但未证明具名战术输入、正式事件或当前坐标写回。该泛化分支停放。
+- 当前具名参数主线：IP进攻职责 `0x5F` vs 支援职责 `0x5E`。`0x1848B68D0` 中存在职责分化的空间候选缩放；`0x184856010` 直接调用该函数，并通过 `0x18485B2B0 → 0x1800AFA30` 生成结构化行为目标。行为记录经 `0x18485CE60/0x18485F3A0` 后处理，再由同一父级送入 `0x18485A2A0` 原地规范化。
+- 已确认范围仅为“职责输入 → 空间候选/目标 → 0xD0行为记录 → 后处理/规范化”。尚未确认目标进入真实移动样本、实际球员/球动作执行、正式比赛事件或比分。
+- 下一步：追踪同一0xD0记录在 `0x18485A2A0` 之后的读取/分派；对照 `0x182AFB290`（当前XY样本应用）和 `0x1847CD7D0`（样本写入）时，必须证明对象指针连续，不能凭偏移相同拼接。若此参数没有直接动作消费者，按准入规则停止并切换其他具名TI/PI/角色参数。
+- 详细报告：[Action wrapper audit + Attack Duty behavior path](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md)。
