@@ -101,3 +101,11 @@
 - 已修改 `.github/workflows/fm27-instruction-option-tables.yml`，在原有指令应用分析中加入 `0x180027B90` 精确反编译种子，并调用 `scan_native_field_offset_refs.py --offset 0x1390`；将扫描得到的 `MATCH_PLAYER+0x1390` reader 函数动态加入 Ghidra 种子。该 workflow 已由提交 `5647e8bdc875a81487e4d9c0b248e5e295120694` 触发，Run [46361681621](https://github.com/eslaulau/FM27-Exporter/actions/runs/46361681621) 当前运行中。
 - **此时尚无新增 reader 结论**：须等 workflow artifact，核对 helper 返回指针、bit31 读者及函数反编译后再定证据等级。不得把扫描命中直接视为 PI31 行为消费者。
 - 下一步：下载该 Run 的 `FM27-Instruction-Option-Tables-And-Applier` artifact；优先检查 `0x180027B90`、`+0x1390` READ xrefs、相应函数是否执行 `0x80000000` bit test。只追确认与 MATCH_PLAYER OOP carrier 同一对象且直接读取 PI31 bit 的消费者。无单变量测试、无 FMF 修改。
+
+
+## 2026-11-30 PI31 carrier 纠错（优先级高于此前 +0x1390 假设）
+- 新增反编译 `0x180027B90`（Run 46361681621 / Artifact 15351185820）：它在三指针动态数组中按首 qword key 查找/插入 0x18 字节记录，并返回记录 `+0x08` 的位集 qword 地址；不是固定偏移 accessor。
+- `0x1828BDF20` 在 OOP option-specific 路径中调用该 helper，并对返回 qword 执行 `1ULL << option_id`；PI31 写入动态记录 bit31（`0x80000000`）。
+- `0x180103A10` 将 OOP source record 的 24-byte 动态 option record 数组复制到 MATCH_PLAYER `+0x13A0` 起始描述符，并复制一份镜像到 `+0x1358`；数组记录步长 `0x18`。`param_3[8]` 另行复制到 `+0x13D8/+0x1390` 并派生 OOP compact role/duty，因此 **`+0x1390` 是 OOP flags/role 镜像，不是 PI31 bitset carrier**。先前 +0x1390 载体假设已正式撤销。
+- Run 46361681621 的 `+0x1390` 扫描有 126 个引用，但不构成 PI31 reader 证据；该次动态 seeds 因字面量换行转义错误未成功反编译 readers，已修复脚本。修复后的 workflow 改为扫描 `+0x13A0/+0x13A8/+0x13B0` 与镜像 `+0x1358/+0x1360/+0x1368` 的 READ xrefs，并只将读取函数加入 Ghidra seeds。
+- 修复 workflow 提交 `db333c58edef4581c96ac33db93123bd1037f61c`；Run [46362405529](https://github.com/eslaulau/FM27-Exporter/actions/runs/46362405529) 待完成。尚未证明直接 PI31 reader、实际铲抢、球权/犯规/牌或正式比分。下一步按新 artifact 筛选动态数组 READ 消费者，必须确认 MATCH_PLAYER 对象来源、24-byte 记录访问和 bit31 检查。无单变量测试，无 FMF 修改。
