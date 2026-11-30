@@ -172,3 +172,20 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 工作流下载原生包步骤进行中；待精确.pdata和Ghidra完成后，只沿已验证的参数/记录指针确认输出是否进入movement sample/current-XY writer，不以调用邻近或偏移相同作为对象身份依据。
 - 这是辅助执行路径；主攻仍为 Run `46383213087` 的命名IP角色→candidate score→same-record final selector 生命周期。
 
+
+
+## 2026-11-30 第七轮：角色门控记录与共享候选数组分离审计 — Run 46383213087
+
+- Run success；Artifact `15359852056`，SHA-256 `869fa34f0ef939c3b92d28f38fb1f6bd825d84e01d4153aa74dc8d265c2bbafe`。
+- 28/28 精确.pdata范围和Ghidra反编译成功。
+- 精确调用链：`0x184731980 → 0x18473A8E0 → 0x18473C7C0)；gate以category 4调用 `0x184748AD0)。
+- 关键纠偏：producer的0xD0 candidate由自己的 `param_6) 缓冲区构建；调用gate时并未把该candidate指针传入。gate内部 `pfVar50) 是另一条scratch record，role factor作用于该record的 `+0x9C)，达阈值后可复制到action context `+0x470)。producer在gate返回true后才把自己的 `param_6) 单独复制进 `context+0x540 + count*0xD0)。
+- gate在该category-4分支的返回bool最终来自scratch record属性 `(pfVar50+0xB9) < 'd')，不是role-adjusted score；当前不能说role factor改变producer append布尔值。
+- final scorer `0x18474D290` 对共享数组逐条重算/覆盖 `+0x9C)。其通用category分配是1/3/2/5/6，不调用category-4 role分支。selector `0x180007760` 随后将选中数组记录复制到 `context+0x470`。
+- 因此此前“Winger role直接改变producer候选的+0x9C并进入最终选择”的表述过强，已在相关报告增加纠正：目前只确认角色影响独立scratch/active-record评分，不确认其保留至最终数组分数或最终动作。
+
+报告：[Role gate vs shared-array score](FM27_27.1.1_RoleCandidateGateVsSharedArrayScore_Run46383213087_20261130.md)。
+
+### 下一验收：active record +0x470 是否在selector前被读取
+
+新工作流 `.github/workflows/fm27-role-gate-active-record-readers.yml`，Run `46384519095`，只扫描 `+0x470) 非栈读取引用，选取高密度reader及已知writer/调用者做精确.pdata反编译。若无相关reader，category-4 role分支降级为瞬时scratch/active-record副路径，转向其他已经具名且直接进入动作handler的PI/TI/role输入，不再为此分支扩大扫描。
