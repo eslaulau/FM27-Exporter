@@ -291,3 +291,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 多个producer向相同`+0xF00` count / `index*0x14`布局写入类型`0x4D/0x38/0x1B/0x55/0x31/0x36/0x33/0x51/0x4E/0x3E/0x41/0x08`等。读`+0xF00`往往只是append前读取count，不能称为消费队列。
 - `0x18483B820`闭合关联列表移除：读取球员`+0x20D0`，在目标对象`+0x1FC8`列表中删除当前球员，递减`+0x21D8`并清空反向指针。`+0x1FC8/+0x21D8/+0x20D0`是有界球员关联生命周期，不是移动或比赛事件。
 - 未找到type `0x0F`的真实消费者，未证明动作执行或正式事件/比分效果。报告：[Behavior queue producer and association lifecycle](FM27_27.1.1_BehaviorQueueProducerAndAssociationLifecycle_Run46392299931_20261130.md)。后续绝对偏移扫描Run `46393118326`进行中。
+
+
+## 2026-11-30 第十四轮：同一tick owner连接战术行为与位置写回 — Run 46393118326
+
+- Run success；Artifact `15364407565`，SHA-256 `d01e6c7d9154ac0662150211b14d581eabe12b518ca956e877bee95f0cfc7e09`。扫描`+0xF00/+0x12F40/+0x13E40/+0x1FC8/+0x20D0`：495候选函数、776条确认memory operands；69/69精确.pdata、69/69 Ghidra反编译。
+- `0x1842D3910`构造共享queue base `param_1+0x12F40`，同一tick orchestrator同时调用两个分支：①callsite `0x1842D5594` → `0x1842D7AC0` → `0x184856010`，后者在Attack Duty相关类型门控后追加type `0x0F`记录；②callsite `0x1842D4604` → `0x1842D58E0` → `0x182AFB290`，后者在tick/status gate下把球员样本`+0x150..+0x15F`复制到当前位置`+0x140..+0x14F`，并独立追加type `0x56`记录。
+- 两条路径都接收同一个`context+0x12F40`队列指针。这证明同一tick owner把战术行为记录生产和球员位置样本应用编排在一起，但不证明type `0x0F`导致位置写回；`0x182AFB290`当前观察到的队列访问是count-before-append与写入type`0x56`，没有读取已有type`0x0F`记录。
+- 更关键的消费候选：callsite `0x1842D4B8E`，`0x1842D3910`调用`0x1800A1AB0(param_1,...,lVar28,...)`，传入同一个queue base。该函数尚待精确反编译。新workflow Run `46393984464`已加入`0x1800A1AB0`及其他queue helpers固定seed，并加入`+0x21D8`关联计数扫描。
+- 报告：[Shared context queue to movement and action orchestrator](FM27_27.1.1_SharedContextQueueToMovementAndActionOrchestrator_Run46393118326_20261130.md)。
