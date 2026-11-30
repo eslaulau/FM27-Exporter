@@ -354,3 +354,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 结论升级：命名战术行为生成已到达原生中央动作记录分派器；尚未证明分派后的目标进入球员位置样本写回、球状态、正式比赛事件或比分结果。下一步追踪动作handler输出及分派器返回后的同一player/output pointer。
 - 详细报告：[D0 behavior record to central action dispatcher](${report})。
 - 宽扫描Run `46396046357`已通过扫描与`.pdata`，正在完成附加候选反编译；本轮独立9函数证据不依赖该批次。
+
+
+## 2026-11-30 第二十轮：发现逐球员行为记录批量聚合边界
+
+- 对`0x1842D3910`精确反编译复核发现，它不仅逐个调用`0x1842D7AC0/0x1842D7DD0`生成玩家行为记录，还在后续建立52个player scratch slots。Ghidra变量类型为`undefined4*`，索引stride `0xD0`单位对应字节stride `0x340`；每个slot基址承载0xD0字节行为/动作记录及其他scratch元数据，不能误写为52×0xD0字节。
+- 每tick owner随后调用`0x184C27DE0`处理成对player scratch，再调用`0x18002D760(result, pairedScratch, playerSlotArrayBase)`处理整组slot；其他分支调用`0x18002CF60`、`0x184991C80`、`0x18484D000`。这是新发现的逐球员行为记录批量聚合/选择候选边界，尚未确认语义或最终状态写入。
+- 新增精确函数批次Run `46396888515`，包括`0x18002D760/0x184C27DE0/0x18002CF60/0x18484D000/0x18002D530/0x18002DA40/0x18002DCE0`及位置写回控制`0x1847CD7D0/0x182AFB290`。另一个Run `46396770284`在`.pdata`验证后因工作流扩展被取消，不作为Ghidra结论。
+- 详细报告补充见：[D0 behavior record to central action dispatcher](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Section 5。
