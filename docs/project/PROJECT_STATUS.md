@@ -672,3 +672,10 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - Run 46432101648: 3/3 exact .pdata and Ghidra bodies; Artifact 15386190479, SHA-256 5c049bfc051bbe296b03933f6cb450e9e468f898ce7d8af146fe3f578bfd065f.
 - MATCH_PLAYER+0x22E4 has one direct reader, 0x182B05590; its exact body copies source MATCH_PLAYER compact role/duty fields to destination MATCH_PLAYER. No direct OOP behavior decision is established from this compact field.
 - Current task Run 46432999761 traces raw OOP role/duty qword MATCH_PLAYER+0x13D8 (mirror +0x1390, source record +0x1398), with mask 0x406E00000. Workflow .github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml.
+
+
+## 2026-11-30 — OOP duty raw-field candidate under caller verification
+
+- Run 46432999761 success：10/10 exact .pdata，10 个 Ghidra bodies；Artifact 15387110512，SHA-256 efcbfc317420f057dc425bad3f09cbba428d05187f15af3fdc3193ec3309c812。
+- Candidate 0x1844D99F0 reads MATCH_PLAYER-like param_2+0x1350 and adds param_2+0x13D8 to a numeric accumulator when selector/type equals 2. Its ulonglong return semantics remain unknown.
+- Active Run 46433744228 traces direct callers of 0x1844D99F0 and helper 0x1844837F0; do not claim score/action causality until caller-side use is proven.
