@@ -361,3 +361,11 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Six direct callers of profile-dependent scorer | [FM27_27.1.1_SuitabilityProfileCallerOwnership_Run46290018548_20261130.md](../reverse-engineering/FM27_27.1.1_SuitabilityProfileCallerOwnership_Run46290018548_20261130.md) | Run 46290018548 / Artifact 15321881399; six callers decompiled; confirmed score-consumer contexts, but no concrete +0x340 vtable implementation/profile-byte producer found |
 | PI/TI instruction-record caller and slot-consumer trace | [Actions](../../actions/runs/46290582738) | Run 46290582738 queued; decompiles nine 0x182B57BA0 callers, shared applier callers, and known IP/OOP slot consumers/writers |
+
+
+## 2026-11-30 — Instruction record lifecycle and player-state propagation
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Instruction record lifecycle and player-state propagation | [FM27_27.1.1_InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738_20261130.md](../reverse-engineering/FM27_27.1.1_InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738_20261130.md) | Run 46290582738 / Artifact 15322320606; event append/removal, queue filter/flush, player slot sync, MATCH_PLAYER IP/OOP compact role/duty refresh, and downstream 11-slot evaluation context confirmed |
+| Event payload and alternate IP/OOP helper caller trace | [Actions](../../actions/runs/46331585455) | Run 46331585455 in progress; decompiles 0x181BD4A80, alternate helper callers, and additional MATCH_PLAYER snapshot paths |
