@@ -5,6 +5,7 @@ on:
       - ".github/workflows/fm27-ball-sample-result-analysis.yml"
       - "scripts/engine_analysis/scan_native_ball_sample_fields.py"
       - "scripts/ghidra/DecompileMovementXrefFunctions.java"
+      - "scripts/ghidra/DecompileBallResultXrefFunctions.java"
       - "scripts/engine_analysis/scan_native_target_entries.py"
   workflow_dispatch:
 permissions:
@@ -116,7 +117,7 @@ jobs:
             -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" \
             -overwrite -noanalysis \
             -scriptPath scripts/ghidra \
-            -postScript DecompileMovementXrefFunctions.java \
+            -postScript DecompileBallResultXrefFunctions.java \
               "$PWD/analysis/ball-sample-fields/combined-ball-sample-xrefs.tsv" \
               "$PWD/analysis/ball-sample-fields" \
             > analysis/ball-sample-fields/ghidra-console.log 2>&1
