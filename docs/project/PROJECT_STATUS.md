@@ -483,3 +483,6 @@ Run `46398262871`的77个精确函数体显示，`0x1847E44C0`的六处`player+0
 
 ### 当前未确认
 队列记录的消费函数、真实球员动作/位置样本写入、射门/防守结果、正式进球和比分写入。`0x1800A1AB0`已重新归类为player+0x1BB0 action-state同步函数，不是队列消费者。
+
+### 共享队列producer已盘点，消费者仍待确认
+Run `46402937244`（71/71 exact bodies）确认`context+0x12F40`为stride `0x14`、capacity `0xC0`的typed queue，producer已写入多种类型（`00/01/02/03/04/06/07/08/0B/0C/15/16/17/1A/1B/1D/1F/20/24/25/30/4C/55/56`等）。多个函数只是count-before-append或队列producer；尚无indexed reader/dispatcher结论。Read-heavy候选由Run `46403669651`追踪。
