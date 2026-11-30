@@ -278,3 +278,13 @@
 - Precision improvement: scanner `scan_native_field_offset_refs.py` now supports repeatable `--exclude-base`; commit `215f118081d55f09d7c24c3ac1bbd84c7c3d8486`. This removes RBP/RSP stack-relative false positives from focused field scans.
 - New workflow `.github/workflows/fm27-pi41-state-readers.yml` committed as `da68b00174c5d24872ece658ea0e0c6ed71d232b`. It scans only persistent-state offsets `+0x438/+0x8C0/+0xB04`, keeps READ/READ+WRITE refs whose memory base is not RBP/RSP, then requires exact `.pdata` bodies before Ghidra decompilation. Await its artifact; displacement hits alone are not semantic readers.
 - PI41 remains open only for this precise persistent-state reader check. No live action, match event, formal goal/score or win/loss effect is claimed. No single-variable test; no FMF changes.
+
+
+## 2026-11-30 PI41 exact code-byte reader scan correction
+
+- Rechecked the PI41 buffer geometry against the actual builder/copy decompilations: each player slot is `0x34` bytes and the PI-derived code is at slot `+0x2C`. Scanning only enclosing state block starts `+0x8C0/+0xB04` was too coarse to prove code-byte reads.
+- Correct object-relative code-byte offsets are `+0x464`, `+0x6A8`, `+0x8EC`, and `+0xB30` (combined `+0x438` block's two sides plus the two separately persisted side blocks).
+- Updated `.github/workflows/fm27-pi41-state-readers.yml` to scan these four exact displacements, exclude RBP/RSP stack operands, include all candidate reader functions up to a 120-seed safety limit, and require exact `.pdata` ranges/full-body Ghidra validation. Workflow path alignment was corrected in follow-up commit.
+- Relevant commits: scanner stack-base exclusion `215f118081d55f09d7c24c3ac1bbd84c7c3d8486`; exact code-slot scan `a59591724580eccb5a94b01f15a6cde1bf9416dc`; workflow path alignment `5c78fbf18da4a7ad65d45906775247331cf0250f`; report correction `4805603610e74a2d1763a7ec9bf9f0f6f84ab2a0`.
+- The new workflow is expected to run from the workflow-file pushes; artifact is not yet verified. Do not call a displacement hit a semantic reader until the base pointer is proven to derive from the same persistent object and the same side/player slot.
+- Prior PI41 action trace Artifact `15355353083` was downloaded and its exact `.pdata` summary rechecked: 29/29 exact entries, 29 bounded Ghidra bodies, zero decompile failures. No actual action/goal/score effect is established.
