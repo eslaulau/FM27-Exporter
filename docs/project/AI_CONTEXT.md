@@ -289,3 +289,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - 但 selector 直接调用者 0x18007D3B0 / 0x184731980 与当前 Attack Duty 0x5F → 0x1848B68D0 → 0x184856010 → 0x1800A32E0 / 0x1847E44C0 主链之间，没有直接调用边或同记录指针连续性证据。按章程关闭该 selector 分支，不继续通用候选数组/队列研究。
 - closure 报告：FM27_27.1.1_SharedEventArraySelectorCaller_Closure_20261130.md。此前修复的 delimiter / CALL opcode scan / exact-seed guard 已在本次 28/28 artifact 中得到端到端验证。
 - 唯一活动逆向任务转为 Run 46416862252：对 Attack Duty action-code 0x58 分支的 0x184707560 与 0x1801B66D0 做 exact-body 取证。
+
+## 2026-11-30 action-code 0x58 第一批 leaf handler 结果与 parser 修复
+
+- Run 46416862252 成功，Artifact 15377282094，SHA-256 a1d443c20a3396b46f284962ffa008feb36c319cbfc0c3915b4b325f11a0478b；26/26 exact .pdata、26/26 Ghidra。
+- 0x184707560 exact range [0x184707560,0x184707685)，293 bytes：只做共享上下文对象引用计数/元数据组装，调用 0x184707690；本体无 live XY、球状态或正式事件写入。
+- 0x1801B66D0 exact range [0x1801B66D0,0x1801B6774)，164 bytes：调用 0x184805260 组装本地描述符，再调用 0x1800CA460；本体无 live XY、正式事件或比分写入。
+- direct-callgraph 记录 0x1847E44C0 在 0x1847EFAB6/0x1847F04A5 调用 0x184707560，在 0x1847EAAF6/0x1847EFA3F/0x1847F0426 调用 0x1801B66D0。既有 Run 46397833519 已有该 state machine exact body。
+- Run 464168 的 parent-seed 扩展仍遗漏 0x1847E44C0：工作流 TSV parser 把 tab 当作字面 \\t。commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 改用 chr(9)，并增加 0x1847E44C0 必须进入 exact seeds 的硬断言；同时加入 leaf callees 0x184707690、0x184805260、0x1800CA460。
+- Run 46417727722 正在复跑。下一步只检查这三个 leaf callee 是否触及 live player/ball state 或正式事件；若仍为描述符/轨迹/历史处理，关闭 0x58 子分支。
