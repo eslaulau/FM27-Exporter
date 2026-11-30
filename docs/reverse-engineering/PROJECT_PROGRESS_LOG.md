@@ -647,3 +647,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 
 - Run 46433744228 exact 4/4 bodies showed 0x1844D99F0/0x1844D9870/0x1844837F0 are byte histogram and recursive buffer-partition cost logic. +0x13D8 belongs to a different context layout; close as unrelated.
 - New workflow .github/workflows/fm27-oop-duty-mirror-consumers.yml, Run 46434660266, traces MATCH_PLAYER+0x1390 mask/qword readers and verified writer/cloner anchors.
+
+
+## 2026-11-30 — OOP duty bits proven in position-target calculation
+
+- Run 46434660266 exact 7/7; 0x1848CF7A0 tests +0x1392 bit 23 (OPAttackDuty) and bit 21 (OPDefendDuty), then writes four floats to param_2[0..3].
+- This is a named OOP duty → player-specific position-target calculation link. Live movement commit remains pending.
+- Caller/output workflow .github/workflows/fm27-oop-duty-movement-target-callers.yml, Run 46435565481.
