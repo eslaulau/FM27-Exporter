@@ -1,0 +1,117 @@
+name: FM27 OOP duty action record pointer lineage
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-oop-duty-action-record-pointer-lineage.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-oop-duty-action-record-pointer-lineage
+  cancel-in-progress: true
+jobs:
+  inspect-exact-action-callsite-abi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify exact native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/oop-duty-action-record-pointer-lineage
+          python - <<'PY'
+          import pathlib, zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          sha256sum game/fm_Data/Plugins/x86_64/game_plugin.dll > analysis/oop-duty-action-record-pointer-lineage/plugin.sha256
+      - name: Disassemble exact x64 callsite window and Windows ABI stack args
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python - <<'PY'
+          import pathlib,struct,json
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64
+          from capstone.x86 import X86_OP_MEM,X86_REG_RSP
+          p=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll")
+          data=p.read_bytes()
+          image_base=0x180000000
+          if data[:2]!=b"MZ": raise SystemExit("invalid DOS header")
+          peoff=struct.unpack_from("<I",data,0x3c)[0]
+          if data[peoff:peoff+4]!=bytes([0x50,0x45,0,0]): raise SystemExit("invalid PE signature")
+          coff=peoff+4
+          nsec=struct.unpack_from("<H",data,coff+2)[0]
+          optsz=struct.unpack_from("<H",data,coff+16)[0]
+          opt=coff+20
+          if struct.unpack_from("<H",data,opt)[0]!=0x20b: raise SystemExit("not PE32+")
+          if struct.unpack_from("<Q",data,opt+24)[0]!=image_base: raise SystemExit("image base mismatch")
+          sec0=opt+optsz
+          sections=[]
+          for i in range(nsec):
+              off=sec0+i*40
+              name=data[off:off+8].split(bytes([0]),1)[0].decode("ascii","replace")
+              vs,va,rs,rp=struct.unpack_from("<IIII",data,off+8)
+              sections.append((name,va,max(vs,rs),rs,rp))
+          def read_va(va,size):
+              rva=va-image_base
+              for name,va0,span,rs,rp in sections:
+                  if va0<=rva<va0+span:
+                      delta=rva-va0
+                      if delta+size>rs: raise SystemExit("requested disassembly range is not file-backed")
+                      return data[rp+delta:rp+delta+size],name
+              raise SystemExit(f"VA {va:#x} not mapped")
+          start=0x18483A490
+          end=0x18483A870
+          raw,section=read_va(start,end-start)
+          md=Cs(CS_ARCH_X86,CS_MODE_64)
+          md.detail=True
+          out=[]
+          for ins in md.disasm(raw,start):
+              if ins.address>=end: break
+              # annotate Windows x64 outgoing stack argument stores (5th+ args)
+              annotations=[]
+              for op in ins.operands:
+                  if op.type==X86_OP_MEM and op.mem.base==X86_REG_RSP and op.mem.disp>=0x20 and op.mem.disp<=0x80:
+                      annotations.append(f"OUTGOING_STACK_ARG_SLOT=[rsp+{op.mem.disp:#x}]")
+              out.append({"va":hex(ins.address),"bytes":ins.bytes.hex(" "),"mnemonic":ins.mnemonic,"operands":ins.op_str,"annotations":annotations})
+          calls=[x for x in out if x["mnemonic"]=="call"]
+          report={
+            "native_package_sha256":"99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
+            "plugin_sha256":pathlib.Path("analysis/oop-duty-action-record-pointer-lineage/plugin.sha256").read_text().strip().split()[0],
+            "image_base":hex(image_base),"function_entry":hex(start),"function_end_known_from_exact_pdata":hex(0x18483B820),
+            "disassembly_range":{"start":hex(start),"end_exclusive":hex(end),"section":section},
+            "target_callsites":{"behavior_generator_call":hex(0x18483A820),"central_dispatcher_call":hex(0x18483A848)},
+            "instructions":out,"calls":calls
+          }
+          path=pathlib.Path("analysis/oop-duty-action-record-pointer-lineage/callsite-disassembly.json")
+          path.write_text(json.dumps(report,indent=2)+chr(10),encoding="utf-8")
+          lines=[]
+          for x in out:
+              ann=(" ; "+" ".join(x["annotations"])) if x["annotations"] else ""
+              lines.append(f"{x['va']}  {x['bytes']:<32} {x['mnemonic']} {x['operands']}{ann}")
+          pathlib.Path("analysis/oop-duty-action-record-pointer-lineage/callsite-disassembly.txt").write_text(chr(10).join(lines)+chr(10),encoding="utf-8")
+          print("\\n".join(lines))
+          PY
+      - name: Upload exact action-record callsite ABI trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-OOP-Duty-Action-Record-Pointer-Lineage
+          path: analysis/oop-duty-action-record-pointer-lineage/
+          if-no-files-found: error
+          retention-days: 14
