@@ -1,0 +1,155 @@
+name: FM27 shooting PI to native shot-decision trace
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-shooting-pi-decision-trace.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-shooting-pi-decision-trace
+  cancel-in-progress: true
+
+jobs:
+  shooting-pi-decision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+          sha256sum game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Find exact MATCH_PLAYER IP instruction-record consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/shooting-pi/field-xrefs \
+            --offset 0x12A0 --offset 0x12A8 --offset 0x12B0 --offset 0x12B8
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/shooting-pi/callgraph \
+            --target 0x180103A10 \
+            --target 0x18484D320 \
+            --target 0x184969440 \
+            --target 0x184731980 \
+            --target 0x18473A8E0 \
+            --target 0x1847A3040 \
+            --target 0x18474D290 \
+            --target 0x184748AD0 \
+            --target 0x184740B50 \
+            --target 0x18495B300 \
+            --target 0x180007760 \
+            --target 0x18610A990 \
+            --target 0x180014220 \
+            --target 0x180020DC0 \
+            --target 0x18015F3C0 \
+            --seed-target 0x184731980 \
+            --seed-target 0x18474D290 \
+            --seed-target 0x180020DC0 \
+            --seed-target 0x18610A990 \
+            --max-caller-seeds 12
+          python - <<'PY'
+          import csv, pathlib
+          base = pathlib.Path("analysis/shooting-pi")
+          xref = base / "field-xrefs/native-field-offset-xrefs.tsv"
+          graph = base / "callgraph/native-direct-callgraph.tsv"
+          out = base / "matched-seeds.txt"
+          graph_nodes = set()
+          with graph.open(encoding="utf-8") as f:
+              for row in csv.DictReader(f, delimiter="\\t"):
+                  graph_nodes.add(int(row["target_va"], 16))
+                  graph_nodes.add(int(row["caller_or_callee_va"], 16))
+          hits = {}
+          with xref.open(encoding="utf-8") as f:
+              for row in csv.DictReader(f, delimiter="\\t"):
+                  va = 0x180000000 + int(row["function_rva"], 16)
+                  if va in graph_nodes:
+                      hits.setdefault(va, set()).add((row["offset"], row["access"]))
+          seeds = sorted(hits)
+          out.write_text("".join(f"0x{x:X}\\n" for x in seeds), encoding="utf-8")
+          summary = base / "parameter-consumer-intersection.txt"
+          lines = [
+              "Parameter under test: player instruction Shoot More Often (option 18) / Shoot Less Often (option 19), IP category 6.",
+              "MATCH_PLAYER fields: +0x12A0/+0x12A8/+0x12B0/+0x12B8 (copied IP instruction-record vector and metadata).",
+              "Only functions that both reference these fields and intersect the already established shot/action call graph are retained.",
+              f"Field-reference functions: {len({0x180000000 + int(r['function_rva'],16) for r in csv.DictReader(xref.open(encoding='utf-8'), delimiter=chr(9))})}",
+              f"Shot/action graph nodes: {len(graph_nodes)}",
+              f"Intersecting functions to decompile: {len(seeds)}",
+          ]
+          for va in seeds:
+              details = ", ".join(f"{off}:{access}" for off, access in sorted(hits[va]))
+              lines.append(f"0x{va:X}  {details}")
+          summary.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          print(summary.read_text(encoding="utf-8"))
+          PY
+
+      - name: Decompile only intersecting tactical-parameter consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/shooting-pi/decomp ghidra-project-shooting-pi
+          if [ ! -s analysis/shooting-pi/matched-seeds.txt ]; then
+            echo "NO_INTERSECTION: no known shot/action pipeline function reads the MATCH_PLAYER IP instruction-record fields." | tee analysis/shooting-pi/decomp/STOP_NO_DIRECT_PI_CONSUMER.txt
+            exit 0
+          fi
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
+            curl --fail --location --retry 4 --retry-all-errors \
+              "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+              --output ghidra.zip
+            mkdir ghidra
+            unzip -q ghidra.zip -d ghidra
+            GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          fi
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-shooting-pi" FM27ShootingPI \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript DecompileNativeFunctionSeeds.java \
+              "$PWD/analysis/shooting-pi/decomp/native-function-decompilations.txt" \
+              $(cat analysis/shooting-pi/matched-seeds.txt | tr '\\n' ' ') \
+            > analysis/shooting-pi/decomp/ghidra-console.log 2>&1
+          test -s analysis/shooting-pi/decomp/native-function-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|FUNCTION_NOT_FOUND_AFTER_CREATE" analysis/shooting-pi/decomp/ghidra-console.log || true
+
+      - name: Upload shooting PI decision trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Shooting-PI-Decision-Trace
+          path: analysis/shooting-pi/
+          if-no-files-found: warn
+          retention-days: 14
