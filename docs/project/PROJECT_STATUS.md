@@ -426,3 +426,8 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 `0x1842D3910`把`context+0x12F40`作为同一队列指针，同时传给Attack Duty行为链`0x1842D7AC0 → 0x184856010`和位置样本应用链`0x1842D58E0 → 0x182AFB290`。后者确实把球员样本`+0x150..+0x15F`写入当前位置`+0x140..+0x14F`，并追加type`0x56`记录；前者可追加type`0x0F`。这是同一tick owner的共享上下文编排，不是type`0x0F`触发位置写回的因果证明。
 `0x1842D3910`在`0x1842D4B8E`还调用`0x1800A1AB0`并传入相同队列指针。该函数是当前最高优先级消费者候选，等待Run `46393984464`的精确反编译。
 详细报告：[Shared context queue to movement and action orchestrator](../reverse-engineering/FM27_27.1.1_SharedContextQueueToMovementAndActionOrchestrator_Run46393118326_20261130.md)。
+
+
+### 队列转发helper复核（Run 46394338168）
+`0x1800A1AB0`精确反编译确认并非队列遍历器。它对selected-side object的`+0x1BB0`做0xD0快照与门控，然后将同一个`context+0x12F40`指针转发给`0x180195AB0`；本函数没有indexed queue read或type dispatch。相同队列中已确认多个producer写入type`0x1F/0x56/0x29/0x2B/0x55/0x1D`。故当前结构更稳妥地称为typed record/notification-like bounded array，不能称作动作执行队列。后续精确反编译`0x180195AB0`，确认是否存在消费路径。
+报告：[Queue forwarding helper and typed-record producer audit](../reverse-engineering/FM27_27.1.1_QueueForwardingHelperAndTypedRecordProducerAudit_Run46394338168_20261130.md)。
