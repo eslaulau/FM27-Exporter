@@ -272,3 +272,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - 防回归 commit 52cbcd2da37e89db049961220ceab58c543ca4bb：增加硬性断言，若已知 caller 0x18007D3B0 未进入 exact .pdata/Ghidra seeds，工作流立即失败并给出明确错误。
 - 最新修复已推送，工作流由 push 自动触发；需取得新 run ID 后核对 exact range、完整 Ghidra body、0x18007D81C outgoing arg8。当前仍没有 selector 是否启用的结论。
 - 本次没有新增引擎行为证据。selector 分支仍是有限收尾；完成后必须返回 Attack Duty 0x5F vs Support Duty 0x5E 的 action-specific 消费者。
+
+## 2026-11-30 新增：Attack Duty 行为记录 action-code 0x58 下游
+
+- 新报告：FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md。复用既有 exact-body artifacts，不重复扫描。
+- 0x18485B2B0 初始化 0xD0 输出记录 +0xB4/+0xB5=0x58/0x58；在 param_5[6]=0x0E/0x0F 的空间目标分支，目标生成路径可进入 0x1800AFA30 → 0x1848B68D0。后者是具名职责消费者：IP Attack Duty 0x5F 与 Support Duty 0x5E 选择不同候选缩放路径。
+- 同一记录经过 0x184856010/0x18485A2A0，随后由 0x1842D7AC0 传入 0x1800A32E0。dispatcher 有 case 0x58/0x6F，调用 0x184996400 作几何/时间/位置 predicate；该 helper 不是执行器。
+- 同一 per-player slot 记录也经 0x18484D000 传入 0x1847E44C0；该 state machine 有 case 0x58，并在条件分支调用 0x184707560 或 0x1801B66D0。两者尚未精确反编译，不能判断是否提交 live player/ball state。
+- 新定向 workflow Run 46416862252 正在运行：增加 0x184707560/0x1801B66D0 exact seeds，并收集它们的直接 caller（预期包括 0x1847E44C0）。验收必须 exact .pdata + 完整 Ghidra body。
+- 当前仍无正式比赛事件、进球/失球、比分或胜负因果结论。主线仍是 Attack Duty 0x5F vs Support Duty 0x5E；不做单变量比赛测试，不修改 FMF/fm-ta。
