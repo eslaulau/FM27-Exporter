@@ -575,3 +575,13 @@
 - **补充线索**：`0x180188410` 被 `0x184C045E0` 两次调用，可能帮助核对 nested-context subobject construction，但不能直接认定为 spatial record writer。
 - **进行中**：Run 46332808384（workflow commit `4cec7713f6fda6c475c5262327494e05a4003848`），只追 PI record producers `0x181BB5620` / `0x18064E000` 和 paired IP/OOP selector input callers；不重复静态表和 converter 主体。
 - **当前优先级**：managed PI/TI/role input → team slot/phase snapshot → phase bit/vector/sample behavior；坐标之后的 physics/Unity Transform consumer 为后续链，不再寻找首个坐标写入者。
+
+
+## 2026-11-30：PI record producer 已闭合到 source accessor 层
+
+- **已完成**：Run 46332808384（Artifact 15339090577）。`0x181BB5620` 确认为 11-slot IP/OOP record synchronizer：IP accessor `0x181BB5F50` → manager `+0x118`；OOP accessor `0x181BB6220` → manager `+0x438`，并使用 `+0x79C..+0x7A6` 11-byte remap。source group index 范围 0..2，语义未命名。
+- **已确认**：`0x181BD4A80` 有 13 个 direct callsites：11 来自 bulk synchronizer `0x181BB5620`，1 来自 structured-data parser `0x18064E000`，1 来自 `0x1842F4F90` event update path。
+- **已确认**：`0x18064E000` 解析结构化输入，`0x181A9E510` 准备记录、`0x181A9F3B0` 映射 slot index，再调用 `0x181BD4A80`。bounded direct caller 未找到，可能为 indirect/callback path。
+- **paired selector input**：`0x180645370` 的 callers 为 `0x180400750`（两处）与 `0x1805D3BF0`；`0x1800975C0` caller 为 `0x180094020`；`0x181BCA2A0` callers 为 `0x182F69E40` 与 `0x18328FB20`。
+- **进行中**：Run 46333178254（workflow commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`），追 IP/OOP source accessors、bulk synchronizer callers、paired selector input outer owners 及 structured parser helpers。
+- **未解决**：source group 语义、UI option label、paired 11-byte input owner、phase bit0 managed source、slot records 到 phase snapshots 的完整对象身份映射。静态证据尚未证明行为/胜率因果。
