@@ -93,3 +93,10 @@
 - 角色候选分支的 `0x18000D090` → `0x1800A6AC0` 已确认是候选评分写入 `+0x9C`，没有 live action/比分写入；`+0xB4=0x37` 特殊候选经 `0x184BE8E60` 几何检查后也进入同一候选 gate/通用评分 handler。停止该 Winger 角色候选分支，不重复扩展。
 - 下一研究参数：**凶狠铲抢 PI option ID 31（类别13：铲抢）**。已确认 `0x182B57BA0` 将 PI 类别11..14路由到 OOP slot，`0x181AA0C00` 调用 `0x1828BDF20` 应用 OOP option，option ID 31 位于该 helper 的 one-hot 设置范围；`0x180103A10` 同步 OOP slot 记录到 MATCH_PLAYER OOP 状态区。
 - 继续任务：①定位 PI31 精确存储字段/数组项；②找读取该字段的原生铲抢决策函数；③追实际铲抢执行及球权、犯规/牌事件；④追到正式进球/比分。若止步候选评分/资格门控则停止该参数分支。无单变量测试，无 FMF 修改。
+
+## 2026-11-30 增量接续：PI31 OOP carrier 字段边界
+- 新报告：[TacklePI31_OOPCarrierFieldBoundary](../reverse-engineering/FM27_27.1.1_TacklePI31_OOPCarrierFieldBoundary_20261130.md)。
+- `0x1828BDF20` 的 option-specific 路径对 option ID < `0x2B` 设置 `1ULL << option_id`；PI31 对应 mask `0x80000000`。bitset 地址由 `0x180027B90` 返回，本批未反编译该 helper，不能把返回地址直接认定为 slot `+0x40`。
+- `0x180103A10` 将 OOP source record 的 `param_3[8]`（record `+0x40` qword）复制到 MATCH_PLAYER `+0x1390`；因此 `+0x1390` 是 PI31 OOP snapshot 的候选 carrier，bit31 对应关系待进一步证明。
+- 尚无 `MATCH_PLAYER+0x1390` bit31 reader，更无铲抢行为/球权/犯规/牌/正式比分证据。既有球员—球事件/通知队列不是 PI31 行为消费者，不能替代。
+- 下一批严格限定：①反编译 `0x180027B90`，核对 bitset pointer 与 source record `+0x40`；②扫描 MATCH_PLAYER `+0x1390` bit31 的读者；③仅对直接命中者追铲抢决策、执行和对应事件；④无直接 reader 时停止 PI31 分支并自动切换其他具名战术输入。无单变量测试，无 FMF 修改。
