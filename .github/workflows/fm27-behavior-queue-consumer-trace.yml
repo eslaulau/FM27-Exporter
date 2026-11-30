@@ -91,7 +91,7 @@ jobs:
                   access[va].add(row["offset"])
           fixed = {0x184856010, 0x184850710, 0x1842D3910, 0x1842D58E0, 0x182AFB290, 0x1800A1AB0, 0x180195AB0, 0x18015CBC0, 0x184c10080, 0x184c10450, 0x184c009c0, 0x184c01070, 0x18485A2A0, 0x18485CE60, 0x18485F3A0, 0x18485B2B0, 0x1800A32E0, 0x1842D8BF0, 0x1842D80A0, 0x1842D7AC0, 0x184808E10, 0x18003AD90, 0x180069A30, 0x18019CA20}
           ranked = sorted(counts, key=lambda va: (-counts[va], va))
-          chosen = sorted(fixed | set(ranked[:90]))
+          chosen = sorted(fixed | set(ranked[:70]))
           if len(chosen) > 100:
               raise SystemExit(f"bounded queue consumer batch overflow: {len(chosen)}")
           out = root / "seeds.txt"
