@@ -46,8 +46,8 @@ public class TraceNativeReferences extends ghidra.app.script.GhidraScript {
                         " operand=" + ref.getOperandIndex() +
                         " owner=" + (owner == null ? "none" : owner.getName() +
                             " entry=" + owner.getEntryPoint()) + "\n");
-                    Address windowStart = from.subtract(0x30);
-                    Address windowEnd = from.add(0x10);
+                    Address windowStart = from.subtract(0x90);
+                    Address windowEnd = from.add(0x20);
                     InstructionIterator instructions = currentProgram.getListing().getInstructions(
                         new AddressSet(windowStart, windowEnd), true);
                     while (instructions.hasNext()) {
