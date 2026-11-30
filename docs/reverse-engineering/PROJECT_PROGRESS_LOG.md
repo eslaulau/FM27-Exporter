@@ -580,3 +580,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 0x18484D000 的四个 direct callers（0x180051820、0x1842D3910、0x1847F5280、0x18481A6A0）均将 per-player +0x1BB0 的 0xD0 record 复制到局部记录后传入；该局部 param_6 在 0x18484D000 内部传给 0x18002D530 / 0x1847E44C0 / 条件路径 0x18002DA40。
 - 未证明该局部记录与 Attack Duty 0x5F 的 0x184856010 → 0x18485B2B0 → 0x18485A2A0 caller-owned behavior record 同指针；关闭该通用消费者分支。
 - 下一目标回到 duty-sensitive action-code 0x58：只扫描 0x1847F33C0 写入的同一 per-player object +0x100..+0x118 七个 descriptor fields 的 non-stack READ consumers，按同一 base register 多字段读取筛选，exact .pdata/Ghidra 验收。报告：FM27_27.1.1_ActionDispatcherBranchConsumerBoundary_Run46422886964_20261130.md。
+
+
+## 2026-11-30 — 下一批唯一活动任务：action-code 0x58 descriptor reader
+
+- Workflow: .github/workflows/fm27-action58-descriptor-consumers.yml；commit db49bd0d58177422e7a4d229405d94065791a2d9；Run [46425274800](https://github.com/eslaulau/FM27-Exporter/actions/runs/46425274800) queued/in progress。
+- 研究参数仍为 IP/OOP Attack Duty compact ID 0x5F vs Support Duty 0x5E；本批补齐 duty-sensitive behavior record 经 action-code 0x58 写入 per-player descriptor 后，是否有真实动作/移动消费者读取这些输出字段。
+- 仅扫描 0x1847F33C0 写入的 +0x100/+0x104/+0x108/+0x10C/+0x110/+0x114/+0x118；排除 RBP/RSP，按同一 base register 至少读取两个不同字段筛选 reader；之后 exact .pdata + bounded Ghidra。固定锚点 0x1847E44C0、0x1847F33C0。
+- 不启动其它 workflow；等本批 artifact 后只检查同一 MATCH_PLAYER 对象身份和字段读者。若无具名动作消费者，关闭 action-code 0x58 descriptor 子分支，切换下一个已映射战术参数，不扩大通用 movement/event 系统。
