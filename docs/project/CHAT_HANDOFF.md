@@ -726,3 +726,11 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - callsite 0x18007D81C 的 arg8 = RBP；调用后直接读取 RBP+0x78/+0x9C。wrapper param_8 非零时调用 selector 0x18474D290 并复制选中 0xD0 记录。arg8 不是零常量。
 - 但无证据把 selector caller 0x18007D3B0/0x184731980 接到具名 Attack Duty 0x5F 记录链；按章程关闭，不继续泛化候选数组/队列。报告 FM27_27.1.1_SharedEventArraySelectorCaller_Closure_20261130.md。
 - 下一步只看 Run 46416862252：0x1847E44C0 的 action-code 0x58 case 调用的 0x184707560 与 0x1801B66D0；确认它们的 exact body、写入对象和后续调用。若只是轨迹/历史 bookkeeping，立即关闭该子分支，选择另一个已有明确战术参数的直接动作消费者。
+
+## 2026-11-30 21:15 +0800 — action-code 0x58 leaf handler 接续
+
+- Run 46416862252 Artifact 15377282094（SHA-256 a1d443c20a3396b46f284962ffa008feb36c319cbfc0c3915b4b325f11a0478b），26/26 exact .pdata 与 Ghidra。
+- 0x184707560 [0x184707560,0x184707685) 是 refcount/context wrapper，调用 0x184707690；0x1801B66D0 [0x1801B66D0,0x1801B6774) 调用 0x184805260 和 0x1800CA460。两者本体都没有证明 live player/ball state 或正式事件提交。
+- direct-callgraph 显示 0x1847E44C0 是这两个函数的 caller，但 Run 464168 exact seeds 漏了它，因为 Python TSV parser 用了错误的 \t 转义。已用 commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 修复为 chr(9)，并加 hard guard。
+- 当前 Run 46417727722 正在运行，目标 exact decompile 0x184707690、0x184805260、0x1800CA460，且必须包含 0x1847E44C0。先检查该 artifact，不要再启动重复扫描。
+- 如果三个 helper 仍只做描述符/轨迹/历史处理，则停止 0x58 子分支，转向另一个与 Attack Duty 直接关联的动作消费者。
