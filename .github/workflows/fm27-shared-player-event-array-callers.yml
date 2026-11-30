@@ -6,6 +6,7 @@ on:
       - ".github/workflows/fm27-shared-player-event-array-callers.yml"
       - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
       - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
+      - "scripts/ghidra/TraceNativeReferences.java"
   workflow_dispatch:
 
 permissions:
@@ -140,8 +141,12 @@ jobs:
               "$PWD/analysis/shared-player-event-array/runtime-ranges.tsv" \
               "$PWD/analysis/shared-player-event-array/bounded-decompilations.txt" \
               $(cat analysis/shared-player-event-array/seeds.txt | tr '\\n' ' ') \
+            -postScript TraceNativeReferences.java \
+              "$PWD/analysis/shared-player-event-array/native-reference-trace.txt" \
+              0x18474D290 0x18610A990 0x1800085B0 0x180014220 0x180015050 \
               > analysis/shared-player-event-array/ghidra-console.log 2>&1
           test -s analysis/shared-player-event-array/bounded-decompilations.txt
+          test -s analysis/shared-player-event-array/native-reference-trace.txt
           grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
             analysis/shared-player-event-array/ghidra-console.log
 
