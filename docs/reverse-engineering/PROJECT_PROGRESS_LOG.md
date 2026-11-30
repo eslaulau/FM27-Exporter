@@ -362,3 +362,13 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 每tick owner随后调用`0x184C27DE0`处理成对player scratch，再调用`0x18002D760(result, pairedScratch, playerSlotArrayBase)`处理整组slot；其他分支调用`0x18002CF60`、`0x184991C80`、`0x18484D000`。这是新发现的逐球员行为记录批量聚合/选择候选边界，尚未确认语义或最终状态写入。
 - 新增精确函数批次Run `46396888515`，包括`0x18002D760/0x184C27DE0/0x18002CF60/0x18484D000/0x18002D530/0x18002DA40/0x18002DCE0`及位置写回控制`0x1847CD7D0/0x182AFB290`。另一个Run `46396770284`在`.pdata`验证后因工作流扩展被取消，不作为Ghidra结论。
 - 详细报告补充见：[D0 behavior record to central action dispatcher](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Section 5。
+
+
+## 2026-11-30 第二十一轮：找到接收live player current-position指针的虚函数回调 — Run 46396888515
+
+- Run `46396888515` success；Artifact `15368680242`，SHA-256 `1f63b242c0f8f34d32ceb470320a3a8b5e388ea8911e9a6adc067fd0b1e2a133`。21/21精确`.pdata`，21/21 Ghidra反编译。
+- 复核`0x18002D760/0x184C27DE0/0x18002CF60/0x184991C80`：它们只是按pair record `+0xBC/+0xBD`解析两个player slot，填充player对象及`+0x1BB0` state指针；`0x18002D760`根据52-bit scratch bitset选择原始player state或per-tick slot。不是遍历52槽的executor，也不写当前位置。
+- `0x18484D000`根据action record `param_6+0xB4`进入`0x18002D530`。后者精确范围`[0x18002D530,0x18002D75A)`，读取`param_7+0xB4`并调用`0x18002D0F0/0x1842D95F0/0x180099750`等分支；随后加载`context+0x153F0`接口对象并调用vtable slot `+0x48`。该虚函数收到真实player current-position指针`player+0x140`，以及action-derived local struct字段。这是目前最靠近真实执行的native callback边界，但尚未识别slot implementation，不能声称已写位置。
+- `0x18484D000`还会条件调用`0x18002DA40`；该wrapper对trajectory进行时间插值写入action record `+0x10`，再调`0x1800A32E0`，仍属记录/轨迹处理。
+- 下一轮Run `46397227545`加入`0x18002D0F0/0x1842D95F0/0x180099750/0x1842D99E0/0x1801BC5D0/0x1847E44C0`，追踪动作索引字段和vtable slot `+0x48`实现。
+- 报告：[D0 behavior record to central action dispatcher](FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md) Section 6。
