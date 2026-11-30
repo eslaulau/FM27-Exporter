@@ -554,3 +554,11 @@ Artifact `15368157308`, SHA-256 `57f510f68590e6c3c2bb9516bdd277b6f7763baaf28001d
 Scan `context+0x153F0`: 120 candidates, 302 operands, 72/72 exact `.pdata` and Ghidra. `0x184C045E0` allocates a 0x3A0 object, calls constructor `0x184C04B40`, stores pointer at `context+0x153F0`; `0x184BFECC0` frees and clears it. Follow-up Run `46398346766` adds exact constructor seed; invalid adjacent target `0x184C04C20` removed after no `.pdata` entry.
 
 Report sections 8-9: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}).
+
+### Run 46398262871 / 46398346766 / 46401510031 — typed +0x1AE0 audit and vtable thunk
+- Run `46398262871`, Artifact `15369102098`, SHA-256 `81ead925ebc022113f1b947a0be333069e103c9d78f02ee7929e9967d45c76af`: 77/77 exact `.pdata` + Ghidra bodies. `0x1847E44C0` has six `player+0x1AE0` LEA sites, all followed by `0x184C35210` record-copy calls. No downstream read/dispatch proven.
+- Offset collision warning: `0x180862590` dereferences `+0x1AE0` as a pointer; `0x183795730` initializes it to zero; `0x18006BB00` serializes it; `0x18484D320/0x18495E230` bitmask-update another large object; `0x18084F820` and `0x182B05590` pass same numeric offset to generic object helpers. Do not merge these with the action record without same-base pointer lineage.
+- Run `46398346766`, Artifact `15368822125`, SHA-256 `cfa6e83474643c4dfd6344acbd80a861dba66ffbce5e31dd8211634a77ea1ae9`: exact constructor `0x184C04B40` writes vftable `0x184F94038`.
+- Run `46401510031`, Artifact `15370810463`, SHA-256 `c1579b5e5e36060e26b8c6f41fbee3ad23b024fc4d813d012a85877fed0ec95c`: vtable slot `0x184F94080` points to thunk `0x1801B0FE0`, whose first instruction jumps to `0x186773EF0`. Thunk is not a `.pdata` entry. `0x18002D530` invokes this slot with `player+0x140`, action-derived arguments, and the D0 record.
+- Run `46401945325` follows the thunk destination and is still in progress at checkpoint. Continue by verifying the target's exact `.pdata` body, then determine whether it writes live current XY or only an intended destination.
+- Full detail: [D0 behavior record report](../reverse-engineering/FM27_27.1.1_D0BehaviorRecordToCentralActionDispatcher_Run46396163794_20261130.md), Sections 10-11.
