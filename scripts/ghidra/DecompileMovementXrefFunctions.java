@@ -38,6 +38,26 @@ public class DecompileMovementXrefFunctions extends GhidraScript {
 
     private int priority(String name) {
         String s=name.toUpperCase();
+        // Focused FM27 ball/event-to-result investigation: do not silently
+        // discard the explicitly selected event writers, outcome evaluators,
+        // dispatchers, or geometric contact consumers from the decompile set.
+        if (s.contains("SHOT_EVENT_RECORD_WRITER") ||
+            s.contains("PLAYER_TEAM_EVENT_SCORER") ||
+            s.contains("GRADED_OUTCOME_EVALUATOR") ||
+            s.contains("INTERACTION_ORCHESTRATOR") ||
+            s.contains("INTERACTION_STATE_UPDATER") ||
+            s.contains("EVENT_PAYLOAD_DISPATCH") ||
+            s.contains("EVENT_CODE_75_HANDLER") ||
+            s.contains("TEAM_EVENT_QUEUE_WRITER") ||
+            s.contains("RECENT_PLAYER_EVENT_UPDATER") ||
+            s.contains("HISTORY_EVENT_CONSUMER") ||
+            s.contains("BALL_POLYGON_FACE_SWEEP_INTERSECTION") ||
+            s.contains("BALL_SWEPT_VOLUME_CONTACT_RESOLVER") ||
+            s.contains("BALL_GEOMETRY_CONTACT_RESPONSE_HELPER") ||
+            s.contains("BALL_WORLD_GEOMETRY_CONTACT_RESOLVER") ||
+            s.contains("BALL_TIME_POSITION_SAMPLE_UPDATE") ||
+            s.contains("BALL_SAMPLE_TIME_ANCHOR_POSTPROCESSOR") ||
+            s.contains("BALL_TIME_INDEX_SAMPLE_READER")) return -40;
         // Prioritize dynamic owners of the role-sensitive angular search and
         // the conditional time-position sample writer; these are current blockers.
         if (s.contains("PLAYER_CURRENT_POSITION_ROLE_CONTEXT_READER") ||
