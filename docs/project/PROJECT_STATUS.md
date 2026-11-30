@@ -665,3 +665,10 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - 0x58 descriptor 偏移 reader 候选不能证明同一 MATCH_PLAYER/action-record 身份；停止该扫描支线，不声称已经找到或排除所有消费者。
 - 下一具名参数：MATCH_PLAYER+0x22E4 OOP Duty compact ID。已新增 workflow .github/workflows/fm27-oop-duty-compact-consumers.yml（commit ce3224eac3017a53d1eed37ebf43b4c95b567b34），筛选 OOP duty 与其他 role/duty compact 字段的同基址读取者，逐一 exact .pdata/Ghidra 验收。
 - 主线验收仍是“具名战术输入→同一球员对象→native 决策→实际动作/位置写入→正式比赛事件/比分”。不得以偏移相同、候选数组或 telemetry 代替因果证据。
+
+
+## 2026-11-30 — OOP Duty compact boundary verified; raw field trace active
+
+- Run 46432101648: 3/3 exact .pdata and Ghidra bodies; Artifact 15386190479, SHA-256 5c049bfc051bbe296b03933f6cb450e9e468f898ce7d8af146fe3f578bfd065f.
+- MATCH_PLAYER+0x22E4 has one direct reader, 0x182B05590; its exact body copies source MATCH_PLAYER compact role/duty fields to destination MATCH_PLAYER. No direct OOP behavior decision is established from this compact field.
+- Current task Run 46432999761 traces raw OOP role/duty qword MATCH_PLAYER+0x13D8 (mirror +0x1390, source record +0x1398), with mask 0x406E00000. Workflow .github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml.
