@@ -191,3 +191,12 @@
 - Audited Run 46364588791 artifact: 149 requested seeds, 148 report BODY_BYTES=1 and one BODY_BYTES=2687. This strongly indicates the `-noanalysis` + `disassemble(entry)` + `createFunction(entry,null)` workflow is creating one-instruction function bodies for most seeds; decompiler C output can still exist but function boundary metadata is not reliable.
 - Ghidra Function API provides `setBody(AddressSetView)` and FunctionManager provides `createFunction(name, entry, body, source)`. Next tooling task: derive exact function `[begin,end)` from PE x64 Exception Directory (.pdata), disassemble the complete range, set exact Ghidra body, and report start/end/byte count. Keep the old artifact provisional; do not treat `BODY_BYTES=1` as native function size.
 - This is a tooling correctness fix, not PI19 evidence. The corrected Run 46367696015 still needs its own artifact and direct-caller inspection.
+
+
+## 2026-11-30 latest parallel validation runs
+
+- Run 46367696015: corrected broad PI19 workflow; Ghidra decompilation step 6 completed, direct-callgraph step 7 in progress; artifact pending.
+- Run 46368887946: independent bounded direct-caller workflow; native package validation and exact `.pdata` range resolution for all 13 seeds succeeded; bounded Ghidra step 6 in progress; artifact pending.
+- New exact range extractor commit `6ef9be44555fb6770dd3399aa1ed017a5e8652ca`; bounded Ghidra script commits `585fea8389c9ba955579889b942ced461c72865f` and `77133852fbe4f4af9e55a9a8ad631e5e38102fc4`; workflow commit `9eaf56dd3f418a620a7ac72c8cdf5b96082f739c`.
+- The `.pdata` parser has passed against the actual FM27 binary for 13 exact seeds. Do not treat a decompilation as validated unless its Ghidra body byte count equals the `.pdata` range size.
+- Next: inspect bounded caller bodies and classify each direct accessor caller; then inspect the broad workflow's corrected xrefs and callgraph. No PI19 action/score conclusion yet.
