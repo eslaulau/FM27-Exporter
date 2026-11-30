@@ -362,3 +362,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 5. 若无直接消费者，停止此参数分支并转向其他具名TI/PI/角色，不扩大通用偏移扫描。
 
 详见 [Action wrapper audit + Attack Duty behavior path](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md)。
+
+
+### 行为记录父级消费边界（已确认，非执行器）
+`0x184856010` 在规范化后读取同一0xD0记录的 `+0xB4`：部分类型进入玩家关联列表（`+0x1FC8/+0x20D0`），另一组类型进入父级本地 `+0xF00` event-like缓冲区。当前只证明关联/通知状态；下一步追踪这些条目的真实消费者及坐标到执行器的数据流，不将队列条目当作正式事件或动作。
