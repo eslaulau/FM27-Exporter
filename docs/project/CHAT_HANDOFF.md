@@ -586,3 +586,7 @@ Artifact `15371027668`, SHA-256 `e9754c745092ca30aa4a89c438102b041c7869de1c2f933
 
 ### Type 0x56 producer correction
 Correction to the earlier producer inventory: type `0x56` is written by `0x180159F50` (called by `0x180159960`), not `0x180107910`. `0x1849812D0` also does not directly append to the shared queue. The 0x56 payload is `+0` type, `+4` dword index/value, `+8` packed player identity, `+0xA` short delta, `+0xC` branch, `+0xD` subtype, `+0xE` flags. `0x183B31640` maps branch/subtype combinations to event subcodes `0x14..0x1F` and calls `0x184585010`. Full details: report Section 16.
+
+### Run 46404216438 — movement/trajectory helper batch
+Artifact `15370348756`, SHA-256 `29c5a627e28172b734ba1c48c057eb7d336f29ce3ceb3ed18444f944688dc1cd`; 25/25 exact `.pdata` and Ghidra bodies. `0x1800321F0` uses interface/path object position/target/tick and calls `0x184805260`, `0x184707AA0`, `0x1800CA460`, `0x180033320`; `0x180151200` computes an interpolated vector and updates path subobject `+0x80`. None of the 25 exact bodies directly writes player current XY `+0x140..+0x14C` or sample XY `+0x150..+0x15C`.
+- Run `46404696410` scans current/sample vector writes intersected with player markers `+0x1AE0/+0x1BB0/+0x20D0/+0x23C7/+0x2CF`, fixed positive control `0x182AFB290`.
