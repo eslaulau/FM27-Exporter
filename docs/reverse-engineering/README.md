@@ -371,3 +371,9 @@
 - 已有报告 [MatchPlayerPositionWriteback Run 46274355467](FM27_27.1.1_MatchPlayerPositionWriteback_Run46274355467_20261129.md)：`0x1847CD7D0` 已确认写 MATCH_PLAYER `+0x140..+0x14C`。
 - 已有报告 [PhaseGatedSampleSynthesis Run 46277321661](FM27_27.1.1_PhaseGatedSampleSynthesis_Run46277321661_20261129.md)：phase bit0 已接到 reference-vector selection、direction lookup 和 extended sample buffer，再进入 coordinate writeback。
 - 当前不再寻找首个 current-XY writer；主线改为 phase bit/UI serialization mapping、PI record producers、paired IP/OOP selector input owner、spatial reference value source 和 behavior consumers。
+
+
+## 2026-11-30：SIMD writer candidate audit closed
+
+- [FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md](FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md)：Run 46332387871 / Artifact 15338761970；8 candidate functions classified; no new MATCH_PLAYER coordinate writer; object initializer and generic clone false positives rejected.
+- Active PI producer trace [Run 46332808384](https://github.com/eslaulau/FM27-Exporter/actions/runs/46332808384)：targets `0x181BB5620` / `0x18064E000` and paired selector input callers.
