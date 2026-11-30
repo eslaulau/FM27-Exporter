@@ -476,3 +476,11 @@ Artifact `15364407565`, SHA-256 `d01e6c7d9154ac0662150211b14d581eabe12b518ca956e
 - This proves same-tick orchestration and a shared context pointer, not that type `0x0F` causes the position writer. `0x182AFB290` only reads queue count before appending; it does not read/dispatch existing type `0x0F` records in the inspected body.
 - At callsite `0x1842D4B8E`, `0x1842D3910` also calls `0x1800A1AB0` with the same queue base. This is the highest-priority queue-consumer candidate. Run `46393984464` adds exact seeds for `0x1800A1AB0`, `0x180079B40`, `0x184808E10`, `0x18003AD90`, `0x180069A30`, `0x18019CA20`, `0x182AFB290`, and association count `+0x21D8`.
 - Report: [Shared context queue to movement and action orchestrator](../reverse-engineering/FM27_27.1.1_SharedContextQueueToMovementAndActionOrchestrator_Run46393118326_20261130.md).
+
+
+### Run 46394338168 — queue forwarding helper audit
+Artifact `15365299228`, SHA-256 `a8ca06eb92b559febcf7242d1628e29d27fda59ab90d7c99c87f560548895547`; six offsets, 533 candidates, 1,067 operands; 92/92 exact `.pdata`, 92/92 Ghidra bodies.
+- `0x1800A1AB0` exact range `[0x1800A1AB0,0x1800A1C02)`, 338 bytes. It snapshots selected-side object `+0x1BB0` (0xD0), checks gates and prepares local state, then forwards the same queue pointer `context+0x12F40` as arg3 to `0x180195AB0(selected_object,param_2,param_3,param_4)`. No indexed queue reads/count traversal/type switch in `0x1800A1AB0` itself.
+- Exact typed producers: `0x184C01070` type `0x1F`; `0x184C009C0` type `0x56`; `0x184C10450` type `0x29`; `0x184C01680` type `0x2B`; `0x18019CA20` type `0x55`; `0x184409880` type `0x1D`. All are count-before-append + 0x14 stride writes.
+- `0x1847DB200` calls `0x180079B40(context+0x12F40,...)` with phase-selected event codes, but `0x180079B40` has no verified exact `.pdata` body yet.
+- Treat the shared array as typed-record/notification-like, not an action queue, until a real reader is proven. Follow-up Run `46395090597` adds `0x180195AB0`, `0x18015CBC0`, and producer controls. Report: [Queue forwarding helper and typed-record producer audit](../reverse-engineering/FM27_27.1.1_QueueForwardingHelperAndTypedRecordProducerAudit_Run46394338168_20261130.md).
