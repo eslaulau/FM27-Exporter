@@ -654,3 +654,14 @@ Run `46411715753`, Artifact `15375190999`, SHA-256 `9107f1a93fe04cb7f4e700b238d8
 ### Correction: apparent function table slots were `.pdata`, not dispatch data
 Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab100299f9f57f76f921ef4d8d0e108d311b8b72dc1`, memory dumps show `0x1982E289C/0x1982E2914/0x1982E2920/0x19830D370` are PE `.pdata` runtime-function records (12-byte Begin RVA / End RVA / UnwindInfo RVA), not function-pointer/registration table slots. Withdraw the table hypothesis.
 - Active Run `46413125911` now invokes existing `scripts/engine_analysis/scan_native_function_pointer_refs.py` to search non-executable data sections for absolute VA/RVA and slot-relative encodings of `0x18474DE70`, `0x18474D290`, and related event functions, plus RIP-relative indirect call/jump sites. Inspect `pointer-scan-summary.txt`, `native-function-dispatch-refs.tsv`, and `function-pointer-caller-seeds.txt` in its artifact.
+
+## 2026-11-30 19:53 +0800 — 用户再次请求卡顿时保存进度
+
+- 已重新核对仓库默认分支当前交接文件、Actions 最新运行与现存研究报告；本次没有启动新扫描，也没有更改 FMF/fm-ta。
+- 当前仓库最新 HEAD：`66d40cdab8e0998c343a80827b13888ed8c92f00`。
+- 当前唯一活动研究工作流：[`46413125911`](https://github.com/eslaulau/FM27-Exporter/actions/runs/46413125911)，名称 `FM27 shared player event array callers and readers`。Native package 下载校验已通过；步骤“Scan native indirect calls and static function-pointer slots”仍在运行；后续 direct callers、精确 .pdata、Ghidra decompile 和 artifact upload 尚未开始。当前没有 artifact，不能对该轮结果作语义结论。
+- 该轮研究目标：查找 `0x18474DE70`、`0x18474D290` 等事件候选选择/复制函数的非执行数据区函数指针引用、RIP-relative indirect call/jump 调用点，以定位 selector 返回索引被启用的真实调用者。此前确认的 `.pdata` 地址不是注册表，已撤销该假设。
+- 最近已验证的基线仍是 Run `46411715753` / Artifact `15375190999`（25/25 exact .pdata + Ghidra）：`0x18474DE70` 将同一事件数组 owner 指针传给 `0x18474D290`，selector 返回有效索引后从同一 `owner+0x540+index*0xD0` 复制记录；但已知 `0x184731980` 的四个直接调用点均把 wrapper arg8 设为 0，不会走 selector/copy 分支。
+- 之前的 PI31、PI19、Winger candidate、PI4 spatial-target 等旧分支按交接记录停止；不得重复启动。事件数组消费者、正式射门/进球/比分写入仍未确认。候选选择/事件队列不能冒充实际射门或正式比分。
+- 恢复顺序：先检查 Run `46413125911` 是否完成；完成后下载并核对 artifact 的指针扫描摘要、候选调用点、精确 `.pdata` 范围与 Ghidra 反编译。若无真实调用者或仅命中无关数据，明确停止该分支并切换到能直接连接命名战术参数与实际行为的研究方向。完成前不要启动新一轮扫描。
+- 研发边界保持不变：唯一仓库 `eslaulau/FM27-Exporter`，目标 FM27 `27.1.1+2511875`；不修改 FMF/fm-ta，不做单变量比赛测试，不把未经验证的候选写成结论。
