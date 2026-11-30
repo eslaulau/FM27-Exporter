@@ -443,3 +443,6 @@ producer inventory已覆盖多种typed records；下一步不要继续扩大prod
 **Event/output branch:** `0x183B31640`按type读取queue并构造事件记录；`0x184579960`按type调用输出handler。追踪`0x184585010/0x184584E80`与关键`0x180A...` handler，确认shot/tackle/foul/save/goal类型与正式事件/score writer。
 
 **Movement branch:** 从`0x1800321F0`追踪`0x184805260/0x184707AA0/0x1800CA460/0x180033320/0x184830710`等辅助函数，确认实际位置/样本字段写入。不得把event queue的消费当成球员移动执行。
+
+### Position materialization search
+轨迹辅助函数只证明目标/插值计算与path-state更新，未直接写当前位置或sample。当前用`+0x140..+0x15C`写入命中与player marker offsets交叉筛选，避免把其他对象相同偏移误判为球员位置写者。
