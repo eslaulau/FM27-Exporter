@@ -417,3 +417,10 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - 最强候选 0x1844D99F0（[0x1844D99F0,0x1844D9E3D)，1101 bytes）读取 param_2+0x1350 类型；当类型为 2 时，把 param_2+0x13D8 的 qword 加入数值累加器，再形成 ulonglong 返回值。其语义尚未命名，不能先称为评分。
 - 0x1800B73D0/0x1800BC050 为 OOP 快照传播；0x182B05590 为 MATCH_PLAYER 克隆；0x18083E6C0 初始化；0x180854C90 复制结构；0x18289E970/0x1828AD3F0 的 +0x13D8 是另一对象的数组指针布局；0x1861EA960 为快照刷新。均不当作 OOP 行为消费者。
 - 当前直接调用者追踪 Run 46433744228，workflow .github/workflows/fm27-oop-duty-scoring-consumer-callers.yml，目标 0x1844D99F0 和 helper 0x1844837F0。下一步验证返回值接收方与真实决策/动作链。
+
+
+## 2026-11-30 — Close +0x13D8 compression false positive; OOP mirror readers active
+
+- Run 46433744228 success；Artifact 15387145987，SHA-256 c5e4d1f52f1e033ab8ff143fd9555f5377729634f3d2a90331ff0250cef56f82；4/4 exact .pdata 和完整 Ghidra bodies。
+- 0x1844D99F0 的直接调用链证明它属于字节缓冲区分段/压缩代价计算：0x1844D9870 对完整范围与左右半段调用三次，比较整体代价与左右代价之和，必要时递归切分并记录边界；0x1844837F0 构建 256 项字节频率直方图。param_2+0x1350 是算法选择字段，不是已证明的 MATCH_PLAYER。关闭该 false positive，不把其 accumulator 称为球员评分。
+- 下一条 OOP 线索转到 MATCH_PLAYER+0x1390 mirror：0x1800AD790 对其执行 mask 0x20080120 的 dword test；0x18487EC30/0x18487F280/0x1848CF7A0 读取 qword；0x180072B20 是已知逐球员刷新路径。新 workflow .github/workflows/fm27-oop-duty-mirror-consumers.yml，commit 3952f2a5aa154683e43bd6d9486beb1eba754024，Run 46434660266。
