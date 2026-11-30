@@ -339,3 +339,12 @@ Initial +0x470 scan Run `46384519095`: 434 candidate functions, 671 confirmed op
 
 Focused workflow Run `46386383058` selects all READ-bearing functions in the native `0x184000000..0x184FFFFFF` range plus relevant low-address action handlers. Await its artifact before deciding whether the role-adjusted scratch record at context `+0x470) is consumed before selector overwrite.
 
+
+
+## 2026-11-30 checkpoint — action-family execution path
+
+Latest completed: Run `46386731315` / Artifact `15361127353` (24/24 exact .pdata decompilations). Continue from action wrappers `0x1842D8BF0` and `0x1842D80A0` through shared candidate/spatial helpers. Goal is to find a persistent action/event queue or concrete player sample/current-position writer and prove pointer/object continuity. No formal event/goal/score path is closed yet.
+
+Role branch disposition: Run `46386383058` / Artifact `15361530925` (44/44 exact functions) did not establish a same-pointer reader for the category-4 Winger scratch record at action-context `+0x470`; park this branch. Do not infer no reader anywhere in the binary.
+
+Workflow maintenance: Run `46386161687` failed only because 278 seeds exceeded the 110-body cap. Commit `c5daa853b4061ae27826d725a35a5513964b21a4` bounds parent seeds to 70; Run `46389303891` is the repeat check. Full audit: [Action dispatcher branches + role active-record audit](../reverse-engineering/FM27_27.1.1_ActionDispatcherBranchesAndRoleActiveRecordAudit_20261130.md).
