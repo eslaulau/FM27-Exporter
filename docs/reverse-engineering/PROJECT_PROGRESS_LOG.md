@@ -300,3 +300,13 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 两条路径都接收同一个`context+0x12F40`队列指针。这证明同一tick owner把战术行为记录生产和球员位置样本应用编排在一起，但不证明type `0x0F`导致位置写回；`0x182AFB290`当前观察到的队列访问是count-before-append与写入type`0x56`，没有读取已有type`0x0F`记录。
 - 更关键的消费候选：callsite `0x1842D4B8E`，`0x1842D3910`调用`0x1800A1AB0(param_1,...,lVar28,...)`，传入同一个queue base。该函数尚待精确反编译。新workflow Run `46393984464`已加入`0x1800A1AB0`及其他queue helpers固定seed，并加入`+0x21D8`关联计数扫描。
 - 报告：[Shared context queue to movement and action orchestrator](FM27_27.1.1_SharedContextQueueToMovementAndActionOrchestrator_Run46393118326_20261130.md)。
+
+
+## 2026-11-30 第十五轮：队列转发helper与typed producer审计 — Run 46394338168
+
+- Run `46394338168` success；Artifact `15365299228`，SHA-256 `a8ca06eb92b559febcf7242d1628e29d27fda59ab90d7c99c87f560548895547`。扫描六个已知偏移：144,876 runtime functions、533候选函数、1,067条memory operands；92个exact-body seeds，92/92精确`.pdata`、92/92 Ghidra反编译，0失败。
+- `0x1800A1AB0`精确函数范围`[0x1800A1AB0,0x1800A1C02)`，338 bytes。它不是队列遍历器：接收共享队列`context+0x12F40`为第三参数，做selected-side object `+0x1BB0`的0xD0快照/状态门控/本地记录准备，然后将同一个队列指针转发给`0x180195AB0(selected_object,param_2,param_3,param_4)`，最后回写快照。没有indexed read/count traversal/type switch。
+- 精确确认多种相同layout producer：`0x184C01070`追加type`0x1F`；`0x184C009C0`追加`0x56`；`0x184C10450`追加`0x29`；`0x184C01680`追加`0x2B`；`0x18019CA20`追加`0x55`；`0x184409880`追加`0x1D`。均为count-before-append + 0x14 stride写入，不能当作消费者。
+- `0x1847DB200`依据比赛阶段选择多个事件代码并调用`0x180079B40(context+0x12F40,...)`，但`0x180079B40`尚未获得精确`.pdata` body，不将其作为已验证consumer。
+- 当前结论：队列是共享的typed record/notification-like bounded array；`0x1800A1AB0`自身不是队列consumer。是否`0x180195AB0`读取队列尚待验证。详细报告：[Queue forwarding helper and typed-record producer audit](FM27_27.1.1_QueueForwardingHelperAndTypedRecordProducerAudit_Run46394338168_20261130.md)。
+- 后续Run `46395090597`已加入`0x180195AB0`、`0x18015CBC0`及producer controls的exact seeds，验证是否存在真实读取者。
