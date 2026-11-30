@@ -513,3 +513,7 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 
 ### 最佳候选记录复制链的指针连续性已证明
 `0x18474DE70`调用`0x18474D290`时将`R13`作为事件数组owner传入；选择器返回索引后，wrapper用同一`R13+0x540+index*0xD0`复制完整记录。指针连续性已确认。当前限制是`0x184731980`四个已知调用点均把wrapper第八参数设为0，因此不会触发selector/copy分支；真正启用该分支的间接/注册表调用者仍待定位。
+
+
+### 间接调用追踪纠偏
+此前Ghidra DATA references `0x1982E289C/0x1982E2914/0x1982E2920/0x19830D370`已确认是`.pdata` runtime-function entries，不是注册表/函数指针槽。当前没有静态证据证明`0x18474DE70`非空输出分支的独立调用者；已启动非执行数据区absolute VA/RVA、slot-relative pointer及RIP-indirect call扫描。
