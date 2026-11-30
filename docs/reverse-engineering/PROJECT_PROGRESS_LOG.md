@@ -572,3 +572,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - Run 46422466710 的 callgraph 阶段成功，但 exact `.pdata` 阶段按规范拒绝了一个非函数入口 seed：`0x184C34AC0`（84 个请求中 83 个 exact entry，1 个 unresolved）。这不是引擎证据结论，而是种子地址粒度错误；不得通过猜测向前回溯函数边界来伪造 exact range。
 - 已从 fixed/required seeds 移除该非入口地址，保留真实 exact seeds `0x1801A33D0`、`0x1842D2830` 及四个 `0x18484D000` direct callers。修正 commit `2ae12e01f23c30b1a332aa94616db72afd7b1b14`。
 - 当前唯一活动复跑 Run 46422886964；要求所有 seeds 100% exact `.pdata` 后才进入 Ghidra。失败 Run 46422466710 不作为反编译验收结果。
+
+
+## 2026-11-30 第二十八轮：action dispatcher consumer branch closure
+
+- Run 46422886964 / Artifact 15379663341；83/83 exact .pdata 与 bounded Ghidra body，0 unresolved；Artifact SHA-256 fcac45d426a760a56c2b8b9fb359ee015f75055b39e39be41234b215648f2f18。
+- 0x18484D000 的四个 direct callers（0x180051820、0x1842D3910、0x1847F5280、0x18481A6A0）均将 per-player +0x1BB0 的 0xD0 record 复制到局部记录后传入；该局部 param_6 在 0x18484D000 内部传给 0x18002D530 / 0x1847E44C0 / 条件路径 0x18002DA40。
+- 未证明该局部记录与 Attack Duty 0x5F 的 0x184856010 → 0x18485B2B0 → 0x18485A2A0 caller-owned behavior record 同指针；关闭该通用消费者分支。
+- 下一目标回到 duty-sensitive action-code 0x58：只扫描 0x1847F33C0 写入的同一 per-player object +0x100..+0x118 七个 descriptor fields 的 non-stack READ consumers，按同一 base register 多字段读取筛选，exact .pdata/Ghidra 验收。报告：FM27_27.1.1_ActionDispatcherBranchConsumerBoundary_Run46422886964_20261130.md。
