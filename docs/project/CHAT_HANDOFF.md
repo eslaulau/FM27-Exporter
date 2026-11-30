@@ -543,3 +543,14 @@ Artifact `15369520430`, SHA-256 `ce48b0c9f10bdf80eafe2cc6fb70e1742fa7a659b049312
 - `0x1847E44C0` exact range `[0x1847E44C0,0x1847F1E6C)`, 55,724 bytes; reads record `+0xB4`, has 167 switch cases, reads player current XY `+0x140` for geometry but no direct current-XY/sample assignment in this body. Codes `0x27/0x28` call `0x180045730`.
 - `0x18002D530` also reads record `+0xB4`, calls `context+0x153F0` interface vtable `+0x48` and passes `player+0x140` as an argument. Implementation not yet resolved.
 - Next: Run `46397833519` traces `0x180045730` and direct helpers; Run `46397566868` scans all context `+0x153F0` references to find interface ownership/initializer and vtable implementation. Report §7: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}).
+
+
+### Run 46397833519 — action record is persisted at player+0x1AE0
+Artifact `15368157308`, SHA-256 `57f510f68590e6c3c2bb9516bdd277b6f7763baaf28001d6f2f0c29c214fb477`; 32/32 exact `.pdata`, 32/32 Ghidra.
+- `0x180045730` is the direct callee of `0x1847E44C0` action types `0x27/0x28`. It receives the same D0 action record and copies 0xD0 bytes into player object `+0x1AE0` after target/trajectory and state preparation. This is a confirmed player-owned action-record slot write, not current XY `+0x140` or sample `+0x150`.
+- Run `46398262871` scans `+0x1AE0/+0x1AF0/+0x1B78/+0x1B94/+0x1B95` and source block `+0x1BB0/+0x1BC0/+0x1C48/+0x1C64/+0x1C65` for readers/promotion/materialization.
+
+### Run 46397566868 — interface object ownership
+Scan `context+0x153F0`: 120 candidates, 302 operands, 72/72 exact `.pdata` and Ghidra. `0x184C045E0` allocates a 0x3A0 object, calls constructor `0x184C04B40`, stores pointer at `context+0x153F0`; `0x184BFECC0` frees and clears it. Follow-up Run `46398346766` adds exact constructor seed; invalid adjacent target `0x184C04C20` removed after no `.pdata` entry.
+
+Report sections 8-9: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}).
