@@ -303,3 +303,13 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 
 - Workflow commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 修复 tab parser 并加入 leaf callees，但第一版 exact-seed guard 引用了未定义变量。commit bb639f5c32c2a5c6086b831daa230609faac4a28 已改为检查 {seed.lower() for seed in seeds}。
 - Run 46417727722 被后续 push 替代；当前复跑 Run 46417922845 pending/in_progress。验收时必须看到 0x1847E44C0 在 seeds.txt，并且该函数与 0x184707690/0x184805260/0x1800CA460 全部 exact .pdata/Ghidra。
+
+## 2026-11-30 action-code 0x58 精确验收完成；转向具名位置消费者
+
+- Run 46417922845 成功，Artifact 15376549182，SHA-256 8e5490316868cb558b601579db605cad900e4cb65f5e363343553d74de5ec477；73/73 exact .pdata ranges，0 unresolved。确认 0x1847E44C0 已进入 seeds，range [0x1847E44C0,0x1847F1E6C)，55,724 bytes。三个 leaf：0x184707690 [0x184707690,0x184707A97)，0x184805260 [0x184805260,0x1848055CC)，0x1800CA460 [0x1800CA460,0x1800CAAD0)。
+- 更正 case 0x58 的精确调用关系：普通路径为 0x1847E44C0 case 0x58 → 0x1847F33C0（range [0x1847F33C0,0x1847F5271)，7,857 bytes）。它更新实体动作/移动描述符及时间历史，写 param_1+0x100..0x118 等，不写 live current-position param_1+0x140；属 movement/action-state scheduling，不是最终物理位移。
+- case 0x58 的条件边界分支调用 0x1801B66D0 → 0x184805260 + 0x1800CA460；另一条件历史路径调用 0x184707560 → 0x184707690 → 0x1800DD710/0x184707AA0 等。当前没有 live XY、正式事件或比分提交证据。停止扩展这些通用历史 helper。
+- 当前下一条具名位置候选链：0x18484D000 → 0x18002D530。0x18002D530 已知读取 record +0xB4，并条件调用 0x18002D0F0；另一个条件分支通过 match context vtable +0x48 传入 player current-position pointer param_1+0x140 和 param_6 action fields。该 vtable target 0x186773EF0 的精确 body/对象身份/提交语义待确认。
+- Run 46419257528 正在对 0x18002D0F0、0x18002D530、0x186773EF0、0x18484D000 及有限 caller 集合做 exact .pdata/Ghidra；不启动重复批次。
+- 完整结果见 FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md。
+
