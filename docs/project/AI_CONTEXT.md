@@ -424,3 +424,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - Run 46433744228 success；Artifact 15387145987，SHA-256 c5e4d1f52f1e033ab8ff143fd9555f5377729634f3d2a90331ff0250cef56f82；4/4 exact .pdata 和完整 Ghidra bodies。
 - 0x1844D99F0 的直接调用链证明它属于字节缓冲区分段/压缩代价计算：0x1844D9870 对完整范围与左右半段调用三次，比较整体代价与左右代价之和，必要时递归切分并记录边界；0x1844837F0 构建 256 项字节频率直方图。param_2+0x1350 是算法选择字段，不是已证明的 MATCH_PLAYER。关闭该 false positive，不把其 accumulator 称为球员评分。
 - 下一条 OOP 线索转到 MATCH_PLAYER+0x1390 mirror：0x1800AD790 对其执行 mask 0x20080120 的 dword test；0x18487EC30/0x18487F280/0x1848CF7A0 读取 qword；0x180072B20 是已知逐球员刷新路径。新 workflow .github/workflows/fm27-oop-duty-mirror-consumers.yml，commit 3952f2a5aa154683e43bd6d9486beb1eba754024，Run 46434660266。
+
+
+## 2026-11-30 — OOP Attack/Defend duty bits enter position-target calculation
+
+- Run 46434660266 success；Artifact 15386178114，SHA-256 60d2e9ab5a80eda7e92b0c79e01f2ea27868b0e8946197a7da87344207dffe40；7/7 exact .pdata、7 个完整 Ghidra bodies。
+- 0x1848CF7A0（43,031 bytes）读取 MATCH_PLAYER+0x1390 mirror，明确测试 +0x1392 的 0x80（bit23=OPAttackDuty）与 0x20（bit21=OPDefendDuty）；两位均属于 OOP duty mask 0x406E00000。函数使用球员当前位置和比赛/空间上下文计算，并在末尾写出 param_2[0..3] 四个 float。
+- 这建立了“具名 OOP duty 位→同一球员的坐标/位置目标计算”证据；还未证明输出向量被提交为 live position 或移动命令。
+- 其他镜像读者 0x1800AD790/0x18487EC30/0x18487F280 测试的 0x20080120/0x90 与 OOP duty mask 不重叠；0x180072B20 是快照刷新/字段复制。
+- 当前 caller/output trace Run 46435565481，workflow .github/workflows/fm27-oop-duty-movement-target-callers.yml；下一步追 param_2 四个 float 的调用者接收与 native movement state 写入。
