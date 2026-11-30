@@ -1,0 +1,158 @@
+name: FM27 role gate active-record consumer trace
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-role-gate-active-record-readers.yml"
+      - "scripts/engine_analysis/scan_native_field_offset_refs.py"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
+      - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-role-gate-active-record-readers
+  cancel-in-progress: true
+
+jobs:
+  trace-active-record-readers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Scan only action-context active record offset 0x470
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          mkdir -p analysis/role-gate-active-record/field-xrefs
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/role-gate-active-record/field-xrefs \
+            --offset 0x470 \
+            --exclude-base rbp --exclude-base rsp
+          cat analysis/role-gate-active-record/field-xrefs/native-field-offset-summary.json
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/role-gate-active-record/callgraph \
+            --target 0x18473C7C0 \
+            --target 0x18473A8E0 \
+            --target 0x184731980 \
+            --target 0x18474D290 \
+            --target 0x180007760 \
+            --seed-target 0x18473C7C0 \
+            --seed-target 0x18473A8E0 \
+            --seed-target 0x184731980 \
+            --seed-target 0x18474D290 \
+            --seed-target 0x180007760 \
+            --max-caller-seeds 24
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("analysis/role-gate-active-record")
+          refs = json.loads((root / "field-xrefs/native-field-offset-xrefs.json").read_text())["references"]
+          counts = {}
+          for row in refs:
+              if "READ" in row["access"]:
+                  va = hex(int(row["function_rva"], 16) + 0x180000000)
+                  counts[va] = counts.get(va, 0) + 1
+          ranked = sorted(counts, key=lambda x: (-counts[x], int(x, 16)))[:65]
+          fixed = [
+              "0x18473C7C0", "0x18473A8E0", "0x184731980",
+              "0x18474D290", "0x180007760", "0x184748AD0"
+          ]
+          parents = (root / "callgraph/movement-output-caller-seeds.txt").read_text().splitlines()
+          seeds = sorted(set(fixed + ranked + [x.strip() for x in parents if x.strip()]),
+                         key=lambda x: int(x, 16))
+          if len(seeds) > 110:
+              raise SystemExit(f"too many active-record seeds ({len(seeds)}); reduce reader batch")
+          (root / "seeds.txt").write_text("\n".join(seeds) + "\n", encoding="utf-8")
+          print(f"0x470 read functions: {len(counts)}; selected seeds: {len(seeds)}")
+          print("\n".join(seeds))
+          PY
+
+      - name: Resolve exact .pdata function ranges
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/role-gate-active-record/seeds.txt \
+            --out analysis/role-gate-active-record/runtime-ranges.tsv
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("analysis/role-gate-active-record/runtime-ranges.summary.json")
+          report = json.loads(p.read_text())
+          if report["unresolved"] or report["resolved_exact_entry_count"] != report["requested_seed_count"]:
+              raise SystemExit("Some active-record seeds lack exact .pdata ranges: " + json.dumps(report))
+          print("Exact .pdata ranges verified for every requested function")
+          PY
+
+      - name: Decompile active-record readers and known writers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-role-active-record
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-role-active-record" FM27RoleGateActiveRecord \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/role-gate-active-record/runtime-ranges.tsv" \
+              "$PWD/analysis/role-gate-active-record/bounded-decompilations.txt" \
+              $(cat analysis/role-gate-active-record/seeds.txt | tr '\n' ' ') \
+              > analysis/role-gate-active-record/ghidra-console.log 2>&1
+          test -s analysis/role-gate-active-record/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/role-gate-active-record/ghidra-console.log
+
+      - name: Upload exact active-record reader trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Role-Gate-Active-Record-Readers
+          path: analysis/role-gate-active-record/
+          if-no-files-found: warn
+          retention-days: 14
