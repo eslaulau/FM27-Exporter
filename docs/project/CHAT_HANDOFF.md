@@ -734,3 +734,8 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - direct-callgraph 显示 0x1847E44C0 是这两个函数的 caller，但 Run 464168 exact seeds 漏了它，因为 Python TSV parser 用了错误的 \t 转义。已用 commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 修复为 chr(9)，并加 hard guard。
 - 当前 Run 46417727722 正在运行，目标 exact decompile 0x184707690、0x184805260、0x1800CA460，且必须包含 0x1847E44C0。先检查该 artifact，不要再启动重复扫描。
 - 如果三个 helper 仍只做描述符/轨迹/历史处理，则停止 0x58 子分支，转向另一个与 Attack Duty 直接关联的动作消费者。
+
+## 2026-11-30 21:20 +0800 — 当前 workflow 复跑 ID
+
+- b76168e13ff66012fe6c09b4e389ef6d76ef2934 的 guard 存在未定义变量，已由 bb639f5c32c2a5c6086b831daa230609faac4a28 修正为检查 seeds 集合。
+- Run 46417727722 已被后续 push 替代；当前只跟踪 Run 46417922845。完成后先确认 0x1847E44C0 在 seeds.txt，再验收三个 leaf callee 的 exact ranges/bodies。
