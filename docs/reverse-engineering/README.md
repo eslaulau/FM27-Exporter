@@ -407,3 +407,9 @@
 - 上一批 action-code 0x58 descriptor reader Run 46429159631 完成 47/47 exact .pdata 与 Ghidra bodies；候选未建立同一 MATCH_PLAYER/action-record 身份，停止该全模块偏移扫描。
 - 新增 workflow：.github/workflows/fm27-oop-duty-compact-consumers.yml，聚焦 MATCH_PLAYER+0x22E4 OOP Duty compact ID，并与 IP/OOP role-duty 字段同基址读取关系交叉验证。
 - 研究要求：exact .pdata、完整 Ghidra body、同一 MATCH_PLAYER 指针连续性，以及真实无球决策/动作写入；偏移命中本身不构成战术因果。
+
+
+## 2026-11-30：OOP Duty compact field boundary and raw bitfield trace
+
+- [OOP Duty compact-field boundary Run 46432101648](FM27_27.1.1_OOPDutyCompactFieldBoundary_Run46432101648_20261130.md)：+0x22E4 的唯一直接 reader 是 MATCH_PLAYER 克隆函数，不是行为消费者。
+- 当前原始字段追踪 workflow：.github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml，Run 46432999761；聚焦 +0x13D8 OOP 原始 role-duty qword 与 mask 0x406E00000。
