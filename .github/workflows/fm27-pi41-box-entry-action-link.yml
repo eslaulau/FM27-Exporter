@@ -71,8 +71,6 @@ jobs:
           0x18473C7C0
           0x18474D290
           0x180007760
-          # 0x18000CAE0 is a leaf/subfunction without an exact .pdata runtime entry;
-          # its code-0x29 behavior is already documented in Run 46240706565.
           0x1800A6AC0
           0x184744090
           EOF
@@ -125,7 +123,7 @@ jobs:
           python scripts/engine_analysis/scan_native_direct_callgraph.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/pi41-box-entry/callgraph \
-            "${args[@]}" --seed-target 0x1848245C0 --max-caller-seeds 20
+            "${args[@]}" --seed-target 0x1848245C0 --seed-target 0x1847DD490 --max-caller-seeds 20
 
       - name: Upload bounded PI41 action trace
         if: always()
