@@ -463,3 +463,6 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 
 ### Best-event candidate → actual action/result
 追踪`0x18474D290`的直接调用者如何消费返回索引；确认是否从选中record中提取player/target/action fields并送入动作dispatcher、球/射门处理器或正式比赛事件系统。评分helper只解释候选分值，不等同xG或进球概率；最终目标仍是定位正式goal/score writer。
+
+### Selector wrapper's indirect activation path
+`0x18474DE70`的selector/copy分支仅在第八参数非空时执行。`0x184731980`的已知四个调用点都传0，应转向其数据引用槽位`0x1982E2920`及selector槽位`0x1982E2914`，追踪表的owner/dispatcher，找出非空输出buffer调用者；然后沿输出0xD0 record追踪真实动作/正式事件。
