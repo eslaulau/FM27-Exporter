@@ -229,3 +229,26 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 已把父函数收集限制为中央dispatcher `0x1800A32E0` 和两个事件候选helper `0x1842D8BF0/0x1842D80A0` 的直接调用者，同时保留固定callee。
 - 修正版Run `46386731315` 已启动，等待Artifact。
 
+
+
+## 2026-11-30 第十一轮：角色active-record消费者审计 + 中央动作分支审计
+
+### 1) PI/Role category-4 active record +0x470 审计完成
+- Run `46386383058` success；Artifact `15361530925`；SHA-256 `384875ccb5d9a9ee3fdff5642f0d86465911e6b84175117e74a280e0447ac64d`。
+- 全模块扫描：144,876 runtime functions；+0x470命中434函数/671条操作数，排除RBP/RSP栈引用。
+- 聚焦44个seed：44/44精确.pdata范围，Ghidra全部成功。
+- 结论：当前44个精确反编译函数中，没有证据证明role gate写入的同一action-context base +0x470在selector覆盖前被下游读取。
+- 已排除几个偏移假阳性：`0x1847D82E0`访问的是match context两个vector descriptor的end/capacity字段；`0x1847DD490`是0x2D0 scratch record初始化并清零+0x470；`0x184769EB0`的lVar17是不同spatial/match object；`0x180007760`是最终selector覆盖active slot；`0x18473C7C0`是role scratch写入点。
+- 处理：category-4 Winger role-gate暂时归档为独立transient scratch/active-record评分路径，不再扩展扫描。不是证明全二进制不存在任何reader，只是目前没有闭合同一指针消费者链。
+
+### 2) 中央动作分支consumer审计完成
+- Run `46386731315` success；Artifact `15361127353`；SHA-256 `8433818910cdfd2e28e5b82faef0c8e3406aef4d070b8268f8154b71f05a6989`。
+- 24/24精确.pdata范围和Ghidra反编译成功。
+- `0x1842D8BF0` 与 `0x1842D80A0` 是动作家族wrapper，共享调用 `0x184782B90`、`0x18482FD50`、`0x1847BA760`、`0x1847F2FA0`、`0x184746E70`、`0x183592B70`、`0x18489DC80` 等空间/候选计算helpers。
+- 共享helpers还会进入 `0x184709800`、`0x184703F10` 等计算路径。当前artifact尚未证明正式事件/进球/比分提交，也未证明写回球员当前位置样本字段。
+- 前一轮Run `46386161687` 的失败原因为seed组合278超过110上限，并非native扫描失败。已将workflow固定callee保留、caller seeds限制为70；修复commit `c5daa853b4061ae27826d725a35a5513964b21a4`，触发Run `46389303891`（本次保存时queued）。已有Run `46386731315`成功结果，无需等待该重复性检查才能继续研发。
+
+总报告：[Action dispatcher branches + role active-record audit](../reverse-engineering/FM27_27.1.1_ActionDispatcherBranchesAndRoleActiveRecordAudit_20261130.md)。
+
+### 下一步
+从 `0x1842D8BF0/0x1842D80A0` 的动作家族wrapper继续，追踪持久event/action queue和真正sample/current-position writer；证明对象指针连续后，才接入正式比赛事件、进球、比分。PI41/role scratch支线暂时停放。未修改FMF，未做单变量比赛测试，未修改fm-ta。
