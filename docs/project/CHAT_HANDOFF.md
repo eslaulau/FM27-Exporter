@@ -536,3 +536,14 @@
 - 已确认 coordinate sample writeback 仍是 `0x1847CD7D0`；phase bit0→vector selection→direction lookup→extended sample→coordinate writeback 已由 Run 46277321661 闭合。不要再重做 +0x140 scan。
 - 当前 Run 46332808384 queued；workflow commit `4cec7713f6fda6c475c5262327494e05a4003848`。反编译目标仅 `0x181BB5620`、`0x18064E000`；callgraph targets 包括 `0x180645370` paired input parser 及已知 selector input routes。
 - 下一步先核验 Run 46332808384 Artifact；重点追 event/request payload→0x48 per-player record、manager identity、paired IP/OOP 11-byte source record outer owner。不得重做 33/17 tables、27-entry lookup、role-option scoring、0x184709800、0x1847B9BE0、0x1847CD7D0 主体。
+
+
+## 2026-11-30 最新：Run 463328 已完成，Run 463331 接续
+
+- Run 46332808384 success；Artifact 15339090577；报告 `FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md`。
+- `0x181BB5620` 批量同步 11 个 IP/OOP slots：IP accessor `0x181BB5F50` → manager `+0x118+slot*0x48`（通过 `0x181BD4A80`）；OOP accessor `0x181BB6220` → manager `+0x438+remapped_slot*0x48`；remap bytes `+0x79C..+0x7A6`。源 group index 0..2，语义未定。
+- `0x18064E000` structured parser 使用 `0x181A9E510` / `0x181A9F3B0` 准备 record、映射 slot，再调用 `0x181BD4A80`。它的 direct caller 未找到，不代表未使用。
+- `0x181BD4A80` 目前确认 13 direct callsites：11 from `0x181BB5620`，1 from `0x18064E000`，1 from `0x1842F4F90`。
+- `0x180645370` callers: `0x180400750` (2 sites), `0x1805D3BF0` (1 site)；`0x1800975C0` caller `0x180094020`；`0x181BCA2A0` callers `0x182F69E40` / `0x18328FB20`。
+- Active Run 46333178254，workflow commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`。目标仅 source accessors `0x181BB5F50` / `0x181BB6220`、bulk sync callers、paired selector input callers、parser helpers。
+- 下一步先核验 Artifact，重点建立 source object→IP/OOP accessor→manager slot records→phase snapshot 的对象身份链。不要重做表格提取、role lookup/scoring 或 phase sample/coordinate writer 主体。
