@@ -57,11 +57,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--binary", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--offset", action="append", default=["0x6D90"],
-                    help="structure displacement to find (repeatable, default 0x6D90)")
+    ap.add_argument("--offset", action="append", default=None,
+                    help="structure displacement to find (repeatable; defaults to 0x6D90 only when omitted)")
     ap.add_argument("--max-function-size", type=lambda x: int(x, 0), default=0x30000)
     args = ap.parse_args()
-    offsets = sorted(set(int(x, 0) for x in args.offset))
+    offsets = sorted(set(int(x, 0) for x in (args.offset or ["0x6D90"])))
 
     try:
         from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_AC_READ, CS_AC_WRITE
