@@ -104,7 +104,10 @@ jobs:
           md = Cs(CS_ARCH_X86, CS_MODE_64)
           md.detail = True
           code = pe.get_data(target-image_base, 0x80)
-          dis = [f"0x{i.address:X}: {i.mnemonic} {i.op_str}" for i in md.disasm(code,target)]
+          dis_insns = list(md.disasm(code,target))
+          dis = [f"0x{i.address:X}: {i.mnemonic} {i.op_str}" for i in dis_insns]
+          jump_targets = {i.operands[0].imm & 0xFFFFFFFFFFFFFFFF for i in dis_insns
+                          if i.mnemonic == "jmp" and i.operands and i.operands[0].type == 2}
           pathlib.Path("analysis/player-action-slot/vtable-slot-0x48-disassembly.txt").write_text(
               chr(10).join(dis)+chr(10),encoding="utf-8")
           xrefs = pathlib.Path("analysis/player-action-slot/native-field-offset-xrefs.tsv")
@@ -113,6 +116,7 @@ jobs:
           fn_vas = {image_base + int(r["function_rva"],16) for r in relevant}
           sites = sorted({image_base + int(r["instruction_rva"],16) for r in relevant if r["mnemonic"].lower()=="lea"})
           targets = set()
+          non_pdata_targets = set()
           out = ["site_va\tcall_va\ttarget_va\tmnemonic\toperands"]
           for site in sites:
               code = pe.get_data(site-image_base, 0x60)
@@ -124,12 +128,26 @@ jobs:
                       dest = ins.operands[0].imm & 0xFFFFFFFFFFFFFFFF
                       if dest in exact_entries:
                           targets.add(dest)
+                      elif dest is not None:
+                          non_pdata_targets.add(dest)
                   out.append(f"0x{site:X}\t0x{ins.address:X}\t{('0x%X'%dest) if dest else 'indirect'}\t{ins.mnemonic}\t{ins.op_str}")
           seeds = {0x180045730,0x1847E44C0,0x18484D000,0x184C04B40,0x18002D530}
           seeds.update(x for x in fn_vas if x in exact_entries)
           seeds.update(targets)
+          seeds.update(x for x in jump_targets if x in exact_entries)
           if target in exact_entries:
               seeds.add(target)
+          non_pdata_targets.update(x for x in jump_targets if x not in exact_entries)
+          pathlib.Path("analysis/player-action-slot/non-pdata-call-targets.txt").write_text(
+              chr(10).join(f"0x{x:X}" for x in sorted(non_pdata_targets))+chr(10),encoding="utf-8")
+          extra_dis = []
+          for dest in sorted(non_pdata_targets):
+              if image_base <= dest < image_base + pe.OPTIONAL_HEADER.SizeOfImage:
+                  extra_dis.append(f"TARGET 0x{dest:X}")
+                  extra_dis.extend(f"0x{i.address:X}: {i.mnemonic} {i.op_str}"
+                                   for i in md.disasm(pe.get_data(dest-image_base,0x60),dest))
+          pathlib.Path("analysis/player-action-slot/non-pdata-target-disassembly.txt").write_text(
+              chr(10).join(extra_dis)+chr(10),encoding="utf-8")
           pathlib.Path("analysis/player-action-slot/call-targets.tsv").write_text(chr(10).join(out)+chr(10),encoding="utf-8")
           pathlib.Path("analysis/player-action-slot/seeds.txt").write_text(
               chr(10).join(f"0x{x:X}" for x in sorted(seeds))+chr(10),encoding="utf-8")
@@ -138,18 +156,6 @@ jobs:
           print("SEEDS:")
           print(pathlib.Path("analysis/player-action-slot/seeds.txt").read_text())
           PY
-
-      - name: Scan action-slot fields
-        shell: bash
-        run: |
-          set -euo pipefail
-          python scripts/engine_analysis/scan_native_field_offset_refs.py \
-            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
-            --out analysis/player-action-slot \
-            --offset 0x1AE0 --offset 0x1AF0 --offset 0x1B78 --offset 0x1B94 \
-            --offset 0x1BB0 --offset 0x1BC0 --offset 0x1C48 --offset 0x1C64 --offset 0x1C65 \
-            --exclude-base rbp --exclude-base rsp
-          cat analysis/player-action-slot/native-field-offset-summary.json
 
       - name: Resolve exact .pdata ranges
         shell: bash
