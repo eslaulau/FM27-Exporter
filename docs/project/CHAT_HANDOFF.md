@@ -601,3 +601,32 @@ Artifact `15372715258`, SHA-256 `9e826be59aeac0ce6cc9c7860899d69c0b00c1cd4acb062
 ### Run 46406336872 — position candidate follow-up
 Artifact `15372500727`, SHA-256 `d284b6ae4a0c49d88fb992e9072e9d7932982af623227931d1e0e05aed971390`; 17/17 exact `.pdata`/Ghidra. `0x18004F0F0` is a type-0x39 queue/event producer, not a position writer. `0x18007B6E0` copies player current XY to previous-position snapshot `+0x1AB0` and clears a separate auxiliary object. `0x18004AB70` reads player XY and writes through separate `param_7` object while appending queue records. `0x184915090` reads current XY and historical `+0x1BB0`; `+0x150/+0x158` are auxiliary pointers. `0x182AFB290` remains the only confirmed current-position materializer; source sample writer unknown.
 - Run `46406924018` adds `0x182FCF080` and `0x180188410` for exact same-base review.
+
+## 2026-11-30 19:17 +0800 — session checkpoint (user requested stop/save after UI hang)
+
+### Authoritative direction
+- Continue only in `eslaulau/FM27-Exporter`, target FM27 `27.1.1+2511875` native engine.
+- Research chain: tactical parameters → native calculation → player action → shot/defensive outcome → formal goal/conceded goal → score/result.
+- No FMF edits, no `fm-ta` edits, no match test until native causal evidence supports it. Do not resume FM Tactics Lab/Steam bridge.
+- Separate confirmed findings from candidate/hypothesis; exact `.pdata` and Ghidra body validation required.
+
+### New verified findings in this session
+- Run `46405131724`, Artifact `15371049470`, SHA-256 `ae0a17c1946b84168ef5791e97e1b8456751a7b631219e980a4b309d6031bfd5`: `0x18610A990` appends a probability/phase-gated 0xD0 per-player event record to `param_4+0x540`, count `+0x548`, event code at record `+0xB4`; not proven xG/shot/goal/score.
+- Run `46405801792`, Artifact `15372715258`, SHA-256 `9e826be59aeac0ce6cc9c7860899d69c0b00c1cd4acb0625707b33cde1c02c18`: thunk destinations verified as generic 16-byte and 24-byte vector appenders (`0x196F6E1A0`, `0x196F87D10`); `0x1845851D0` compacts both event vectors. Shared queue consumer `0x183B31640` turns typed queue entries into these event vectors; `0x184579960` maps later output codes. Not formal score.
+- Run `46406336872`, Artifact `15372500727`, SHA-256 `d284b6ae4a0c49d88fb992e9072e9d7932982af623227931d1e0e05aed971390`: position candidates `0x18004F0F0`, `0x18007B6E0`, `0x18004AB70`, `0x184915090` rejected as actual current/sample position writers after typed-pointer review. `0x182AFB290` remains the only confirmed current-position materializer from sample `+0x150..+0x15F` to current `+0x140..+0x14F`; source sample writer unknown.
+- Run `46406646929`, Artifact `15372066495`, SHA-256 `29015747eafd301dbd9dd56837dbe00138a2f87eef43f10018feb54311fa0852`: probability path clarified. `0x180015050` is a multi-stage positional/action probability routine; `0x180014220` classifies event/player flags and returns compact event codes (e.g. `0x3D/0x3E/0x42/0x43`); `0x1800170A0` performs sorted lookup-table binary searches. `0x18610A990` uses the classifier for incoming event byte ASCII `'8'`, then applies thresholds/gates and appends the 0xD0 record. Semantics still unnamed; do not call probability xG.
+
+### Position candidate lineage workflow
+- New workflow `.github/workflows/fm27-position-candidate-followup.yml` was added. Run `46406336872` provided the first exact follow-up; the workflow was extended with `0x182FCF080` and `0x180188410` for a further same-base check.
+- Latest observed run for that workflow: `46406878600`. Artifact listing returned artifact `15373580625` (`FM27-Position-Candidate-Lineage-Run46406878600.zip`); artifact download was attempted but the response did not yield inspectable file contents in the interrupted session. Treat this run as pending inspection, not as completed evidence.
+- A separate workflow `.github/workflows/fm27-per-player-event-array-consumers.yml` was added to scan `+0x540/+0x548/+0x6D90/+0x6D93` readers and callers of `0x18610A990`. Its latest run/result was not yet inspected.
+- The previous next-run idea `46406924018` in the earlier handoff was superseded in the visible workflow list by run `46406878600`; verify the actual run list before assuming a run ID.
+
+### Immediate resume sequence
+1. Inspect Run `46406878600` jobs and Artifact `15373580625`; download again if needed and verify exact `.pdata`/Ghidra counts before interpreting `0x182FCF080` and `0x180188410`.
+2. Find the latest run of `fm27-per-player-event-array-consumers.yml`; inspect its scan summary, exact ranges and decompilation. Prioritize actual indexed reads of the `+0x540` array and calls to/from `0x18610A990`.
+3. Continue tracing the 0xD0 event record fields and downstream consumer toward formal shot/goal/score. No xG label until proven.
+4. Update the detailed reverse-engineering report plus `PROJECT_PROGRESS_LOG.md`, `PROJECT_STATUS.md`, `PROJECT_ROADMAP.md`, and this handoff with verified artifact IDs/hashes and exact-body counts.
+
+### User-facing constraint
+User requested save after the interface appeared stuck. Do not restart broad scans or launch unrelated work on resume; first inspect the two existing workflows/artifacts above.
