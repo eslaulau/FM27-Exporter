@@ -1,4 +1,4 @@
-name: FM27 PI41 persistent state cache readers
+name: FM27 PI41 persistent-state pointer users
 
 on:
   push:
@@ -55,15 +55,15 @@ jobs:
           PY
           test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
 
-      - name: Scan persistent PI41 state offsets without stack-frame noise
+      - name: Scan persistent MATCH_CONTEXT state-pointer field without stack-frame noise
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check capstone==5.0.6
           python scripts/engine_analysis/scan_native_field_offset_refs_filtered.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
-            --out analysis/pi41-state-cache-readers/xrefs \
-            --offset 0x8C0 --offset 0xB04 \
+            --out analysis/pi41-state-pointer-users/xrefs \
+            --offset 0x15580 \
             --exclude-stack-base
           python - <<'PY'
           import json, pathlib
@@ -83,8 +83,8 @@ jobs:
           seeds = sorted(set(base + readers), key=lambda x: int(x, 16))
           (root / "reader-targets.txt").write_text("\n".join(readers) + ("\n" if readers else ""))
           (root / "seeds.txt").write_text("\n".join(seeds) + "\n")
-          print(f"non-stack READ/READ+WRITE functions: {len(readers)}")
-          print(f"total exact-body seeds including baseline: {len(seeds)}")
+          print(f"non-stack MATCH_CONTEXT+0x15580 reader functions: {len(readers)}")
+          print(f"total exact-body pointer-user seeds including baseline: {len(seeds)}")
           print("\n".join(seeds))
           PY
           python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
@@ -98,7 +98,7 @@ jobs:
               raise SystemExit("Some state-reader seeds lack exact .pdata ranges: " + json.dumps(report))
           if report["requested_seed_count"] > 120:
               raise SystemExit("Reader candidate set is too large for one bounded Ghidra pass; split by offsets")
-          print("Exact .pdata ranges verified for all persistent-state reader seeds")
+          print("Exact .pdata ranges verified for all state-pointer reader seeds")
           PY
 
       - name: Install Ghidra and decompile exact state-reader bodies
@@ -139,11 +139,11 @@ jobs:
             --out analysis/pi41-state-cache-readers/callgraph \
             "${args[@]}" --seed-target 0x184993340 --seed-target 0x1847D6F60 --max-caller-seeds 30
 
-      - name: Upload PI41 persistent-state reader trace
+      - name: Upload PI41 state-pointer reader trace
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: FM27-PI41-StateCache-Readers
+          name: FM27-PI41-StatePointer-Users
           path: analysis/pi41-state-cache-readers/
           if-no-files-found: warn
           retention-days: 14
