@@ -676,3 +676,29 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - 报告：[SharedPlayerEventArrayCallerBoundary_Run46413125911](../reverse-engineering/FM27_27.1.1_SharedPlayerEventArrayCallerBoundary_Run46413125911_20261130.md)。
 - **工作流修复**：此前 caller-resolution 的 `semantic_targets` 漏掉 `0x18474DE70`，导致新 caller 没有被加入 exact `.pdata`/Ghidra seeds。现已补入该 target，提交后自动触发下一轮；新 artifact 必须反编译 `0x18007D3B0` 并核对 callsite `0x18007D81C` 的 outgoing arg8，以及 wrapper/selector 同一记录后续去向。
 - 如果 arg8=0 或复制记录只进入评分/候选/通知路径，立即停止此候选分支，切换到能直接连接命名 PI/TI/角色参数与实际动作的方向。无 FMF/fm-ta 修改，无单变量比赛测试。
+
+## 2026-11-30 20:15 +0800 — 连续研发接续点
+
+### 章程与唯一上下文
+- 已复核 `PROJECT_CHARTER.md`、`AI_CONTEXT.md`、`PROJECT_STATUS.md`、`PROJECT_ROADMAP.md`、`EVIDENCE_STANDARDS.md`、`EXPERIMENT_STANDARDS.md`。
+- 唯一准入条件：每项任务必须绑定具名阵型/IP-OOP、TI、PI、角色或职责，明确补齐证据链哪一环；无直接联系就停止该分支并切换，不得为了凑多项任务扩展无关逆向。
+- 当前具名参数主线：IP Attack Duty compact ID `0x5F` vs Support Duty `0x5E`。已确认职责敏感空间候选缩放、0xD0行为记录生成/规范化、同一记录进入中央分派器 `0x1800A32E0`。尚未确认具体实际动作完成、正式比赛事件或比分效果。
+
+### 最近一轮核验与修复
+- Run `46414344437` success，Artifact `15374524878`，digest `sha256:a697c35fafe1dc582dea84a5adc935b0739c3a2c57c2d16deaaa14cbe8c244c5`。
+- Artifact 中 exact ranges 为 25/25，但 `seeds.txt` 不含 `0x18007D3B0`；尽管 dispatch refs 记录 `0x18007D81C → 0x18474DE70`，caller body 未被 Ghidra 反编译。wrapper arg8 未知，不能关闭或确认 selector/copy 分支。
+- Workflow 修复 commit：`9de41f14fa12fd2ec9810b98d86b166d45c5c2de`。修复逻辑从 `native-function-dispatch-refs.tsv` 读取 `0x18474D290/0x18474DE70` 的 `function_va`，将真实 caller owner 纳入 exact `.pdata`/Ghidra seeds。
+- 新 Run `46415605234` 当前 in_progress，尚无 artifact。先等待并检查 jobs/artifact；验收必须看到 `0x18007D3B0` exact range/body，并核对 `0x18007D81C` outgoing stack arg8。
+
+### 下一批任务顺序（彼此相关，不凑数）
+1. 完成 Run `46415605234` caller body/arg8 核验；若 arg8=0，关闭 wrapper selector 分支。
+2. 只有 arg8 非零才追 selector copy record 的同指针下游；若仅评分/候选/通知/统计，仍关闭。
+3. 立即返回 Attack Duty `0x5F` vs Support Duty `0x5E`：从已确认的同一0xD0行为记录和中央分派器，追对应 action-specific handler 的实际动作/事件消费者。
+4. 区分动作类别，不强制所有参数经过位置写回；跑位/站位才追对应坐标样本，传球/射门/防守则追各自动作执行与事件。
+5. 正式进球/失球、比分和胜负仍是终端缺口；无 E4/E5 证据不得宣称行为因果或胜率改善。
+
+### 研发纪律
+- 目标 build：FM27 `27.1.1+2511875`；核对 native package/module SHA。
+- 每个函数必须 exact `.pdata` 范围 + 完整 Ghidra body；区分确认/推断/未知。
+- 不修改 FMF/fm-ta，不做单变量比赛测试，不把 workflow success、候选评分、缓存、event-like queue 或 dispatcher call 写成正式行为/赛果。
+- `AI_CONTEXT.md` 已将旧 PI31 接续段落标为历史保存点，最新接续信息已写入文件末尾。
