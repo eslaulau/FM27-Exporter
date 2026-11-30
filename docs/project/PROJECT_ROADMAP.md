@@ -499,3 +499,9 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - Run 46416295816 / Artifact 15376652692 已将 0x18007D3B0 纳入 exact seeds，28/28 .pdata 与 Ghidra 成功。callsite 0x18007D81C 的 arg8=RBP；wrapper param_8 非零时执行 selector 0x18474D290 并复制 0xD0 候选记录。
 - 由于没有该 selector caller 与具名 Attack Duty 0x5F 记录的直接调用/同指针链，按章程关闭共享事件数组 selector 分支，不继续泛化队列和数组研究。详见 closure report。
 - 唯一活动逆向批次 Run 46416862252：检查 action-code 0x58 state-machine case 的 0x184707560 与 0x1801B66D0；必须精确证明其写入对象/事件后再决定是否继续。
+
+## 2026-11-30 21:15 +0800 — action-code 0x58 leaf handler 分类
+
+- Run 46416862252 已 exact decompile 0x184707560 与 0x1801B66D0：前者为引用计数/元数据 wrapper，后者为本地描述符 + helper 调用；两者本体均无 live XY/比分/正式事件写入。
+- direct-callgraph 指向 0x1847E44C0 的 0x58 case，但 parent seed 因 TSV delimiter bug 未进入 exact batch。commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 已修复 parser 并要求 0x1847E44C0 必须出现在 seeds，同时添加 0x184707690 / 0x184805260 / 0x1800CA460。
+- Run 46417727722 为当前唯一活动批次；只检查这三个 leaf helper 是否写入 live player/ball state 或正式事件。若否，关闭 0x58 子分支，不做泛化扩展。
