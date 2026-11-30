@@ -667,7 +667,7 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - 研发边界保持不变：唯一仓库 `eslaulau/FM27-Exporter`，目标 FM27 `27.1.1+2511875`；不修改 FMF/fm-ta，不做单变量比赛测试，不把未经验证的候选写成结论。
 
 
-## 2026-11-30 20:0x +0800 — Run 46413125911 完成与新 caller 定向追踪
+## 2026-11-30 20:00 +0800 — Run 46413125911 完成与新 caller 定向追踪
 
 - Run [46413125911](https://github.com/eslaulau/FM27-Exporter/actions/runs/46413125911) success；Artifact `15375123566`，SHA-256 `f4b2099ab44df538a406863fdeb6d79347e43ed2f2ca6034ba4b0b0b823bc2be`。
 - 指针扫描：144,876 个 runtime functions，`STATIC_POINTER_SLOTS=0`，32 条直接引用记录。未发现目标函数的静态数据区函数指针槽；静态注册表假设在本扫描范围内关闭，不推断所有动态间接调用都不存在。
