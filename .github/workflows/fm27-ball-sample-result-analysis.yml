@@ -4,6 +4,7 @@ on:
     paths:
       - ".github/workflows/fm27-ball-sample-result-analysis.yml"
       - "scripts/engine_analysis/scan_native_ball_sample_fields.py"
+      - "scripts/ghidra/DecompileMovementXrefFunctions.java"
   workflow_dispatch:
 permissions:
   contents: read
