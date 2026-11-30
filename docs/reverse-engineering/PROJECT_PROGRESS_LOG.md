@@ -540,3 +540,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 
 - 发现 b76168e13ff66012fe6c09b4e389ef6d76ef2934 的 guard 引用了未定义变量 selected；commit bb639f5c32c2a5c6086b831daa230609faac4a28 改为检查 normalized seeds。
 - Run 46417727722 被新 push 替代；当前 Run 46417922845 pending。验收必须确认 0x1847E44C0 进入 seeds，并对三个 leaf callees 完成 exact .pdata/Ghidra。
+
+## 2026-11-30 第二十五轮：action-code 0x58 精确验收与位置消费者转向
+
+- Run 46417922845 Artifact 15376549182，SHA-256 8e5490316868cb558b601579db605cad900e4cb65f5e363343553d74de5ec477；73/73 exact .pdata，0 unresolved；确认修复后的 parser/guard 可将 0x1847E44C0 纳入 seeds。
+- 0x1847E44C0 exact range [0x1847E44C0,0x1847F1E6C)，55,724 bytes。case 0x58 普通路径调用 0x1847F33C0 [0x1847F33C0,0x1847F5271)，7,857 bytes，写动作/移动 descriptor param_1+0x100..+0x118 和状态标记，不写 live current-position +0x140。
+- case 0x58 条件 boundary path 调用 0x1801B66D0 → 0x184805260 / 0x1800CA460；条件 history path调用 0x184707560 → 0x184707690 → 0x1800DD710 / 0x184707AA0。它们是描述符/轨迹/历史安排，不是已证明的最终动作提交。
+- 不再扩大通用历史 helper。当前 Run 46419257528 目标 0x18484D000 → 0x18002D530，进一步检查 0x18002D0F0 和 vtable +0x48 target 0x186773EF0，以及是否存在 Attack Duty 同记录桥接。
+
