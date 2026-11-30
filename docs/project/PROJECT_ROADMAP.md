@@ -110,3 +110,10 @@ The original Run 46364588791 scan offsets for the primary/mirror option-record d
 ## 2026-11-30 PI19 direct accessor callsite audit
 
 Existing callgraph evidence identifies 11 direct callers / 30 call sites to 0x180093920. 0x1848443C0 is a confirmed dynamic option-bit reader for PI34 (bit34 / option 0x22), serving only as a structural positive control. Eight other direct callers have been added as Ghidra seeds in Run 46367696015; their semantics and any PI19 bit19 check remain unconfirmed. Run 46367696015 is currently at Ghidra decompilation, with no artifact yet. Do not infer PI19 shooting effects from the PI34 control.
+
+
+## 2026-11-30 Ghidra function-body validation issue found in prior artifact
+
+Review of the actual Run 46364588791 decompilation text shows 149 requested seeds: 148 report `BODY_BYTES=1`, one reports 2687. The 146 successful decompilations and their C output are useful for semantic inspection, but the current script's `getFunctionContaining()` / `createFunction(address, null)` path under `-noanalysis` can leave the Ghidra Function body limited to the first instruction. Therefore `BODY_BYTES=1` must not be interpreted as a true native function length, and a decompiler's apparent control-flow output is not sufficient to validate exact function boundaries. This is a tooling validation defect to fix before accepting new caller bodies as fully bounded evidence.
+
+Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager supports `createFunction(name, entryPoint, body, source)`. Next instrumentation fix should use the PE x64 Exception Directory (.pdata) runtime-function begin/end ranges to create/replace each seed function body with its exact `[begin, end)` range, disassemble that full range, and emit `ENTRY`, `BODY_START`, `BODY_END`, and `BODY_BYTES` as `end-begin`. Verify no overlapping bodies and preserve per-function decompile timeout/error records. Do not discard the old decompilation results; treat them as provisional until body ranges are validated.
