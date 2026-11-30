@@ -86,3 +86,10 @@
 - 新报告：[CoordinatorCandidateByteB4AndGenericDispatch](../reverse-engineering/FM27_27.1.1_CoordinatorCandidateByteB4AndGenericDispatch_20261130.md)。
 - 0x184731980 将栈描述符 &uStack_1c8 传给 0x18473A8E0；该描述符 +0xB4（uStack_114）调用前初始化为 0x01，producer 只读不写，故本 coordinator 路径的候选动作字节为 0x01。selector 评分类别为 6，最终 dispatcher 进入 0x18000D090 通用 handler，不是射门 handler。
 - 尚未确认通用 handler 是否提交 live player/ball action，也未到事件/比分。下一步追其实际动作消费者；若无法闭合则停止该分支并转向其他有明确命名战术输入的直接动作消费者。
+
+## 2026-11-30 接续点：Winger 候选分支停止，转向凶狠铲抢 PI 31
+
+- 最新报告：[RoleCandidateDispatchBoundary_TacklePI31Entry](../reverse-engineering/FM27_27.1.1_RoleCandidateDispatchBoundary_TacklePI31Entry_20261130.md)。
+- 角色候选分支的 `0x18000D090` → `0x1800A6AC0` 已确认是候选评分写入 `+0x9C`，没有 live action/比分写入；`+0xB4=0x37` 特殊候选经 `0x184BE8E60` 几何检查后也进入同一候选 gate/通用评分 handler。停止该 Winger 角色候选分支，不重复扩展。
+- 下一研究参数：**凶狠铲抢 PI option ID 31（类别13：铲抢）**。已确认 `0x182B57BA0` 将 PI 类别11..14路由到 OOP slot，`0x181AA0C00` 调用 `0x1828BDF20` 应用 OOP option，option ID 31 位于该 helper 的 one-hot 设置范围；`0x180103A10` 同步 OOP slot 记录到 MATCH_PLAYER OOP 状态区。
+- 继续任务：①定位 PI31 精确存储字段/数组项；②找读取该字段的原生铲抢决策函数；③追实际铲抢执行及球权、犯规/牌事件；④追到正式进球/比分。若止步候选评分/资格门控则停止该参数分支。无单变量测试，无 FMF 修改。
