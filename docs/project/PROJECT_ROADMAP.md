@@ -459,3 +459,7 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 
 ### Shared per-player event array: find consumer and semantic record fields
 已确认`+0x540/+0x548/+0x54C`的0xD0数组存在多个producer。下一步用direct-call xrefs确认各producer的调用者，再沿实际同一base pointer追踪数组reader，解出record `+0xB4`事件码及概率/结果字段，最后寻找正式goal/score writer。不能只凭相同偏移或事件码0x29将它与PI41内部码关联。
+
+
+### Best-event candidate → actual action/result
+追踪`0x18474D290`的直接调用者如何消费返回索引；确认是否从选中record中提取player/target/action fields并送入动作dispatcher、球/射门处理器或正式比赛事件系统。评分helper只解释候选分值，不等同xG或进球概率；最终目标仍是定位正式goal/score writer。
