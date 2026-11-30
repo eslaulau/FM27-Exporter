@@ -73,3 +73,25 @@
 
 ## 下一步准则
 先分析 Run 46355139110 Artifact；只沿已出现的空间目标与状态处理链追踪，不重复前面三批的 PI gate、coordinator 和直接 caller 扫描。若仍只是候选/缓存/状态，不得冒充实际行为，应切换到另一条能直接连接战术参数与动作执行的合格路径。
+
+
+## 2026-11-30 最新接续：PI41持久状态边界与角色位置候选分支
+
+### PI41状态指针审计 — Run 46375389870
+
+- Run success；Artifact `15356287329`，SHA-256 `49e1e09f78b40c7cb592a8c1974f30354e70505d22e30acb2b7134d9058a749e`。
+- 精确代码字节扫描命中 `+0x464/+0x6A8/+0x8EC/+0xB30` 共306条引用，但生成159个READ候选函数，超过120个Ghidra安全上限；该批停在安全阈值，没有反编译。
+- 改为追踪 `MATCH_CONTEXT+0x15580` 后得到31条引用、12个非栈读取函数；20个总seed全部解析到精确.pdata范围并成功反编译。
+- `0x184959400` 会遍历持久状态的两侧0x244块、0x34步长slot，并计算slot地址用于候选身份/平局比较；未确认读取slot+0x2C。
+- `0x1848C7810` 使用state+0xE3C/+0xE44/+0xE48空间标量；`0x18492A2B0` 使用state+0xE20，并读取MATCH_PLAYER+0x22D8的IP role compact ID来构造空间目标候选。两者都没有读取PI41 slot+0x2C。
+- PI41目前仍只确认：bit41 → internal code 0x29 → per-player slot+0x2C。没有动作派发、实际移动、正式比赛事件或比分证据。暂停继续扩大PI41扫描。
+
+### 新的高价值分支：角色条件化位置候选
+
+- `0x18492A2B0` 是优先级更高的进攻/位置路径：读取IP role compact ID `+0x22D8`，结合phase context、空间状态和当前球员坐标生成候选目标。
+- 已新增精确.pdata工作流：`.github/workflows/fm27-player-position-output-parent-trace.yml`，Run `46376310628`。目标包括 `0x18492A2B0`、其caller `0x1800BC560`，以及 `0x184959400` 的两个caller `0x1800CBBF0/0x1800E7FE0`。当前待检查该Run的artifact。
+- 下一验收标准：恢复caller参数/输出记录的数据流，证明候选目标是否进入实际球员位置提交或动作执行；候选生成本身不等于实际移动，更不等于进球或胜负影响。
+
+报告：[FM27_27.1.1_PI41_PersistentStateConsumerBoundary_Run46373433207_20261130.md](FM27_27.1.1_PI41_PersistentStateConsumerBoundary_Run46373433207_20261130.md)。
+
+**本轮无FMF修改、无单变量比赛测试。**
