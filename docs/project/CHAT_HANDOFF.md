@@ -503,3 +503,11 @@ Artifact `15366665397`, SHA-256 `6523de23840aa6ee44c1d7db985e8eb5dc9aed8096de4c2
 
 Pivot: trace the same 0xD0 behavior record after `0x18485A2A0` from parent `0x184856010`; follow action type byte `+0xB4` and target coordinates into actual executor, cross-check central dispatcher `0x1800A32E0` and wrappers `0x1842D8BF0/0x1842D80A0`. Active Run `46395899145` includes exact seeds `0x18485A2A0`, `0x18485CE60`, `0x18485F3A0`, `0x18485B2B0`, `0x1800A32E0`, `0x1842D8BF0`, `0x1842D80A0`, `0x1842D7AC0`.
 Report updated: [Queue-forwarded behavior state and next consumer candidate](../reverse-engineering/${report}).
+
+
+### New confirmed same-record handoff: Attack Duty → central action dispatcher
+Exact wrapper `0x1842D7AC0` copies player `+0x1BB0` (0xD0 bytes) into caller-owned `param_7`, passes that exact pointer to `0x184856010` for behavior generation/normalization, then calls `0x1800A32E0` at `0x1842D7BE5` with the same pointer as dispatcher arg4. Thus the pointer-continuous chain is `0x1842D7AC0 → 0x184856010 → 0x1800A32E0`. The dispatcher reads record `+0xB4`; its `0x27/0x28` branch calls `0x1842D8BF0/0x1842D80A0` for target/trajectory calculations. Wrapper later updates tick `+0x98`, conditional type mirror `+0xB5`, player pointer `+0x68`.
+
+This confirms the named Attack Duty behavior record reaches the native central action dispatcher. It does NOT prove final live player XY/ball state, formal event, goal, score, or result effect. Next trace the same record/action-specific outputs into concrete player/ball state writers, with exact pointer continuity. Reports: [Action wrapper audit](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md) §F; [Central dispatcher](../reverse-engineering/FM27_27.1.1_CentralActionRecordDispatcher_Run46385352726_20261130.md) §5.
+
+Active bounded workflows: Run `46396163794` (9 exact D0 chain seeds), Run `46396046357` (offset-guided batch).
