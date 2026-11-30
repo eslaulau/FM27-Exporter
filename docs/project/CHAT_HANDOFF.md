@@ -447,3 +447,7 @@ Trace the same 0xD0 record after `0x18485A2A0`: follow `+0xB4` and target coordi
 
 Report: [Action wrapper audit + Attack Duty behavior path](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md).
 No FMF changes, no fm-ta changes, no single-variable match tests, no abandoned simulator work.
+
+
+### 最新补充：同一0xD0记录已到达父级类型分派，但尚未到动作执行
+Run `46383613801` / Artifact `15358914742` 的 `0x184856010` 反编译显示：`0x18485A2A0` 规范化后，父级读取同一记录 `param_7[0xB][4]`。`0x53/0x55/0xBA/0xB4` 进入球员关联列表（目标对象 `+0x1FC8`，球员反向关联 `+0x20D0`）；`0xAA..0xAF`（排除 `0xAB`）追加本地类型 `0x0F` 的0x14字节条目到父级 `+0xF00` 缓冲区。这是同一记录的真实父级消费，但只能分类为关联/通知队列，不能称为动作执行或正式比赛事件。下一步追这些队列的真实消费者，验证目标坐标是否传到执行器。
