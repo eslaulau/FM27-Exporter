@@ -501,3 +501,6 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 
 ### Event-list vectors结构已确认
 `0x184584E80`最终跳到16-byte元素vector append helper `0x196F6E1A0`；`0x184585010`跳到24-byte元素vector append helper `0x196F87D10`；`0x1845851D0`负责按阈值过滤/压缩两类event vectors。共享queue consumer `0x183B31640`将typed queue entries转换成这两类event-list records，`0x184579960`再做输出码映射。仍不是正式scoreboard writer。
+
+### 位置候选复核结果
+`0x18004F0F0`、`0x18007B6E0`、`0x18004AB70`、`0x184915090`均未证实为当前位置/样本写入者：分别属于事件队列producer、辅助对象清理/previous-position snapshot、读取位置的事件producer、以及几何/历史状态检查。当前唯一确认的current position materializer仍是`0x182AFB290`。
