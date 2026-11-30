@@ -70,6 +70,8 @@ jobs:
           0x1847D9AA0
           0x1847D82E0
           0x1847D85E0
+          0x1847C58C0
+          0x1847D0E10
           0x180093920
           0x18484ED20
           0x18484F0E0
@@ -131,7 +133,7 @@ jobs:
           python scripts/engine_analysis/scan_native_direct_callgraph.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/pi41-box-entry/callgraph \
-            "${args[@]}" --seed-target 0x1848245C0 --seed-target 0x1847DD490 --seed-target 0x1847D3650 --seed-target 0x1847D6F60 --seed-target 0x184993340 --seed-target 0x1847E2780 --seed-target 0x1847DDD40 --seed-target 0x1847D9AA0 --max-caller-seeds 20
+            "${args[@]}" --seed-target 0x1848245C0 --seed-target 0x1847DD490 --seed-target 0x1847D3650 --seed-target 0x1847D6F60 --seed-target 0x184993340 --seed-target 0x1847E2780 --seed-target 0x1847DDD40 --seed-target 0x1847D9AA0 --seed-target 0x1847C58C0 --seed-target 0x1847D0E10 --max-caller-seeds 20
 
       - name: Upload bounded PI41 action trace
         if: always()
