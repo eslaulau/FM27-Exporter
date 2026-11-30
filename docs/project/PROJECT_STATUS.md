@@ -94,3 +94,10 @@
 - `0x1828BDF20` 对 PI option ID 31 的 one-hot 写入 mask 为 `0x80000000`，bitset 指针由 `0x180027B90` 返回；helper 本体尚未核验。
 - `0x180103A10` 将 OOP source record `+0x40` qword（`param_3[8]`）复制到 MATCH_PLAYER `+0x1390`。该字段是 PI31 OOP snapshot 的优先核验 carrier，但 bit31 是否精确对应此 qword仍待 `0x180027B90` 返回指针与 xref 证明。
 - 未发现 `MATCH_PLAYER+0x1390` bit31 的具体 reader；铲抢决策、执行、球权变化、犯规/牌、正式比分均未证明。下一步仅做 helper 指针核验及 `+0x1390` bit31 reader xref；命中后追实际铲抢。无单变量测试、无 FMF 修改。
+
+
+## 2026-11-30 当前接续覆盖：PI31 定向 reader 扫描（Run 46361681621）
+- 最新活动参数仍为凶狠铲抢 PI31；此前 Winger 候选评分和 PI4 空间目标分支保持停止状态。
+- 已修改 `.github/workflows/fm27-instruction-option-tables.yml`，在原有指令应用分析中加入 `0x180027B90` 精确反编译种子，并调用 `scan_native_field_offset_refs.py --offset 0x1390`；将扫描得到的 `MATCH_PLAYER+0x1390` reader 函数动态加入 Ghidra 种子。该 workflow 已由提交 `5647e8bdc875a81487e4d9c0b248e5e295120694` 触发，Run [46361681621](https://github.com/eslaulau/FM27-Exporter/actions/runs/46361681621) 当前运行中。
+- **此时尚无新增 reader 结论**：须等 workflow artifact，核对 helper 返回指针、bit31 读者及函数反编译后再定证据等级。不得把扫描命中直接视为 PI31 行为消费者。
+- 下一步：下载该 Run 的 `FM27-Instruction-Option-Tables-And-Applier` artifact；优先检查 `0x180027B90`、`+0x1390` READ xrefs、相应函数是否执行 `0x80000000` bit test。只追确认与 MATCH_PLAYER OOP carrier 同一对象且直接读取 PI31 bit 的消费者。无单变量测试、无 FMF 修改。
