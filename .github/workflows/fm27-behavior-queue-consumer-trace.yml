@@ -69,6 +69,7 @@ jobs:
             --offset 0x13E40 \
             --offset 0x1FC8 \
             --offset 0x20D0 \
+            --offset 0x21D8 \
             --exclude-base rbp --exclude-base rsp
           cat analysis/behavior-queue-consumers/native-field-offset-summary.json
           python - <<'PY'
@@ -88,7 +89,7 @@ jobs:
                       continue
                   counts[va] += 5 if row["offset"] in ("0x12F40", "0x13E40") else 1
                   access[va].add(row["offset"])
-          fixed = {0x184856010, 0x184850710}
+          fixed = {0x184856010, 0x184850710, 0x1842D3910, 0x1842D58E0, 0x182AFB290, 0x1800A1AB0, 0x180079B40, 0x184808E10, 0x18003AD90, 0x180069A30, 0x18019CA20}
           ranked = sorted(counts, key=lambda va: (-counts[va], va))
           chosen = sorted(fixed | set(ranked[:95]))
           if len(chosen) > 100:
