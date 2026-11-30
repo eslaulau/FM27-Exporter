@@ -456,3 +456,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x184584E80 → 0x196F6E1A0`已确认是16-byte element stride的generic vector append；`0x184585010 → 0x196F87D10`是24-byte element stride的generic vector append。两者负责增长/复制/释放vector storage并追加记录，不是事件语义函数。
 - `0x1845851D0`按阈值移除/压缩16-byte与24-byte event vectors。由此确认`0x183B31640`将typed queue记录转成两个event-list vectors，再由`0x184579960`读取并翻译为输出事件码。
 - `0x1977BD070`为31-byte indirect jump-table helper，暂不赋予语义。详细见报告Section20。
+
+## 2026-11-30 第三十二轮：剩余位置写候选排除，保留两个同base待查函数
+
+- Run `46406336872`：17/17 exact `.pdata`/Ghidra；Artifact `15372500727`，SHA-256 `d284b6ae4a0c49d88fb992e9072e9d7932982af623227931d1e0e05aed971390`。
+- `0x18004F0F0`是match-state/event producer，向共享queue追加type `0x39`，读取当前位置做几何/状态判断但不写当前位置或样本；`0x18007B6E0`将player current XY复制到`+0x1AB0` previous-position snapshot，并清理另一个auxiliary object，不是位置写回。
+- `0x18004AB70`读取当前位置并追加队列类型`0x33/0x14/0x53`，其表面位置写入落在独立`param_7`对象；`0x184915090`使用当前位置与`+0x1BB0`做距离/历史状态比较，`+0x150/+0x158`为辅助指针数据。
+- 因此本分支仍只有`0x182AFB290`确认把sample `+0x150..+0x15F`物化到current `+0x140..+0x14F`。sample源写入者未找到。Run `46406924018`追加`0x182FCF080/0x180188410`做同base exact-body复核。
