@@ -88,17 +88,17 @@ jobs:
           out = base / "matched-seeds.txt"
           graph_nodes = set()
           with graph.open(encoding="utf-8") as f:
-              for row in csv.DictReader(f, delimiter="\\t"):
+              for row in csv.DictReader(f, delimiter="\t"):
                   graph_nodes.add(int(row["target_va"], 16))
                   graph_nodes.add(int(row["caller_or_callee_va"], 16))
           hits = {}
           with xref.open(encoding="utf-8") as f:
-              for row in csv.DictReader(f, delimiter="\\t"):
+              for row in csv.DictReader(f, delimiter="\t"):
                   va = 0x180000000 + int(row["function_rva"], 16)
                   if va in graph_nodes:
                       hits.setdefault(va, set()).add((row["offset"], row["access"]))
           seeds = sorted(hits)
-          out.write_text("".join(f"0x{x:X}\\n" for x in seeds), encoding="utf-8")
+          out.write_text("".join(f"0x{x:X}\n" for x in seeds), encoding="utf-8")
           summary = base / "parameter-consumer-intersection.txt"
           lines = [
               "Parameter under test: player instruction Shoot More Often (option 18) / Shoot Less Often (option 19), IP category 6.",
@@ -111,7 +111,7 @@ jobs:
           for va in seeds:
               details = ", ".join(f"{off}:{access}" for off, access in sorted(hits[va]))
               lines.append(f"0x{va:X}  {details}")
-          summary.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          summary.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print(summary.read_text(encoding="utf-8"))
           PY
 
@@ -133,6 +133,7 @@ jobs:
             unzip -q ghidra.zip -d ghidra
             GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
           fi
+          mapfile -t SEEDS < analysis/shooting-pi/matched-seeds.txt
           GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
           chmod +x "$GHIDRA_DIR/analyzeHeadless"
           "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-shooting-pi" FM27ShootingPI \
@@ -140,7 +141,7 @@ jobs:
             -scriptPath scripts/ghidra \
             -postScript DecompileNativeFunctionSeeds.java \
               "$PWD/analysis/shooting-pi/decomp/native-function-decompilations.txt" \
-              $(cat analysis/shooting-pi/matched-seeds.txt | tr '\\n' ' ') \
+              "${SEEDS[@]}" \
             > analysis/shooting-pi/decomp/ghidra-console.log 2>&1
           test -s analysis/shooting-pi/decomp/native-function-decompilations.txt
           grep -E "DECOMPILED|DECOMPILE_FAILED|FUNCTION_NOT_FOUND_AFTER_CREATE" analysis/shooting-pi/decomp/ghidra-console.log || true
