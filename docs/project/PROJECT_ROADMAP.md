@@ -466,3 +466,7 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 
 ### Selector wrapper's indirect activation path
 `0x18474DE70`的selector/copy分支仅在第八参数非空时执行。`0x184731980`的已知四个调用点都传0，应转向其数据引用槽位`0x1982E2920`及selector槽位`0x1982E2914`，追踪表的owner/dispatcher，找出非空输出buffer调用者；然后沿输出0xD0 record追踪真实动作/正式事件。
+
+
+### Selector indirect caller search — corrected scope
+不要再追`.pdata`地址`0x1982E289C/0x1982E2914/0x1982E2920/0x19830D370`作为表。用现有`scan_native_function_pointer_refs.py`在非执行数据区查找`0x18474DE70/0x18474D290`的absolute VA/RVA/relative pointer及RIP-indirect calls；若无结果，检查相关owner中的register-indirect calls或将该selector-copy分支标为未证实/可能未激活，转查其他事件输出路径。
