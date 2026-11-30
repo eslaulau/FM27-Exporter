@@ -559,3 +559,11 @@
 - **未解决**：`0x181BB5620`（11 callsites）和 `0x18064E000` record producer payload；manager `+0x118`、team `+0x1938`、MATCH_PLAYER phase record 的对象身份连续性；PI option bit→行为消费者。
 - **进行中**：Run 46332387871，定向反编译八个高信号 SIMD `+0x140` writer 候选和 direct callers。只做候选确认，不重复 broad field scan。
 - **下一优先级**：找到确认的 MATCH_PLAYER current-XY writer 后追 physics/Transform；否则回到有对象身份的上游 caller，继续缩小候选。静态结果不能当作行为因果或胜率证据。
+
+
+## 2026-11-30 记忆核对纠正：current-XY writer 已有历史 E3 证据
+
+- 更早的 Run 46274355467 已确认 `0x1847CD7D0` 从 MATCH_PLAYER sample/ring/extended buffer 读取样本，并写回 `+0x140/+0x144/+0x148/+0x14C`；Run 46277321661 已闭合 phase bit0 影响方向参考向量、direction lookup 和扩展样本 metadata，再由 CD7D0 写回坐标。
+- 因此“寻找第一个 +0x140 写入者”已完成，不得作为未解决任务。尚未完成的是 phase bit0 与具体 managed PI/TI/UI option 的映射、spatial reference vector 的上游写入来源，以及坐标样本更新后的 physics/Unity Transform 消费链。
+- Run 46261766193 本轮重新核验属于历史 Artifact re-audit，不是新坐标写回发现；报告中的 8 个 SIMD stores 仅保留为补充 E1 候选。
+- Run 46332387871 已在本轮启动，为补充性候选审查；不得让其取代 PI/TI serialization 和 phase-vector source 的主线。
