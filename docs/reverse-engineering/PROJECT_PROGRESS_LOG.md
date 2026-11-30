@@ -334,3 +334,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 因`0x180195AB0 → 0x1842DE6D0`的最后一跳无法获得可验证函数体，队列转发分支暂停，不再围绕该未验证目标扩张。
 - 按交接规范切换到0xD0行为记录的后处理执行链：`0x184856010`在同一记录上调用`0x18485A2A0`；下一轮精确反编译`0x18485A2A0/0x18485CE60/0x18485F3A0/0x18485B2B0`及相关动作分派函数`0x1800A32E0/0x1842D8BF0/0x1842D80A0`。Run `46395899145`已启动。
 - 更新报告：[Queue-forwarded behavior state and next consumer candidate](${report})。
+
+
+## 2026-11-30 第十八轮：闭合Attack Duty行为记录到中央动作分派器的同指针链
+
+- 复核精确函数体`0x1842D7AC0`：先将球员`+0x1BB0`的0xD0字节复制到caller-owned `param_7`；将同一指针作为第7参数传给`0x184856010`生成/规范化行为记录；返回后在callsite `0x1842D7BE5`调用`0x1800A32E0(param_6,param_5,param_1,param_7,param_2,param_4)`，同一`param_7`作为中央分派器第4参数。由此建立真实的指针连续链`0x1842D7AC0 → 0x184856010 → 0x1800A32E0`。
+- `0x1800A32E0`读取记录`+0xB4`动作类型；已知`0x27/0x28`分支调用`0x1842D8BF0/0x1842D80A0`进行目标/轨迹记录计算。wrapper之后还更新`+0x98` tick、条件镜像`+0xB4→+0xB5`、球员指针`+0x68`。
+- 这是Attack Duty相关行为输出进入原生中央动作分派器的明确证据，强于通知队列路径；但尚未证明最终live player XY/ball state写回、正式事件、进球或比分变化。不能将“进入dispatcher”写成“动作执行完成”。
+- 更新报告：[Action wrapper audit + Attack Duty behavior path](FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md) Section F；[Central action-record dispatcher](FM27_27.1.1_CentralActionRecordDispatcher_Run46385352726_20261130.md) Section 5。
+- 后续Run `46396163794`为9个精确函数的独立D0链验证，Run `46396046357`为队列偏移扫描后扩展的bounded批次；两者均处于Ghidra阶段。
