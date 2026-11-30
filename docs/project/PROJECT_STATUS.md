@@ -415,3 +415,8 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### Match-context event-like缓冲区所有者已进一步确定
 `0x184856010` 中的 `lStack_108` 实际是第三参数 `param_3` 的别名，不是栈变量。调用者 `0x184850710` 在 `0x184851333` 将 `context+0x12F40` 作为该参数传入。因此该路径下条目数组位于match context `+0x12F40`，计数位于 `+0x13E40`；符合条件的 `0xAA..0xAF`（除`0xAB`）记录会追加0x14字节本地类型`0x0F`条目（最多`0xC0`条）。它是上下文持有的event-like数组，但真实消费者及其正式比赛语义尚未确定。下一步需扫描`+0x12F40/+0x13E40`消费者并建立同一上下文指针链。
+
+
+### 行为队列/关联生命周期审计（Run 46392299931）
+已确认`0x184850710 → 0x184856010`传入`context+0x12F40`；数组count在`+0x13E40`，stride`0x14`，容量`0xC0`。Attack Duty路径追加type`0x0F`；其他producer也向相同布局追加多种类型。`+0xF00`读取常是count-before-append，不是队列消费。
+`+0x1FC8/+0x21D8/+0x20D0`已由`0x184856010`添加、`0x18483B820`移除闭合为球员关联列表。当前没有type`0x0F`消费者或动作执行证据。报告：[Behavior queue producer and association lifecycle](../reverse-engineering/FM27_27.1.1_BehaviorQueueProducerAndAssociationLifecycle_Run46392299931_20261130.md)。
