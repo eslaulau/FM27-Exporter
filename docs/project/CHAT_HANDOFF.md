@@ -496,3 +496,14 @@
 - PI/TI 主线：Run 46289739916 已精确对照 33-entry/17-entry lookup 与 fm-ta catalog，报告 `FM27_27.1.1_NativeInstructionOptionTablesAndApplier_Run46289739916_20261130.md`。
 - Run 46290582738 已排队，workflow commit `e0f74111c2c7605787dec827f10c6e0b97702413`。Targets include all nine direct callers of `0x182B57BA0`, `0x181AA0AE0/0x181AA0C00`, `0x18484D320`, `0x184969440`, `0x180069A30`, `0x180103A10`。
 - Next: read Run46290582738 artifact; identify 0x48-stride record source, team +0xE0 bitset consumer, four IP/OOP helper write targets, and exact object continuity to team slots/phase records. No repeat of table extraction/catalog mapping.
+
+
+## 2026-11-30 最新接续点：Run 46290582738 完成
+
+- Artifact 15322320606；报告 `FM27_27.1.1_InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738_20261130.md`。
+- `0x182BBECD0` append event record to match_state +0x630 +0x2F18; `0x182BBF7A0` removes matching record and compacts same vector; both refresh `0x182B57BA0`. `0x1803F6FC0` filters/flushes queued 0x48 records into applier.
+- `0x1842F4F90` calls `0x181BD4A80`, then syncs MATCH_PLAYER through `0x180103A10` using player event payload and match_state +0x1C58 + slot*0x48.
+- `0x180103A10` copies source records to MATCH_PLAYER +0x12C0/+0x1398 and refreshes IP/OOP role/duty compact IDs +0x22D8/+0x22DC/+0x22E0/+0x22E4. These are compact role/duty IDs, not PI IDs.
+- `0x18484D320`/ `0x184969440` read 11-slot structures +0x1938 and +0x1978 to prepare downstream evaluation context. Exact meanings of masked +0x1978 bits remain unknown.
+- Run 46331585455 active, workflow commit `7d1f4dd218599b8d5be188c96127d7e406dd8a10`; target seeds include `0x181BD4A80`, alternate PI helper callers, and additional player snapshot callers. Read its artifact when complete.
+- Next: connect event payload→native record field→IP/OOP slot bit→specific behavior consumer. No table re-extraction, no compact enum re-scan, no FMF edits, no win-rate claim.
