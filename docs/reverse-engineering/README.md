@@ -413,3 +413,9 @@
 
 - [OOP Duty compact-field boundary Run 46432101648](FM27_27.1.1_OOPDutyCompactFieldBoundary_Run46432101648_20261130.md)：+0x22E4 的唯一直接 reader 是 MATCH_PLAYER 克隆函数，不是行为消费者。
 - 当前原始字段追踪 workflow：.github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml，Run 46432999761；聚焦 +0x13D8 OOP 原始 role-duty qword 与 mask 0x406E00000。
+
+
+## 2026-11-30：OOP raw duty numeric consumer candidate
+
+- Raw OOP field trace [Run 46432999761](https://github.com/eslaulau/FM27-Exporter/actions/runs/46432999761) produced 10/10 exact Ghidra bodies; 0x1844D99F0 incorporates +0x13D8 into a numeric return path under selector/type 2.
+- Active caller trace [Run 46433744228](https://github.com/eslaulau/FM27-Exporter/actions/runs/46433744228) verifies callers and the returned scalar's use.
