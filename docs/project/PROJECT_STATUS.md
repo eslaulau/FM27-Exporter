@@ -574,3 +574,11 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 
 - 复核发现 commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 的 guard 使用了未定义变量 selected。commit bb639f5c32c2a5c6086b831daa230609faac4a28 已修为对 seeds 中小写地址集合进行检查。
 - Run 46417727722 被后续 push 替代；当前 Run [46417922845](https://github.com/eslaulau/FM27-Exporter/actions/runs/46417922845) pending。验收要求：seeds 包含 0x1847E44C0，exact .pdata/Ghidra 同时覆盖 0x184707690、0x184805260、0x1800CA460。
+
+## 2026-11-30 21:35 +0800 — action-code 0x58 验收并转向位置消费者
+
+- Run [46417922845](https://github.com/eslaulau/FM27-Exporter/actions/runs/46417922845) 成功，Artifact 15376549182，SHA-256 8e5490316868cb558b601579db605cad900e4cb65f5e363343553d74de5ec477；73/73 exact .pdata，0 unresolved。TSV parser 与 required-seed guard 已端到端验证。
+- 0x1847E44C0 case 0x58 普通路径 → 0x1847F33C0 [0x1847F33C0,0x1847F5271)，7,857 bytes；更新动作/移动描述符和时间历史（param_1+0x100..0x118 等），不写 live current-position +0x140。
+- 条件边界路径：0x1801B66D0 → 0x184805260 / 0x1800CA460；条件历史路径：0x184707560 → 0x184707690 → 轨迹/历史 helpers。没有证明正式事件/比分或最终 XY 提交，停止泛化 helper 追踪。
+- 当前定向批次 Run [46419257528](https://github.com/eslaulau/FM27-Exporter/actions/runs/46419257528)：检查 0x18484D000 → 0x18002D530 的记录消费路径、0x18002D0F0、vtable target 0x186773EF0 的 exact bodies 与直接 caller。
+
