@@ -65,3 +65,12 @@
 - **关键纠偏：** 最终 selector `0x18474D290` 对追加候选重新计算并覆盖 `+0x9C) 分数，再进行胜者比较；它不是直接沿用 pre-append score。selector 同样调用 `0x184748AD0`，但 category-4 最终 ABI 参数及 role-factor 数值贡献仍需进一步闭合。
 - 当前已确认的是角色参与候选分数计算及候选接受/选择路径；尚未证明该角色改变最终被选中的动作、实际执行、比赛事件或正式进球/比分。
 - 下一批：① byte/ABI核实 `0x18473C7C0` 与 `0x18474D290` 对 `0x184748AD0` 的 category 参数；②闭合 role ID 9 vs non-9 的 category-4 返回因子条件；③只追踪 `0x18473A8E0` 相关调用点实际生成的 `+0xB4) 动作码至对应 handler；④追该 handler 的实际球员/球动作消费者。无单变量比赛测试，无 FMF 修改。
+
+## 2026-11-30 增量：category-4 gate 与最终 selector scoring class 分离
+
+- 新报告：[RoleCategory4GateVsFinalSelectorScoringABI](../reverse-engineering/FM27_27.1.1_RoleCategory4GateVsFinalSelectorScoringABI_20261130.md)。复用 Run #26 Artifact 15300875594 与 Run #31 Artifact 15302047678，直接核对既有 producer/gate/selector/helper 反编译，没有重复扫描。
+- 重要区分：最终 selector `0x18474D290` 中，`cVar14` 是动作码家族筛选分类，`bVar22/bStack_119` 才是传给 `0x184748AD0` 的 helper argument 7（评分分类）；两者不能混称 category。
+- Selector 调用点的 outgoing stack slots 证明 helper arg7 ← `bVar22`。在该决策块可见的评分分类为 1、2、3、5、6；没有 category 4。射门码 `0x38–0x49) 对应评分分类 1。
+- 因此，IP role ID 9/Winger 的 category-4 分支已确认参与 `0x18473C7C0` 的预追加候选 gate；最终 selector 的这些评分分支不会再次以 category 4 调用同一角色分支。预评分不会保留到最终 `+0x9C)，角色影响若能延续，可能是改变候选是否被接受/追加，而非最终分数直接沿用。尚未证明最终胜者因此改变。
+- `0x18473A8E0) 读取候选记录 `+0xB4) 动作码，但本函数路径未赋值；动作码来自输入候选描述符，coordinator 侧来源仍待追踪。
+- 下一步：追踪 coordinator 传入的候选描述符和 `+0xB4) 初始化；按该具体动作码分别还原 family-filter class 与 scoring class；再追 handler 到实际球员/球动作消费者。若没有直接执行消费者，停止该候选分支并切换到其他有明确战术输入消费者的参数。无单变量比赛测试，无 FMF 修改。
