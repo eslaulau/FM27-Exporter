@@ -497,3 +497,18 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - [ ] 追 `0x180400750` / `0x1805D3BF0` → `0x180645370`，以及 `0x180094020` → `0x1800975C0`，定位 paired IP/OOP 11-byte selector input 的 outer owner。
 - [ ] 将 source records、slot remap、team selector/option carrier、MATCH_PLAYER phase snapshot bits 与 managed UI PI/TI enum 对齐；不要按 raw bit 推断名称。
 - [ ] 之后才做 phase bit0/vector source 与 behavior consumer 的单变量实验；坐标后的 physics/Unity Transform 是后续路径。
+
+## 2026-11-30 优先级重排：先恢复当前 build 仿真闭环
+
+审计报告：[PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md](PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md)。
+
+- [x] 核对 fm-ta：双阶段参数目录/权限/原生 FMF 生成已存在，不另建生成器。
+- [x] 核对 FM Tactics Lab：已有 IP/OOP 战术板、FMF 导入、原版详细比赛模拟、同 seed A/B、批量结果。
+- [x] 发现兼容性断层：Lab v1112 adapter = 27.0.1+2494687；Exporter 研究目标 = 27.1.1+2511875；Steam 关闭/独立 ARTIFACT 尚未验证。
+- [x] Run 46333178254 已成功结束；Artifact 15339200952。两个候选 source accessors 与两个 parser helpers 未能反编译，`0x18328FB20` timeout；该 source-owner 支线不再重复。
+- [ ] **P0**：核验/适配 FM Tactics Lab 对 27.1.1+2511875 的引擎 host/ABI/初始化/平台依赖；验证用户独立 ARTIFACT、Steam 关闭运行与自然终场。
+- [ ] **P1**：最小战术输入回读，核验实验涉及的 11-slot IP/OOP formation、role/duty、PI/TI 和定位球配置。
+- [ ] **P2**：启动同 seed、同阵容、同对手、同主客场的单变量 A/B；先筛选后跨 seed/对手复测。
+- [ ] **P3**：按实验异常和明确假设，定向补充 PI/TI/role/phase 行为机制逆向。
+
+**暂停项（保留资产，不删除）：** 全量 PI/TI bit 穷尽映射、source group 命名、所有 movement/physics/Unity Transform final consumer、与当前实验无关的 XG/action internals。除非它们阻塞当前 build 适配或实验解释，不再作为前置任务。
