@@ -476,3 +476,13 @@ Capstone direct-call edges 显示 `0x184865900` 直接调用 `0x18487FE80`、`0x
 - [ ] 把已确认的战术输入接到 candidate gates、direction/sample、player selection 和 action consumers，再做单变量动态行为实验。
 - [ ] 后续再追 `+0x140..+0x14C` 坐标更新的 physics/Unity Transform final consumer；它不是当前“坐标写入者尚未找到”的问题。
 - Run 46332387871 为本轮启动的补充性 SIMD writer candidate audit；只在产生独立对象身份/消费者证据时采用，不作为最高优先级。
+
+
+## 2026-11-30 当前 active：PI record producer / paired selector owner
+
+- [x] Run 46332387871：八个 SIMD +0x140 候选完成分类，没有新 MATCH_PLAYER writer；确认 0x180188410 → 0x184C045E0 constructor callsites 仅作为 nested subobject initialization lead。
+- [ ] 核验 Run 46332808384：反编译 0x181BB5620 / 0x18064E000，追其输入 record 与调用者。
+- [ ] 从 0x180645370 的 caller/outer owner 找到 paired IP/OOP 11-byte selector record 的真实来源。
+- [ ] 把 PI/TI/role selector 和 option carrier 精确映射到 MATCH_PLAYER phase snapshot bits，特别是 phase bit0 的 managed source。
+- [ ] 找出 nested spatial reference +0x1A0/+0x200 的实际值写入者，判断其是否受已映射战术输入控制。
+- [ ] 将已闭合 phase/sample 行为与 candidate/action consumers 连接后，设计单变量动态实验；之后才统计独立样本胜率。
