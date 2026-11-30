@@ -153,3 +153,11 @@
 - Old Run 46364588791 scanned wrong descriptor fields (missed +0x12C0/+0x1278; included +0x12D8/+0x1290) and included implicit default +0x6D90; 146 decompilations succeeded, 3 failed. No direct bit19 reader/action consumer confirmed from this artifact.
 - Corrective commits: scanner a63cb8bf28e1d10e70497803c6733b33d9fd2f0d; workflow 7483d120741bbda760a1b4009832686947a16d99. New workflow scans the correct six descriptor fields, accepts READ+WRITE, includes 0x180104010, and passes dynamic reader VAs to callgraph targets.
 - Next 3–5 tasks: check corrected workflow run/artifact; verify 0x18-record traversal and bit19 readers; filter serialization/copy/lifecycle/local-stack references; follow true readers into shooting decision/action handler; if no action consumer exists, stop PI19 and switch to another named tactical parameter. No single-variable tests, no FMF changes.
+
+
+## 2026-11-30 descriptor-base correction — workflow run #8 is interim
+
+- Correct 0x18-byte PI option-record descriptors from 0x180103A10: primary begin/end/capacity = +0x12C8/+0x12D0/+0x12D8; mirror = +0x1280/+0x1288/+0x1290. Adjacent +0x12C0/+0x1278 are scalar metadata, not begin pointers.
+- +0x12A0/+0x12A8/+0x12B0 is a separate 0x10-byte-stride vector, not the PI option-record array. Thus the old Run 46341288092 negative +0x12A0 result still does not close PI19.
+- Correction: workflow commit 7483d120741bbda760a1b4009832686947a16d99 shifted the descriptor offsets by 8 bytes in the wrong direction. Run 46366721968 is in progress; let it finish to obtain the 0x180104010 helper decompilation, but do not treat its field xrefs as final. Immediately after completion, restore the correct six descriptor offsets while keeping READ+WRITE filtering, removal of implicit +0x6D90, and dynamic reader callgraph integration.
+- No direct bit19 behavior reader, actual shot execution or score mutation is yet confirmed.
