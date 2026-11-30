@@ -1073,8 +1073,8 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 ### 当前 active task
 
 - 新 workflow：`.github/workflows/fm27-live-position-writer-candidates.yml`，commit `388f9f8e938077e222bdbd78167825435bb8f4d3`。
-- Run 46332387871 已启动（2026-11-30）；只反编译上述 8 个 SIMD writer 候选，并追它们及 `0x1832240A0`、`0x1848B2CD0`、`0x184865900` 的 direct callers；没有重复 field-offset scan。
-- 下一步：先核验 Run 46332387871 Artifact；以 object identity 和 callers 筛掉非 MATCH_PLAYER stores。若某 writer 确认写 current XY，再追其 physics/Transform consumers。并行保留 PI 分支的 `0x181BB5620` / `0x18064E000` record producer 解析，但不得抢占 live-position 主线。
+- Run 46332387871 后续已成功完成，Artifact 15338761970；八个 SIMD 候选均未形成新 MATCH_PLAYER writer。该 supplemental audit 已关闭，报告见 `FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md`。
+- 其后 Run 46332808384 已完成 0x181BB5620/0x18064E000 record producer trace；当前 active 是 Run 46333178254，见本文件最新章节。
 - 仍无 E4 动态因果实验、无 E5 独立样本胜率结论、无 FMF 生成或修改。
 
 
