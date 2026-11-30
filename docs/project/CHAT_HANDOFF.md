@@ -142,3 +142,14 @@
 - **workflow 缺口：** 第 6 步动态 xref reader seeds 只进入 Ghidra decompilation；第 7 步 callgraph 的 target 列表是硬编码的，未包含动态 readers。下一次 workflow 修订应从 xref JSON 读取 reader VA 并传入 direct-callgraph 的 `--target`。同时把 access filter 从严格等于 `READ` 改为识别含 READ 的 `READ+WRITE`，避免漏掉读改写访问。
 - **下一批任务（连续推进，不等待空转）：** ①核验 Run 46364588791 artifact 与 Ghidra 输出；②对齐 `0x180093920`、`0x180103A10` 及 `+0x12A0/+0x12C8` 结构；③查 option 19/bit19 的真实读取；④把命中的 reader 加入 callgraph 并追射门动作消费者；⑤若证据显示与已停止的旧路径重复则停止 PI19，自动切换到下一个具名战术参数。
 - 没有新增实际射门、正式进球、比分或赛果证据。禁止单变量比赛测试，不生成或修改 FMF。
+
+
+## 2026-11-30 PI19 artifact correction and corrected reader scan
+
+- Run 46364588791 completed success; Artifact 15352910473 (7db81ae3...).
+- 0x180093920: sorted 0x18-byte record lookup by first qword key; returns second qword (record+8) bitset pointer. 0x1828BD9C0 applies 1ULL << option_id; PI19 is bit 19 in that qword. Ghidra reports BODY_BYTES=1 despite long decompilation; verify function boundary.
+- 0x180103A10 exact IP vector layout: primary begin/end/capacity +0x12C0/+0x12C8/+0x12D0; mirror +0x1278/+0x1280/+0x1288. +0x12A0/+0x12A8/+0x12B0 is a different 0x10-byte-stride vector, sourced from +0x12E8/+0x12F0/+0x12F8.
+- This corrects Run 46341288092's mistaken +0x12A0 PI-vector assumption. Its negative result does not close PI19. Do not repeat that scan.
+- Old Run 46364588791 scanned wrong descriptor fields (missed +0x12C0/+0x1278; included +0x12D8/+0x1290) and included implicit default +0x6D90; 146 decompilations succeeded, 3 failed. No direct bit19 reader/action consumer confirmed from this artifact.
+- Corrective commits: scanner a63cb8bf28e1d10e70497803c6733b33d9fd2f0d; workflow 7483d120741bbda760a1b4009832686947a16d99. New workflow scans the correct six descriptor fields, accepts READ+WRITE, includes 0x180104010, and passes dynamic reader VAs to callgraph targets.
+- Next 3–5 tasks: check corrected workflow run/artifact; verify 0x18-record traversal and bit19 readers; filter serialization/copy/lifecycle/local-stack references; follow true readers into shooting decision/action handler; if no action consumer exists, stop PI19 and switch to another named tactical parameter. No single-variable tests, no FMF changes.
