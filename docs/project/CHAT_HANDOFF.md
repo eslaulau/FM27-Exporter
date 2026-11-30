@@ -857,3 +857,9 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - Run 46434660266 success，7/7 exact .pdata/Ghidra。0x1848CF7A0 明确测试 MATCH_PLAYER+0x1392 的 0x80（OPAttackDuty bit23）和 0x20（OPDefendDuty bit21），两者属于 0x406E00000 OOP duty mask。
 - 0x1848CF7A0 以球员当前位置和比赛空间上下文计算，向 param_2[0..3] 写入四个 float。当前只证明位置目标计算，尚未证明 live movement commit。
 - Run 46435565481 追它的直接调用者与输出向量接收方；重点确认 param_2 是什么对象/结构，以及四个 float 是否进入实际移动命令。
+
+
+## 2026-11-30 — 接续点：追 0x1848B68D0 的上游接收者
+
+- Run 46435565481 success：0x1848B68D0 是 0x1848CF7A0 的唯一直接 caller。子函数输出进入父级位置规划器，经过进一步约束后写入调用者传入的 param_2 16-byte vector 并返回。
+- 当前 Run 46436526520 追 0x1848B68D0 的直接调用者和返回向量接收方；最终目标是定位 live movement/target state 写入，不能停在局部 vector。
