@@ -54,16 +54,14 @@
 
 ## 下一步
 
-优先闭合角色到候选动作选择的同一记录生命周期：`0x18473A8E0 -> 0x18473C7C0 -> context+0x540`，核对候选 `+0x9C`（score）和 `+0xB4`（action code）在追加前后的指针/字段连续性，再确认 `0x18474D290` 是否重算或保留角色调整后的分数。随后追踪最终被选中的候选动作 handler 至实际球员/球执行消费者。`0x180014220` 的 bits 17/18 尚未连接到命名战术输入，暂不扩展。
+先闭合 `0x184748AD0` 在 gate 与最终 selector 两处的 ABI/category 参数，确认 category-4 role ID 9 与 non-9 的实际返回因子及条件；再追 `0x18473A8E0` 相关调用点生成的候选 `+0xB4` 代码到具体 handler 和实际球员/球动作消费者。注意最终 selector `0x18474D290` 会重新计算并覆盖 `+0x9C`，不能把 pre-append score 当成最终分数。
 
 
-## 2026-11-30 增量接续：射门动作输入边界与角色候选生命周期
+## 2026-11-30 新增：角色候选分数的追加前/最终选择生命周期
 
-- 新报告：[TacticalInputShotActionBoundaryAndRoleCandidateLifecycle](../reverse-engineering/FM27_27.1.1_TacticalInputShotActionBoundaryAndRoleCandidateLifecycle_20261130.md)（checkpoint）。
-- 复用 Run 46234414817、46237081010、46240706565、46353430581 的既有 Artifact；未重复大范围扫描。
-- `0x180014220` 由 `0x180020DC0` 和 `0x18610A990` 调用，读取 action context `+0x6D90` 的 bits 17/18 并返回动作码；`'8'` 进入 goal-directed target geometry。但当前尚未将 bits 17/18 追溯到具体命名 PI/角色/职责/TI。
-- `0x1847A5840` 填充动作上下文中的位置、阶段、时间、距离、相关球员空间块和多组 `+0x6D90` 状态位；本次检查未发现它直接读取 IP/OOP compact role/duty 字段 `+0x22D8/+0x22DC/+0x22E0/+0x22E4` 或团队槽表 `+0x1938/+0x1C58`。不把这些上下文位误称为具体战术指令。
-- 更直接的角色路径：`MATCH_PLAYER+0x22D8`（IP role compact ID，9=Winger）→ `0x184748AD0` category 4 role branch → `0x18473C7C0` 将 factor 乘入候选分数 `+0x9C` 并执行候选接受/active-record处理 → `0x18473A8E0` 将接受候选追加到共享数组；`0x180007760` 后续调用 `0x18474D290` 选择记录、复制到 `context+0x470` 并按动作码分派。
-- 证据边界：已确认角色影响候选评分/接受路径；尚未闭合 pre-append score 与最终 selector score 的同一记录字段连续性，也未证明该角色条件候选的 handler 输出进入实际球员/球执行或正式进球/比分写入。
-- **下一批优先研究**：恢复 `0x18473A8E0 → 0x18473C7C0` 的 ABI 与候选记录指针身份；验证 `+0x9C`、`+0xB4` 在追加前后的数据连续性；确认 `0x18474D290` 是否重算/覆盖角色因子分数；追踪被选中的候选动作 handler 至实际执行消费者。暂停 `0x180014220` bits 17/18 的命名战术输入支线，除非出现直接字段来源。
-- 无单变量比赛测试；无 FMF 生成或修改。
+- 新报告：[RoleCandidateScoreLifecycle_PreAppendVsSelector](../reverse-engineering/FM27_27.1.1_RoleCandidateScoreLifecycle_PreAppendVsSelector_20261130.md)。复用 Run #31 Artifact 15302047678 和 Run #26 Artifact 15300875594，没有重复大范围扫描。
+- `0x18473A8E0` 在调用 `0x18473C7C0` 前将局部 `param_6` 候选记录和其他参数放入 outgoing stack slots；gate 接受后，producer 将同一 `param_6` 的 `0xD0) 字节复制进 `context+0x540 + count*0xD0` 并增加 `+0x548)。由于 Ghidra prototype 遗漏 stack args，参数身份是基于 caller ABI/stack-slot 证据，而非仅依赖形式原型。
+- `0x18473C7C0` 中 category 4 调用角色因子 helper `0x184748AD0`，将其返回值乘入候选 `+0x9C) 分数并执行阈值/active-record处理；IP role `MATCH_PLAYER+0x22D8)（ID 9=Winger）是该 helper 的直接输入。
+- **关键纠偏：** 最终 selector `0x18474D290` 对追加候选重新计算并覆盖 `+0x9C) 分数，再进行胜者比较；它不是直接沿用 pre-append score。selector 同样调用 `0x184748AD0`，但 category-4 最终 ABI 参数及 role-factor 数值贡献仍需进一步闭合。
+- 当前已确认的是角色参与候选分数计算及候选接受/选择路径；尚未证明该角色改变最终被选中的动作、实际执行、比赛事件或正式进球/比分。
+- 下一批：① byte/ABI核实 `0x18473C7C0` 与 `0x18474D290` 对 `0x184748AD0` 的 category 参数；②闭合 role ID 9 vs non-9 的 category-4 返回因子条件；③只追踪 `0x18473A8E0` 相关调用点实际生成的 `+0xB4) 动作码至对应 handler；④追该 handler 的实际球员/球动作消费者。无单变量比赛测试，无 FMF 修改。
