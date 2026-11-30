@@ -453,3 +453,6 @@ producer inventory已覆盖多种typed records；下一步不要继续扩大prod
 
 ### Event vector field schema and score follow-through
 已确认event queue consumer向16-byte和24-byte event vectors追加记录。下一步追踪调用点构造的两个record schema、event vector downstream readers，以及`0x18610A990`的per-player 0xD0 event array，寻找正式goal/score更新点。
+
+### 剩余position write candidates
+Run `46406924018`复核同一base register同时出现player marker与position writes的候选`0x182FCF080/0x180188410`。如果也属于容器或辅助对象，则回到`0x182AFB290`的调用链，沿其sample source pointer查找`player+0x150..+0x15F`真正写者。
