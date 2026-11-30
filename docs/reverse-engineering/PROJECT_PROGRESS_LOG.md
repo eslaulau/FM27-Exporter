@@ -4605,3 +4605,29 @@ undefined
 - 新 run 46331585455 已由 workflow commit `7d1f4dd218599b8d5be188c96127d7e406dd8a10` 触发，当前 in_progress；目标为 `0x181BD4A80`、alternate helper callers、额外 player snapshot callers。Artifact 待完成。
 - 下一步解析 event payload 字段和具体 PI option bits，追到 +0x1978/phase slot carriers 与行为消费者；TI +0xE0 bitset 消费者也仍待闭合。
 - 无动态 match intervention、无胜率结论、无 FMF 生成/修改。
+
+
+### 2026-11-30：Run 46261766193 — target-cache refresh and live-XY writer audit
+
+- Workflow success；Artifact 15310602233；ZIP SHA-256 `a2fa4c3d76d2ac1aead184a407f0c8f578fa50024ba4513f0c0c39427bd4d0ae`。
+- 12 targeted functions decompiled; narrow offset scan decoded 4,279 candidate functions / 15,886 confirmed memory operands across 144,876 runtime functions.
+- `0x1832240A0` full decompilation confirms match-update path: advances `0x1847C5350`, iterates active players, calls `0x1848B2CD0`, writes returned 16-byte target to player `+0x1AA0..+0x1AAF`, sets `+0x23E1=1`, then updates selected-player pointer in match context `+0x12E98` or `+0x12E70`.
+- `+0x140/+0x144` refs are numerous and heterogeneous; no current-XY writer identity confirmed. Eight non-stack 16-byte SIMD stores were selected as E1 candidates: `0x180004C80`, `0x1800F7C20`, `0x180186270`, `0x180188410`, `0x1847CC0C0`, `0x1847CD7D0`, `0x184BF9DF0`, `0x1973E26D0`.
+- Report: `FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md`. No broad scan will be repeated.
+
+### 2026-11-30：Run 46331585455 — per-player instruction slot writer and alternate PI helpers
+
+- Workflow success；Artifact 15338486459；ZIP SHA-256 `5ad2a9078ec4a7d3e17876067bb2b1c13567fbc7b181190978d16280a8cdadda`。
+- 45 Ghidra functions decompiled; direct-call graph 1,048 rows.
+- `0x181BD4A80` writes manager per-player 0x48 records at `+0x118+slot*0x48`, slot 0..10; copies embedded 0x10-stride array and trailing qword.
+- `0x181AA0AE0` and `0x181AA0C00` are alternate IP/OOP PI wrappers. `0x183C24A90` resolves a player slot and applies an IP option through `0x1828BEA20`; `0x183C23E70` is an OOP clear/refresh path through `0x1828BD9C0`.
+- `0x1848443C0` interacts with team IP slot table `+0x1938`, qword carrier +0x40, and a 0x18-stride slot list; constant `0x22` remains unmapped.
+- `0x181BB5620` has 11 direct calls to `0x181BD4A80`; it is the next PI producer target. Manager `+0x118`, team `+0x1938`, and MATCH_PLAYER phase records remain separate until pointer identity proves otherwise.
+- Report: `FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md`.
+
+### 2026-11-30：Run 46332387871 launched — targeted live-position vector writer trace
+
+- Workflow file: `.github/workflows/fm27-live-position-writer-candidates.yml`; commit `388f9f8e938077e222bdbd78167825435bb8f4d3`.
+- Run 46332387871 in_progress at handoff. Seeds: eight high-signal SIMD +0x140 writers; direct-call targets include those writers, `0x1832240A0`, `0x1848B2CD0`, `0x184865900`.
+- This run deliberately omits another field-offset scan; reuse Run 46261766193 xrefs. Next: verify workflow conclusion/artifact, then establish base object identity for each vector store.
+- No live XY writer, physics/Transform commit, dynamic behavior experiment, win-rate result, or FMF modification has been proven.
