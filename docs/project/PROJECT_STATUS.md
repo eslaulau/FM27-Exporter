@@ -534,3 +534,12 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - 具名主线恢复依据：IP Attack Duty compact ID `0x5F` 对照 Support Duty `0x5E`。已有证据闭合职责敏感空间候选计算、0xD0行为记录生成/规范化及同一记录进入 `0x1800A32E0` 中央动作分派器；尚无最终动作、正式比赛事件、进球/失球或比分因果证据。selector 收尾后回到该参数路径，逐一验证对应 action-specific 消费者，不扩展无参数归属的通用系统。
 - 已同步修订 `AI_CONTEXT.md`，将旧 PI31 接续说明标为历史保存点，并写入当前恢复顺序，避免唯一上下文与较新的状态/交接文档冲突。
 - 无 FMF/fm-ta 修改；无单变量比赛测试；无正式赛果结论。
+
+## 2026-11-30 20:30 +0800 — selector caller 工作流错误定位与修复
+
+- Run 46415605234 failure，Artifact 15376124700，SHA-256 23e44ab006dc489bc390e9156f4f3abb104c8a367bbcf6cea6f7e0cdd988cb46。失败发生在 caller-resolution Python 脚本：TSV delimiter 被写成两个字符 \\t，Python 报 delimiter 长度必须为 1；exact .pdata 与 Ghidra 步骤因此被跳过。
+- 同批脚本的 CALL opcode 查找也使用了错误转义 b"\\xE8"，实际搜索的是字面字符而非 E8。artifact 的 Capstone TSV 仍记录 0x18007D81C → 0x18474DE70、owner 0x18007D3B0，但直接调用xref输出为空。
+- 修复 commit 4b14f11c92b44d75024223117bae180c0411586f：改为 bytes.fromhex("E8")、真实 tab delimiter 和正确的换行参数。
+- 防回归 commit 52cbcd2da37e89db049961220ceab58c543ca4bb：添加硬断言，要求已知 owner 0x18007D3B0 必须进入 exact seeds；缺失即失败，不允许产出误导性成功结果。
+- 最新修复已推送并触发同一工作流新运行；新 run ID 尚待读取。arg8 仍未知，selector 是否执行仍未定论。
+- 继续顺序：先验收新 run 的 exact .pdata + Ghidra body 和 callsite 0x18007D81C outgoing arg8；仅在 arg8 非零时追复制记录。该分支结束后返回 Attack Duty 0x5F/Support Duty 0x5E 的 action-specific 消费者。无 FMF/fm-ta 修改，无比赛测试，无赛果结论。
