@@ -4676,12 +4676,3 @@ undefined
 
 
 - Status refresh: Run 46333178254 moved from queued to in_progress; Ghidra decompilation is active and no Artifact is available yet.
-
-### 2026-11-30：Run 46333178254 完成；项目架构审计重排研发优先级
-
-- Run 46333178254 success；Artifact 15339200952；ZIP SHA-256 `b46aef2b300aece198acf8be6d0488c473a9ef2ad9bb0cbc3c9cbc880851b5f0`。
-- Ghidra 对 `0x181BB5F50`、`0x181BB6220`、`0x181A9E510`、`0x181A9F3B0` 返回 FUNCTION_NOT_FOUND；`0x18328FB20` decompile timeout。Direct-call graph 仍确认两个 source accessor 被 `0x181BB5620` 各调用 11 次，但没有形成 source group 语义或 PI→行为新证据。
-- 完成三仓库审计：fm-ta 有 IP/OOP 原生 FMF 生成；fm-tactics-lab- 有双阶段编辑、FMF 导入、原版详细比赛模拟和同 seed A/B；Exporter 负责引擎逆向和赛季数据。
-- 发现关键 build mismatch：FM Tactics Lab v1112 adapter 明确为 27.0.1+2494687（reference DLL SHA `f79b0a3413dd0e3f461b0afbc3ff397003f4a26d7525a30717428de6a8b91196`）；Exporter 当前研究基线为 27.1.1+2511875。Steam 关闭/独立 ARTIFACT 运行未获验证。
-- 新审计报告：`docs/project/PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md`。
-- 结论：不需完整逆向所有 PI/TI bit 或追完 physics/Unity Transform 才开始首轮战术实验。最高优先级改为当前 build 仿真端适配与输入回读，然后开展同 seed 控制变量 A/B；深层逆向改为按实验问题触发。
