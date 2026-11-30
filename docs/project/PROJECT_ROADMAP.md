@@ -505,3 +505,8 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - Run 46416862252 已 exact decompile 0x184707560 与 0x1801B66D0：前者为引用计数/元数据 wrapper，后者为本地描述符 + helper 调用；两者本体均无 live XY/比分/正式事件写入。
 - direct-callgraph 指向 0x1847E44C0 的 0x58 case，但 parent seed 因 TSV delimiter bug 未进入 exact batch。commit b76168e13ff66012fe6c09b4e389ef6d76ef2934 已修复 parser 并要求 0x1847E44C0 必须出现在 seeds，同时添加 0x184707690 / 0x184805260 / 0x1800CA460。
 - Run 46417727722 为当前唯一活动批次；只检查这三个 leaf helper 是否写入 live player/ball state 或正式事件。若否，关闭 0x58 子分支，不做泛化扩展。
+
+## 2026-11-30 21:20 +0800 — action-code 0x58 workflow guard 修正
+
+- b76168e13ff66012fe6c09b4e389ef6d76ef2934 的 seed guard 首版变量名错误，已由 bb639f5c32c2a5c6086b831daa230609faac4a28 修正。
+- 当前复跑 Run 46417922845；必须确认 exact seed 中有 0x1847E44C0，并精确覆盖 0x184707690、0x184805260、0x1800CA460。
