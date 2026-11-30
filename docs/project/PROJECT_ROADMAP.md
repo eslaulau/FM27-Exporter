@@ -446,3 +446,6 @@ producer inventory已覆盖多种typed records；下一步不要继续扩大prod
 
 ### Position materialization search
 轨迹辅助函数只证明目标/插值计算与path-state更新，未直接写当前位置或sample。当前用`+0x140..+0x15C`写入命中与player marker offsets交叉筛选，避免把其他对象相同偏移误判为球员位置写者。
+
+### per-player event array and score outcome
+追踪`0x18610A990`写入的`param_4+0x540` / count `+0x548` / stride `0xD0`记录，找所有读取者与调用者，确定事件码`+0xB4`含义，并连接到正式shot/goal/score状态。不要把阈值门控直接称作xG。
