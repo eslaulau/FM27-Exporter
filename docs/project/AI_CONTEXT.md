@@ -57,7 +57,7 @@
 
 赛果验证必须遵守“禁止单变量比赛测试”的纪律：优先研究有明确机制联系的多参数组合及批量样本，利用重复样本、匹配条件和已有比赛数据评估结果；如果设计无法区分混杂因素，就保留为假设，不宣称已证明因果关系。
 
-**当前接续方向（2026-11-30 最新保存点）：** Winger 候选评分/通用 handler 分支已停止；减少冒险传球 PI4 的空间目标支线已停止。当前唯一活动参数为凶狠铲抢 PI31（OOP 类别13）。PI31 one-hot mask 为 `0x80000000`；新反编译确认它写入 OOP 24-byte 动态 option record 的第二 qword，该数组同步到 MATCH_PLAYER `+0x13A0`，镜像位于 `+0x1358`。`+0x1390` 是 OOP flags/role 镜像，不是 PI31 bitset carrier。Run [46361681621](https://github.com/eslaulau/FM27-Exporter/actions/runs/46361681621) 正在执行新增的定向扫描：反编译 `0x180027B90`，扫描 MATCH_PLAYER `+0x1390` 的读者，并把精确 reader 函数加入 Ghidra 反编译清单。下一步只在发现直接 PI31 reader 后追铲抢决策/执行、球权/犯规/牌事件和正式比分；若没有 reader 或仅命中无关/通用字段消费者，则停止 PI31 并自动切换其他具名战术输入。禁止单变量比赛测试，不修改 FMF。
+**历史接续方向（PI31，已被后续 PROJECT_STATUS/CHAT_HANDOFF 保存点覆盖）：** 旧记录曾将凶狠铲抢 PI31（OOP 类别13）列为唯一活动参数；该记录不是当前恢复起点。恢复时必须以本文件末尾的最新保存点、`PROJECT_STATUS.md` 和 `CHAT_HANDOFF.md` 的最新时间戳为准，禁止从旧 PI31 扫描状态重启。
 
 
 
@@ -253,3 +253,13 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - Run 46375389870 scans the exact `MATCH_CONTEXT+0x15580` pointer field, found 19 non-stack reader functions / 31 references, and is now in Ghidra step 6. Inspect these for the same persistent state object and slot+0x2C reads.
 - Parallel movement-vector/parent workflows Runs 46374038894/46374038876/46374038721 completed (Artifacts 15356240925/15356325603/15355866811). Their vector candidates are supporting context only. The apparent bit41 mask in 0x1847AD440 was a substring false positive (larger bit49 mask); not PI41 evidence.
 - Parent trace confirms 0x1847C5350 → 0x1847C58C0; still no PI41 code-slot behavior consumer.
+
+
+## 2026-11-30 最新恢复点：章程核对与有限收尾
+
+- 唯一准入规则仍是：每项逆向必须明确绑定阵型/IP-OOP、TI、PI、角色或职责，并说明补齐证据链的哪一环；无法直接连接就停止分支并切换其他具名参数。
+- 当前最近的具名参数主线是 IP 进攻职责 compact ID `0x5F` 对照支援职责 `0x5E`。已确认 `0x1848B68D0` 的职责分化空间候选缩放、行为目标输出进入同一 0xD0 记录，并经 `0x1842D7AC0 → 0x184856010 → 0x1800A32E0` 同指针进入中央动作分派器；尚未证明分派后的实际动作、正式比赛事件、进球/失球或比分效果。详细证据见 `FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md` 与 `PROJECT_STATUS.md` 最新段落。
+- 共享事件数组 selector `0x18474D290/0x18474DE70` 不是已绑定具名战术参数的主线，只允许做一次有限边界核验：检查新 caller `0x18007D3B0` 在 `0x18007D81C` 调用时 wrapper arg8 是否非零，以及复制记录是否进入具体动作消费者。若未绑定参数或仅为候选/评分/通知/统计，立即关闭该支线。
+- Run `46414344437` / Artifact `15374524878` 已成功，但 artifact 的 exact seed 列表没有 `0x18007D3B0`；其 caller body 因而未被反编译，不能得出 arg8 结论。已在 commit `9de41f14fa12fd2ec9810b98d86b166d45c5c2de` 修复 workflow：从 `native-function-dispatch-refs.tsv` 读取 selector/wrapper 的 `function_va`，把真实 caller owner 加入 exact `.pdata`/Ghidra seeds。Run `46415605234` 正在执行；完成后先核验 `0x18007D3B0` 的 exact range、完整 body 和 outgoing stack arg8。
+- 若 selector 分支不合格，下一项直接回到 Attack Duty `0x5F` vs Support Duty `0x5E`：从已验证的同一0xD0记录和中央分派器出发，检查 action-specific 输出如何进入对应实际动作/事件消费者；不再扩展通用队列/位置扫描。不同动作参数分别追对应消费者，不强制经过位置写回。
+- 研发纪律：FM27 `27.1.1+2511875`；每轮核对 native package/module SHA；exact `.pdata` 与完整 Ghidra body；结论按 E0–E5 分级；禁止单变量比赛测试；不修改 FMF 或 fm-ta；不把候选评分、缓存、event-like 队列或分派器调用冒充动作完成/正式赛果。
