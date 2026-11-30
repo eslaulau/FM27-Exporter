@@ -155,7 +155,7 @@ jobs:
               # argument flow for param_6 rather than assuming record identity.
               "0x180051820", "0x1842D3910", "0x1847F5280", "0x18481A6A0",
               # Direct downstream record/output helpers of 0x1801A2710.
-              "0x1801A33D0", "0x184C34AC0", "0x1842D2830"
+              "0x1801A33D0", "0x1842D2830"
           ]
           # Only decompile direct callers of the central dispatcher and the two
           # event-like branch helpers. Other targets have very large shared-helper
@@ -170,7 +170,7 @@ jobs:
           # Preserve fixed action-specific callees and bound high-fan-in callers.
           parent_batch = parents[:70]
           seeds = sorted(set(fixed + parent_batch), key=lambda x: int(x, 16))
-          required = {"0x1847e44c0", "0x18002d0f0", "0x18002d530", "0x186773ef0", "0x18484d000", "0x180036e30", "0x1801a2710", "0x180051820", "0x1842d3910", "0x1847f5280", "0x18481a6a0", "0x1801a33d0", "0x184c34ac0", "0x1842d2830"}
+          required = {"0x1847e44c0", "0x18002d0f0", "0x18002d530", "0x186773ef0", "0x18484d000", "0x180036e30", "0x1801a2710", "0x180051820", "0x1842d3910", "0x1847f5280", "0x18481a6a0", "0x1801a33d0" , "0x1842d2830"}
           missing = required - {seed.lower() for seed in seeds}
           if missing:
               raise SystemExit("required action-state seeds missing: " + ", ".join(sorted(missing)))
