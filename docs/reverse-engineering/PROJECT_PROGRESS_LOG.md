@@ -486,3 +486,8 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x18474DE70`在`0x18474EE5E`调用`0x18474D290`前，将`R13`放入第五个栈参数，`0`放入第六参数，`R14`放入第七参数。返回有效索引后，使用同一`R13+0x540 + index*0xD0`复制完整record到输出指针。确认selector array owner与copy source是同一指针。
 - 纠偏：`0x184731980`的4个已知直接调用点均将`0x18474DE70`的第八参数置零，因此这些调用不会进入其selector/copy分支。不能将其直接标为selector分支的触发者。
 - Ghidra data refs：`0x184731980`槽位候选`0x1982E289C`；`0x18474D290`候选`0x1982E2914`；`0x18474DE70`候选`0x1982E2920`；`0x18610A990`候选`0x19830D370`。Run `46412280686`正在追踪这些数据槽与附近函数指针/注册表结构。
+
+
+### `.pdata`数据引用纠偏
+- Run `46412280686` Artifact `15374667615` 的字节dump确认`0x1982E289C/0x1982E2914/0x1982E2920/0x19830D370`均属于PE `.pdata` runtime-function表，12字节结构为Begin RVA / End RVA / UnwindInfo RVA，不是函数指针表。此前把它们列为注册表槽位的假设已撤销。
+- 新Run `46413125911`调用仓库现有`scan_native_function_pointer_refs.py`，在非`.pdata`数据区查找目标函数的absolute VA/RVA、slot-relative指针以及RIP-relative indirect call/jump，避免把unwind metadata当成调用链。
