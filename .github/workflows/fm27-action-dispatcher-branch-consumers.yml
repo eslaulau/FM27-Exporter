@@ -126,8 +126,17 @@ jobs:
               "0x1849534D0", "0x1847BA760", "0x18489DC80",
               "0x184996400", "0x18488C9A0", "0x184BE6C70"
           ]
-          parents = (root / "callgraph/movement-output-caller-seeds.txt").read_text().splitlines()
-          seeds = sorted(set(fixed + [x.strip() for x in parents if x.strip()]),
+          # Only decompile direct callers of the central dispatcher and the two
+          # event-like branch helpers. Other targets have very large shared-helper
+          # fan-in and must not flood the exact-body batch.
+          parents = []
+          callgraph = root / "callgraph/native-direct-callgraph.tsv"
+          selected_targets = {"0x1800a32e0", "0x1842d8bf0", "0x1842d80a0"}
+          for line in callgraph.read_text().splitlines():
+              cols = line.split("\\t")
+              if len(cols) == 4 and cols[0] == "IN_CALL" and cols[1].lower() in selected_targets:
+                  parents.append(cols[3].strip())
+          seeds = sorted(set(fixed + [x for x in parents if x]),
                          key=lambda x: int(x, 16))
           if len(seeds) > 110:
               raise SystemExit(f"too many action branch seeds ({len(seeds)}); split parent batch")
