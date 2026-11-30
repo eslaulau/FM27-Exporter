@@ -496,3 +496,10 @@ Artifact `15365409674`, SHA-256 `5f15d405aeec471696b391c8ec48228a3087ebeaaebf9b9
 - Under gates `(context+0x12ED7)&1 == 0`, `context+0x1556C != 2`, `context+0x1556A == 4`, it forwards the unchanged queue pointer as arg2 to `0x1842DE6D0(param_1,param_3)`.
 - Proven pointer chain: `0x1842D3910 → 0x1800A1AB0 → 0x180195AB0 → 0x1842DE6D0`; last function's queue semantics pending.
 - Follow-up Run `46395678052` includes exact seeds `0x1842DE6D0`, `0x1842DE650`, `0x1842DE5F0`. Report: [Queue-forwarded behavior state and next consumer candidate](../reverse-engineering/${report}).
+
+
+### Run 46395678052 — stop queue branch at non-.pdata target; pivot to 0xD0 record
+Artifact `15366665397`, SHA-256 `6523de23840aa6ee44c1d7db985e8eb5dc9aed8096de4c27e2dbaf7a2140da0b`. Of 97 seeds, 94 exact `.pdata` entries resolved; `0x1842DE6D0`, `0x1842DE650`, `0x1842DE5F0` had no exact entry and no containing runtime-function range. Ghidra was skipped. Do not guess bodies. Queue branch pauses at this boundary.
+
+Pivot: trace the same 0xD0 behavior record after `0x18485A2A0` from parent `0x184856010`; follow action type byte `+0xB4` and target coordinates into actual executor, cross-check central dispatcher `0x1800A32E0` and wrappers `0x1842D8BF0/0x1842D80A0`. Active Run `46395899145` includes exact seeds `0x18485A2A0`, `0x18485CE60`, `0x18485F3A0`, `0x18485B2B0`, `0x1800A32E0`, `0x1842D8BF0`, `0x1842D80A0`, `0x1842D7AC0`.
+Report updated: [Queue-forwarded behavior state and next consumer candidate](../reverse-engineering/${report}).
