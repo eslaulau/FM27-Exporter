@@ -543,3 +543,12 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - 防回归 commit 52cbcd2da37e89db049961220ceab58c543ca4bb：添加硬断言，要求已知 owner 0x18007D3B0 必须进入 exact seeds；缺失即失败，不允许产出误导性成功结果。
 - 最新修复已推送并触发同一工作流新运行；新 run ID 尚待读取。arg8 仍未知，selector 是否执行仍未定论。
 - 继续顺序：先验收新 run 的 exact .pdata + Ghidra body 和 callsite 0x18007D81C outgoing arg8；仅在 arg8 非零时追复制记录。该分支结束后返回 Attack Duty 0x5F/Support Duty 0x5E 的 action-specific 消费者。无 FMF/fm-ta 修改，无比赛测试，无赛果结论。
+
+## 2026-11-30 20:45 +0800 — Attack Duty 行为记录进入 action-code 0x58 专用分支
+
+- 新增报告：[Attack Duty action-code 0x58 consumer trace](../reverse-engineering/FM27_27.1.1_AttackDutyActionCode58ConsumerTrace_20261130.md)。本轮复用 Run 46382496390 / 46383613801 / 46396163794 / 46397833519 / 46386731315 的 exact-body artifacts，无重复宽扫描。
+- 0x18485B2B0 exact body 初始化 0xD0 行为记录 +0xB4/+0xB5=0x58/0x58；空间分支 param_5[6]=0x0E/0x0F 可调用 0x1800AFA30，后者通过具名职责消费者 0x1848B68D0 生成目标。0x5F AttackDuty 与 0x5E SupportDuty 选择不同候选缩放路径。
+- 同一记录通过 0x184856010/0x18485A2A0，之后由 0x1842D7AC0 传给 0x1800A32E0。central dispatcher case 0x58 调用 0x184996400 进行位置/方向/时间 predicate；返回 false 时把 +0xB4 改为 0x01，返回 true 时更新记录 flags。该 helper 是门控，不是执行器。
+- per-player slot 的同一记录也进入 0x1847E44C0；其 case 0x58 做时间索引轨迹、目标方向和球员相对位置计算，并在条件路径调用 0x184707560 / 0x1801B66D0。两者尚未 exact-body 复核，实际状态提交未知。
+- 定向 workflow [Run 46416862252](https://github.com/eslaulau/FM27-Exporter/actions/runs/46416862252) 已触发，当前 in_progress；新增上述两个 handler 及其直接 caller 的 exact-body seeds。验收重点是两者是否写 live player/ball state 或正式事件；若仅轨迹/历史状态则停止该子分支。
+- 未确认 action-code 0x58 的 UI 语义；未确认实际动作完成、正式比赛事件、进球/失球、比分或赛果影响。无 FMF/fm-ta 修改，无比赛测试。
