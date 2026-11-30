@@ -298,3 +298,17 @@ New workflow `.github/workflows/fm27-behavior-output-downstream-handoff.yml`, Ru
 
 Primary priority remains Run `46383213087`: same-record lifecycle of named IP role ID 9 → category-4 factor → candidate score `+0x9C` → shared append → final scorer/selector. Confirm pointer identity and whether the final scorer preserves or overwrites the role-adjusted score.
 
+
+
+## 2026-11-30 role-score lifecycle correction and next acceptance test
+
+Run `46383213087` (Artifact `15359852056`, SHA-256 `869fa34f0ef939c3b92d28f38fb1f6bd825d84e01d4153aa74dc8d265c2bbafe`) decompiled 28/28 exact .pdata functions.
+
+Correction: `0x18473A8E0`'s producer-owned candidate buffer `param_6` is not passed to `0x18473C7C0`. The gate uses a separate scratch record `pfVar50`; category-4 factor `0x184748AD0) reads IP role ID 9 and adjusts scratch `+0x9C), potentially copying it to action-context `+0x470). Producer later appends its separate `param_6` record to shared array `context+0x540) if gate returns true. In this category-4 branch, the gate's return boolean is derived from scratch attribute `+0xB9 < 'd'`, not the role-adjusted score; the role factor is not proven to control append.
+
+Final scorer `0x18474D290` re-computes shared-array `+0x9C); its generic categories are 1/3/2/5/6, not 4, so the Winger-specific category-4 branch is not applied to the shared-array records. Selector `0x180007760` copies the selected array record over `context+0x470). Do not claim role ID 9 changes final candidate score or selected action.
+
+New bounded workflow `.github/workflows/fm27-role-gate-active-record-readers.yml`, Run `46384519095`, scans non-stack reads of `+0x470` and exact-body decompiles relevant readers. Determine whether the role-adjusted scratch/active record is consumed before selector overwrite. If not, park this route and switch to another named PI/TI/role input directly linked to an action handler.
+
+Detailed correction: [Role gate vs shared-array score](../reverse-engineering/FM27_27.1.1_RoleCandidateGateVsSharedArrayScore_Run46383213087_20261130.md).
+
