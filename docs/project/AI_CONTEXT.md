@@ -1110,7 +1110,10 @@ Run #36 Artifact 已包含大量反编译、xref 和字段引用数据。后续�
 
 ### 当前 active Run 46333178254
 
-- Workflow `.github/workflows/fm27-pi-source-accessor-owner-trace.yml`；commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`；Run 46333178254 queued。
+- Workflow `.github/workflows/fm27-pi-source-accessor-owner-trace.yml`；commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`；Run 46333178254 in_progress。
 - 只反编译 `0x181BB5F50`、`0x181BB6220`、`0x182AF18C0`、`0x182BC9560`、`0x180400750`、`0x1805D3BF0`、`0x180094020`、`0x181A9E510`、`0x181A9F3B0`、`0x182F69E40`、`0x18328FB20`；并追 source accessors、`0x181BB5620`、`0x181BD4A80`、`0x180645370`、`0x1800975C0`、`0x181BCA2A0` 的 caller graph。
 - 不重做 33/17 option tables、27-entry role lookup、role-option scoring、`0x184709800`/`0x1847B9BE0`/`0x1847CD7D0` 主体或任何 broad offset scan。
 - 下一步读取 Artifact，建立 source object→IP/OOP accessors→11-slot manager records→phase snapshots 的对象身份链，再对照 managed UI enum/PI/TI input。
+
+
+- Status refresh: Run 46333178254 has started; decompilation of the 11 targeted source/owner functions is in progress. No Artifact is available yet.
