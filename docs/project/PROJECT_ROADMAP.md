@@ -510,3 +510,10 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 
 - b76168e13ff66012fe6c09b4e389ef6d76ef2934 的 seed guard 首版变量名错误，已由 bb639f5c32c2a5c6086b831daa230609faac4a28 修正。
 - 当前复跑 Run 46417922845；必须确认 exact seed 中有 0x1847E44C0，并精确覆盖 0x184707690、0x184805260、0x1800CA460。
+
+## 2026-11-30 21:35 +0800 — action-code 0x58 有限收尾与位置消费者
+
+- 已完成 Run 46417922845：73/73 exact .pdata、0 unresolved。case 0x58 普通路径 → 0x1847F33C0；它写动作/移动描述符和时间历史，不写 live XY；条件路径为 boundary/history helpers。停止扩大这条通用轨迹分支。
+- 下一步唯一批次 Run 46419257528：围绕 0x18484D000 → 0x18002D530，精确检查 0x18002D0F0、vtable target 0x186773EF0 及 caller，确认是否有 Attack Duty 具名记录的同指针连续性和 live position commit。
+- 若无同记录桥接，关闭该位置消费者支线，返回 Attack Duty 0x5F vs Support Duty 0x5E 的直接动作参数差异；不得以“函数碰到 +0x140”替代因果证据。
+
