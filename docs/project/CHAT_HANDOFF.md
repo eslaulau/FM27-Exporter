@@ -412,3 +412,17 @@ Initial +0x470 scan Run `46384519095`: 434 candidate functions, 671 confirmed op
 
 Focused workflow Run `46386383058` selects all READ-bearing functions in the native `0x184000000..0x184FFFFFF` range plus relevant low-address action handlers. Await its artifact before deciding whether the role-adjusted scratch record at context `+0x470) is consumed before selector overwrite.
 
+
+
+## 2026-11-30 resume checkpoint — action-family branch
+
+**Resume from the sole repository `eslaulau/FM27-Exporter`; target FM27 27.1.1+2511875.**
+
+Completed evidence:
+- Run `46386383058`, Artifact `15361530925`: focused +0x470 scan/decompilation, 44/44 exact .pdata functions. No same-pointer reader for role-gate action-context `+0x470` was established. Treat `0x1847D82E0` as vector descriptor synchronization, `0x1847DD490` as scratch-record initialization, and `0x184769EB0` as a different spatial object. Park the category-4 Winger role scratch branch.
+- Run `46386731315`, Artifact `15361127353`: 24/24 exact action-dispatcher branch functions decompiled. Continue with `0x1842D8BF0` and `0x1842D80A0` and their shared helpers `0x184782B90`, `0x18482FD50`, `0x1847BA760`, `0x1847F2FA0`, `0x184746E70`, `0x183592B70`, `0x18489DC80`.
+- Run `46386161687` failed only due to seed cap (278 > 110). Workflow was fixed in commit `c5daa853b4061ae27826d725a35a5513964b21a4` by bounding caller seeds to 70; Run `46389303891` queued at checkpoint time.
+
+Detailed report: [Action dispatcher branches + role active-record audit](../reverse-engineering/FM27_27.1.1_ActionDispatcherBranchesAndRoleActiveRecordAudit_20261130.md).
+
+Next: prove whether the action-family wrapper/callees enqueue a persistent action/event, update a player movement sample, or call a real movement/action writer. Follow the same record/object pointer across the boundary. Only after that trace connect to formal match events, goals, score and results. Do not resume PI41 broad scans, Winger scratch scans, single-variable match tests, FMF edits, `fm-ta` edits, or the abandoned local simulator path.
