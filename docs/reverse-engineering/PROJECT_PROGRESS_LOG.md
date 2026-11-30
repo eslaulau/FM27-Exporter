@@ -427,3 +427,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - `0x184579960`是第二个indexed queue reader，同样遍历同一队列并按类型调用`0x180A...`输出handler；type `0x20`读取坐标short与flags并映射到`0x1FFF/0x2000`输出码。当前分类为match-event/commentary/output translation，不是位置写回。
 - 两个consumer函数体均未直接写球员当前位置`+0x140/+0x144`或样本`+0x150/+0x154`。队列已从假定的movement command queue更准确地分类为typed match-context event/action queue。
 - 下一步：精确追踪事件构造helpers`0x184585010/0x184584E80`及关键`0x180A...` handler；并独立追踪`0x1800321F0 → 0x184805260/0x184707AA0/0x1800CA460/0x180033320`位置/轨迹路径，随后寻找正式事件和比分写入。
+
+## 2026-11-30 第二十八轮：修正type 0x56生产者并连接到事件分派
+
+- 对Run `46403669651`的精确函数体复核后，修正上一轮producer归属：type `0x56`实际由`0x180159F50`在每侧/每球员tick更新循环中写入，不是`0x180107910`；`0x1849812D0`也未直接追加共享队列，不能列为producer。
+- `0x180159F50`写入type56的0x14记录：`+0` type，`+4` dword事件/计数值，`+8` packed player identity bytes，`+0xA` short delta，`+0xC` branch/side，`+0xD` subtype，`+0xE` flags。
+- `0x183B31640` case `0x56`根据`+0x0C/+0x0D/+0x0E`把subtype映射到事件子码：branch0的subtype1–7映射`0x14..0x1D`范围；branch1映射`0x19..0x1F`；branch2映射`0x14/0x1E`，最终调用`0x184585010`。
+- 当前确认链：`0x180159960 → 0x180159F50(type56) → 0x183B31640(type/subtype dispatch) → 0x184585010(event record builder)`。子类型含义与正式事件/比分落点仍待确认。
