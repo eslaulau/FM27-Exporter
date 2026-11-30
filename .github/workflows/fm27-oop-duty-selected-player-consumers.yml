@@ -65,15 +65,15 @@ jobs:
           target = "0x180080ff0"
           callers = set()
           with (root / "callgraph/native-direct-callgraph.tsv").open(encoding="utf-8") as fp:
-              for row in csv.DictReader(fp, delimiter="\\t"):
+              for row in csv.DictReader(fp, delimiter=chr(9)):
                   if row["direction"] == "IN_CALL" and row["target_va"].lower() == target:
                       callers.add(int(row["caller_or_callee_va"], 16))
           seeds = sorted({int(target, 16), *callers})
           if len(seeds) > 80:
               raise SystemExit(f"caller set too large for bounded exact trace: {len(seeds)}; do not truncate")
-          (root / "seeds.txt").write_text("".join(f"0x{x:X}\\n" for x in seeds), encoding="utf-8")
+          (root / "seeds.txt").write_text("".join(f"0x{x:X}" + chr(10) for x in seeds), encoding="utf-8")
           print(f"selected-player chooser direct callers={len(callers)}; exact seeds={len(seeds)}")
-          print("\\n".join(f"0x{x:X}" for x in seeds))
+          print(chr(10).join(f"0x{x:X}" for x in seeds))
           PY
       - name: Resolve exact .pdata function ranges
         shell: bash
@@ -110,7 +110,7 @@ jobs:
             -postScript CreateAndDecompileNativeSeedsWithRanges.java \
               "$PWD/analysis/oop-duty-selected-player-consumers/runtime-ranges.tsv" \
               "$PWD/analysis/oop-duty-selected-player-consumers/bounded-decompilations.txt" \
-              $(cat analysis/oop-duty-selected-player-consumers/seeds.txt | tr '\\n' ' ') \
+              $(paste -sd ' ' analysis/oop-duty-selected-player-consumers/seeds.txt) \
               > analysis/oop-duty-selected-player-consumers/ghidra-console.log 2>&1
           test -s analysis/oop-duty-selected-player-consumers/bounded-decompilations.txt
           grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
