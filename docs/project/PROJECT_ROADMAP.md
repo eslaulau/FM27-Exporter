@@ -437,3 +437,9 @@ Run `46396163794`已闭合`0x1842D7AC0 → 0x184856010 → 0x1800A32E0`同一0xD
 
 ### 队列读端：必须确认indexed record consumer
 producer inventory已覆盖多种typed records；下一步不要继续扩大producer清单。优先反编译read-heavy候选`0x18481A6A0/0x180051820/0x180159960/0x183B31640/0x184579960/0x1847C58C0/0x1847D3650/0x1847D6F60/0x18483A490/0x184C10080`，寻找`queue[index*0x14]`、按type byte switch、或对`+0xF00` count做循环的读路径。只有找到真实indexed read/dispatch，才继续追踪对应type到动作执行/位置样本。
+
+
+### 已定位queue consumer，研究转入event与movement两条分支
+**Event/output branch:** `0x183B31640`按type读取queue并构造事件记录；`0x184579960`按type调用输出handler。追踪`0x184585010/0x184584E80`与关键`0x180A...` handler，确认shot/tackle/foul/save/goal类型与正式事件/score writer。
+
+**Movement branch:** 从`0x1800321F0`追踪`0x184805260/0x184707AA0/0x1800CA460/0x180033320/0x184830710`等辅助函数，确认实际位置/样本字段写入。不得把event queue的消费当成球员移动执行。
