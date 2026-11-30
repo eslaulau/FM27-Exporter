@@ -74,6 +74,17 @@ jobs:
           0x180093920
           0x180104010
           0x18484F0E0
+          0x1800DDAF0
+          0x1800DE040
+          0x1800DF730
+          0x18064AEE0
+          0x180670C50
+          0x1806788F0
+          0x180679340
+          0x181AA05F0
+          0x181AA0AE0
+          0x1843FFF30
+          0x18484ED20
           EOF
           python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
