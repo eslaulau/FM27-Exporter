@@ -4640,3 +4640,18 @@ undefined
 - 目前仍缺 phase bit0 的 managed PI/TI/UI 对应、nested spatial records +0x1A0/+0x200 的实际值来源、PI record producer `0x181BB5620`/`0x18064E000`，以及坐标写回后的 physics/Unity Transform consumer。
 - Run 46332387871 是本轮在历史核对完成前启动的补充性 SIMD candidate audit，当前 in_progress；如产物成功，只作为补充证据审查，不改变主线优先级。
 - 下一轮应优先追 PI producer 和 paired IP/OOP selector input owner，并行追 phase bit/vector source；复用现有 33/17 tables、27-entry lookup、role-option scoring、phase sample synthesizer、coordinate writeback 结果，不重复主体反编译。
+
+
+### 2026-11-30：Run 46332387871 completed — SIMD candidates classified
+
+- Workflow success；Artifact 15338761970；ZIP SHA-256 `6f7bacb812eb15e0dc8bae9de077e43a53b544c1c1b7dea94e39484be44b28dd`；8 targeted functions decompiled；direct-call graph 471 rows（85 IN_CALL、386 OUT_CALL）。
+- `0x180186270` / `0x180188410` use vtable `0x18507A228` and are object initializers; their +0x140 stores are not MATCH_PLAYER current XY. `0x180188410` has 10 callers, including two calls from nested-context construction `0x184C045E0`; this is only a subobject-construction lead.
+- `0x1800F7C20` initializes 16-byte blocks; `0x1973E26D0` clones a context-like object; `0x184BF9DF0` initializes a global singleton. None is proven as a MATCH_PLAYER writer.
+- `0x1847CD7D0` remains the known coordinate sample writer; `0x1847CC0C0` is a sample consumer called twice by `0x1847CBE50`. `0x180004C80` has 12 callers and calls `0x1847B9BE0` for 360-step direction normalization; UI semantics unknown.
+- Report: `FM27_27.1.1_LivePositionSIMDWriterCandidateAudit_Run46332387871_20261130.md`. This closes the supplemental candidate pass; do not repeat it.
+
+### 2026-11-30：Run 46332808384 launched — PI record producers and paired selector input
+
+- Workflow `.github/workflows/fm27-pi-record-producer-trace.yml` commit `4cec7713f6fda6c475c5262327494e05a4003848`；Run 46332808384 queued.
+- Decompile only `0x181BB5620` and `0x18064E000`; direct-call graph traces these plus `0x180645370` and known paired IP/OOP selector input routes. No table extraction, broad offset scan, or re-decompilation of known lookup/scorer/synthesis bodies.
+- Next: read Artifact; resolve record producers and outer owner of paired 11-byte selector record; connect actual managed input to team slots/phase snapshots.
