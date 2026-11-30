@@ -1,0 +1,145 @@
+name: FM27 event record and score chain trace
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-event-record-score-chain.yml"
+      - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fm27-event-record-score-chain
+  cancel-in-progress: true
+
+jobs:
+  trace-event-score-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download and verify FM27 native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents: raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"): target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+          sha256sum game/fm_Data/Plugins/x86_64/game_plugin.dll
+
+      - name: Filter exact event and score function entries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pefile==2024.8.26 capstone==5.0.6
+          python - <<'PY'
+          import pathlib,struct,pefile
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64
+          binary=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll")
+          pe=pefile.PE(str(binary),fast_load=True); base=pe.OPTIONAL_HEADER.ImageBase
+          exc=pe.OPTIONAL_HEADER.DATA_DIRECTORY[3]; pdata=pe.get_data(exc.VirtualAddress,exc.Size)
+          exact=set()
+          for off in range(0,len(pdata)-11,12):
+              begin,end,unwind=struct.unpack_from("<III",pdata,off)
+              if begin and end>begin: exact.add(base+begin)
+          fixed={0x184585010,0x184584E80,0x1845851D0,0x183B31640,0x184579960,
+                 0x180A146A0,0x180A094D0,0x180159F50,0x180159960,0x1800170A0,
+                 0x180080320,0x18610A990,0x1800CA460,0x180151200,0x18002D530,
+                 0x186773EF0,0x1847E44C0,0x1847F5280,0x1847DB200,0x18014E330,
+                 0x1801502A0,0x180159960,0x18015F3C0,0x180043330,0x1801B5D00,
+                 0x180195AB0,0x184C131C0,0x1801A7FB0,0x18004AB70,0x18004F0F0}
+          exact_seeds=sorted(x for x in fixed if x in exact)
+          non_exact=sorted(x for x in fixed if x not in exact)
+          root=pathlib.Path("analysis/event-record-score-chain"); root.mkdir(parents=True,exist_ok=True)
+          root.joinpath("seeds.txt").write_text(chr(10).join(f"0x{x:X}" for x in exact_seeds)+chr(10),encoding="utf-8")
+          root.joinpath("non-pdata-seeds.txt").write_text(chr(10).join(f"0x{x:X}" for x in non_exact)+chr(10),encoding="utf-8")
+          md=Cs(CS_ARCH_X86,CS_MODE_64)
+          out=[]
+          for va in non_exact:
+              out.append(f"TARGET 0x{va:X}")
+              insns=list(md.disasm(pe.get_data(va-base,0x100),va))
+              out.extend(f"0x{i.address:X}: {i.mnemonic} {i.op_str}" for i in insns)
+              for i in insns[:2]:
+                  if i.mnemonic=="jmp" and i.operands and i.operands[0].type==2:
+                      out.append(f"JUMP_TARGET=0x{i.operands[0].imm & 0xffffffffffffffff:X}")
+          root.joinpath("non-pdata-disassembly.txt").write_text(chr(10).join(out)+chr(10),encoding="utf-8")
+          print(f"exact seeds={len(exact_seeds)}; non-pdata leads={len(non_exact)}")
+          print(root.joinpath("seeds.txt").read_text())
+          print(root.joinpath("non-pdata-seeds.txt").read_text())
+          print(root.joinpath("non-pdata-disassembly.txt").read_text())
+          PY
+
+      - name: Resolve exact .pdata ranges
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/event-record-score-chain/seeds.txt \
+            --out analysis/event-record-score-chain/runtime-ranges.tsv
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("analysis/event-record-score-chain/runtime-ranges.summary.json"); r=json.loads(p.read_text())
+          if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
+              raise SystemExit("event score exact-body validation failed: "+json.dumps(r))
+          print(json.dumps(r,indent=2))
+          PY
+
+      - name: Decompile exact event and score bodies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-event-record-score
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-event-record-score" FM27EventRecordScore \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/event-record-score-chain/runtime-ranges.tsv" \
+              "$PWD/analysis/event-record-score-chain/bounded-decompilations.txt" \
+              $(cat analysis/event-record-score-chain/seeds.txt | tr '\\n' ' ') \
+              > analysis/event-record-score-chain/ghidra-console.log 2>&1
+          test -s analysis/event-record-score-chain/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/event-record-score-chain/ghidra-console.log
+
+      - name: Upload event record and score chain trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-Event-Record-Score-Chain
+          path: analysis/event-record-score-chain/
+          if-no-files-found: warn
+          retention-days: 14
