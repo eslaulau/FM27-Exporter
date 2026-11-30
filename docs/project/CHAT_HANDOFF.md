@@ -836,3 +836,10 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - Run 46432101648 success，Artifact 15386190479，SHA-256 5c049bfc051bbe296b03933f6cb450e9e468f898ce7d8af146fe3f578bfd065f；3/3 exact .pdata。
 - +0x22E4 仅有一个直接读取函数 0x182B05590；完整函数体表明它从源 MATCH_PLAYER 克隆四个 compact IDs 及 IP/OOP 状态字段到目标对象，不是 OOP 行为决策。报告：FM27_27.1.1_OOPDutyCompactFieldBoundary_Run46432101648_20261130.md。
 - 当前唯一活动批次 Run 46432999761：追 MATCH_PLAYER+0x13D8 原始 OOP role-duty qword，比较 mirror +0x1390/source record +0x1398，使用 OOP duty mask 0x406E00000。先验收 exact .pdata 和 Ghidra，再看是否进入真实无球决策。
+
+
+## 2026-11-30 — 最新接续点：0x1844D99F0 caller trace
+
+- Raw OOP bitfield Run 46432999761 success；10/10 exact .pdata，10 个完整 Ghidra bodies；Artifact 15387110512，SHA-256 efcbfc317420f057dc425bad3f09cbba428d05187f15af3fdc3193ec3309c812。
+- 0x1844D99F0（1101 bytes）在 param_2+0x1350 类型为 2 时，把 param_2+0x13D8 加入数值累加器并返回 ulonglong；这只是高信号候选，返回值语义未知。
+- 当前 Run 46433744228 追 0x1844D99F0 和 0x1844837F0 的直接调用者，验收 exact .pdata 和完整反编译。优先确认返回值是否进入 OOP 行为决策，而不是 telemetry/统计。
