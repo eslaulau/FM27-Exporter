@@ -525,3 +525,12 @@ Artifact `15366261361`, SHA-256 `1987db2111cf3488d056d13b662d172d507a97b9aebd546
 `0x1842D3910` initializes 52 per-player scratch slots at local `puVar32+0x260`. Ghidra's base is `undefined4*`, so index stride `0xD0` means byte stride `0x340`; each slot begins with a 0xD0 behavior/action record plus additional scratch metadata. At `0x1842D5594` it calls `0x1842D7AC0` for one player's slot and `0x1842D7DD0` for the paired path. It then calls `0x184C27DE0` on paired-player scratch and `0x18002D760(result, pairedScratch, slotArrayBase)` on the full per-player array. Other branches use `0x18002CF60`, `0x184991C80`, and `0x18484D000`.
 
 This is a candidate aggregation/selection boundary, not yet proven executor. Run `46396888515` includes those exact seeds plus `0x18002D530`, `0x18002DA40`, `0x18002DCE0`, and known sample/current-position writers `0x1847CD7D0`/`0x182AFB290`. Run `46396770284` was cancelled during Ghidra after exact `.pdata` resolution when the workflow was expanded; do not count it as a decompilation result. Report updated: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}) §5.
+
+
+### Run 46396888515 — pair helpers classified; virtual live-position callback found
+Artifact `15368680242`, SHA-256 `1f63b242c0f8f34d32ceb470320a3a8b5e388ea8911e9a6adc067fd0b1e2a133`; 21/21 exact `.pdata` and Ghidra bodies.
+- `0x18002D760`, `0x184C27DE0`, `0x18002CF60`, `0x184991C80` resolve pair-record player indices `+0xBC/+0xBD`, fill player pointers and `+0x1BB0` state pointers, selecting per-tick scratch slots through a 52-bit bitset. They are pair-state resolvers, not executors.
+- `0x18484D000 → 0x18002D530`: action record pointer is passed as `param_7`; callee reads `+0xB4`, branches through `0x18002D0F0`, `0x1842D95F0`, or `0x180099750`, then calls vtable slot `+0x48` on interface object `context+0x153F0`. The virtual call receives live player current-position pointer `player+0x140` plus action-derived fields. This is the strongest execution candidate so far, but actual vtable implementation and write effect are not yet proven.
+- `0x18484D000` also conditionally calls `0x18002DA40`, which interpolates trajectory into record `+0x10` then calls central dispatcher; no direct current-position write shown.
+- Active Run `46397227545` adds direct callees `0x18002D0F0`, `0x1842D95F0`, `0x180099750`, `0x1842D99E0`, `0x1801BC5D0`, `0x1847E44C0`.
+- Report: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}) §6.
