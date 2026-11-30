@@ -129,6 +129,7 @@ jobs:
           0x18484D320
           0x184969440
           0x180069A30
+          0x180027B90
           0x180103A10
           0x181BD4A80
           0x183C24A90
@@ -142,6 +143,30 @@ jobs:
           0x182702F60
           0x1849812D0
           EOF
+          # Focused PI31 carrier scan: resolve MATCH_PLAYER+0x1390 readers first,
+          # then include only those exact reader functions plus the bitset accessor in Ghidra.
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/instruction-options/pi31-carrier-xrefs \
+            --offset 0x1390
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("analysis/instruction-options/pi31-carrier-xrefs")
+          data = json.loads((root / "native-field-offset-xrefs.json").read_text())
+          readers = sorted({row["function_rva"] for row in data.get("references", [])
+                            if row.get("offset", "").lower() == "0x1390"})
+          seeds = pathlib.Path("analysis/instruction-options/seeds.txt")
+          existing = set(seeds.read_text().splitlines())
+          additions = ["0x180027B90"] + [f"0x{int(x,16)+0x180000000:X}" for x in readers]
+          with seeds.open("a") as out:
+              for address in additions:
+                  if address not in existing:
+                      out.write(address + "\\n")
+                      existing.add(address)
+          print(f"PI31 carrier reader functions added to Ghidra: {len(readers)}")
+          print("\\n".join(additions))
+          PY
           GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
           if [ -z "$GHIDRA_SCRIPT_PATH" ]; then
             curl --fail --location --retry 4 --retry-all-errors \
