@@ -428,3 +428,9 @@ Run `46396163794`已闭合`0x1842D7AC0 → 0x184856010 → 0x1800A32E0`同一0xD
 1. 精确追踪`vtable 0x184F94038 + 0x48` → `0x1801B0FE0` → `0x186773EF0`，检查跳转目标是否为exact `.pdata` entry；若不是，继续沿thunk/leaf路径记录，不将未经验证的反汇编当成函数体结论。
 2. 在`0x18002D530`的调用现场追踪`param_1+0x140`、D0行为记录`param_7`与局部派生结构的参数对应关系；确认接口实现是否写当前位置、写样本，或仅提交移动目标。
 3. 动作记录`player+0x1AE0`的全局偏移扫描已显示明显跨类型碰撞。后续只追踪与`0x1847E44C0`同一player base pointer的读者，不能将序列化/对象复制/bitmask命中算作执行消费。
+
+### 新的关键链路：interface action state → behavior queue
+已确认`0x186773EF0`写接口active state；`0x1847F5280`快照active到pending，`0x1847DB200`按tick门控提升；`0x18014E330/0x1801502A0`将状态转成队列`+0x12F40`的typed records。下一步必须找到这些`0x04/0x06/0x1B`记录的消费/派发函数，继续连接到实际位置/动作结果。
+
+### 当前追踪中的queue helper候选
+`0x180069A30`把队列指针传给`0x18006C530/0x180071CE0/0x1849812D0/0x182702F60`等helper；这些函数的exact body验证由Run `46402937244`完成。`0x183592380`和`0x180079B40`不在exact `.pdata`入口，先作leaf helper线索，不能直接赋予语义。
