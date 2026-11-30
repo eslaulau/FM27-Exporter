@@ -1,4 +1,4 @@
-name: FM27 PI41 persistent-state reader audit
+name: FM27 PI41 per-player code-slot reader audit
 
 on:
   push:
@@ -53,16 +53,16 @@ jobs:
           PY
           test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
 
-      - name: Scan PI41 persistent-state buffer fields
+      - name: Scan exact PI41 per-player code-slot displacements
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p analysis/pi41-state-readers
+          mkdir -p analysis/pi41-code-slot-readers
           python -m pip install --disable-pip-version-check capstone==5.0.6
           python scripts/engine_analysis/scan_native_field_offset_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/pi41-state-readers/xrefs \
-            --offset 0x8C0 --offset 0xB04 \
+            --offset 0x464 --offset 0x6A8 --offset 0x8EC --offset 0xB30 \
             --exclude-base rbp --exclude-base rsp
           python - <<'PY'
           import json, pathlib
@@ -80,11 +80,11 @@ jobs:
               "raw_refs": len(data["references"]),
               "read_or_readwrite_refs": len(refs),
               "non_stack_reader_functions": len(reader_rvas),
-              "bounded_seed_count": len(seeds),
+              "candidate_seed_count": len(seeds),
               "seed_vas": seeds
           }, indent=2))
           if not reader_vas:
-              raise SystemExit("No non-stack READ xrefs for PI41 side-block fields")
+              raise SystemExit("No non-stack READ xrefs for PI41 per-player code slots")
           if len(seeds) > 120:
               raise SystemExit("Reader set too large; split by side-block field")
           PY
@@ -108,11 +108,11 @@ jobs:
           print("Exact .pdata ranges verified for all candidate reader seeds")
           PY
 
-      - name: Decompile exact reader bodies
+      - name: Decompile exact code-slot reader bodies
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p ghidra ghidra-project-pi41-readers
+          mkdir -p ghidra ghidra-project-pi41-code-readers
           curl --fail --location --retry 4 --retry-all-errors \
             "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
             --output ghidra.zip
@@ -121,7 +121,7 @@ jobs:
           test -n "$GHIDRA_SCRIPT_PATH"
           GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
           chmod +x "$GHIDRA_DIR/analyzeHeadless"
-          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-pi41-readers" FM27PI41Readers \
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-pi41-readers" FM27PI41CodeReaders \
             -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
             -scriptPath scripts/ghidra \
             -postScript CreateAndDecompileNativeSeedsWithRanges.java \
@@ -133,7 +133,7 @@ jobs:
           grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
             analysis/pi41-state-readers/ghidra-console.log
 
-      - name: Build caller graph for PI41 reader candidates
+      - name: Build caller graph for PI41 code-slot reader candidates
         shell: bash
         run: |
           set -euo pipefail
@@ -150,7 +150,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: FM27-PI41-Persistent-State-Readers
+          name: FM27-PI41-Code-Slot-Readers
           path: analysis/pi41-state-readers/
           if-no-files-found: warn
           retention-days: 14
