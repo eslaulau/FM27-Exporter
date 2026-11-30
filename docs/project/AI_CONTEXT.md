@@ -263,3 +263,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - Run `46414344437` / Artifact `15374524878` 已成功，但 artifact 的 exact seed 列表没有 `0x18007D3B0`；其 caller body 因而未被反编译，不能得出 arg8 结论。已在 commit `9de41f14fa12fd2ec9810b98d86b166d45c5c2de` 修复 workflow：从 `native-function-dispatch-refs.tsv` 读取 selector/wrapper 的 `function_va`，把真实 caller owner 加入 exact `.pdata`/Ghidra seeds。Run `46415605234` 正在执行；完成后先核验 `0x18007D3B0` 的 exact range、完整 body 和 outgoing stack arg8。
 - 若 selector 分支不合格，下一项直接回到 Attack Duty `0x5F` vs Support Duty `0x5E`：从已验证的同一0xD0记录和中央分派器出发，检查 action-specific 输出如何进入对应实际动作/事件消费者；不再扩展通用队列/位置扫描。不同动作参数分别追对应消费者，不强制经过位置写回。
 - 研发纪律：FM27 `27.1.1+2511875`；每轮核对 native package/module SHA；exact `.pdata` 与完整 Ghidra body；结论按 E0–E5 分级；禁止单变量比赛测试；不修改 FMF 或 fm-ta；不把候选评分、缓存、event-like 队列或分派器调用冒充动作完成/正式赛果。
+
+## 2026-11-30 最新修正：selector caller 工作流脚本错误
+
+- Run 46415605234 已结束为 failure；不是 FM27 引擎或 Ghidra 失败，而是在 exact-range 步骤之前的 Python caller-resolution 脚本报错：csv.DictReader 的 delimiter 写成两个字符 \\t，长度为 2。Artifact SHA-256：23e44ab006dc489bc390e9156f4f3abb104c8a367bbcf6cea6f7e0cdd988cb46。
+- 同一脚本的 raw.find(b"\\xE8") 也错误地搜索字面字符串，而非 x64 CALL opcode。artifact 中 Capstone TSV 已有 0x18007D81C → 0x18474DE70、owner 0x18007D3B0，但 direct-call-xrefs 文件为空；失败原因已定位。
+- 修复 commit 4b14f11c92b44d75024223117bae180c0411586f：改用 bytes.fromhex("E8")、真实 tab delimiter、正确换行分隔。
+- 防回归 commit 52cbcd2da37e89db049961220ceab58c543ca4bb：增加硬性断言，若已知 caller 0x18007D3B0 未进入 exact .pdata/Ghidra seeds，工作流立即失败并给出明确错误。
+- 最新修复已推送，工作流由 push 自动触发；需取得新 run ID 后核对 exact range、完整 Ghidra body、0x18007D81C outgoing arg8。当前仍没有 selector 是否启用的结论。
+- 本次没有新增引擎行为证据。selector 分支仍是有限收尾；完成后必须返回 Attack Duty 0x5F vs Support Duty 0x5E 的 action-specific 消费者。
