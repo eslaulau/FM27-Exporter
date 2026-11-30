@@ -488,3 +488,11 @@ Artifact `15365299228`, SHA-256 `a8ca06eb92b559febcf7242d1628e29d27fda59ab90d7c9
 
 ### Run 46395386998 — reject unbounded queue helper target
 A separate exact-range workflow parsed the full 144,876-entry `.pdata` table for `0x180079B40`. It is neither an exact entry nor inside any recorded runtime-function range; the workflow stopped before Ghidra. Artifact `15365835485`, SHA-256 `736db72cdba3f9bbce6c50cdf182ca2c19cd72a6da3f103033626b8ab422fd67`. Do not guess its body boundary or treat it as a verified consumer. It may be non-unwind-annotated code or another target type; not decided. Queue report updated. Continue exact-body trace `0x1800A1AB0 → 0x180195AB0`; Run `46395090597` still decompiling its bounded batch.
+
+
+### Run 46395090597 — exact queue pointer forwarded to 0x1842DE6D0
+Artifact `15365409674`, SHA-256 `5f15d405aeec471696b391c8ec48228a3087ebeaaebf9b9dbb69d17b15b368c1`; 533 candidates, 1,067 operands; 94/94 exact `.pdata`, 94/94 Ghidra bodies.
+- `0x180195AB0` exact range `[0x180195AB0,0x180195FEC)`, 1,340 bytes. No direct queue field accesses or indexed reads/type dispatch. It processes selected-player timing/state and local behavior state.
+- Under gates `(context+0x12ED7)&1 == 0`, `context+0x1556C != 2`, `context+0x1556A == 4`, it forwards the unchanged queue pointer as arg2 to `0x1842DE6D0(param_1,param_3)`.
+- Proven pointer chain: `0x1842D3910 → 0x1800A1AB0 → 0x180195AB0 → 0x1842DE6D0`; last function's queue semantics pending.
+- Follow-up Run `46395678052` includes exact seeds `0x1842DE6D0`, `0x1842DE650`, `0x1842DE5F0`. Report: [Queue-forwarded behavior state and next consumer candidate](../reverse-engineering/${report}).
