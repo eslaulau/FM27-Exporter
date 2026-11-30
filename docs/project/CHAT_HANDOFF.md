@@ -511,3 +511,11 @@ Exact wrapper `0x1842D7AC0` copies player `+0x1BB0` (0xD0 bytes) into caller-own
 This confirms the named Attack Duty behavior record reaches the native central action dispatcher. It does NOT prove final live player XY/ball state, formal event, goal, score, or result effect. Next trace the same record/action-specific outputs into concrete player/ball state writers, with exact pointer continuity. Reports: [Action wrapper audit](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md) §F; [Central dispatcher](../reverse-engineering/FM27_27.1.1_CentralActionRecordDispatcher_Run46385352726_20261130.md) §5.
 
 Active bounded workflows: Run `46396163794` (9 exact D0 chain seeds), Run `46396046357` (offset-guided batch).
+
+### Run 46396163794 — exact D0 behavior record → central dispatcher chain
+Artifact `15366261361`, SHA-256 `1987db2111cf3488d056d13b662d172d507a97b9aebd546e2ff5e5eef2e873f0`; 9/9 exact `.pdata`, 9/9 Ghidra bodies.
+- Exact functions: `0x1842D7AC0`, `0x184856010`, `0x18485B2B0`, `0x18485CE60`, `0x18485F3A0`, `0x18485A2A0`, `0x1800A32E0`, `0x1842D8BF0`, `0x1842D80A0`.
+- `0x1842D7AC0` copies player `+0x1BB0` into caller-owned 0xD0 `param_7`, passes same pointer to `0x184856010`, then at `0x1842D7BE5` passes the same pointer as arg4 to `0x1800A32E0`. Same-record chain is proven.
+- Dispatcher reads record `+0xB4`; action codes `0x27/0x28` call `0x1842D8BF0`, `0x25/0x26` call `0x1842D80A0`. Those handlers calculate target/trajectory outputs; they do not directly write player current XY `+0x140/+0x144`.
+- Next: trace action-handler output and dispatcher return to a concrete player sample/current-position or ball-state writer, preserving pointer lineage. No formal event/goal/score/result effect proven.
+- Report: [D0 behavior record to central action dispatcher](../reverse-engineering/${report}). Broad scan Run `46396046357` passed scanning and exact `.pdata`, still decompiling extra candidates.
