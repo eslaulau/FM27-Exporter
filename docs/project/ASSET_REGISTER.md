@@ -369,3 +369,12 @@ Exporter 不复制这些目录。引用其版本/commit，并把其参数定义�
 |---|---|---|
 | Instruction record lifecycle and player-state propagation | [FM27_27.1.1_InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738_20261130.md](../reverse-engineering/FM27_27.1.1_InstructionRecordLifecycleAndPlayerStatePropagation_Run46290582738_20261130.md) | Run 46290582738 / Artifact 15322320606; event append/removal, queue filter/flush, player slot sync, MATCH_PLAYER IP/OOP compact role/duty refresh, and downstream 11-slot evaluation context confirmed |
 | Event payload and alternate IP/OOP helper caller trace | [Actions](../../actions/runs/46331585455) | Run 46331585455 in progress; decompiles 0x181BD4A80, alternate helper callers, and additional MATCH_PLAYER snapshot paths |
+
+
+## 2026-11-30 — PI slot writer and live-position candidate audit
+
+| Asset | Report / Artifact | Result |
+|---|---|---|
+| Instruction slot writer and alternate PI helpers | [FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md](../reverse-engineering/FM27_27.1.1_InstructionRecordSlotAndAlternatePIHelpers_Run46331585455_20261130.md) | Run 46331585455 / Artifact 15338486459; 45 functions decompiled, 1,048-row callgraph; per-player manager slot writer and alternate IP/OOP helper paths confirmed |
+| Target cache refresh and live-XY writer audit | [FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md](../reverse-engineering/FM27_27.1.1_TargetCacheLiveXYWriterCandidates_Run46261766193_20261130.md) | Run 46261766193 / Artifact 15310602233; full 0x1832240A0 match-update target-cache refresh and selected-player pointer path confirmed; current-XY writer remains unresolved |
+| Live-position vector writer candidate trace | [Workflow](../../actions/runs/46332387871) | Active Run 46332387871; targeted decompilation of eight SIMD +0x140 writer candidates and direct callers; no repeated offset scan |
