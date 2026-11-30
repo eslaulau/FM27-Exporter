@@ -24,25 +24,25 @@
 - 已确认战术输入进入 IP/OOP phase records、MATCH_PLAYER 状态和部分 PI/角色候选门控的路径。
 - 已确认 PI/TI 原生选项查表与应用路径的部分映射。
 - 已确认 IP/OOP 角色/职责 compact ID 写入及部分角色适配评分路径。
-- 新增 E3：PI `减少冒险传球` option ID 4 经 fm-ta 的 one-hot 编码得到 `0x10`；原生 `0x1800A77D0`、`0x1800A79A0`、`0x1800A8080` 读取当前 IP/OOP phase snapshot 的该位。
-- 新增 E3：四个相关行为门控（`0x1800A77D0`、`0x1800A7D20`、`0x1800A79A0`、`0x1800A8080`）由 `0x184874AC0` 在四个独立 callsite 串联，最终影响 MATCH_PLAYER `+0x23EF` gate state 及后续候选/行为处理。见 [PI phase gate caller trace](../reverse-engineering/FM27_27.1.1_PIPhaseBehaviorGateCallerTrace_Run46352865754_20261130.md)。
+- E3：PI `减少冒险传球` option ID 4 经 fm-ta one-hot 编码得到 `0x10`；原生 `0x1800A77D0`、`0x1800A79A0`、`0x1800A8080` 读取当前 IP/OOP phase snapshot 的该位。
+- E3：四个相关门控由 `0x184874AC0` 串联，调用点闭合；该协调器被 `0x184865900`、`0x184873400`、`0x18496F840` 调用。下游 `0x1800AD790` 修改候选上下文 flags，`0x1800ADEB0`做候选条件验证，`0x1800B0380`写 `MATCH_PLAYER+0x23EF` gate state；`0x18496F840`使用 gate 结果生成空间候选输出记录。见 [PI coordinator output trace](../reverse-engineering/FM27_27.1.1_PIBehaviorCoordinatorOutput_Run46353430581_20261130.md)。
 
 ## 尚未证明的关键问题
-- `0x184874AC0` 的上游调用者和调度语义是什么？
-- 它通过门控后调用的 `0x1800AD790`、`0x1800B0380` 具体产生什么行为/输出？
-- 这些门控是否进入实际移动/传球/射门动作执行，而非只更新候选状态？
-- 这些实际行为是否改变正式进球、失球、比分及比赛胜负？
+- `0x18496F840` 的上游 owner/dispatcher 是谁？为何 direct-call scan 未找到其直接调用者？
+- 它生成的空间候选输出记录由哪个消费者读取、筛选或提交？
+- PI gate 是否改变实际球员移动/传球/射门动作执行，而非只改变候选记录？
+- 是否存在从该 PI 分支到正式进球、失球、比分写入的直接数据流？
 
 参数写入、候选评分、XG/射门区域门控、事件统计或位置变化本身均不能证明胜负影响。**位置提交不是所有参数的必经研究节点**；应根据具体参数追踪相应的动作决策、执行、行为或比赛事件消费者。
 
 ## 当前判断
-已将一个具体 PI 选项从 fm-ta 编码映射到原生 phase snapshot bit，并闭合到共同的原生门控协调器；尚未闭合到实际动作执行和正式比赛结果。没有胜率或进球收益结论。
+已闭合一个具体 PI 选项从 fm-ta 编码映射到原生 phase snapshot，再到多级原生候选门控和空间候选输出构建。证据仍停留在候选/资格层，未证明实际动作执行，更没有正式进球/比分或胜负影响。
 
 ## 正在执行
-- Run [46353430581](https://github.com/eslaulau/FM27-Exporter/actions/runs/46353430581)：追踪 `0x184874AC0` 的直接调用者，以及 `0x1848853F0`、`0x1800ADEB0`、`0x1800AD790`、`0x1800B0380` 等下游函数，确认该 PI 门控协调器的真实输入来源和输出语义。
+- Run [46354268683](https://github.com/eslaulau/FM27-Exporter/actions/runs/46354268683)：扫描 `0x18496F840`、`0x184865900`、`0x184873400`、`0x184874AC0` 的直接调用与静态函数指针引用，寻找候选输出的 owner/dispatcher。
 
 ## 下一步
-从 Run 46353430581 的 Artifact 开始，不重复 Run 46352865754。优先闭合 coordinator caller → PI gates → accepted output → actual action consumer；只有出现明确的射门/传球/跑位执行路径，才继续向正式 goal/score writer 追踪。
+分析 Run 46354268683 的 Artifact，优先追踪 `0x18496F840` 输出记录的真实消费者。若静态指针引用仍不能定位 owner，则只允许沿新出现的实际消费者继续；不得重跑已经完成的 PI gate callsite 或 coordinator helper 扫描。
 
 **禁止单变量比赛测试。** 不安排只改变一个 TI、PI、角色、职责或阵型参数的比赛测试。未来若进行赛果验证，必须使用机制相关的多参数战术组合及批量/重复样本比较，并记录主要混杂因素；不能可靠归因时只能标为假设或未验证。
 
