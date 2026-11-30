@@ -4655,3 +4655,21 @@ undefined
 - Workflow `.github/workflows/fm27-pi-record-producer-trace.yml` commit `4cec7713f6fda6c475c5262327494e05a4003848`；Run 46332808384 queued.
 - Decompile only `0x181BB5620` and `0x18064E000`; direct-call graph traces these plus `0x180645370` and known paired IP/OOP selector input routes. No table extraction, broad offset scan, or re-decompilation of known lookup/scorer/synthesis bodies.
 - Next: read Artifact; resolve record producers and outer owner of paired 11-byte selector record; connect actual managed input to team slots/phase snapshots.
+
+
+### 2026-11-30：Run 46332808384 completed — 11-slot IP/OOP record synchronizer
+
+- Workflow success；Artifact 15339090577；ZIP SHA-256 `d3fe762873a635c9cecfcd4f3d6a3ace8eed84de0afda636ea665f0c731796ff`；2 targeted functions decompiled；direct-call graph 861 rows（40 IN_CALL、821 OUT_CALL）。
+- `0x181BB5620` iterates 11 slots and copies paired records from source object group index 0..2: IP via `0x181BB5F50` and shared writer `0x181BD4A80` to manager `+0x118+slot*0x48`; OOP via `0x181BB6220` to manager `+0x438+remapped_slot*0x48`.
+- OOP slot remap bytes are manager `+0x79C..+0x7A6`; this is slot mapping, not an option bitset. The source group index's semantic meaning is unknown.
+- `0x18064E000` parses structured input, prepares records via `0x181A9E510`, maps slot index via `0x181A9F3B0`, then updates the shared IP record writer. No bounded direct caller was found.
+- `0x181BD4A80` has 13 direct callsites: 11 from `0x181BB5620`, 1 from `0x18064E000`, 1 from `0x1842F4F90`.
+- Paired selector callers: `0x180645370` ← `0x180400750` (2 sites), `0x1805D3BF0`; `0x1800975C0` ← `0x180094020`; `0x181BCA2A0` ← `0x182F69E40`, `0x18328FB20`.
+- Report: `FM27_27.1.1_PIRecordProducerAndPairedIPOOOSync_Run46332808384_20261130.md`.
+
+### 2026-11-30：Run 46333178254 launched — IP/OOP source accessors and selector outer owners
+
+- Workflow `.github/workflows/fm27-pi-source-accessor-owner-trace.yml` commit `e7bc890a9c442f44cb5a8f224515f6ea9207fd04`; Run 46333178254 queued.
+- Decompile only `0x181BB5F50`, `0x181BB6220`, `0x182AF18C0`, `0x182BC9560`, `0x180400750`, `0x1805D3BF0`, `0x180094020`, `0x181A9E510`, `0x181A9F3B0`, `0x182F69E40`, `0x18328FB20`.
+- Direct-call graph targets the accessors, `0x181BB5620`, `0x181BD4A80`, `0x180645370`, `0x1800975C0`, `0x181BCA2A0`, and `0x18064E000`. No broad scan or repeated table extraction.
+- Next: establish source object ownership, accessor semantics, and paired IP/OOP selector record outer owner; map to managed UI values only when evidence supports it.
