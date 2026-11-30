@@ -57,7 +57,18 @@
 
 赛果验证必须遵守“禁止单变量比赛测试”的纪律：优先研究有明确机制联系的多参数组合及批量样本，利用重复样本、匹配条件和已有比赛数据评估结果；如果设计无法区分混杂因素，就保留为假设，不宣称已证明因果关系。
 
-**当前接续方向：** 优先闭合已确认的 IP role compact ID → category-4 candidate factor → candidate score/acceptance → shared candidate append → final selector/dispatch 的同一记录生命周期。具体核对 `0x18473A8E0 -> 0x18473C7C0` 的候选指针、`+0x9C` 分数、`+0xB4` 动作码在 append 前后是否连续，以及 `0x18474D290` 是否重算分数；再追最终动作 handler 到实际球员/球执行消费者。`0x180014220` 的 `+0x6D90` bits 17/18 尚未追溯到命名战术字段，暂不扩展该子支线。
+**当前接续方向：** 先闭合 `0x184748AD0` 在 `0x18473C7C0` 与 `0x18474D290` 两处调用的 ABI/category 参数，核实 IP role ID 9（Winger）与 non-9 在 category 4 的实际返回因子条件。已确认 gate 对候选 `+0x9C` 进行角色因子调整并在接受后由 producer append 同一 `0xD0` 候选；但最终 selector 会重新计算并覆盖 `+0x9C`，不可将预评分当作最终选择分数。随后只追踪 `0x18473A8E0` 相关候选 `+0xB4` 动作码至其 handler 和实际球员/球动作消费者。`0x180014220` 的 bits 17/18 暂不扩展。
+
+
+
+## 2026-11-30 新增：角色候选分数的追加前/最终选择生命周期
+
+- 新报告：[RoleCandidateScoreLifecycle_PreAppendVsSelector](../reverse-engineering/FM27_27.1.1_RoleCandidateScoreLifecycle_PreAppendVsSelector_20261130.md)。复用 Run #31 Artifact 15302047678 和 Run #26 Artifact 15300875594，没有重复大范围扫描。
+- `0x18473A8E0` 在调用 `0x18473C7C0` 前将局部 `param_6` 候选记录和其他参数放入 outgoing stack slots；gate 接受后，producer 将同一 `param_6` 的 `0xD0) 字节复制进 `context+0x540 + count*0xD0` 并增加 `+0x548)。由于 Ghidra prototype 遗漏 stack args，参数身份是基于 caller ABI/stack-slot 证据，而非仅依赖形式原型。
+- `0x18473C7C0` 中 category 4 调用角色因子 helper `0x184748AD0`，将其返回值乘入候选 `+0x9C) 分数并执行阈值/active-record处理；IP role `MATCH_PLAYER+0x22D8)（ID 9=Winger）是该 helper 的直接输入。
+- **关键纠偏：** 最终 selector `0x18474D290` 对追加候选重新计算并覆盖 `+0x9C) 分数，再进行胜者比较；它不是直接沿用 pre-append score。selector 同样调用 `0x184748AD0`，但 category-4 最终 ABI 参数及 role-factor 数值贡献仍需进一步闭合。
+- 当前已确认的是角色参与候选分数计算及候选接受/选择路径；尚未证明该角色改变最终被选中的动作、实际执行、比赛事件或正式进球/比分。
+- 下一批：① byte/ABI核实 `0x18473C7C0` 与 `0x18474D290` 对 `0x184748AD0` 的 category 参数；②闭合 role ID 9 vs non-9 的 category-4 返回因子条件；③只追踪 `0x18473A8E0` 相关调用点实际生成的 `+0xB4) 动作码至对应 handler；④追该 handler 的实际球员/球动作消费者。无单变量比赛测试，无 FMF 修改。
 
 **重要纠偏：不要求每项参数都追到“实际位置提交”函数。** 位置提交只是某些跑位/站位参数可能涉及的一种下游表现；其他参数应追踪各自对应的动作决策、执行、事件生成或结果计算消费者。位置变化本身也不等于胜负因果证据。
 
