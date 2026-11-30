@@ -642,3 +642,11 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - Current proof boundary: OOP Attack/Defend duty → player-specific target-vector calculation → parent planner output → candidate distance/scoring consumer. Still unproven: selected candidate commit into live movement/steering state, actual on-pitch movement, and any formal match event/score consequence. OOP Support Duty bit 22 has not been established in the traced target function; do not infer symmetry.
 - Next exact task: trace `0x180080FF0` from the callsite and output vector through winner selection to the first concrete write/dispatch into the same MATCH_PLAYER's live movement/steering state. Track the same `lVar19` player identity and `lVar20` context; distinguish candidate score, temporary vector, queue/telemetry, and actual movement state. Only after a live action is proven should the trace proceed to formal event and scoreboard writers.
 - Do not resume broad offset scans, generic event systems, or the closed action-code `0x58` descriptor-reader branch. Do not modify FMF or `fm-ta`; no tactical-performance conclusion is authorized yet.
+
+
+
+## 2026-11-30 — Next: action-code-specific event/result trace
+
+- Completed: OOP Attack/Defend duty → same MATCH_PLAYER live position writeback (`+0x140..+0x14C`); selected-player context then reaches the post-writeback action-record coordinator.
+- Completed: exact callsite ABI proof that the same 0xD0 record pointer flows from `0x184856010` into `0x1800A32E0`; dispatcher reads action type at `+0xB4`.
+- Next: identify which `+0xB4` action code(s) are produced on the `0x18483A490` path, follow only those cases to the first formal event writer, then to goal/score/result writes. Keep same candidate/context/record identities. Do not reopen generic event-array scans or closed descriptor-reader branches.
