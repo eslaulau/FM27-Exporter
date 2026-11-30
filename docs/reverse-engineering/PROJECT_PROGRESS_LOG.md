@@ -634,3 +634,10 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - Run 46432101648 success；Artifact 15386190479，SHA-256 5c049bfc051bbe296b03933f6cb450e9e468f898ce7d8af146fe3f578bfd065f；3/3 exact .pdata，0 unresolved。
 - MATCH_PLAYER+0x22E4 只有一个直接 reader 0x182B05590；该函数将四个 compact IDs 和 raw phase records 从源 MATCH_PLAYER 复制到目标 MATCH_PLAYER。直接 compact-field 行为消费者支线关闭。
 - 新 workflow .github/workflows/fm27-oop-duty-raw-bitfield-consumers.yml，commit 5580f7e2216d01e18a55c64a14301ac37bb97943，Run 46432999761；目标 MATCH_PLAYER+0x13D8 OOP 原始 role-duty qword 与 mask 0x406E00000。
+
+
+## 2026-11-30 — Raw OOP bitfield batch complete; trace numeric consumer
+
+- Run 46432999761 success；10/10 exact .pdata，10 Ghidra bodies；Artifact 15387110512，SHA-256 efcbfc317420f057dc425bad3f09cbba428d05187f15af3fdc3193ec3309c812。
+- 0x1844D99F0 is the strongest candidate: reads param_2+0x13D8 and adds it to a numeric accumulator when param_2+0x1350 selector/type is 2. Return semantics unknown.
+- New caller trace workflow .github/workflows/fm27-oop-duty-scoring-consumer-callers.yml; Run 46433744228 currently in progress.
