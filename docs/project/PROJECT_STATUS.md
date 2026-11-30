@@ -459,3 +459,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### 最新执行候选：`0x18002D530` 的 vtable +0x48 回调
 Run `46396888515` 21/21精确反编译。pair helper `0x18002D760/0x184C27DE0/0x18002CF60/0x184991C80`已归类为player state指针解析，不是执行器。更重要的是`0x18484D000 → 0x18002D530`：后者读取action record `+0xB4`，并调用`context+0x153F0`接口对象的vtable `+0x48`；该调用明确接收真实player current-position指针`player+0x140`及action-derived字段。slot实际实现和写回效果待查。Run `46397227545`正在反编译其直接callee。
+
+
+### 同一球员行为记录进入两个后处理执行候选
+`0x1842D3910`把slot base传给`0x1842D7AC0`生成0xD0记录，再将同一slot指针作为`0x18484D000`第6参数。`0x18484D000`将其作为第7参数分别传给大型状态机`0x1847E44C0`和`0x18002D530`。前者读取`+0xB4`并有167个switch case，`0x27/0x28`调用`0x180045730`；后者读取`+0xB4`并通过`context+0x153F0` vtable `+0x48`调用，参数含`player+0x140`。实际位置写回仍未证明。追踪Run `46397833519`和vtable ownership scan Run `46397566868`进行中。
