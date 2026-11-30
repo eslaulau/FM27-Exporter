@@ -61,10 +61,7 @@ jobs:
             --target 0x5DBD0:MATCH_CANDIDATE_TICK_ORCHESTRATOR \
             --target 0x61660:CANDIDATE_TO_PLAYER_STATE_HANDOFF
           cat analysis/native-sim-entry/native-target-call-summary.json
-          python scripts/engine_analysis/scan_native_target_entries.py \\
-            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \\
-            --targets-json analysis/native-sim-entry/native-target-call-summary.json \\
-            --out analysis/native-sim-entry
+          python scripts/engine_analysis/scan_native_target_entries.py --binary game/fm_Data/Plugins/x86_64/game_plugin.dll --targets-json analysis/native-sim-entry/native-target-call-summary.json --out analysis/native-sim-entry
       - name: Scan native match and ball simulation strings
         shell: bash
         run: |
