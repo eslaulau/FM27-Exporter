@@ -221,3 +221,11 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 已将workflow改为只选择native `0x184000000..0x184FFFFFF`区间READ函数及相关低地址action handlers，Run `46386383058`，等待Artifact。
 - 角色category-4路径继续保持“独立scratch/active-record分支”分类；在focused reader结果出来前不宣告它被覆盖或已失效。
 
+
+
+### 第九轮工作流批次纠偏
+
+- 初次Run `46386161687` 的callgraph扫描成功，发现共享helper fan-in导致278个parent seeds，超过110安全上限；在.pdata/Ghidra前主动终止，不能当作引擎结论。
+- 已把父函数收集限制为中央dispatcher `0x1800A32E0` 和两个事件候选helper `0x1842D8BF0/0x1842D80A0` 的直接调用者，同时保留固定callee。
+- 修正版Run `46386731315` 已启动，等待Artifact。
+
