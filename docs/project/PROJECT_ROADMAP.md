@@ -348,3 +348,6 @@ Latest completed: Run `46386731315` / Artifact `15361127353` (24/24 exact .pdata
 Role branch disposition: Run `46386383058` / Artifact `15361530925` (44/44 exact functions) did not establish a same-pointer reader for the category-4 Winger scratch record at action-context `+0x470`; park this branch. Do not infer no reader anywhere in the binary.
 
 Workflow maintenance: Run `46386161687` failed only because 278 seeds exceeded the 110-body cap. Commit `c5daa853b4061ae27826d725a35a5513964b21a4` bounds parent seeds to 70; Run `46389303891` is the repeat check. Full audit: [Action dispatcher branches + role active-record audit](../reverse-engineering/FM27_27.1.1_ActionDispatcherBranchesAndRoleActiveRecordAudit_20261130.md).
+
+
+Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46389303891` completed successfully (Artifact `15362730637`; 24/24 exact `.pdata`, 24/24 Ghidra, zero unresolved). The 278-seed overflow is resolved; this adds pipeline confidence, not new engine semantics.
