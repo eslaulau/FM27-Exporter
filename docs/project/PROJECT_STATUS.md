@@ -685,3 +685,10 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 
 - Run 46433744228 proved 0x1844D99F0 belongs to byte-buffer partition/compression logic: 0x1844D9870 compares full-range and split-range costs, while 0x1844837F0 builds byte histograms. Its param_2+0x13D8 is not proven MATCH_PLAYER. Closed as unrelated.
 - New bounded OOP mirror reader trace: MATCH_PLAYER+0x1390; targets 0x1800AD790, 0x18487EC30, 0x18487F280, 0x1848CF7A0, 0x180072B20, plus writer/cloner anchors. Run 46434660266.
+
+
+## 2026-11-30 — OOP Attack/Defend duty position-target path identified
+
+- Run 46434660266 success, 7/7 exact .pdata and Ghidra bodies; Artifact 15386178114, SHA-256 60d2e9ab5a80eda7e92b0c79e01f2ea27868b0e8946197a7da87344207dffe40.
+- Function 0x1848CF7A0 reads MATCH_PLAYER+0x1390 and explicitly tests bit 23 (OPAttackDuty) and bit 21 (OPDefendDuty), both inside mask 0x406E00000. It writes four float values to output vector param_2[0..3].
+- Current proof reaches player-specific position-target calculation, not yet live movement/position commit. Caller/output trace Run 46435565481 is active.
