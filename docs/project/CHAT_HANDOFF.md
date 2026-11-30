@@ -451,3 +451,11 @@ No FMF changes, no fm-ta changes, no single-variable match tests, no abandoned s
 
 ### 最新补充：同一0xD0记录已到达父级类型分派，但尚未到动作执行
 Run `46383613801` / Artifact `15358914742` 的 `0x184856010` 反编译显示：`0x18485A2A0` 规范化后，父级读取同一记录 `param_7[0xB][4]`。`0x53/0x55/0xBA/0xB4` 进入球员关联列表（目标对象 `+0x1FC8`，球员反向关联 `+0x20D0`）；`0xAA..0xAF`（排除 `0xAB`）追加本地类型 `0x0F` 的0x14字节条目到父级 `+0xF00` 缓冲区。这是同一记录的真实父级消费，但只能分类为关联/通知队列，不能称为动作执行或正式比赛事件。下一步追这些队列的真实消费者，验证目标坐标是否传到执行器。
+
+
+### 2026-11-30 latest pointer-lineage correction: context-owned event-like array
+The `lStack_108` local in `0x184856010` is not stack memory: function entry assigns `lStack_108 = param_3`. Caller `0x184850710` assigns `lStack_128 = param_1 + 0x12F40` and passes it as arg3 to `0x184856010` at `0x184851333`. Therefore on this caller path the array begins at match-context `+0x12F40`, with its count at `+0x13E40` (`+0xF00` relative to the passed pointer). Codes `0xAA..0xAF` except `0xAB`, under the parent's flag gate, append a 0x14-byte local type-`0x0F` entry (fields at +0/+4/+5/+6); maximum count `0xC0`. This is a match-context-owned event-like array, but no formal match-event semantics or executor is established.
+
+The association list is separate: resolve a slot object from `param_1+0x290`, increment `+0x21D8`, write current player pointer at `+0x1FC8 + index*8`, and set current player's reverse pointer `+0x20D0`. Treat as association state.
+
+The active workflow Run `46392299931` currently scans `+0xF00/+0x1FC8/+0x20D0`. The next bounded extension must add absolute context offsets `+0x12F40/+0x13E40` so consumers that address the parent object directly are not missed. Report updated: [Action wrapper audit + Attack Duty behavior path](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md).
