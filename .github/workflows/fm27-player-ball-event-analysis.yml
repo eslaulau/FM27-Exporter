@@ -79,10 +79,7 @@ jobs:
             --target 0x4C01760:SHOT_EVENT_RECORD_WRITER \
             --target 0x47C58C0:MATCH_BALL_TICK_UPDATE_ROUTINE
           cat analysis/player-ball-event-callers/native-target-call-summary.json
-          python scripts/engine_analysis/scan_native_target_entries.py \\
-            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \\
-            --targets-json analysis/player-ball-event-callers/native-target-call-summary.json \\
-            --out analysis/player-ball-event-callers
+          python scripts/engine_analysis/scan_native_target_entries.py --binary game/fm_Data/Plugins/x86_64/game_plugin.dll --targets-json analysis/player-ball-event-callers/native-target-call-summary.json --out analysis/player-ball-event-callers
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
