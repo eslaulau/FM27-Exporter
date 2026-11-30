@@ -143,7 +143,7 @@ jobs:
               $(cat analysis/shared-player-event-array/seeds.txt | tr '\\n' ' ') \
             -postScript TraceNativeReferences.java \
               "$PWD/analysis/shared-player-event-array/native-reference-trace.txt" \
-              0x18474D290 0x18474DE70 0x184731980 0x18610A990 0x1800085B0 0x180014220 0x180015050 \
+              0x18474D290 0x18474DE70 0x184731980 0x18610A990 0x1800085B0 0x180014220 0x180015050 0x1982E289C 0x1982E2914 0x1982E2920 0x19830D370 0x1981763F0 0x1981764F8 0x198176504 \
               > analysis/shared-player-event-array/ghidra-console.log 2>&1
           test -s analysis/shared-player-event-array/bounded-decompilations.txt
           test -s analysis/shared-player-event-array/native-reference-trace.txt
