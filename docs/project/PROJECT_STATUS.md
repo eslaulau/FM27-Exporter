@@ -443,3 +443,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 
 ### 队列分支边界已确认，当前切换0xD0行为记录执行链
 `0x1842DE6D0/0x1842DE650/0x1842DE5F0`均无法在完整`.pdata`表中解析为入口或包含函数体，未反编译、未猜边界。`0x180195AB0`的队列转发链暂时停在该不可验证目标。当前改追`0x184856010 → 0x18485A2A0`的同一0xD0行为记录后处理，以及`0x1800A32E0/0x1842D8BF0/0x1842D80A0`动作分派。Run `46395899145`进行中。报告：[Queue-forwarded behavior state and next consumer candidate](../reverse-engineering/${report})。
+
+
+### 重要进展：Attack Duty行为记录已进入中央动作分派器
+`0x1842D7AC0`将同一个caller-owned 0xD0记录传入`0x184856010`生成/规范化，随后在`0x1842D7BE5`将同一指针作为第4参数传入`0x1800A32E0`。中央分派器按记录`+0xB4`动作类型选择分支；`0x27/0x28`分支调用`0x1842D8BF0/0x1842D80A0`。这已闭合命名战术行为到原生动作分派边界，但还未证明最终球员/球状态写回或正式比赛事件。报告见Action wrapper audit Section F及Central action-record dispatcher Section 5。
