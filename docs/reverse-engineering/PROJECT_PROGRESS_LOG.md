@@ -317,3 +317,12 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - 为验证`0x1847DB200`调用的`0x180079B40`，新建独立bounded workflow，重新解析同一DLL完整144,876条runtime-function表。目标既不是精确`.pdata`入口，也不在任何已登记`.pdata`函数范围内；workflow在Ghidra前按规范停止。Artifact `15365835485`，SHA-256 `736db72cdba3f9bbce6c50cdf182ca2c19cd72a6da3f103033626b8ab422fd67`。
 - 不自行猜测函数体边界，也不将`0x180079B40`列为已验证消费者。它可能是未登记unwind的代码目标或其他目标类型，本轮证据不足以定性。
 - 更新队列helper报告第6节。当前仍优先追`0x1800A1AB0 → 0x180195AB0`，对应Run `46395090597`仍在执行92+ bounded exact-body decompilation。
+
+
+## 2026-11-30 第十六轮：队列指针经行为状态函数继续转发 — Run 46395090597
+
+- Run success；Artifact `15365409674`，SHA-256 `5f15d405aeec471696b391c8ec48228a3087ebeaaebf9b9dbb69d17b15b368c1`。533候选函数、1,067条memory operands；94个exact-body seeds，94/94精确`.pdata`、94/94 Ghidra反编译，0失败。
+- `0x180195AB0`精确范围`[0x180195AB0,0x180195FEC)`，1,340 bytes。它没有直接访问队列`+0xF00/+0x12F40/+0x13E40/+0x1FC8/+0x20D0/+0x21D8`，也没有indexed read/type switch；主体处理selected player timing/state及本地行为记录。
+- 在明确context gates `(context+0x12ED7)&1 == 0`、`context+0x1556C != 2`、`context+0x1556A == 4`满足时，它将原始`param_3`队列指针继续传给`0x1842DE6D0(param_1,param_3)`。因此指针链`0x1842D3910 → 0x1800A1AB0 → 0x180195AB0 → 0x1842DE6D0`已建立；最后一跳是否读取队列仍待确认。
+- 新Run `46395678052`已固定加入`0x1842DE6D0`及邻近`0x1842DE650/0x1842DE5F0`精确seed，查同一base+stride 0x14的indexed read及type `0x0F`分派。
+- 报告：[Queue-forwarded behavior state and next consumer candidate](${report})。
