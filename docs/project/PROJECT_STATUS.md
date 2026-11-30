@@ -117,3 +117,11 @@
 - `0x1800B73D0/0x1800BC050` 读取动态数组并通过 `0x180103E60` 复制到镜像，属于对象关联/状态迁移；不是 PI31 行为消费者。
 - **当前判断：停止 PI31 分支**（范围限定为本轮字段 xref 与反编译候选集；不声称整个二进制不存在 reader）。铲抢执行、球权/犯规/牌、正式比分及胜负影响均未证明。
 - 下一批转向另一个具名 PI/TI：先依据 fm-ta 现有映射锁定 option ID、阶段及具体动作语义，再做定向 reader/动作消费者追踪。禁止单变量比赛测试，不修改 FMF。
+
+## 2026-11-30 下一参数切换：IP「减少射门」PI19
+- PI31 分支已停止，详见 [TacklePI31_DynamicArrayReaderBoundary](../reverse-engineering/FM27_27.1.1_TacklePI31_DynamicArrayReaderBoundary_Run46362405529_20261130.md)。
+- 新研究参数：IP 球员指令组 ID 6「射门」中的 option ID 19「减少射门」（SHOOTING / SHOOT_LESS_OFTEN）；option ID 18 是「更多射门」。映射来自 fm-ta `catalog.json`（fm-ta main commit `cbb3a0fff0f52b49065723ee777b96acd39671ac`），本轮未修改 fm-ta。
+- `0x180103A10` 显示 IP 动态 option 数组主描述符位于 MATCH_PLAYER `+0x12C8/+0x12D0/+0x12D8`，镜像位于 `+0x1280/+0x1288/+0x1290`；与 OOP PI31 的 `+0x13A0/+0x1358` 数组分开。
+- `0x1828BD9C0` / `0x1828BEA20` 调用 `0x180093920`；该 helper 作为 IP option record accessor 候选，实际语义待反编译核验。
+- 新报告：[IPShootLessPI19_ReaderTraceEntry](../reverse-engineering/FM27_27.1.1_IPShootLessPI19_ReaderTraceEntry_20261130.md)。新 workflow 提交 `d7342664e7806c8b8c13f8196f61eb69837b1166`；Run [46364588791](https://github.com/eslaulau/FM27-Exporter/actions/runs/46364588791) 正在执行 Ghidra 反编译，扫描 IP 数组字段并加入 READ xref 函数 seeds。待 artifact 后判断是否进入真实射门决策/执行；不把写入或候选评分视为射门行为证据。
+- 无单变量比赛测试，无 FMF 修改。
