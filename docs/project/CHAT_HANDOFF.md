@@ -850,3 +850,10 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - 已关闭 0x1844D99F0：Run 46433744228 证明其调用链是字节直方图与缓冲区递归分段/压缩代价算法，不是 MATCH_PLAYER 行为评分。Artifact 15387145987。
 - 当前 Run 46434660266：追 MATCH_PLAYER+0x1390 mirror，重点 0x1800AD790（mask 0x20080120）、0x18487EC30、0x18487F280、0x1848CF7A0、0x180072B20，并带上 writer/cloner 作身份锚点。
 - 下一步核对 exact .pdata/Ghidra，逐函数判断是否是 MATCH_PLAYER 同一对象上的 OOP duty 位测试，是否进入实际无球决策，而不是快照或拷贝。
+
+
+## 2026-11-30 — 最新接续点：OOP duty → position target
+
+- Run 46434660266 success，7/7 exact .pdata/Ghidra。0x1848CF7A0 明确测试 MATCH_PLAYER+0x1392 的 0x80（OPAttackDuty bit23）和 0x20（OPDefendDuty bit21），两者属于 0x406E00000 OOP duty mask。
+- 0x1848CF7A0 以球员当前位置和比赛空间上下文计算，向 param_2[0..3] 写入四个 float。当前只证明位置目标计算，尚未证明 live movement commit。
+- Run 46435565481 追它的直接调用者与输出向量接收方；重点确认 param_2 是什么对象/结构，以及四个 float 是否进入实际移动命令。
