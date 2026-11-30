@@ -533,3 +533,10 @@ Run `46406924018`复核同一base register同时出现player marker与position w
 - `0x18484D000` 的直接 caller 已定位为 `0x180051820`、`0x1842D3910`、`0x1847F5280`、`0x18481A6A0`。仍须反编译这些 caller 的完整函数体，确认调用点传入的 `param_6` 是否来自 Attack Duty `0x5F` 具名记录生产路径；不能仅凭调用关系认定同指针桥接。
 - 下一批 Run 46422466710（commit 4b3b14629e739f0cc7b34dd21bb284aa874c5516）已增加上述四个 caller 及 `0x1801A33D0`、`0x184C34AC0`、`0x1842D2830` 的精确 seeds。当前处于 action-specific callgraph 追踪阶段，未完成前不得宣称成功或启动重复批次。
 - 若 caller 参数链不能回溯至 `0x1848B68D0` / `0x18485B2B0` / `0x184856010` 的 Attack Duty `0x5F` 同一记录，则快速关闭 `0x18484D000` 消费者支线，回到 duty-sensitive 直接动作路径；不得扩展通用位置、事件或队列系统。
+
+
+## 2026-11-30 — 精确种子范围校验修正
+
+- Run 46422466710 的 callgraph 阶段成功，但 exact `.pdata` 阶段按规范拒绝了一个非函数入口 seed：`0x184C34AC0`（84 个请求中 83 个 exact entry，1 个 unresolved）。这不是引擎证据结论，而是种子地址粒度错误；不得通过猜测向前回溯函数边界来伪造 exact range。
+- 已从 fixed/required seeds 移除该非入口地址，保留真实 exact seeds `0x1801A33D0`、`0x1842D2830` 及四个 `0x18484D000` direct callers。修正 commit `2ae12e01f23c30b1a332aa94616db72afd7b1b14`。
+- 当前唯一活动复跑 Run 46422886964；要求所有 seeds 100% exact `.pdata` 后才进入 Ghidra。失败 Run 46422466710 不作为反编译验收结果。
