@@ -109,6 +109,18 @@ jobs:
                  0x18474D290,0x184782B90,0x184849BA0,0x1800170A0,
                  0x180080320,0x184579960,0x183B31640}
           selected=set(x for x in fixed if x in exact)
+          # The Capstone pointer scan is the authoritative source for exact caller owners.
+          # Feed its function_va entries into .pdata/Ghidra seeds; otherwise a discovered
+          # caller can appear in the TSV but never receive a bounded body.
+          import csv
+          dispatch_path=root/"native-function-dispatch-refs.tsv"
+          if dispatch_path.exists():
+              with dispatch_path.open(encoding="utf-8",newline="") as fp:
+                  for row in csv.DictReader(fp,delimiter="\\t"):
+                      target=int(row["target_va"],0)
+                      fn=int(row["function_va"],0)
+                      if target in {0x18474DE70,0x18474D290} and fn in exact:
+                          selected.add(fn)
           for vals in callers.values():
               for fn,site in vals: selected.add(fn)
           if len(selected)>100: raise SystemExit(f"exact body batch too large: {len(selected)}")
