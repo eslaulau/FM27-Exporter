@@ -523,3 +523,14 @@ Run `46404216438`（25/25 exact bodies）确认`0x1800321F0`和`0x180151200`等�
 - Run [46413125911](https://github.com/eslaulau/FM27-Exporter/actions/runs/46413125911)，Artifact `15375123566`：静态函数指针槽为 0；发现 `0x18007D3B0` 在 `0x18007D81C` 直接调用 `0x18474DE70`。既有 `0x184731980` 四个调用点 arg8=0，不会走 selector/copy。
 - 新 caller 的 arg8 和复制记录后续动作去向未证明。详见 [SharedPlayerEventArrayCallerBoundary](../reverse-engineering/FM27_27.1.1_SharedPlayerEventArrayCallerBoundary_Run46413125911_20261130.md)。
 - 已修正 caller workflow：把 `0x18474DE70` 加入 semantic direct-call targets，使其直接 caller 被加入 exact `.pdata` 和 Ghidra seeds。等待自动触发的定向复核结果；不得把发现调用点写成已启用 selector。
+
+
+## 2026-11-30 20:15 +0800 — 章程复核与 selector caller 取证缺口修复
+
+- 重新核对 `PROJECT_CHARTER.md`、`AI_CONTEXT.md`、`PROJECT_STATUS.md`、`PROJECT_ROADMAP.md`、`EVIDENCE_STANDARDS.md`、`EXPERIMENT_STANDARDS.md`。最高准入边界不变：必须绑定具名阵型/TI/PI/角色/职责，并明确补齐“参数→原生计算→对应行为/事件→正式赛果”的哪一环；不合格分支停止并自动切换。
+- 复核 Run `46414344437` / Artifact `15374524878`：作业成功，25/25 requested seeds 精确解析并反编译，但 `seeds.txt` 不含新 caller `0x18007D3B0`。虽然 `native-function-dispatch-refs.tsv` 确认 `0x18007D81C` 调用 `0x18474DE70`，该 caller 的函数体未进入 exact Ghidra 批次。因此 wrapper arg8 仍未知；不得把成功状态写成验证完成。
+- 修复 `.github/workflows/fm27-shared-player-event-array-callers.yml`：在 exact seed 生成阶段读取 Capstone pointer scan 的 `native-function-dispatch-refs.tsv`，将 selector/wrapper `0x18474D290/0x18474DE70` 的 `function_va` owner 纳入 exact `.pdata`/Ghidra seeds。Workflow fix commit：`9de41f14fa12fd2ec9810b98d86b166d45c5c2de`。
+- 新 Run `46415605234` 已由该 commit 自动触发；当前状态 in_progress，尚无 artifact。唯一验收点：必须在 exact ranges 与 bounded decompilation 中看到 `0x18007D3B0`，检查 callsite `0x18007D81C` 的 outgoing stack arg8。若 arg8=0，或复制记录不进入具体动作消费者，立即关闭该通用 selector 分支。
+- 具名主线恢复依据：IP Attack Duty compact ID `0x5F` 对照 Support Duty `0x5E`。已有证据闭合职责敏感空间候选计算、0xD0行为记录生成/规范化及同一记录进入 `0x1800A32E0` 中央动作分派器；尚无最终动作、正式比赛事件、进球/失球或比分因果证据。selector 收尾后回到该参数路径，逐一验证对应 action-specific 消费者，不扩展无参数归属的通用系统。
+- 已同步修订 `AI_CONTEXT.md`，将旧 PI31 接续说明标为历史保存点，并写入当前恢复顺序，避免唯一上下文与较新的状态/交接文档冲突。
+- 无 FMF/fm-ta 修改；无单变量比赛测试；无正式赛果结论。
