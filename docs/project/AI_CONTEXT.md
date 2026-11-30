@@ -244,3 +244,12 @@ Ghidra's Function API supports `setBody(AddressSetView)` and FunctionManager sup
 - `0x1847D3650` and `0x1847D6F60` both use the persistent state object `*(MATCH_CONTEXT+0x15580)`. `0x184993340` copies the PI41 buffer into object offsets `+0x438`, `+0x8C0`, `+0xB04`; these are cache writes, not action reads.
 - `0x1847C58C0` orchestrates calls to `0x1847D3650`, `0x1847D6F60`, and `0x1847D0E10`. It also calls `0x1847C82C0`, `0x1847C8120`, `0x1847D6D10`, `0x1847C8EB0`, `0x1847CBE50`, `0x1847C9600`; none yet classified for PI41 slot consumption.
 - Run 46373433207 adds those six state/update callees as exact-body seeds and caller targets. Next: inspect for reads of persistent object `+0x438/+0x8C0/+0xB04`, especially slot `+0x2C`, and follow code 0x29 to an action/candidate consumer.
+
+
+## 2026-11-30 state-pointer reader scan and parallel vector research
+
+- Side-block offset scan `+0x8C0/+0xB04` (non-stack) found 54 candidates; exact-body review shows offset collisions with unrelated structures. No new PI41 behavior reader confirmed.
+- Code-slot offset scan `+0x464/+0x6A8/+0x8EC/+0xB30` found 159 candidates and hit the bounded pass limit; do not use as semantic evidence.
+- Run 46375389870 scans the exact `MATCH_CONTEXT+0x15580` pointer field, found 19 non-stack reader functions / 31 references, and is now in Ghidra step 6. Inspect these for the same persistent state object and slot+0x2C reads.
+- Parallel movement-vector/parent workflows Runs 46374038894/46374038876/46374038721 completed (Artifacts 15356240925/15356325603/15355866811). Their vector candidates are supporting context only. The apparent bit41 mask in 0x1847AD440 was a substring false positive (larger bit49 mask); not PI41 evidence.
+- Parent trace confirms 0x1847C5350 → 0x1847C58C0; still no PI41 code-slot behavior consumer.
