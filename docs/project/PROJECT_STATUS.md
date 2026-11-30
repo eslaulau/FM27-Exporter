@@ -407,3 +407,7 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 - 已确认范围仅为“职责输入 → 空间候选/目标 → 0xD0行为记录 → 后处理/规范化”。尚未确认目标进入真实移动样本、实际球员/球动作执行、正式比赛事件或比分。
 - 下一步：追踪同一0xD0记录在 `0x18485A2A0` 之后的读取/分派；对照 `0x182AFB290`（当前XY样本应用）和 `0x1847CD7D0`（样本写入）时，必须证明对象指针连续，不能凭偏移相同拼接。若此参数没有直接动作消费者，按准入规则停止并切换其他具名TI/PI/角色参数。
 - 详细报告：[Action wrapper audit + Attack Duty behavior path](../reverse-engineering/FM27_27.1.1_ActionWrapperAudit_AttackDutyBehaviorPath_20261130.md)。
+
+
+### Attack Duty路径的最新边界补充
+`0x184856010` 在 `0x18485A2A0` 之后确实读取同一0xD0记录的 `+0xB4`：码 `0x53/0x55/0xBA/0xB4` 更新玩家关联列表（对象 `+0x1FC8`、玩家反向指针 `+0x20D0`）；码 `0xAA..0xAF`（排除 `0xAB`）进入父级计数缓冲区 `+0xF00`，追加本地类型 `0x0F` 的event-like条目。现阶段分类为关联/通知队列，不是实际动作或正式比赛事件。下一步需追这些条目的真正消费者，并证明目标坐标是否传入动作执行器。
