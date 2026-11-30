@@ -719,3 +719,10 @@ Run `46412280686`, Artifact `15374667615`, SHA-256 `c14c3a1c2934cecb46379ab10029
 - 当前定向运行：Run 46416862252（action dispatcher branch consumers）in_progress，扩展 exact seeds 到 0x184707560 / 0x1801B66D0，并包含直接 caller 0x1847E44C0。先检查此 run 的 exact .pdata、完整 Ghidra bodies 和调用写入；不要再开重复任务。
 - 另一个 selector 有限收尾 Run 46416295816 仍在运行；它不属于具名参数主线。仅在其完成后检查 caller 0x18007D3B0 的 arg8，之后关闭不合格分支。
 - 尚无 action-code 0x58 的游戏显示名称、live player/ball state 提交、正式事件、进球/比分或胜负结论。禁止单变量比赛测试；不修改 FMF/fm-ta。
+
+## 2026-11-30 21:00 +0800 — selector 分支关闭，主线恢复到 action-code 0x58
+
+- Run 46416295816 Artifact 15376652692（SHA-256 32548dc8514f80d2408371a193eab136fd46e6178564c58cb7736a83adbf3c03）已完成核心取证：28/28 exact .pdata、28/28 Ghidra bodies；caller 0x18007D3B0 exact range [0x18007D3B0,0x18007D8EB)。
+- callsite 0x18007D81C 的 arg8 = RBP；调用后直接读取 RBP+0x78/+0x9C。wrapper param_8 非零时调用 selector 0x18474D290 并复制选中 0xD0 记录。arg8 不是零常量。
+- 但无证据把 selector caller 0x18007D3B0/0x184731980 接到具名 Attack Duty 0x5F 记录链；按章程关闭，不继续泛化候选数组/队列。报告 FM27_27.1.1_SharedEventArraySelectorCaller_Closure_20261130.md。
+- 下一步只看 Run 46416862252：0x1847E44C0 的 action-code 0x58 case 调用的 0x184707560 与 0x1801B66D0；确认它们的 exact body、写入对象和后续调用。若只是轨迹/历史 bookkeeping，立即关闭该子分支，选择另一个已有明确战术参数的直接动作消费者。
