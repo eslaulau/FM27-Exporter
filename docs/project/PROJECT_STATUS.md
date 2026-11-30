@@ -420,3 +420,9 @@ Workflow maintenance follow-up: corrected bounded action-branch workflow Run `46
 ### 行为队列/关联生命周期审计（Run 46392299931）
 已确认`0x184850710 → 0x184856010`传入`context+0x12F40`；数组count在`+0x13E40`，stride`0x14`，容量`0xC0`。Attack Duty路径追加type`0x0F`；其他producer也向相同布局追加多种类型。`+0xF00`读取常是count-before-append，不是队列消费。
 `+0x1FC8/+0x21D8/+0x20D0`已由`0x184856010`添加、`0x18483B820`移除闭合为球员关联列表。当前没有type`0x0F`消费者或动作执行证据。报告：[Behavior queue producer and association lifecycle](../reverse-engineering/FM27_27.1.1_BehaviorQueueProducerAndAssociationLifecycle_Run46392299931_20261130.md)。
+
+
+### 共享队列与位置写回的同tick编排链（Run 46393118326）
+`0x1842D3910`把`context+0x12F40`作为同一队列指针，同时传给Attack Duty行为链`0x1842D7AC0 → 0x184856010`和位置样本应用链`0x1842D58E0 → 0x182AFB290`。后者确实把球员样本`+0x150..+0x15F`写入当前位置`+0x140..+0x14F`，并追加type`0x56`记录；前者可追加type`0x0F`。这是同一tick owner的共享上下文编排，不是type`0x0F`触发位置写回的因果证明。
+`0x1842D3910`在`0x1842D4B8E`还调用`0x1800A1AB0`并传入相同队列指针。该函数是当前最高优先级消费者候选，等待Run `46393984464`的精确反编译。
+详细报告：[Shared context queue to movement and action orchestrator](../reverse-engineering/FM27_27.1.1_SharedContextQueueToMovementAndActionOrchestrator_Run46393118326_20261130.md)。
