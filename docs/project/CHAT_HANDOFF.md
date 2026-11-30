@@ -184,3 +184,10 @@
 - Recounted Run 46364588791 callgraph TSV: 0x180093920 has 11 direct callers and 30 direct CALL sites. Caller counts: 0x18016EDB0(1), 0x1828BD9C0(4), 0x1828BE450(3), 0x1828BEA20(3), 0x1828BF080(3), 0x1848245C0(7), 0x1848443C0(1), 0x18484B500(5), 0x18484EDB0(1), 0x18492ED70(1), 0x184991EE0(1).
 - Decompilation of 0x1848443C0 confirms a real dynamic option-bit reader: team-slot 0x18-byte record vector, bit34 mask 0x400000000, and option ID 0x22 passed to 0x1828BEA20. This is PI34 only, a positive control for reader structure—not PI19 evidence.
 - Corrected Run 46367696015 seeds the remaining eight direct accessor callers. Its Ghidra decompile is still in progress; no artifact or bit19 conclusion yet.
+
+
+## 2026-11-30 Ghidra function-body validation gate
+
+- Audited Run 46364588791 artifact: 149 requested seeds, 148 report BODY_BYTES=1 and one BODY_BYTES=2687. This strongly indicates the `-noanalysis` + `disassemble(entry)` + `createFunction(entry,null)` workflow is creating one-instruction function bodies for most seeds; decompiler C output can still exist but function boundary metadata is not reliable.
+- Ghidra Function API provides `setBody(AddressSetView)` and FunctionManager provides `createFunction(name, entry, body, source)`. Next tooling task: derive exact function `[begin,end)` from PE x64 Exception Directory (.pdata), disassemble the complete range, set exact Ghidra body, and report start/end/byte count. Keep the old artifact provisional; do not treat `BODY_BYTES=1` as native function size.
+- This is a tooling correctness fix, not PI19 evidence. The corrected Run 46367696015 still needs its own artifact and direct-caller inspection.
