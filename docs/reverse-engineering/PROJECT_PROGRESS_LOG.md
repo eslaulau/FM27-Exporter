@@ -641,3 +641,9 @@ Run `46375389870` 最终artifact是31条指针引用、12个读取函数；20个
 - Run 46432999761 success；10/10 exact .pdata，10 Ghidra bodies；Artifact 15387110512，SHA-256 efcbfc317420f057dc425bad3f09cbba428d05187f15af3fdc3193ec3309c812。
 - 0x1844D99F0 is the strongest candidate: reads param_2+0x13D8 and adds it to a numeric accumulator when param_2+0x1350 selector/type is 2. Return semantics unknown.
 - New caller trace workflow .github/workflows/fm27-oop-duty-scoring-consumer-callers.yml; Run 46433744228 currently in progress.
+
+
+## 2026-11-30 — Compression false positive closed; OOP mirror branch
+
+- Run 46433744228 exact 4/4 bodies showed 0x1844D99F0/0x1844D9870/0x1844837F0 are byte histogram and recursive buffer-partition cost logic. +0x13D8 belongs to a different context layout; close as unrelated.
+- New workflow .github/workflows/fm27-oop-duty-mirror-consumers.yml, Run 46434660266, traces MATCH_PLAYER+0x1390 mask/qword readers and verified writer/cloner anchors.
