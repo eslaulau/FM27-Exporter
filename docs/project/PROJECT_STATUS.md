@@ -590,3 +590,14 @@
 ## Run 46333178254 状态刷新
 
 - GitHub Actions 已由 queued 进入 **in_progress**；当前正在执行 11 个定向函数的 Ghidra decompilation，direct-call graph 与 Artifact 尚待完成。
+
+## 2026-11-30 架构审计：修正研发优先级
+
+**当前最高优先级：目标 build 的原版详细比赛仿真入口，而不是继续无边界追 PI/TI 内部 bit。** 完整审计见 [项目架构与逆向必要性审计](PROJECT_ARCHITECTURE_AND_RESEARCH_PRIORITY_AUDIT_20261130.md)。
+
+- `fm-ta` 已有 IP/OOP 双阶段参数目录、权限校验与 FMF 生成；不需要重建生成器。
+- `fm-tactics-lab-` 已有双阶段战术板、FMF 导入、原版详细比赛模拟、同 seed A/B、批量比赛和结果统计；但当前 v1112 adapter 明确锁定 `27.0.1+2494687`，reference DLL SHA-256 `f79b0a3413dd0e3f461b0afbc3ff397003f4a26d7525a30717428de6a8b91196`。
+- Exporter 当前研究 build 是 `27.1.1+2511875`。尚未证明 Lab adapter 能在该 build、用户独立 ARTIFACT 版及 Steam 关闭条件下运行。旧 build 模拟结果不得用于当前 build 战术结论。
+- **判断**：不需要完整映射所有 PI/TI bit 或追完 Unity Transform 才开始第一轮实验。先解决模拟器 build/platform 兼容，随后核验实际实验使用的双阶段输入，再用同 seed 控制变量 A/B。
+- Run 46333178254 completed/success，Artifact 15339200952，SHA-256 `b46aef2b300aece198acf8be6d0488c473a9ef2ad9bb0cbc3c9cbc880851b5f0`；两个 source accessors 与两个 parser helpers 未能反编译，`0x18328FB20` timeout。该支线暂停，不重复同样 function-not-found 研究。
+- 仍无 E4 动态单变量因果实验、无 E5 独立样本胜率结论；没有本轮新 FMF。
