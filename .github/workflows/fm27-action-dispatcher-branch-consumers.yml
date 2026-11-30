@@ -88,6 +88,8 @@ jobs:
             --target 0x184996400 \
             --target 0x18488C9A0 \
             --target 0x184BE6C70 \
+            --target 0x184707560 \
+            --target 0x1801B66D0 \
             --seed-target 0x1800A32E0 \
             --seed-target 0x1842D8BF0 \
             --seed-target 0x1842D80A0 \
@@ -112,6 +114,8 @@ jobs:
             --seed-target 0x184996400 \
             --seed-target 0x18488C9A0 \
             --seed-target 0x184BE6C70 \
+            --seed-target 0x184707560 \
+            --seed-target 0x1801B66D0 \
             --max-caller-seeds 40
           python - <<'PY'
           import pathlib
@@ -124,14 +128,15 @@ jobs:
               "0x184800C40", "0x1848B2CD0", "0x184709800",
               "0x18483E850", "0x1801A45E0", "0x1801AE980",
               "0x1849534D0", "0x1847BA760", "0x18489DC80",
-              "0x184996400", "0x18488C9A0", "0x184BE6C70"
+              "0x184996400", "0x18488C9A0", "0x184BE6C70",
+              "0x184707560", "0x1801B66D0"
           ]
           # Only decompile direct callers of the central dispatcher and the two
           # event-like branch helpers. Other targets have very large shared-helper
           # fan-in and must not flood the exact-body batch.
           parents = []
           callgraph = root / "callgraph/native-direct-callgraph.tsv"
-          selected_targets = {"0x1800a32e0", "0x1842d8bf0", "0x1842d80a0"}
+          selected_targets = {"0x1800a32e0", "0x1842d8bf0", "0x1842d80a0", "0x184707560", "0x1801b66d0"}
           for line in callgraph.read_text().splitlines():
               cols = line.split("\\t")
               if len(cols) == 4 and cols[0] == "IN_CALL" and cols[1].lower() in selected_targets:
