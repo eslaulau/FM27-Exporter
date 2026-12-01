@@ -54,7 +54,7 @@ jobs:
           python scripts/engine_analysis/scan_native_target_callers.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --out analysis/ip-duty-state-6e-writer-provenance/direct-xrefs \
-            --target 0x481A6A0:PLAYER_STATE_1C64_REGISTER_WRITER \\
+            --target 0x481A6A0:PLAYER_STATE_1C64_REGISTER_WRITER \
             --max-function-size 0x100000
           python scripts/engine_analysis/scan_native_function_address_refs.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
