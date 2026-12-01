@@ -120,6 +120,8 @@ jobs:
               return state.get("rcx"),state.get("rdx"),state.get("r8")
           candidates=[]; caller_functions={}
           for row in rows:
+              if row.get("reference_kind")!="CALL":
+                  continue
               frva=int(row["caller_function_rva"],16); fend=int(row["caller_function_end_rva"],16)
               irva=int(row["from_rva"],16); va=image_base+frva; call_va=image_base+irva
               size=fend-frva
