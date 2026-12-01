@@ -1,0 +1,156 @@
+name: FM27 OOP duty action 0x58 scheduler order
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-oop-duty-action58-scheduler-order.yml"
+      - "scripts/engine_analysis/scan_native_direct_callgraph.py"
+      - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+      - "scripts/ghidra/CreateAndDecompileNativeSeedsWithRanges.java"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-oop-duty-action58-scheduler-order
+  cancel-in-progress: true
+jobs:
+  trace-only-direct-coordinators:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify exact native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/oop-duty-action58-scheduler-order
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents: raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"): target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Find only direct callers of action generation and live XY writeback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/oop-duty-action58-scheduler-order/level1 \
+            --target 0x18483A490 --target 0x1847CD7D0 --target 0x184709800
+          python - <<'PY'
+          import csv,pathlib
+          root=pathlib.Path("analysis/oop-duty-action58-scheduler-order")
+          callers=set(); edges=[]
+          with (root/"level1/native-direct-callgraph.tsv").open(encoding="utf-8") as fp:
+              for row in csv.DictReader(fp,delimiter=chr(9)):
+                  if row["direction"]=="IN_CALL" and int(row["target_va"],16) in {0x18483A490,0x1847CD7D0}:
+                      c=int(row["caller_or_callee_va"],16); t=int(row["target_va"],16); s=int(row["callsite_va"],16)
+                      callers.add(c); edges.append((c,t,s))
+          if not callers: raise SystemExit("no exact direct callers found for the two scheduler anchors")
+          if len(callers)>24: raise SystemExit(f"direct caller set too large for bounded parent trace: {len(callers)}")
+          (root/"level1-callers.txt").write_text("".join(f"0x{x:X}"+chr(10) for x in sorted(callers)),encoding="utf-8")
+          (root/"level1-edges.tsv").write_text("caller_va\ttarget_va\tcallsite_va\n"+"".join(f"0x{c:X}\t0x{t:X}\t0x{s:X}\n" for c,t,s in edges),encoding="utf-8")
+          print("level1 callers:",", ".join(hex(x) for x in sorted(callers)))
+          PY
+      - name: Find one-level common coordinator callers only
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET_ARGS=()
+          while read -r va; do TARGET_ARGS+=(--target "$va"); done < analysis/oop-duty-action58-scheduler-order/level1-callers.txt
+          python scripts/engine_analysis/scan_native_direct_callgraph.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/oop-duty-action58-scheduler-order/level2 \
+            "${TARGET_ARGS[@]}"
+          python - <<'PY'
+          import csv,pathlib
+          root=pathlib.Path("analysis/oop-duty-action58-scheduler-order")
+          first={int(x,16) for x in (root/"level1-callers.txt").read_text().split()}
+          parents=set(); edges=[]
+          with (root/"level2/native-direct-callgraph.tsv").open(encoding="utf-8") as fp:
+              for row in csv.DictReader(fp,delimiter=chr(9)):
+                  if row["direction"]=="IN_CALL" and int(row["target_va"],16) in first:
+                      p=int(row["caller_or_callee_va"],16); t=int(row["target_va"],16); s=int(row["callsite_va"],16)
+                      parents.add(p); edges.append((p,t,s))
+          if len(parents)>36: raise SystemExit(f"one-level coordinator set too large: {len(parents)}; do not broaden")
+          (root/"level2-parents.txt").write_text("".join(f"0x{x:X}"+chr(10) for x in sorted(parents)),encoding="utf-8")
+          (root/"level2-edges.tsv").write_text("caller_va\ttarget_va\tcallsite_va\n"+"".join(f"0x{c:X}\t0x{t:X}\t0x{s:X}\n" for c,t,s in edges),encoding="utf-8")
+          print("one-level parents:",", ".join(hex(x) for x in sorted(parents)))
+          PY
+      - name: Build bounded exact .pdata seed set
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib
+          root=pathlib.Path("analysis/oop-duty-action58-scheduler-order")
+          vals={0x18483A490,0x1847CD7D0,0x184709800,0x1847C58C0,0x1842D3910}
+          for name in ["level1-callers.txt","level2-parents.txt"]:
+              vals.update(int(x,16) for x in (root/name).read_text().split())
+          if len(vals)>70: raise SystemExit(f"bounded scheduler seed set too large: {len(vals)}")
+          (root/"seeds.txt").write_text("".join(f"0x{x:X}"+chr(10) for x in sorted(vals)),encoding="utf-8")
+          print(f"exact scheduler seeds={len(vals)}")
+          print((root/"seeds.txt").read_text())
+          PY
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/oop-duty-action58-scheduler-order/seeds.txt \
+            --out analysis/oop-duty-action58-scheduler-order/runtime-ranges.tsv
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("analysis/oop-duty-action58-scheduler-order/runtime-ranges.summary.json")
+          r=json.loads(p.read_text())
+          if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
+              raise SystemExit("scheduler coordinator seeds lack exact .pdata ranges: "+json.dumps(r))
+          print("Exact .pdata ranges verified for bounded scheduler caller set")
+          PY
+      - name: Decompile exact action, writeback and coordinator functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-oop-duty-scheduler
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-oop-duty-scheduler" FM27OOPDutyScheduler \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/oop-duty-action58-scheduler-order/runtime-ranges.tsv" \
+              "$PWD/analysis/oop-duty-action58-scheduler-order/bounded-decompilations.txt" \
+              $(paste -sd ' ' analysis/oop-duty-action58-scheduler-order/seeds.txt) \
+              > analysis/oop-duty-action58-scheduler-order/ghidra-console.log 2>&1
+          test -s analysis/oop-duty-action58-scheduler-order/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/oop-duty-action58-scheduler-order/ghidra-console.log
+      - name: Upload bounded scheduler order trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-OOP-Duty-Action58-Scheduler-Order
+          path: analysis/oop-duty-action58-scheduler-order/
+          if-no-files-found: warn
+          retention-days: 14
