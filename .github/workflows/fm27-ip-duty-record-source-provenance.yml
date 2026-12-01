@@ -1,0 +1,223 @@
+name: FM27 IP duty persistent record source provenance
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-ip-duty-record-source-provenance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-ip-duty-record-source-provenance
+  cancel-in-progress: true
+jobs:
+  trace-record-source-provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify exact native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/ip-duty-record-source-provenance
+          python - <<'PY'
+          import pathlib, zipfile
+          root = pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name = item.filename.replace(chr(92), "/")
+                  target = (root / name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Find only direct callers of the two known record paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/ip-duty-record-source-provenance/call-xrefs \
+            --target 0x1B5D00:LOCAL_RECORD_MUTATOR \
+            --target 0x4C0E300:PERSISTENT_RECORD_SOURCE_COPY \
+            --max-function-size 0x100000
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("analysis/ip-duty-record-source-provenance")
+          data = json.loads((root / "call-xrefs/native-target-call-xrefs.json").read_text())
+          base = 0x180000000
+          targets = {0x1B5D00: "0x1801B5D00", 0x4C0E300: "0x184C0E300"}
+          calls = data.get("call_xrefs", [])
+          by_target = {}
+          for rva, label in targets.items():
+              rows = [x for x in calls if int(x["to_rva"], 16) == rva and x["reference_kind"] == "CALL"]
+              by_target[label] = rows
+          # The already proven local-record handoff is retained as a fixed caller anchor.
+          fixed = {0x1800A1AB0, 0x1801B5D00, 0x184C0E300}
+          direct_callers = {
+              base + int(x["caller_function_rva"], 16)
+              for rows in by_target.values() for x in rows
+          }
+          seeds = fixed | direct_callers
+          if len(seeds) > 70:
+              raise SystemExit(f"bounded direct-caller seed set exceeds 70 ({len(seeds)}); stop rather than truncate")
+          (root / "seeds-requested.txt").write_text(
+              "".join(f"0x{x:X}\n" for x in sorted(seeds)), encoding="utf-8")
+          report = {
+              "named_tactical_input": "IP Attack Duty compact ID 0x5F vs Support Duty 0x5E",
+              "research_gap": "identify the writer of local record +0xB4 and trace the source of incoming 0xD0 record copied to MATCH_PLAYER+0x1BB0",
+              "native_package_sha256": "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
+              "targets": by_target,
+              "direct_caller_count_by_target": {k: len(v) for k, v in by_target.items()},
+              "fixed_anchors": [hex(x) for x in sorted(fixed)],
+              "direct_caller_vas": [hex(x) for x in sorted(direct_callers)],
+              "requested_seed_count": len(seeds)
+          }
+          (root / "direct-caller-map.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps({
+              "direct_caller_count_by_target": report["direct_caller_count_by_target"],
+              "direct_caller_vas": report["direct_caller_vas"],
+              "requested_seed_count": len(seeds)
+          }, indent=2))
+          PY
+      - name: Resolve exact containing .pdata entries without inventing function boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, pathlib, struct
+          binary = pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
+          pe = struct.unpack_from("<I", binary, 0x3c)[0]
+          if binary[:2] != b"MZ" or binary[pe:pe+4] != b"PE\0\0":
+              raise SystemExit("invalid PE image")
+          coff = pe + 4
+          nsects = struct.unpack_from("<H", binary, coff + 2)[0]
+          optsz = struct.unpack_from("<H", binary, coff + 16)[0]
+          opt = coff + 20
+          if struct.unpack_from("<H", binary, opt)[0] != 0x20b:
+              raise SystemExit("expected PE32+")
+          image_base = struct.unpack_from("<Q", binary, opt + 24)[0]
+          image_size = struct.unpack_from("<I", binary, opt + 56)[0]
+          ex_rva, ex_size = struct.unpack_from("<II", binary, opt + 112 + 3*8)
+          sections = []
+          for i in range(nsects):
+              o = opt + optsz + i*40
+              vs, va, rs, rp = struct.unpack_from("<IIII", binary, o+8)
+              flags = struct.unpack_from("<I", binary, o+36)[0]
+              sections.append((va, max(vs, rs), rs, rp, bool(flags & 0x20000000)))
+          ex_off = None
+          for va, span, rs, rp, executable in sections:
+              if va <= ex_rva < va + rs:
+                  ex_off = rp + ex_rva - va
+                  break
+          if ex_off is None:
+              raise SystemExit("PE exception directory is not file-backed")
+          ranges = []
+          for off in range(ex_off, min(ex_off + ex_size, len(binary)) - 11, 12):
+              begin, end, unwind = struct.unpack_from("<III", binary, off)
+              if begin < end <= image_size and unwind < image_size and any(
+                  executable and va <= begin < va + span
+                  for va, span, rs, rp, executable in sections
+              ):
+                  ranges.append((begin, end, unwind))
+          starts = sorted(ranges)
+          requested = [int(x, 16) for x in pathlib.Path(
+              "analysis/ip-duty-record-source-provenance/seeds-requested.txt").read_text().split()]
+          resolved = {}
+          classifications = []
+          for va in requested:
+              rva = va - image_base
+              exact = next((x for x in ranges if x[0] == rva), None)
+              containing = exact or next((x for x in ranges if x[0] <= rva < x[1]), None)
+              if containing is None:
+                  classifications.append({"requested_va": hex(va), "status": "NO_PDATA_ENTRY_OR_CONTAINING_RANGE"})
+                  continue
+              begin, end, unwind = containing
+              entry_va = image_base + begin
+              resolved[entry_va] = end
+              classifications.append({
+                  "requested_va": hex(va),
+                  "status": "EXACT_PDATA_ENTRY" if exact else "INSIDE_PDATA_FUNCTION",
+                  "function_entry_va": hex(entry_va),
+                  "end_va_exclusive": hex(image_base + end),
+                  "size_bytes": end - begin
+              })
+          root = pathlib.Path("analysis/ip-duty-record-source-provenance")
+          (root / "seed-resolution.json").write_text(json.dumps({
+              "image_base": hex(image_base),
+              "runtime_function_count": len(ranges),
+              "requested_count": len(requested),
+              "resolved_function_count": len(resolved),
+              "classifications": classifications
+          }, indent=2) + "\n")
+          (root / "seeds.txt").write_text("".join(f"0x{x:X}\n" for x in sorted(resolved)))
+          print(json.dumps({
+              "runtime_function_count": len(ranges),
+              "requested_count": len(requested),
+              "resolved_function_count": len(resolved),
+              "unresolved_count": sum(x["status"] == "NO_PDATA_ENTRY_OR_CONTAINING_RANGE" for x in classifications),
+              "classifications": classifications
+          }, indent=2))
+          if not resolved:
+              raise SystemExit("no requested functions resolved to .pdata")
+          PY
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/ip-duty-record-source-provenance/seeds.txt \
+            --out analysis/ip-duty-record-source-provenance/runtime-ranges.tsv
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("analysis/ip-duty-record-source-provenance/runtime-ranges.summary.json")
+          x = json.loads(p.read_text())
+          if x["unresolved"] or x["resolved_exact_entry_count"] != x["requested_seed_count"]:
+              raise SystemExit("selected .pdata function entries did not resolve exactly: " + json.dumps(x))
+          print("all decompilation seeds map to exact .pdata entries")
+          PY
+      - name: Decompile exact mutator, copy routine and direct callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-ip-duty-record-source
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-ip-duty-record-source" FM27IPDutyRecordSource \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/ip-duty-record-source-provenance/runtime-ranges.tsv" \
+              "$PWD/analysis/ip-duty-record-source-provenance/bounded-decompilations.txt" \
+              $(paste -sd ' ' analysis/ip-duty-record-source-provenance/seeds.txt) \
+              > analysis/ip-duty-record-source-provenance/ghidra-console.log 2>&1
+          test -s analysis/ip-duty-record-source-provenance/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/ip-duty-record-source-provenance/ghidra-console.log
+      - name: Upload exact source-provenance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-IP-Duty-Record-Source-Provenance
+          path: analysis/ip-duty-record-source-provenance/
+          if-no-files-found: warn
+          retention-days: 14
