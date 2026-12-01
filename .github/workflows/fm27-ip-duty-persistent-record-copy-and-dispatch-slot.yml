@@ -70,7 +70,7 @@ jobs:
           if not exact_helper_edge:
               raise SystemExit("the previously documented 0x182B05590 -> 0x1842D2570 edge was not reproduced")
           callers={base+int(x["caller_function_rva"],16) for x in copy_edges}
-          anchors={0x182B05590,0x1842D2570,0x184856010,0x1842D7AC0}
+          anchors={0x182B05590,0x184856010,0x1842D7AC0}
           seeds=anchors|callers
           if len(seeds)>70:
               raise SystemExit(f"bounded copy-caller seed set exceeds 70 ({len(seeds)}); do not truncate")
@@ -96,6 +96,44 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python - <<'PY'
+          import pathlib,struct,json
+          binary=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
+          pe=struct.unpack_from("<I",binary,0x3c)[0]; coff=pe+4
+          nsects=struct.unpack_from("<H",binary,coff+2)[0]; optsz=struct.unpack_from("<H",binary,coff+16)[0]; opt=coff+20
+          image_base=struct.unpack_from("<Q",binary,opt+24)[0]; image_size=struct.unpack_from("<I",binary,opt+56)[0]
+          dirs=opt+112; ex_rva,ex_size=struct.unpack_from("<II",binary,dirs+3*8)
+          sections=[]
+          for i in range(nsects):
+              o=opt+optsz+i*40; vs,va,rs,rp=struct.unpack_from("<IIII",binary,o+8); flags=struct.unpack_from("<I",binary,o+36)[0]
+              sections.append((va,max(vs,rs),rs,rp,bool(flags&0x20000000)))
+          ex_off=None
+          for va,span,rs,rp,ex in sections:
+              if va<=ex_rva<va+rs: ex_off=rp+ex_rva-va; break
+          if ex_off is None: raise SystemExit("PE exception directory not file-backed")
+          ranges=[]
+          for off in range(ex_off,min(ex_off+ex_size,len(binary))-11,12):
+              begin,end,unwind=struct.unpack_from("<III",binary,off)
+              if begin<end<=image_size and unwind<image_size and any(ex and va<=begin<va+span for va,span,rs,rp,ex in sections):
+                  ranges.append((begin,end,unwind))
+          target=0x1842D2570-image_base
+          exact=[x for x in ranges if x[0]==target]
+          containing=[x for x in ranges if x[0]<=target<x[1]]
+          resolution={
+              "helper_va":"0x1842D2570",
+              "exact_pdata_entry":({"begin_rva":hex(exact[0][0]),"end_rva":hex(exact[0][1]),"unwind_rva":hex(exact[0][2])} if exact else None),
+              "containing_pdata_function":({"entry_va":hex(image_base+containing[0][0]),"begin_rva":hex(containing[0][0]),"end_rva":hex(containing[0][1]),"unwind_rva":hex(containing[0][2])} if containing else None),
+              "has_independent_pdata_entry":bool(exact),
+              "has_containing_runtime_function":bool(containing)
+          }
+          root=pathlib.Path("analysis/ip-duty-persistent-copy")
+          (root/"helper-pdata-resolution.json").write_text(json.dumps(resolution,indent=2)+"\\n")
+          seeds={int(x,16) for x in (root/"seeds.txt").read_text().split()}
+          if exact: seeds.add(image_base+target)
+          elif containing: seeds.add(image_base+containing[0][0])
+          (root/"seeds.txt").write_text("".join(f"0x{x:X}\\n" for x in sorted(seeds)))
+          print(json.dumps(resolution,indent=2))
+          PY
           python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
             --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
             --seeds analysis/ip-duty-persistent-copy/seeds.txt \
@@ -105,8 +143,8 @@ jobs:
           p=pathlib.Path("analysis/ip-duty-persistent-copy/runtime-ranges.summary.json")
           r=json.loads(p.read_text())
           if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
-              raise SystemExit("persistent copy caller set lacks exact .pdata boundaries: "+json.dumps(r))
-          print("exact .pdata ranges verified")
+              raise SystemExit("resolved copy/owner seeds lack exact .pdata boundaries: "+json.dumps(r))
+          print("all selected .pdata entry ranges verified")
           PY
       - name: Decompile exact copy helper, copy routine and direct owners
         shell: bash
@@ -185,7 +223,7 @@ jobs:
               s=table_base+(code-2)*4
               delta=struct.unpack_from("<i",data,raw_at(s,4))[0]
               neighbors.append({"action_code":hex(code),"slot_va":hex(s),"signed_relative_offset":hex(delta & 0xffffffff),"target_va":hex(table_base+delta)})
-          # Parse call windows inside the known copy function and its selected direct callers.
+          # Parse call windows inside exact copy owners and selected direct callers.
           ranges={}
           with (root/"runtime-ranges.tsv").open(encoding="utf-8") as fp:
               for row in csv.DictReader(fp,delimiter=chr(9)):
@@ -203,6 +241,30 @@ jobs:
                           "instructions":[{"va":hex(y.address),"bytes":y.bytes.hex(" "),"mnemonic":y.mnemonic,"operands":y.op_str}
                                           for y in code[max(0,i-22):min(len(code),i+4)]]
                       })
+          # If the helper has no independent .pdata entry, disassemble a bounded leaf
+          # candidate only through its first RET and validate all pre-RET branches remain local.
+          helper_va=0x1842D2570
+          hraw=raw_at(helper_va,0x200)
+          hcode=list(md.disasm(data[hraw:hraw+0x200],helper_va))
+          hret=next((i for i,x in enumerate(hcode) if x.mnemonic.startswith("ret")),None)
+          helper_body=hcode[:hret+1] if hret is not None else hcode
+          helper_end=(helper_body[-1].address+helper_body[-1].size) if helper_body else helper_va
+          local_branches=[]
+          for x in helper_body:
+              if x.group(1) and x.operands and x.operands[0].type==CS_OP_IMM:
+                  local_branches.append({"from":hex(x.address),"to":hex(x.operands[0].imm),"inside_bounded_block":helper_va<=x.operands[0].imm<helper_end})
+          helper_resolution=json.loads((root/"helper-pdata-resolution.json").read_text())
+          helper_disasm={
+              "helper_va":hex(helper_va),
+              "independent_pdata_entry":helper_resolution["has_independent_pdata_entry"],
+              "containing_runtime_function":helper_resolution["containing_pdata_function"],
+              "first_ret_found_within_0x200":hret is not None,
+              "bounded_end_va":hex(helper_end),
+              "all_pre_ret_branch_targets_local":all(x["inside_bounded_block"] for x in local_branches),
+              "instructions":[{"va":hex(x.address),"bytes":x.bytes.hex(" "),"mnemonic":x.mnemonic,"operands":x.op_str} for x in helper_body],
+              "branch_targets":local_branches
+          }
+          (root/"helper-bounded-disassembly.json").write_text(json.dumps(helper_disasm,indent=2)+"\\n")
           table_report={
               "native_package_sha256":"99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
               "dispatcher_va":hex(dispatch_va),
