@@ -127,11 +127,11 @@ jobs:
               "has_containing_runtime_function":bool(containing)
           }
           root=pathlib.Path("analysis/ip-duty-persistent-copy")
-          (root/"helper-pdata-resolution.json").write_text(json.dumps(resolution,indent=2)+"\\n")
+          (root/"helper-pdata-resolution.json").write_text(json.dumps(resolution,indent=2)+"\n")
           seeds={int(x,16) for x in (root/"seeds.txt").read_text().split()}
           if exact: seeds.add(image_base+target)
           elif containing: seeds.add(image_base+containing[0][0])
-          (root/"seeds.txt").write_text("".join(f"0x{x:X}\\n" for x in sorted(seeds)))
+          (root/"seeds.txt").write_text("".join(f"0x{x:X}\n" for x in sorted(seeds)))
           print(json.dumps(resolution,indent=2))
           PY
           python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
@@ -176,7 +176,7 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import pathlib,struct,csv,json
-          from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_IMM
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_IMM,CS_GRP_JUMP
           root=pathlib.Path("analysis/ip-duty-persistent-copy")
           data=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
           pe=struct.unpack_from("<I",data,0x3c)[0]
@@ -251,7 +251,7 @@ jobs:
           helper_end=(helper_body[-1].address+helper_body[-1].size) if helper_body else helper_va
           local_branches=[]
           for x in helper_body:
-              if x.group(1) and x.operands and x.operands[0].type==CS_OP_IMM:
+              if x.group(CS_GRP_JUMP) and x.operands and x.operands[0].type==CS_OP_IMM:
                   local_branches.append({"from":hex(x.address),"to":hex(x.operands[0].imm),"inside_bounded_block":helper_va<=x.operands[0].imm<helper_end})
           helper_resolution=json.loads((root/"helper-pdata-resolution.json").read_text())
           helper_disasm={
@@ -264,7 +264,7 @@ jobs:
               "instructions":[{"va":hex(x.address),"bytes":x.bytes.hex(" "),"mnemonic":x.mnemonic,"operands":x.op_str} for x in helper_body],
               "branch_targets":local_branches
           }
-          (root/"helper-bounded-disassembly.json").write_text(json.dumps(helper_disasm,indent=2)+"\\n")
+          (root/"helper-bounded-disassembly.json").write_text(json.dumps(helper_disasm,indent=2)+"\n")
           table_report={
               "native_package_sha256":"99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
               "dispatcher_va":hex(dispatch_va),
