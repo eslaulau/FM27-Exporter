@@ -70,8 +70,8 @@ jobs:
                   site=int(row["callsite_va"],16)
                   if direction=="IN_CALL" and target in focus:
                       callers.add(owner); seeds.add(owner); edges.append((owner,target,site,"IN"))
-                  if direction=="OUT_CALL" and owner in focus:
-                      seeds.add(target); edges.append((owner,target,site,"OUT"))
+                  if direction=="OUT_CALL" and target in focus:
+                      seeds.add(owner); edges.append((target,owner,site,"OUT"))
           if 0x1842D7AC0 not in callers:
               raise SystemExit("expected same-record wrapper 0x1842D7AC0 is not a direct caller of the pre-dispatch helper set")
           if len(seeds)>60: raise SystemExit(f"pre-dispatch direct call set too large: {len(seeds)}; do not truncate")
