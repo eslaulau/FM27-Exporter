@@ -220,7 +220,8 @@ jobs:
           import pathlib,json
           p=pathlib.Path("analysis/ip-duty-input-record-writers/memcpy-callsite-filter.json")
           x=json.loads(p.read_text())
-          if not x["candidate_writer_functions"]:
+          writers=x.get("confirmed_destination_1bb0_writer_functions", [])
+          if not writers:
               pathlib.Path("analysis/ip-duty-input-record-writers/bounded-decompilations.txt").write_text(
                   "NO DIRECT 0x184C35210 CALLSITE FOUND WITH RCX = MATCH_PLAYER+0x1BB0.\n",encoding="utf-8")
               raise SystemExit(0)
