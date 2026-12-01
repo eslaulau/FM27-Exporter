@@ -55,16 +55,41 @@ jobs:
             --out analysis/ip-duty-input-record-writers/call-xrefs \
             --target 0x4C35210:RECORD_COPY_MEMCPY_HELPER \
             --max-function-size 0x100000
-      - name: Filter only calls that write MATCH_PLAYER plus 0x1BB0
+      - name: Intersect helper calls with the exact MATCH_PLAYER plus 0x1BB0 field
         shell: bash
         run: |
           set -euo pipefail
+          python scripts/engine_analysis/scan_native_field_offset_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/ip-duty-input-record-writers/field-offset-xrefs \
+            --offset 0x1BB0
           python - <<'PY'
           import pathlib,json,struct
-          from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_REG,CS_OP_IMM,CS_OP_MEM
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_REG,CS_OP_IMM
           root=pathlib.Path("analysis/ip-duty-input-record-writers")
-          x=json.loads((root/"call-xrefs/native-target-call-xrefs.json").read_text())
-          rows=x.get("call_xrefs",[])
+          cx=json.loads((root/"call-xrefs/native-target-call-xrefs.json").read_text())
+          fx=json.loads((root/"field-offset-xrefs/native-field-offset-xrefs.json").read_text())
+          calls=[r for r in cx.get("call_xrefs",[]) if r.get("reference_kind")=="CALL"]
+          fieldrefs=[]
+          for r in fx.get("references",[]):
+              try: off=int(r.get("offset","0"),16)
+              except Exception: continue
+              base=str(r.get("memory_base","")).lower()
+              if off==0x1BB0 and base not in ("rsp","rbp","esp","ebp",""):
+                  fieldrefs.append(r)
+          by_func={}
+          for r in fieldrefs:
+              by_func.setdefault(int(r["function_rva"],16),[]).append(r)
+          matched=[]
+          caller_ranges={}
+          for row in calls:
+              frva=int(row["caller_function_rva"],16)
+              call_rva=int(row["from_rva"],16)
+              near=[r for r in by_func.get(frva,[]) if abs(int(r["instruction_rva"],16)-call_rva)<=0x100]
+              if near:
+                  matched.append({"caller_function_rva":hex(frva),"callsite_rva":hex(call_rva),
+                                  "field_refs_near_call":near})
+                  caller_ranges[frva]=int(row["caller_function_end_rva"],16)
           data=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
           pe=struct.unpack_from("<I",data,0x3c)[0]; coff=pe+4
           ns=struct.unpack_from("<H",data,coff+2)[0]; osz=struct.unpack_from("<H",data,coff+16)[0]; opt=coff+20
@@ -76,104 +101,100 @@ jobs:
           def raw_at_rva(rva,size):
               for va,span,rs,rp in sections:
                   if va<=rva<va+span:
-                      delta=rva-va
-                      if delta+size>rs: raise ValueError("section boundary")
-                      return rp+delta
+                      d=rva-va
+                      if d+size>rs: raise ValueError("section boundary")
+                      return rp+d
               raise ValueError(f"unmapped RVA {rva:#x}")
           md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True
-          def normreg(name):
+          def normreg(n):
               return {"rcx":"rcx","ecx":"rcx","cx":"rcx","cl":"rcx",
                       "rdx":"rdx","edx":"rdx","dx":"rdx","dl":"rdx",
-                      "r8":"r8","r8d":"r8","r8w":"r8","r8b":"r8",
-                      "r9":"r9","r9d":"r9","r9w":"r9","r9b":"r9"}.get(name,name)
-          def expression_before(insns,call_index):
+                      "r8":"r8","r8d":"r8","r8w":"r8","r8b":"r8"}.get(n,n)
+          def track(insns,idx):
               state={}
-              for ins in insns[max(0,call_index-48):call_index]:
-                  m=ins.mnemonic.lower(); ops=ins.operands
+              for ins in insns[max(0,idx-48):idx]:
                   old=dict(state)
                   try:
-                      _,written=ins.regs_access()
-                      for rid in written: state.pop(normreg(ins.reg_name(rid)),None)
+                      _,writes=ins.regs_access()
+                      for rid in writes: state.pop(normreg(ins.reg_name(rid)),None)
                   except Exception: pass
-                  if not ops or ops[0].type!=CS_OP_REG: continue
-                  dst=normreg(ins.reg_name(ops[0].reg))
-                  if m=="lea" and len(ops)>1 and ops[1].type==CS_OP_MEM:
-                      mem=ops[1].mem
+                  if not ins.operands or ins.operands[0].type!=CS_OP_REG: continue
+                  m=ins.mnemonic.lower(); dst=normreg(ins.reg_name(ins.operands[0].reg))
+                  if m=="lea" and len(ins.operands)>1 and ins.operands[1].type==3:
+                      mem=ins.operands[1].mem
                       base=ins.reg_name(mem.base) if mem.base else None
                       index=ins.reg_name(mem.index) if mem.index else None
                       if base and not index:
                           prev=old.get(normreg(base))
-                          if prev and prev.get("kind")=="ptr":
-                              state[dst]={"kind":"ptr","base":prev["base"],"offset":prev["offset"]+mem.disp,
-                                          "via":prev.get("via",[])+[hex(ins.address)]}
-                          else:
-                              state[dst]={"kind":"ptr","base":base,"offset":mem.disp,"via":[hex(ins.address)]}
-                  elif m=="mov" and len(ops)>1:
-                      src=ops[1]
+                          state[dst]=({"kind":"ptr","base":prev["base"],"offset":prev["offset"]+mem.disp}
+                                      if prev and prev.get("kind")=="ptr" else
+                                      {"kind":"ptr","base":base,"offset":mem.disp})
+                  elif m=="mov" and len(ins.operands)>1:
+                      src=ins.operands[1]
                       if src.type==CS_OP_REG and normreg(ins.reg_name(src.reg)) in old:
                           state[dst]=dict(old[normreg(ins.reg_name(src.reg))])
                       elif src.type==CS_OP_IMM:
                           state[dst]={"kind":"imm","value":src.imm}
-                  elif m in ("add","sub") and len(ops)>1 and dst in old and old[dst].get("kind")=="ptr" and ops[1].type==CS_OP_IMM:
-                      state[dst]=dict(old[dst])
-                      state[dst]["offset"] += ops[1].imm if m=="add" else -ops[1].imm
+                  elif m in ("add","sub") and len(ins.operands)>1 and dst in old and old[dst].get("kind")=="ptr" and ins.operands[1].type==CS_OP_IMM:
+                      state[dst]=dict(old[dst]); state[dst]["offset"] += ins.operands[1].imm if m=="add" else -ins.operands[1].imm
               return state.get("rcx"),state.get("rdx"),state.get("r8")
-          candidates=[]; caller_functions={}
-          for row in rows:
-              if row.get("reference_kind")!="CALL":
-                  continue
-              frva=int(row["caller_function_rva"],16); fend=int(row["caller_function_end_rva"],16)
-              irva=int(row["from_rva"],16); va=image_base+frva; call_va=image_base+irva
+          call_details=[]
+          for frva,fend in sorted(caller_ranges.items()):
               size=fend-frva
-              if size<=0 or size>0x100000: raise SystemExit(f"caller range invalid/oversized {va:#x} {size:#x}")
-              raw=raw_at_rva(frva,size)
+              if size<=0 or size>0x100000: raise SystemExit(f"candidate caller range invalid/oversized {frva:#x}")
+              raw=raw_at_rva(frva,size); va=image_base+frva
               insns=list(md.disasm(data[raw:raw+size],va))
-              idx=next((i for i,q in enumerate(insns) if q.address==call_va and q.mnemonic=="call"),None)
-              if idx is None: raise SystemExit(f"exact callsite not decoded {call_va:#x}")
-              dst,src,nbytes=expression_before(insns,idx)
-              base_info={"caller_va":hex(va),"callsite_va":hex(call_va),
-                         "destination_rcx":dst,"source_rdx":src,"size_r8":nbytes}
-              dest_input=bool(dst and dst.get("kind")=="ptr" and dst.get("offset")==0x1BB0)
-              src_input=bool(src and src.get("kind")=="ptr" and src.get("offset")==0x1BB0)
-              dest_snapshot=bool(dst and dst.get("kind")=="ptr" and dst.get("offset")==0x1D50)
-              src_snapshot=bool(src and src.get("kind")=="ptr" and src.get("offset")==0x1D50)
-              if dest_input or src_input or dest_snapshot or src_snapshot:
-                  base_info.update({"destination_is_input_record_1bb0":dest_input,
-                                    "source_is_input_record_1bb0":src_input,
-                                    "destination_is_snapshot_1d50":dest_snapshot,
-                                    "source_is_snapshot_1d50":src_snapshot})
-                  base_info["call_window"]=[
-                      {"va":hex(q.address),"bytes":q.bytes.hex(" "),"mnemonic":q.mnemonic,"operands":q.op_str}
-                      for q in insns[max(0,idx-18):min(len(insns),idx+3)]
-                  ]
-                  candidates.append(base_info)
-              if dest_input: caller_functions[va]=fend
-          writer_seeds=set(caller_functions)
+              for i,ins in enumerate(insns):
+                  if ins.mnemonic!="call" or not ins.operands or ins.operands[0].type!=CS_OP_IMM:
+                      continue
+                  if ins.operands[0].imm!=0x184C35210: continue
+                  dst,src,nbytes=track(insns,i)
+                  if dst and dst.get("kind")=="ptr" and dst.get("offset")==0x1BB0:
+                      classification="WRITE_INPUT_1BB0"
+                  elif src and src.get("kind")=="ptr" and src.get("offset")==0x1BB0:
+                      classification="READ_INPUT_1BB0"
+                  elif dst and dst.get("kind")=="ptr" and dst.get("offset")==0x1D50:
+                      classification="WRITE_SNAPSHOT_1D50"
+                  elif src and src.get("kind")=="ptr" and src.get("offset")==0x1D50:
+                      classification="READ_SNAPSHOT_1D50"
+                  else:
+                      classification="UNRESOLVED_DIRECTION"
+                  call_details.append({
+                      "caller_va":hex(va),"callsite_va":hex(ins.address),"classification":classification,
+                      "destination_rcx":dst,"source_rdx":src,"size_r8":nbytes,
+                      "instructions":[{"va":hex(q.address),"mnemonic":q.mnemonic,"operands":q.op_str}
+                                      for q in insns[max(0,i-18):min(len(insns),i+3)]]
+                  })
+          writer_functions={int(x["caller_va"],16) for x in call_details if x["classification"]=="WRITE_INPUT_1BB0"}
+          candidate_functions=set(image_base+x for x in caller_ranges)
           anchors={0x1842D7AC0,0x184856010,0x182B05590}
-          seeds=writer_seeds|anchors
+          seeds=candidate_functions|anchors
           if len(seeds)>70:
-              raise SystemExit(f"bounded input-record writeback seed set exceeds 70 ({len(seeds)}); do not truncate")
-          (root/"memcpy-callsite-filter.json").write_text(json.dumps({
+              raise SystemExit(f"bounded +1BB0 memcpy-caller seed set exceeds 70 ({len(seeds)}); do not truncate")
+          report={
               "named_parameter":"IP Attack Duty 0x5F vs Support Duty 0x5E",
-              "target_helper_va":"0x184C35210",
-              "record_layout":"MATCH_PLAYER+0x1BB0 is 0xD0 record; action byte is record+0xB4 (= MATCH_PLAYER+0x1C64)",
-              "total_direct_helper_call_sites":len(rows),
-              "selected_callsites_near_input_or_snapshot_records":len(candidates),
-              "selected_input_record_write_calls":[x for x in candidates if x["destination_is_input_record_1bb0"]],
-              "selected_input_record_read_calls":[x for x in candidates if x["source_is_input_record_1bb0"]],
-              "selected_snapshot_writes":[x for x in candidates if x["destination_is_snapshot_1d50"]],
-              "selected_snapshot_reads":[x for x in candidates if x["source_is_snapshot_1d50"]],
-              "candidate_writer_functions":[hex(x) for x in sorted(writer_seeds)],
+              "helper_va":"0x184C35210",
+              "input_record":"MATCH_PLAYER+0x1BB0; action byte +0xB4 equals MATCH_PLAYER+0x1C64",
+              "direct_helper_call_sites_total":len(calls),
+              "nonstack_1bb0_field_references":len(fieldrefs),
+              "matched_functions_with_1bb0_reference_near_helper_call":len(caller_ranges),
+              "matched_callsite_records":matched,
+              "helper_call_dataflow":call_details,
+              "confirmed_destination_1bb0_writer_functions":[hex(x) for x in sorted(writer_functions)],
+              "all_candidate_functions":[hex(x) for x in sorted(candidate_functions)],
               "fixed_anchors":[hex(x) for x in sorted(anchors)],
               "exact_seed_count":len(seeds)
-          },indent=2)+"\n",encoding="utf-8")
+          }
+          (root/"memcpy-callsite-filter.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
           (root/"seeds.txt").write_text("".join(f"0x{x:X}\n" for x in sorted(seeds)),encoding="utf-8")
-          print(f"direct helper calls={len(rows)}; filtered record callsites={len(candidates)}; input-record write callers={len(writer_seeds)}")
-          for x in candidates:
-              print(x["callsite_va"],"DEST_1BB0="+str(x.get("destination_is_input_record_1bb0",False)),
-                    "SRC_1BB0="+str(x.get("source_is_input_record_1bb0",False)),
-                    "DEST_1D50="+str(x.get("destination_is_snapshot_1d50",False)),
-                    "SRC_1D50="+str(x.get("source_is_snapshot_1d50",False)))
+          print(json.dumps({
+              "direct_helper_call_sites_total":len(calls),
+              "nonstack_1bb0_field_references":len(fieldrefs),
+              "matched_functions":len(caller_ranges),
+              "call_dataflow_class_counts":{k:sum(x["classification"]==k for x in call_details) for k in sorted({x["classification"] for x in call_details})},
+              "writer_functions":[hex(x) for x in sorted(writer_functions)],
+              "seed_count":len(seeds)
+          },indent=2))
           PY
       - name: Resolve exact .pdata ranges for input-record writers
         shell: bash
