@@ -1,0 +1,232 @@
+name: FM27 IP duty persistent record copy and type 0x6E dispatch slot
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-ip-duty-persistent-record-copy-and-dispatch-slot.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-ip-duty-persistent-record-copy-and-dispatch-slot
+  cancel-in-progress: true
+jobs:
+  trace-persistent-record-copy-and-resolve-action-slot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify exact native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/ip-duty-persistent-copy
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Resolve only the known persistent-record copier and its callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/ip-duty-persistent-copy/call-xrefs \
+            --target 0x2B05590:PLAYER_OBJECT_COPY \
+            --target 0x42D2570:PLAYER_SUBRECORD_COPY_HELPER \
+            --max-function-size 0x100000
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("analysis/ip-duty-persistent-copy")
+          r=json.loads((root/"call-xrefs/native-target-call-xrefs.json").read_text())
+          base=0x180000000
+          copy_rva=0x2B05590; helper_rva=0x42D2570
+          rows=r.get("call_xrefs",[])
+          helper_edges=[x for x in rows if int(x["to_rva"],16)==helper_rva]
+          copy_edges=[x for x in rows if int(x["to_rva"],16)==copy_rva]
+          exact_helper_edge=[x for x in helper_edges if int(x["caller_function_rva"],16)==copy_rva]
+          if not exact_helper_edge:
+              raise SystemExit("the previously documented 0x182B05590 -> 0x1842D2570 edge was not reproduced")
+          callers={base+int(x["caller_function_rva"],16) for x in copy_edges}
+          anchors={0x182B05590,0x1842D2570,0x184856010,0x1842D7AC0}
+          seeds=anchors|callers
+          if len(seeds)>70:
+              raise SystemExit(f"bounded copy-caller seed set exceeds 70 ({len(seeds)}); do not truncate")
+          (root/"seeds.txt").write_text("".join(f"0x{x:X}\n" for x in sorted(seeds)),encoding="utf-8")
+          (root/"copy-caller-map.json").write_text(json.dumps({
+              "research_target":"IP Attack Duty 0x5F vs Support Duty 0x5E; persistent behavior input record MATCH_PLAYER+0x1BB0 and re-entry snapshot +0x1D50",
+              "copy_function_va":"0x182B05590",
+              "subrecord_helper_va":"0x1842D2570",
+              "helper_direct_call_edges":helper_edges,
+              "verified_copy_function_to_helper_edges":exact_helper_edge,
+              "copy_function_direct_callers":copy_edges,
+              "selected_callers":[hex(x) for x in sorted(callers)],
+              "fixed_anchors":[hex(x) for x in sorted(anchors)],
+              "exact_seed_count":len(seeds)
+          },indent=2)+chr(10),encoding="utf-8")
+          print("helper caller edges:")
+          for x in helper_edges: print(x)
+          print("copy function callers:")
+          for x in copy_edges: print(x)
+          print("exact seeds="+",".join(f"0x{x:X}" for x in sorted(seeds)))
+          PY
+      - name: Resolve exact PE exception-directory ranges
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/ip-duty-persistent-copy/seeds.txt \
+            --out analysis/ip-duty-persistent-copy/runtime-ranges.tsv
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("analysis/ip-duty-persistent-copy/runtime-ranges.summary.json")
+          r=json.loads(p.read_text())
+          if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
+              raise SystemExit("persistent copy caller set lacks exact .pdata boundaries: "+json.dumps(r))
+          print("exact .pdata ranges verified")
+          PY
+      - name: Decompile exact copy helper, copy routine and direct owners
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-ip-duty-persistent-copy
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-ip-duty-persistent-copy" FM27IPDutyPersistentCopy \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/ip-duty-persistent-copy/runtime-ranges.tsv" \
+              "$PWD/analysis/ip-duty-persistent-copy/bounded-decompilations.txt" \
+              $(paste -sd ' ' analysis/ip-duty-persistent-copy/seeds.txt) \
+              > analysis/ip-duty-persistent-copy/ghidra-console.log 2>&1
+          test -s analysis/ip-duty-persistent-copy/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/ip-duty-persistent-copy/ghidra-console.log
+      - name: Disassemble exact calls and resolve dispatcher slot for action 0x6E
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,struct,csv,json
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_IMM
+          root=pathlib.Path("analysis/ip-duty-persistent-copy")
+          data=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
+          pe=struct.unpack_from("<I",data,0x3c)[0]
+          if data[:2]!=b"MZ" or data[pe:pe+4]!=bytes([0x50,0x45,0,0]):
+              raise SystemExit("invalid PE image")
+          coff=pe+4; ns=struct.unpack_from("<H",data,coff+2)[0]
+          osz=struct.unpack_from("<H",data,coff+16)[0]; opt=coff+20
+          if struct.unpack_from("<H",data,opt)[0]!=0x20b: raise SystemExit("expected PE32+")
+          image_base=struct.unpack_from("<Q",data,opt+24)[0]
+          if image_base!=0x180000000: raise SystemExit("unexpected image base")
+          sections=[]
+          for i in range(ns):
+              o=opt+osz+i*40
+              name=data[o:o+8].split(bytes([0]),1)[0].decode("ascii","replace")
+              vs,va,rs,rp=struct.unpack_from("<IIII",data,o+8)
+              sections.append((name,va,max(vs,rs),rs,rp))
+          def raw_at(va,size):
+              rva=va-image_base
+              for name,sv,span,rs,rp in sections:
+                  if sv<=rva<sv+span:
+                      delta=rva-sv
+                      if delta+size>rs: raise SystemExit(f"not file-backed {va:#x}")
+                      return rp+delta
+              raise SystemExit(f"unmapped VA {va:#x}")
+          md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True
+          # Confirm exact action dispatcher instructions: byte [record+0xB4], subtract 2,
+          # then a signed 32-bit relative jump-table entry indexed by (type-2).
+          dispatch_va=0x1800A32E0
+          dispatch_raw=raw_at(dispatch_va,0x80)
+          ins=list(md.disasm(data[dispatch_raw:dispatch_raw+0x80],dispatch_va))
+          lea=next((x for x in ins if x.address==0x1800A3344 and x.mnemonic=="lea"),None)
+          if lea is None or lea.operands[1].type!=3 or lea.operands[1].mem.base==0:
+              raise SystemExit("dispatcher jump-table base LEA not found at exact instruction")
+          table_base=lea.address+lea.size+lea.operands[1].mem.disp
+          jump=next((x for x in ins if x.address==0x1800A3352 and x.mnemonic=="jmp"),None)
+          if jump is None or jump.op_str!="rax": raise SystemExit("dispatcher computed jump instruction mismatch")
+          action_type=0x6e; index=action_type-2
+          slot_va=table_base+index*4
+          disp=struct.unpack_from("<i",data,raw_at(slot_va,4))[0]
+          target_va=table_base+disp
+          out_of_range_target=next((x.operands[0].imm for x in ins if x.mnemonic=="ja" and x.operands and x.operands[0].type==CS_OP_IMM),None)
+          neighbors=[]
+          for code in range(0x68,0x74):
+              s=table_base+(code-2)*4
+              delta=struct.unpack_from("<i",data,raw_at(s,4))[0]
+              neighbors.append({"action_code":hex(code),"slot_va":hex(s),"signed_relative_offset":hex(delta & 0xffffffff),"target_va":hex(table_base+delta)})
+          # Parse call windows inside the known copy function and its selected direct callers.
+          ranges={}
+          with (root/"runtime-ranges.tsv").open(encoding="utf-8") as fp:
+              for row in csv.DictReader(fp,delimiter=chr(9)):
+                  ranges[int(row["entry_va"],16)]=int(row["end_va_exclusive"],16)
+          seeds=[int(x,16) for x in (root/"seeds.txt").read_text().split()]
+          targets={0x1842D2570,0x182B05590}
+          call_windows=[]
+          for va in seeds:
+              if va not in ranges: continue
+              size=ranges[va]-va; raw=raw_at(va,size); code=list(md.disasm(data[raw:raw+size],va))
+              for i,x in enumerate(code):
+                  if x.mnemonic=="call" and x.operands and x.operands[0].type==CS_OP_IMM and x.operands[0].imm in targets:
+                      call_windows.append({
+                          "owner_va":hex(va),"target_va":hex(x.operands[0].imm),"callsite_va":hex(x.address),
+                          "instructions":[{"va":hex(y.address),"bytes":y.bytes.hex(" "),"mnemonic":y.mnemonic,"operands":y.op_str}
+                                          for y in code[max(0,i-22):min(len(code),i+4)]]
+                      })
+          table_report={
+              "native_package_sha256":"99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
+              "dispatcher_va":hex(dispatch_va),
+              "action_byte_operand":"[record + 0xB4]",
+              "jump_table_base_va":hex(table_base),
+              "action_code":hex(action_type),
+              "table_index":hex(index),
+              "table_slot_va":hex(slot_va),
+              "signed_relative_offset":hex(disp & 0xffffffff),
+              "resolved_dispatch_target_va":hex(target_va),
+              "out_of_range_default_target_va":hex(out_of_range_target) if out_of_range_target is not None else None,
+              "type_0x6e_uses_out_of_range_default_target":target_va==out_of_range_target,
+              "neighbor_action_slots":neighbors
+          }
+          (root/"dispatcher-type-6e-jumptable.json").write_text(json.dumps(table_report,indent=2)+"\n",encoding="utf-8")
+          (root/"record-copy-callsite-windows.json").write_text(json.dumps(call_windows,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(table_report,indent=2))
+          print("verified copy/helper callsite windows="+str(len(call_windows)))
+          PY
+      - name: Upload persistent-record copy and 0x6E dispatch audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-IP-Duty-Persistent-Record-Copy
+          path: analysis/ip-duty-persistent-copy/
+          if-no-files-found: warn
+          retention-days: 14
