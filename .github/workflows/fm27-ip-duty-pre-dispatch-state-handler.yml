@@ -156,7 +156,7 @@ jobs:
           edges=[]
           with (root/"selected-call-edges.tsv").open(encoding="utf-8") as fp:
               for row in csv.DictReader(fp,delimiter=chr(9)):
-                  if row["direction"]=="IN" or int(row["owner_va"],16) in ({0x1842D7AC0}|focus):
+                  if row["direction"]=="IN" or int(row["owner_va"],16) in {0x1842D7AC0,0x184993770,0x18011D910}:
                       edges.append({k:int(row[k],16) for k in ("owner_va","target_va","callsite_va")})
           md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True; out=[]
           for e in edges:
