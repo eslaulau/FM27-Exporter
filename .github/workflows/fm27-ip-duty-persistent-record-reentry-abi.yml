@@ -1,0 +1,145 @@
+name: FM27 IP duty persistent record re-entry ABI
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-ip-duty-persistent-record-reentry-abi.yml"
+      - "scripts/engine_analysis/extract_native_runtime_function_ranges.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-ip-duty-persistent-record-reentry-abi
+  cancel-in-progress: true
+jobs:
+  trace-same-player-record-copy-reentry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify exact native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/ip-duty-persistent-record-reentry-abi
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents: raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"): target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Resolve exact re-entry and writeback functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > analysis/ip-duty-persistent-record-reentry-abi/seeds.txt <<'EOF'
+          0x1842D7AC0
+          0x184850710
+          0x184856010
+          0x18485A2A0
+          0x18011D910
+          0x1800A32E0
+          0x184993770
+          EOF
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/ip-duty-persistent-record-reentry-abi/seeds.txt \
+            --out analysis/ip-duty-persistent-record-reentry-abi/runtime-ranges.tsv
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("analysis/ip-duty-persistent-record-reentry-abi/runtime-ranges.summary.json")
+          r=json.loads(p.read_text())
+          if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
+              raise SystemExit("persistent re-entry ABI seeds lack exact .pdata entries: "+json.dumps(r))
+          print("Exact .pdata entry coverage verified for every re-entry/dispatcher function")
+          PY
+      - name: Disassemble full exact entries and same-record callsite ABI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python - <<'PY'
+          import pathlib,struct,json,csv
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64
+          from capstone.x86 import X86_OP_IMM
+          root=pathlib.Path("analysis/ip-duty-persistent-record-reentry-abi")
+          data=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
+          base=0x180000000
+          pe=struct.unpack_from("<I",data,0x3c)[0]; coff=pe+4
+          ns=struct.unpack_from("<H",data,coff+2)[0]; osz=struct.unpack_from("<H",data,coff+16)[0]; opt=coff+20
+          if data[:2]!=b"MZ" or data[pe:pe+4]!=bytes([0x50,0x45,0,0]) or struct.unpack_from("<H",data,opt)[0]!=0x20b:
+              raise SystemExit("invalid PE32+")
+          if struct.unpack_from("<Q",data,opt+24)[0]!=base: raise SystemExit("native image base mismatch")
+          sections=[]
+          for i in range(ns):
+              o=opt+osz+i*40; name=data[o:o+8].split(bytes([0]),1)[0].decode("ascii","replace")
+              vs,va,rs,rp=struct.unpack_from("<IIII",data,o+8); sections.append((name,va,max(vs,rs),rs,rp))
+          def raw_at(va,size):
+              rva=va-base
+              for name,sv,span,rs,rp in sections:
+                  if sv<=rva<sv+span:
+                      d=rva-sv
+                      if d+size>rs: raise SystemExit(f"not file-backed: {va:#x}")
+                      return data[rp+d:rp+d+size],name
+              raise SystemExit(f"unmapped VA {va:#x}")
+          ranges={}
+          with (root/"runtime-ranges.tsv").open(encoding="utf-8") as fp:
+              for row in csv.DictReader(fp,delimiter=chr(9)):
+                  ranges[int(row["entry_va"],16)]=(int(row["end_va_exclusive"],16),int(row["size_bytes"]))
+          owners=sorted(ranges)
+          md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True
+          report={"native_package_sha256":"99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
+                  "exact_pdata_entry_disassembly":True,"functions":[]}
+          target_set={0x184856010,0x18485A2A0,0x18011D910,0x1800A32E0,0x184993770,0x184709800}
+          lines=[]
+          for owner in owners:
+              end,size=ranges[owner]; raw,section=raw_at(owner,end-owner); ins=list(md.disasm(raw,owner))
+              calls=[]
+              for ix,x in enumerate(ins):
+                  if x.mnemonic=="call" and x.operands and x.operands[0].type==X86_OP_IMM:
+                      dest=x.operands[0].imm
+                      if dest in target_set or owner in {0x184850710,0x184856010,0x1842D7AC0,0x18011D910}:
+                          lo=max(0,ix-24); hi=min(len(ins),ix+4)
+                          calls.append({"target":hex(dest),"callsite":hex(x.address),
+                            "instructions":[{"va":hex(y.address),"bytes":y.bytes.hex(" "),
+                              "mnemonic":y.mnemonic,"operands":y.op_str} for y in ins[lo:hi]]})
+              report["functions"].append({"entry":hex(owner),"end_exclusive":hex(end),
+                  "size_bytes":size,"section":section,"instruction_count":len(ins),"calls":calls})
+              if owner in {0x184850710,0x184856010,0x1842D7AC0,0x18011D910,0x1800A32E0}:
+                  lines.append(f"\nFULL EXACT FUNCTION {owner:#x} end={end:#x}")
+                  for x in ins:
+                      lines.append(f"{x.address:#x}  {x.bytes.hex(' '):<32} {x.mnemonic} {x.op_str}")
+          (root/"persistent-record-reentry-abi.json").write_text(json.dumps(report,indent=2)+chr(10),encoding="utf-8")
+          (root/"full-entry-disassembly.txt").write_text(chr(10).join(lines)+chr(10),encoding="utf-8")
+          # Summary edges only for the named lifecycle; exact CALL instructions are decoded from function entry.
+          summary=[]
+          for f in report["functions"]:
+              for c in f["calls"]:
+                  if int(c["target"],16) in target_set:
+                      summary.append({"caller":f["entry"],"target":c["target"],"callsite":c["callsite"],
+                                      "window":c["instructions"]})
+          (root/"lifecycle-callsite-windows.json").write_text(json.dumps(summary,indent=2)+chr(10),encoding="utf-8")
+          print(f"exact .pdata functions={len(report['functions'])}; named lifecycle callsites={len(summary)}")
+          for e in summary:
+              print(f"{e['caller']} -> {e['target']} at {e['callsite']}")
+          PY
+      - name: Upload exact persistent record re-entry ABI
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-IP-Duty-Persistent-Record-Reentry-ABI
+          path: analysis/ip-duty-persistent-record-reentry-abi/
+          if-no-files-found: warn
+          retention-days: 14
