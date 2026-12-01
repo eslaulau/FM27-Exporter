@@ -1,0 +1,253 @@
+name: FM27 IP duty state 0x6E writer provenance and dispatcher audit
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-ip-duty-state-6e-writer-provenance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-ip-duty-state-6e-writer-provenance
+  cancel-in-progress: true
+jobs:
+  trace-same-player-state-writer-and-type6e-route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify exact FM27 native image
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/ip-duty-state-6e-writer-provenance
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024):
+                              dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Resolve direct and RIP-slot callers of the exact 1C64 writer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/ip-duty-state-6e-writer-provenance/direct-xrefs \
+            --target 0x481A6A0:PLAYER_STATE_1C64_REGISTER_WRITER
+          python scripts/engine_analysis/scan_native_function_address_refs.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/ip-duty-state-6e-writer-provenance/function-pointer-xrefs \
+            --target 0x18481A6A0
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("analysis/ip-duty-state-6e-writer-provenance")
+          base=0x180000000
+          direct=json.loads((root/"direct-xrefs/native-target-call-xrefs.json").read_text())
+          indirect=json.loads((root/"function-pointer-xrefs/native-function-address-code-refs.json").read_text())
+          callers={}
+          for row in direct.get("call_xrefs",[]):
+              va=base+int(row["caller_function_rva"],16)
+              callers[va]=callers.get(va,{"direct_sites":[],"rip_slot_sites":[]})
+              callers[va]["direct_sites"].append(row)
+          for row in indirect:
+              if row.get("kind")=="RIP_SLOT_REF" and row.get("mnemonic","").lower()=="call":
+                  va=int(row["function_va"],16)
+                  callers[va]=callers.get(va,{"direct_sites":[],"rip_slot_sites":[]})
+                  callers[va]["rip_slot_sites"].append(row)
+          anchors={0x18481A6A0,0x184856010,0x1842D7AC0,0x18011D910,0x1800A32E0}
+          seeds=anchors|set(callers)
+          if len(seeds)>70:
+              raise SystemExit(f"bounded state-writer seed set exceeded 70 ({len(seeds)}); no truncation allowed")
+          (root/"seeds.txt").write_text("".join(f"0x{x:X}\n" for x in sorted(seeds)),encoding="utf-8")
+          (root/"writer-caller-map.json").write_text(json.dumps({
+              "named_parameter":"IP Attack Duty 0x5F vs Support Duty 0x5E",
+              "named_state":"same MATCH_PLAYER+0x1C64 byte gates reload of the same player's +0x1D50 0xD0 behavior record when value is 0x6E",
+              "writer_va":"0x18481A6A0",
+              "writer_instruction_va":"0x18481E915",
+              "direct_call_jump_sites":direct.get("call_xrefs",[]),
+              "static_pointer_slots":direct.get("static_pointer_xrefs",[]),
+              "rip_slot_code_refs":indirect,
+              "selected_caller_functions":[hex(x) for x in sorted(callers)],
+              "fixed_lifecycle_anchors":[hex(x) for x in sorted(anchors)],
+              "exact_seed_count":len(seeds)
+          },indent=2)+chr(10),encoding="utf-8")
+          print(f"writer direct sites={len(direct.get('call_xrefs',[]))}; pointer code refs={len(indirect)}")
+          print("selected callers="+",".join(hex(x) for x in sorted(callers)))
+          print("exact seeds="+",".join(f"0x{x:X}" for x in sorted(seeds)))
+          PY
+      - name: Resolve exact PE exception-directory ranges
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/ip-duty-state-6e-writer-provenance/seeds.txt \
+            --out analysis/ip-duty-state-6e-writer-provenance/runtime-ranges.tsv
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("analysis/ip-duty-state-6e-writer-provenance/runtime-ranges.summary.json")
+          r=json.loads(p.read_text())
+          if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
+              raise SystemExit("state-writer caller seeds lack exact .pdata entries: "+json.dumps(r))
+          print("all requested seed entries have exact .pdata ranges")
+          PY
+      - name: Decompile exact writer, same-player lifecycle and dispatcher bodies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ghidra ghidra-project-ip-duty-state-6e-writer
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          test -n "$GHIDRA_SCRIPT_PATH"
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-ip-duty-state-6e-writer" FM27IPDutyState6EWriter \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/ip-duty-state-6e-writer-provenance/runtime-ranges.tsv" \
+              "$PWD/analysis/ip-duty-state-6e-writer-provenance/bounded-decompilations.txt" \
+              $(paste -sd ' ' analysis/ip-duty-state-6e-writer-provenance/seeds.txt) \
+              > analysis/ip-duty-state-6e-writer-provenance/ghidra-console.log 2>&1
+          test -s analysis/ip-duty-state-6e-writer-provenance/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/ip-duty-state-6e-writer-provenance/ghidra-console.log
+      - name: Disassemble the exact writer, its callsites and dispatcher switch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,struct,csv,json,re
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_GRP_JUMP,CS_GRP_CALL
+          from capstone.x86 import X86_OP_IMM
+          root=pathlib.Path("analysis/ip-duty-state-6e-writer-provenance")
+          data=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
+          pe=struct.unpack_from("<I",data,0x3c)[0]
+          if data[:2]!=b"MZ" or data[pe:pe+4]!=bytes([0x50,0x45,0,0]):
+              raise SystemExit("invalid PE image")
+          coff=pe+4; ns=struct.unpack_from("<H",data,coff+2)[0]
+          osz=struct.unpack_from("<H",data,coff+16)[0]; opt=coff+20
+          if struct.unpack_from("<H",data,opt)[0]!=0x20b:
+              raise SystemExit("expected PE32+")
+          base=struct.unpack_from("<Q",data,opt+24)[0]
+          if base!=0x180000000:
+              raise SystemExit(f"unexpected image base {base:#x}")
+          sections=[]
+          for i in range(ns):
+              o=opt+osz+i*40
+              name=data[o:o+8].split(bytes([0]),1)[0].decode("ascii","replace")
+              vs,va,rs,rp=struct.unpack_from("<IIII",data,o+8)
+              flags=struct.unpack_from("<I",data,o+36)[0]
+              sections.append((name,va,max(vs,rs),rs,rp,bool(flags&0x20000000)))
+          def bytes_at(va,size):
+              rva=va-base
+              for name,sv,span,rs,rp,ex in sections:
+                  if sv<=rva<sv+span:
+                      off=rva-sv
+                      if off+size>rs: raise SystemExit(f"not file-backed: {va:#x}")
+                      return data[rp+off:rp+off+size]
+              raise SystemExit(f"unmapped VA: {va:#x}")
+          ranges={}
+          with (root/"runtime-ranges.tsv").open(encoding="utf-8") as fp:
+              for row in csv.DictReader(fp,delimiter=chr(9)):
+                  ranges[int(row["entry_va"],16)]=int(row["end_va_exclusive"],16)
+          seed=[int(x,16) for x in (root/"seeds.txt").read_text().split()]
+          if 0x1800A32E0 not in ranges or 0x18481A6A0 not in ranges:
+              raise SystemExit("required writer/dispatcher exact ranges missing")
+          md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True
+          def decode(va):
+              end=ranges[va]
+              return list(md.disasm(bytes_at(va,end-va),va))
+          writer=decode(0x18481A6A0)
+          lines=["EXACT WRITER 0x18481A6A0"]
+          lines += [f"{x.address:#x}  {x.bytes.hex(' '):<32} {x.mnemonic} {x.op_str}" for x in writer]
+          (root/"writer-full-disassembly.txt").write_text("\n".join(lines)+"\n",encoding="utf-8")
+          caller_lines=[]
+          target=0x18481A6A0
+          for va in seed:
+              if va in (target,0x184856010,0x1842D7AC0,0x18011D910,0x1800A32E0): continue
+              if va not in ranges: continue
+              ins=decode(va)
+              for idx,x in enumerate(ins):
+                  if x.mnemonic=="call" and x.operands and x.operands[0].type==X86_OP_IMM and x.operands[0].imm==target:
+                      caller_lines.append(f"\nCALLER {va:#x} -> {target:#x} at {x.address:#x}")
+                      caller_lines.extend(f"{y.address:#x}  {y.bytes.hex(' '):<32} {y.mnemonic} {y.op_str}" for y in ins[max(0,idx-32):min(len(ins),idx+4)])
+          (root/"writer-callsite-windows.txt").write_text("\n".join(caller_lines)+"\n",encoding="utf-8")
+          # Preserve only exact computed/direct branch neighborhoods from the dispatcher.
+          dispatcher=decode(0x1800A32E0)
+          out=["DISPATCHER INDIRECT BRANCH NEIGHBORHOODS"]
+          hit=[]
+          for idx,x in enumerate(dispatcher):
+              if x.group(CS_GRP_JUMP) and (not x.operands or x.operands[0].type!=X86_OP_IMM):
+                  hit.append(idx)
+          for idx in hit:
+              out.append(f"\nINDIRECT/COMPUTED JUMP at {dispatcher[idx].address:#x}")
+              out.extend(f"{y.address:#x}  {y.bytes.hex(' '):<32} {y.mnemonic} {y.op_str}" for y in dispatcher[max(0,idx-24):min(len(dispatcher),idx+5)])
+          (root/"dispatcher-indirect-branches.txt").write_text("\n".join(out)+"\n",encoding="utf-8")
+          # Full exact machine listing provides the actual table-base/index evidence if needed.
+          (root/"dispatcher-full-disassembly.txt").write_text(
+              "\n".join(f"{x.address:#x}  {x.bytes.hex(' '):<32} {x.mnemonic} {x.op_str}" for x in dispatcher)+"\n",
+              encoding="utf-8")
+          # Audit the complete Ghidra C body: 0x6E and ASCII 'n' are equivalent.
+          decomp=(root/"bounded-decompilations.txt").read_text(encoding="utf-8",errors="replace")
+          start=decomp.find("void FUN_1800a32e0")
+          if start<0: raise SystemExit("complete dispatcher decompilation missing")
+          end=decomp.find("// ===== REQUESTED_VA=",start+10)
+          body=decomp[start:end if end>=0 else len(decomp)]
+          switch=re.search(r"switch\s*\((.*?)\)\s*\{",body,re.S)
+          if not switch: raise SystemExit("dispatcher action-byte switch not found")
+          labels=[]
+          for m in re.finditer(r"case\s+(0x[0-9a-fA-F]+|[0-9]+|'[^']+')\s*:",body):
+              token=m.group(1)
+              try: value=ord(token[1]) if token.startswith("'") else int(token,0)
+              except Exception: continue
+              labels.append({"label":token,"value":value})
+          explicit=[x for x in labels if x["value"]==0x6e]
+          report={
+              "native_package_sha256":"99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6",
+              "dispatcher_va":"0x1800A32E0",
+              "switch_expression":switch.group(1).strip(),
+              "switch_case_count":len(labels),
+              "type_0x6e_explicit_case_present":bool(explicit),
+              "matching_case_labels":explicit,
+              "computed_jump_count":len(hit),
+              "computed_jump_addresses":[hex(dispatcher[i].address) for i in hit],
+              "writer_va":"0x18481A6A0",
+              "writer_size":ranges[0x18481A6A0]-0x18481A6A0,
+              "writer_direct_callsite_count":len(caller_lines)>0
+          }
+          (root/"dispatcher-type-6e-audit.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Upload bounded same-parameter provenance and dispatcher evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-IP-Duty-State-6E-Writer-Provenance
+          path: analysis/ip-duty-state-6e-writer-provenance/
+          if-no-files-found: warn
+          retention-days: 14
