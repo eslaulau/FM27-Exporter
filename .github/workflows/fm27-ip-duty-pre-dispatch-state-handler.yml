@@ -60,7 +60,7 @@ jobs:
           root=pathlib.Path("analysis/ip-duty-pre-dispatch-state-handler")
           focus={0x184993770,0x18011D910}
           anchors={0x1842D7AC0,0x184856010,0x18485A2A0,0x1800A32E0,0x184996400}
-          seeds=set(anchors); edges=[]
+          seeds=set(anchors)|focus; edges=[]
           callers=set()
           with (root/"callgraph/native-direct-callgraph.tsv").open(encoding="utf-8") as fp:
               for row in csv.DictReader(fp,delimiter=chr(9)):
@@ -128,7 +128,8 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import pathlib,struct,json,csv
-          from capstone import Cs,CS_ARCH_X86,CS_MODE_64,X86_OP_IMM
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64
+          from capstone.x86 import X86_OP_IMM
           root=pathlib.Path("analysis/ip-duty-pre-dispatch-state-handler")
           data=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
           base=0x180000000; pe=struct.unpack_from("<I",data,0x3c)[0]; coff=pe+4
@@ -155,7 +156,7 @@ jobs:
           edges=[]
           with (root/"selected-call-edges.tsv").open(encoding="utf-8") as fp:
               for row in csv.DictReader(fp,delimiter=chr(9)):
-                  if row["direction"]=="IN" or int(row["owner_va"],16)==0x1842D7AC0:
+                  if row["direction"]=="IN" or int(row["owner_va"],16) in ({0x1842D7AC0}|focus):
                       edges.append({k:int(row[k],16) for k in ("owner_va","target_va","callsite_va")})
           md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True; out=[]
           for e in edges:
