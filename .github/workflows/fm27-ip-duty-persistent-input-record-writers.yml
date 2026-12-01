@@ -1,0 +1,232 @@
+name: FM27 IP duty persistent input record writeback callers
+on:
+  push:
+    paths:
+      - ".github/workflows/fm27-ip-duty-persistent-input-record-writers.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fm27-ip-duty-persistent-input-record-writers
+  cancel-in-progress: true
+jobs:
+  trace-only-copies-into-match-player-input-record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download and verify native package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/eslaulau/FM27-Exporter/releases/download/fm27-saves/FM27_Engine_Analysis_Package_20261125_v2.zip" \
+            --output FM27_Engine_Analysis_Package_20261125_v2.zip
+          echo "99f5207337e1f9cad84a4771ec08df6c9c9e34bea7c33ace7668124ca6bbb8d6  FM27_Engine_Analysis_Package_20261125_v2.zip" | sha256sum --check
+          mkdir -p game analysis/ip-duty-input-record-writers
+          python - <<'PY'
+          import pathlib,zipfile
+          root=pathlib.Path("game").resolve()
+          with zipfile.ZipFile("FM27_Engine_Analysis_Package_20261125_v2.zip") as z:
+              for item in z.infolist():
+                  name=item.filename.replace(chr(92),"/")
+                  target=(root/name).resolve()
+                  if target!=root and root not in target.parents:
+                      raise SystemExit(f"unsafe archive path: {item.filename}")
+                  if item.is_dir() or name.endswith("/"):
+                      target.mkdir(parents=True,exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(item) as src,target.open("wb") as dst:
+                          while chunk:=src.read(1024*1024): dst.write(chunk)
+          PY
+          test -s game/fm_Data/Plugins/x86_64/game_plugin.dll
+      - name: Find direct callers of the native record-copy helper
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check capstone==5.0.6
+          python scripts/engine_analysis/scan_native_target_callers.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --out analysis/ip-duty-input-record-writers/call-xrefs \
+            --target 0x4C35210:RECORD_COPY_MEMCPY_HELPER \
+            --max-function-size 0x100000
+      - name: Filter only calls that write MATCH_PLAYER plus 0x1BB0
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,json,struct
+          from capstone import Cs,CS_ARCH_X86,CS_MODE_64,CS_OP_REG,CS_OP_IMM,CS_OP_MEM
+          root=pathlib.Path("analysis/ip-duty-input-record-writers")
+          x=json.loads((root/"call-xrefs/native-target-call-xrefs.json").read_text())
+          rows=x.get("call_xrefs",[])
+          data=pathlib.Path("game/fm_Data/Plugins/x86_64/game_plugin.dll").read_bytes()
+          pe=struct.unpack_from("<I",data,0x3c)[0]; coff=pe+4
+          ns=struct.unpack_from("<H",data,coff+2)[0]; osz=struct.unpack_from("<H",data,coff+16)[0]; opt=coff+20
+          image_base=struct.unpack_from("<Q",data,opt+24)[0]
+          sections=[]
+          for i in range(ns):
+              o=opt+osz+i*40; vs,va,rs,rp=struct.unpack_from("<IIII",data,o+8)
+              sections.append((va,max(vs,rs),rs,rp))
+          def raw_at_rva(rva,size):
+              for va,span,rs,rp in sections:
+                  if va<=rva<va+span:
+                      delta=rva-va
+                      if delta+size>rs: raise ValueError("section boundary")
+                      return rp+delta
+              raise ValueError(f"unmapped RVA {rva:#x}")
+          md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True
+          def normreg(name):
+              return {"rcx":"rcx","ecx":"rcx","cx":"rcx","cl":"rcx",
+                      "rdx":"rdx","edx":"rdx","dx":"rdx","dl":"rdx",
+                      "r8":"r8","r8d":"r8","r8w":"r8","r8b":"r8",
+                      "r9":"r9","r9d":"r9","r9w":"r9","r9b":"r9"}.get(name,name)
+          def expression_before(insns,call_index):
+              state={}
+              for ins in insns[max(0,call_index-48):call_index]:
+                  m=ins.mnemonic.lower(); ops=ins.operands
+                  old=dict(state)
+                  try:
+                      _,written=ins.regs_access()
+                      for rid in written: state.pop(normreg(ins.reg_name(rid)),None)
+                  except Exception: pass
+                  if not ops or ops[0].type!=CS_OP_REG: continue
+                  dst=normreg(ins.reg_name(ops[0].reg))
+                  if m=="lea" and len(ops)>1 and ops[1].type==CS_OP_MEM:
+                      mem=ops[1].mem
+                      base=ins.reg_name(mem.base) if mem.base else None
+                      index=ins.reg_name(mem.index) if mem.index else None
+                      if base and not index:
+                          prev=old.get(normreg(base))
+                          if prev and prev.get("kind")=="ptr":
+                              state[dst]={"kind":"ptr","base":prev["base"],"offset":prev["offset"]+mem.disp,
+                                          "via":prev.get("via",[])+[hex(ins.address)]}
+                          else:
+                              state[dst]={"kind":"ptr","base":base,"offset":mem.disp,"via":[hex(ins.address)]}
+                  elif m=="mov" and len(ops)>1:
+                      src=ops[1]
+                      if src.type==CS_OP_REG and normreg(ins.reg_name(src.reg)) in old:
+                          state[dst]=dict(old[normreg(ins.reg_name(src.reg))])
+                      elif src.type==CS_OP_IMM:
+                          state[dst]={"kind":"imm","value":src.imm}
+                  elif m in ("add","sub") and len(ops)>1 and dst in old and old[dst].get("kind")=="ptr" and ops[1].type==CS_OP_IMM:
+                      state[dst]=dict(old[dst])
+                      state[dst]["offset"] += ops[1].imm if m=="add" else -ops[1].imm
+              return state.get("rcx"),state.get("rdx"),state.get("r8")
+          candidates=[]; caller_functions={}
+          for row in rows:
+              frva=int(row["caller_function_rva"],16); fend=int(row["caller_function_end_rva"],16)
+              irva=int(row["from_rva"],16); va=image_base+frva; call_va=image_base+irva
+              size=fend-frva
+              if size<=0 or size>0x100000: raise SystemExit(f"caller range invalid/oversized {va:#x} {size:#x}")
+              raw=raw_at_rva(frva,size)
+              insns=list(md.disasm(data[raw:raw+size],va))
+              idx=next((i for i,q in enumerate(insns) if q.address==call_va and q.mnemonic=="call"),None)
+              if idx is None: raise SystemExit(f"exact callsite not decoded {call_va:#x}")
+              dst,src,nbytes=expression_before(insns,idx)
+              base_info={"caller_va":hex(va),"callsite_va":hex(call_va),
+                         "destination_rcx":dst,"source_rdx":src,"size_r8":nbytes}
+              dest_input=bool(dst and dst.get("kind")=="ptr" and dst.get("offset")==0x1BB0)
+              src_input=bool(src and src.get("kind")=="ptr" and src.get("offset")==0x1BB0)
+              dest_snapshot=bool(dst and dst.get("kind")=="ptr" and dst.get("offset")==0x1D50)
+              src_snapshot=bool(src and src.get("kind")=="ptr" and src.get("offset")==0x1D50)
+              if dest_input or src_input or dest_snapshot or src_snapshot:
+                  base_info.update({"destination_is_input_record_1bb0":dest_input,
+                                    "source_is_input_record_1bb0":src_input,
+                                    "destination_is_snapshot_1d50":dest_snapshot,
+                                    "source_is_snapshot_1d50":src_snapshot})
+                  base_info["call_window"]=[
+                      {"va":hex(q.address),"bytes":q.bytes.hex(" "),"mnemonic":q.mnemonic,"operands":q.op_str}
+                      for q in insns[max(0,idx-18):min(len(insns),idx+3)]
+                  ]
+                  candidates.append(base_info)
+              if dest_input: caller_functions[va]=fend
+          writer_seeds=set(caller_functions)
+          anchors={0x1842D7AC0,0x184856010,0x182B05590}
+          seeds=writer_seeds|anchors
+          if len(seeds)>70:
+              raise SystemExit(f"bounded input-record writeback seed set exceeds 70 ({len(seeds)}); do not truncate")
+          (root/"memcpy-callsite-filter.json").write_text(json.dumps({
+              "named_parameter":"IP Attack Duty 0x5F vs Support Duty 0x5E",
+              "target_helper_va":"0x184C35210",
+              "record_layout":"MATCH_PLAYER+0x1BB0 is 0xD0 record; action byte is record+0xB4 (= MATCH_PLAYER+0x1C64)",
+              "total_direct_helper_call_sites":len(rows),
+              "selected_callsites_near_input_or_snapshot_records":len(candidates),
+              "selected_input_record_write_calls":[x for x in candidates if x["destination_is_input_record_1bb0"]],
+              "selected_input_record_read_calls":[x for x in candidates if x["source_is_input_record_1bb0"]],
+              "selected_snapshot_writes":[x for x in candidates if x["destination_is_snapshot_1d50"]],
+              "selected_snapshot_reads":[x for x in candidates if x["source_is_snapshot_1d50"]],
+              "candidate_writer_functions":[hex(x) for x in sorted(writer_seeds)],
+              "fixed_anchors":[hex(x) for x in sorted(anchors)],
+              "exact_seed_count":len(seeds)
+          },indent=2)+"\n",encoding="utf-8")
+          (root/"seeds.txt").write_text("".join(f"0x{x:X}\n" for x in sorted(seeds)),encoding="utf-8")
+          print(f"direct helper calls={len(rows)}; filtered record callsites={len(candidates)}; input-record write callers={len(writer_seeds)}")
+          for x in candidates:
+              print(x["callsite_va"],"DEST_1BB0="+str(x.get("destination_is_input_record_1bb0",False)),
+                    "SRC_1BB0="+str(x.get("source_is_input_record_1bb0",False)),
+                    "DEST_1D50="+str(x.get("destination_is_snapshot_1d50",False)),
+                    "SRC_1D50="+str(x.get("source_is_snapshot_1d50",False)))
+          PY
+      - name: Resolve exact .pdata ranges for input-record writers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/engine_analysis/extract_native_runtime_function_ranges.py \
+            --binary game/fm_Data/Plugins/x86_64/game_plugin.dll \
+            --seeds analysis/ip-duty-input-record-writers/seeds.txt \
+            --out analysis/ip-duty-input-record-writers/runtime-ranges.tsv
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("analysis/ip-duty-input-record-writers/runtime-ranges.summary.json")
+          r=json.loads(p.read_text())
+          if r["unresolved"] or r["resolved_exact_entry_count"]!=r["requested_seed_count"]:
+              raise SystemExit("input-record writer seeds lack exact .pdata ranges: "+json.dumps(r))
+          print("all selected input-record writer entries have exact .pdata ranges")
+          PY
+      - name: Decompile exact input-record writeback owners
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,json
+          p=pathlib.Path("analysis/ip-duty-input-record-writers/memcpy-callsite-filter.json")
+          x=json.loads(p.read_text())
+          if not x["candidate_writer_functions"]:
+              pathlib.Path("analysis/ip-duty-input-record-writers/bounded-decompilations.txt").write_text(
+                  "NO DIRECT 0x184C35210 CALLSITE FOUND WITH RCX = MATCH_PLAYER+0x1BB0.\n",encoding="utf-8")
+              raise SystemExit(0)
+          PY
+          if grep -q "NO DIRECT 0x184C35210" analysis/ip-duty-input-record-writers/bounded-decompilations.txt 2>/dev/null; then exit 0; fi
+          mkdir -p ghidra ghidra-project-ip-duty-input-writers
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip" \
+            --output ghidra.zip
+          unzip -q ghidra.zip -d ghidra
+          GHIDRA_SCRIPT_PATH=$(find ghidra -type f -name analyzeHeadless -print -quit)
+          GHIDRA_DIR=$(dirname "$GHIDRA_SCRIPT_PATH")
+          chmod +x "$GHIDRA_DIR/analyzeHeadless"
+          "$GHIDRA_DIR/analyzeHeadless" "$PWD/ghidra-project-ip-duty-input-writers" FM27IPDutyInputWriters \
+            -import "game/fm_Data/Plugins/x86_64/game_plugin.dll" -overwrite -noanalysis \
+            -scriptPath scripts/ghidra \
+            -postScript CreateAndDecompileNativeSeedsWithRanges.java \
+              "$PWD/analysis/ip-duty-input-record-writers/runtime-ranges.tsv" \
+              "$PWD/analysis/ip-duty-input-record-writers/bounded-decompilations.txt" \
+              $(paste -sd ' ' analysis/ip-duty-input-record-writers/seeds.txt) \
+              > analysis/ip-duty-input-record-writers/ghidra-console.log 2>&1
+          test -s analysis/ip-duty-input-record-writers/bounded-decompilations.txt
+          grep -E "DECOMPILED|DECOMPILE_FAILED|BODY_SIZE_MISMATCH|FUNCTION_BODY_SET_FAILED|RUNTIME_RANGE_NOT_FOUND" \
+            analysis/ip-duty-input-record-writers/ghidra-console.log
+      - name: Upload filtered input-record writer trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-IP-Duty-Persistent-Input-Record-Writers
+          path: analysis/ip-duty-input-record-writers/
+          if-no-files-found: warn
+          retention-days: 14
